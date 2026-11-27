@@ -4,14 +4,15 @@ import { AudioManager } from '../../systems/AudioManager';
 import { BaseGameScene } from '../BaseGameScene';
 import { StageSystem } from './systems/StageSystem';
 import { Zombie } from './entities/Zombie';
-import { WaterBalloon } from './entities/WaterBalloon';
+import { BeachBall } from './entities/BeachBall';
 
 export class ZombieTrainScene extends BaseGameScene {
   private readonly stageSystem = new StageSystem();
   private train!: Phaser.GameObjects.Container;
   private bgGraphics!: Phaser.GameObjects.Graphics;
-  private balloons!: Phaser.GameObjects.Group;
+  private balls!: Phaser.GameObjects.Group;
   private zombies!: Phaser.GameObjects.Group;
+  private wheels: Phaser.GameObjects.Image[] = [];
   private zombieList: Zombie[] = [];
   private decorations: Phaser.GameObjects.Text[] = [];
   private progressFill!: Phaser.GameObjects.Rectangle;
@@ -31,6 +32,7 @@ export class ZombieTrainScene extends BaseGameScene {
     this.stageSystem.reset();
     this.zombieList = [];
     this.decorations = [];
+    this.wheels = [];
     this.completed = false;
     this.spawnTimer = null;
     this.decorTimer = null;
@@ -41,33 +43,33 @@ export class ZombieTrainScene extends BaseGameScene {
     this.drawTrain();
     this.setupCommonUi('좀비 트레인');
 
-    this.balloons = this.add.group();
+    this.balls = this.add.group();
     this.zombies = this.add.group();
 
     this.physics.add.overlap(
-      this.balloons,
+      this.balls,
       this.zombies,
-      this.handleBalloonHit,
+      this.handleBallHit,
       undefined,
       this,
     );
 
     this.spawnTimer = this.time.addEvent({
-      delay: 2100,
+      delay: 1900,
       loop: true,
       callback: this.spawnZombie,
       callbackScope: this,
     });
 
     this.decorTimer = this.time.addEvent({
-      delay: 700,
+      delay: 320,
       loop: true,
       callback: this.spawnDecoration,
       callbackScope: this,
     });
 
     this.add
-      .text(640, 686, '좀비를 터치하면 물풍선을 던져요!', {
+      .text(640, 686, '좀비를 터치하면 비치볼을 던져요!', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '22px',
         fontStyle: 'bold',
@@ -104,19 +106,19 @@ export class ZombieTrainScene extends BaseGameScene {
 
     this.decorations = this.decorations.filter((decoration) => decoration.active);
     for (const decoration of this.decorations) {
-      decoration.x -= (90 * delta) / 1000;
+      decoration.x -= (310 * delta) / 1000;
       if (decoration.x < -80) {
         decoration.destroy();
       }
     }
 
-    for (const child of this.balloons.getChildren()) {
-      const balloon = child as WaterBalloon;
+    for (const child of this.balls.getChildren()) {
+      const ball = child as BeachBall;
       if (
-        balloon.active &&
-        (balloon.x < -120 || balloon.x > 1400 || balloon.y < -120 || balloon.y > 820)
+        ball.active &&
+        (ball.x < -120 || ball.x > 1400 || ball.y < -120 || ball.y > 820)
       ) {
-        balloon.destroy();
+        ball.destroy();
       }
     }
   }
@@ -188,22 +190,35 @@ export class ZombieTrainScene extends BaseGameScene {
   }
 
   private drawTrain(): void {
-    const train = this.add.container(720, 470).setDepth(30);
+    const train = this.add.container(850, 470).setDepth(30);
     const graphics = this.add.graphics();
 
-    graphics.fillStyle(0x60a5fa, 1);
-    graphics.fillRoundedRect(-280, 30, 230, 100, 18);
-    graphics.fillStyle(0x93c5fd, 1);
-    graphics.fillRoundedRect(-270, 20, 210, 22, 10);
-    graphics.fillStyle(0xe0f2fe, 1);
-    for (let index = 0; index < 3; index += 1) {
-      graphics.fillRoundedRect(-250 + index * 72, 54, 48, 36, 8);
-    }
+    const drawCar = (left: number, bodyColor: number, roofColor: number): void => {
+      graphics.fillStyle(bodyColor, 1);
+      graphics.fillRoundedRect(left, 30, 170, 95, 16);
+      graphics.fillStyle(roofColor, 1);
+      graphics.fillRoundedRect(left + 10, 20, 150, 20, 10);
+      graphics.fillStyle(0xe0f2fe, 1);
+      for (let index = 0; index < 3; index += 1) {
+        graphics.fillRoundedRect(left + 20 + index * 50, 54, 36, 32, 8);
+      }
+      graphics.fillStyle(0x1f2937, 0.9);
+      graphics.fillRect(left + 8, 112, 154, 8);
+    };
+
+    drawCar(-560, 0xa78bfa, 0xd8b4fe);
+    drawCar(-380, 0x34d399, 0x86efac);
+    drawCar(-200, 0x60a5fa, 0x93c5fd);
+
+    graphics.fillStyle(0x374151, 1);
+    graphics.fillRect(-385, 80, 20, 12);
+    graphics.fillRect(-205, 80, 20, 12);
+    graphics.fillRect(-25, 80, 20, 12);
 
     graphics.fillStyle(0xef4444, 1);
-    graphics.fillRoundedRect(-30, 0, 250, 120, 22);
+    graphics.fillRoundedRect(-30, 0, 280, 120, 22);
     graphics.fillStyle(0xfca5a5, 1);
-    graphics.fillRoundedRect(-20, -10, 230, 22, 10);
+    graphics.fillRoundedRect(-20, -10, 260, 22, 10);
 
     graphics.fillStyle(0xfbbf24, 1);
     graphics.fillRoundedRect(18, -72, 112, 82, 16);
@@ -211,29 +226,43 @@ export class ZombieTrainScene extends BaseGameScene {
     graphics.fillRoundedRect(34, -60, 80, 46, 10);
 
     graphics.fillStyle(0x7f1d1d, 1);
-    graphics.fillRoundedRect(158, -72, 40, 74, 8);
+    graphics.fillRoundedRect(168, -72, 40, 74, 8);
     graphics.fillStyle(0x991b1b, 1);
-    graphics.fillRoundedRect(148, -84, 60, 18, 8);
+    graphics.fillRoundedRect(158, -84, 60, 18, 8);
 
     graphics.fillStyle(0xfbbf24, 1);
-    graphics.fillRoundedRect(218, 62, 32, 48, 8);
-
-    const wheels = [-240, -150, -60, 20, 110, 200];
-    wheels.forEach((x) => {
-      graphics.fillStyle(0x1f2937, 1);
-      graphics.fillCircle(x, 130, 19);
-      graphics.fillStyle(0x9ca3af, 1);
-      graphics.fillCircle(x, 130, 7);
-    });
+    graphics.fillRoundedRect(238, 62, 32, 48, 8);
 
     graphics.fillStyle(0xfacc15, 1);
     graphics.fillTriangle(60, -72, 92, -72, 76, -104);
 
     train.add(graphics);
+
+    const wheelPositions = [
+      -525, -475, -425,
+      -345, -295, -245,
+      -165, -115, -65,
+      20, 110, 200,
+    ];
+
+    this.wheels = wheelPositions.map((x) => {
+      const wheel = this.add.image(x, 130, 'train-wheel').setScale(0.9);
+      train.add(wheel);
+      return wheel;
+    });
+
+    this.tweens.add({
+      targets: this.wheels,
+      angle: 360,
+      duration: 420,
+      repeat: -1,
+      ease: 'Linear',
+    });
+
     this.train = train;
 
     this.smokeTimer = this.time.addEvent({
-      delay: 360,
+      delay: 220,
       loop: true,
       callback: this.emitSmoke,
       callbackScope: this,
@@ -260,7 +289,7 @@ export class ZombieTrainScene extends BaseGameScene {
     this.zombies.add(zombie);
     this.zombieList.push(zombie);
 
-    zombie.on('pointerdown', () => this.throwBalloon(zombie));
+    zombie.on('pointerdown', () => this.throwBall(zombie));
   }
 
   private spawnDecoration(): void {
@@ -306,59 +335,79 @@ export class ZombieTrainScene extends BaseGameScene {
     });
   }
 
-  private throwBalloon(zombie: Zombie): void {
+  private throwBall(zombie: Zombie): void {
     if (this.completed || zombie.state !== 'running') {
       return;
     }
 
-    const balloon = new WaterBalloon(this, 520, 430, zombie.x, zombie.y);
-    this.balloons.add(balloon);
+    const ball = new BeachBall(this, 700, 430, zombie.x, zombie.y);
+    this.balls.add(ball);
     AudioManager.sfx('whoosh');
 
-    this.time.delayedCall(3000, () => {
-      if (balloon.active) {
-        balloon.destroy();
+    this.time.delayedCall(2500, () => {
+      if (ball.active) {
+        ball.destroy();
       }
     });
   }
 
-  private readonly handleBalloonHit: Phaser.Types.Physics.Arcade.ArcadePhysicsCallback = (
-    balloonObject,
+  private readonly handleBallHit: Phaser.Types.Physics.Arcade.ArcadePhysicsCallback = (
+    ballObject,
     zombieObject,
   ) => {
-    if (!(balloonObject instanceof WaterBalloon) || !(zombieObject instanceof Zombie)) {
+    if (!(ballObject instanceof BeachBall) || !(zombieObject instanceof Zombie)) {
       return;
     }
 
-    const balloon = balloonObject;
+    const ball = ballObject;
     const zombie = zombieObject;
 
     if (zombie.state === 'running' && zombie.knock()) {
-      this.spawnSplash(zombie.x, zombie.y);
-      AudioManager.sfx('splash');
+      this.spawnBallImpact(zombie.x, zombie.y);
+      AudioManager.sfx('bump');
     }
 
-    balloon.destroy();
+    ball.destroy();
   };
 
-  private spawnSplash(x: number, y: number): void {
-    for (let index = 0; index < 12; index += 1) {
+  private spawnBallImpact(x: number, y: number): void {
+    const colors = [0xef4444, 0xfacc15, 0x22c55e, 0x38bdf8, 0xa855f7, 0xfb923c];
+
+    for (let index = 0; index < 14; index += 1) {
       const spark = this.add
         .image(x, y, 'spark')
-        .setTint(0x38bdf8)
+        .setTint(colors[index % colors.length])
         .setDepth(50)
         .setScale(Phaser.Math.FloatBetween(0.5, 1));
 
       this.tweens.add({
         targets: spark,
-        x: x + Phaser.Math.Between(-80, 80),
-        y: y + Phaser.Math.Between(-80, 40),
+        x: x + Phaser.Math.Between(-90, 90),
+        y: y + Phaser.Math.Between(-90, 40),
         alpha: 0,
         scaleX: 0.2,
         scaleY: 0.2,
         duration: Phaser.Math.Between(350, 650),
         ease: 'Quad.easeOut',
         onComplete: () => spark.destroy(),
+      });
+    }
+
+    for (let index = 0; index < 4; index += 1) {
+      const star = this.add
+        .image(x, y, 'star')
+        .setDepth(51)
+        .setScale(Phaser.Math.FloatBetween(0.5, 0.9));
+
+      this.tweens.add({
+        targets: star,
+        x: x + Phaser.Math.Between(-80, 80),
+        y: y + Phaser.Math.Between(-80, 30),
+        alpha: 0,
+        angle: Phaser.Math.Between(-180, 180),
+        duration: 600,
+        ease: 'Quad.easeOut',
+        onComplete: () => star.destroy(),
       });
     }
   }

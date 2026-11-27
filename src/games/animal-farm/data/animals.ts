@@ -5,12 +5,18 @@ export interface FoodDefinition {
   color: number;
 }
 
+export type AnimalReactionKind = 'moo' | 'oink' | 'wool' | 'cluck' | 'hop';
+
 export interface AnimalDefinition {
   id: string;
   name: string;
   emoji: string;
+  voice: string;
+  reaction: AnimalReactionKind;
   x: number;
   y: number;
+  roamX: number;
+  roamY: number;
   liked: string[];
   neutral: string[];
   disliked: string[];
@@ -28,9 +34,13 @@ export const ANIMALS: AnimalDefinition[] = [
   {
     id: 'cow',
     name: '소',
-    emoji: '🐮',
+    emoji: '🐄',
+    voice: '음메~',
+    reaction: 'moo',
     x: 205,
     y: 330,
+    roamX: 110,
+    roamY: 48,
     liked: ['grass', 'corn'],
     neutral: ['carrot', 'apple'],
     disliked: ['fish'],
@@ -38,9 +48,13 @@ export const ANIMALS: AnimalDefinition[] = [
   {
     id: 'pig',
     name: '돼지',
-    emoji: '🐷',
+    emoji: '🐖',
+    voice: '꿀꿀!',
+    reaction: 'oink',
     x: 430,
-    y: 272,
+    y: 278,
+    roamX: 100,
+    roamY: 52,
     liked: ['apple', 'corn'],
     neutral: ['grass', 'carrot'],
     disliked: ['fish'],
@@ -49,8 +63,12 @@ export const ANIMALS: AnimalDefinition[] = [
     id: 'sheep',
     name: '양',
     emoji: '🐑',
+    voice: '메에~',
+    reaction: 'wool',
     x: 650,
     y: 352,
+    roamX: 110,
+    roamY: 48,
     liked: ['grass', 'carrot'],
     neutral: ['apple', 'corn'],
     disliked: ['fish'],
@@ -58,9 +76,13 @@ export const ANIMALS: AnimalDefinition[] = [
   {
     id: 'chicken',
     name: '닭',
-    emoji: '🐔',
+    emoji: '🐓',
+    voice: '꼬꼬댁!',
+    reaction: 'cluck',
     x: 870,
-    y: 272,
+    y: 278,
+    roamX: 100,
+    roamY: 52,
     liked: ['corn', 'grass'],
     neutral: ['apple', 'carrot'],
     disliked: ['fish'],
@@ -68,9 +90,13 @@ export const ANIMALS: AnimalDefinition[] = [
   {
     id: 'rabbit',
     name: '토끼',
-    emoji: '🐰',
+    emoji: '🐇',
+    voice: '깡충!',
+    reaction: 'hop',
     x: 1075,
     y: 330,
+    roamX: 100,
+    roamY: 48,
     liked: ['carrot', 'apple'],
     neutral: ['grass', 'corn'],
     disliked: ['fish'],

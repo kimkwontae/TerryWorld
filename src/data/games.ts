@@ -31,7 +31,7 @@ export const MINI_GAMES: MiniGameDefinition[] = [
     id: 'zombie-train',
     title: '좀비 트레인',
     sceneKey: 'ZombieTrainScene',
-    description: '물풍선으로 좀비를 맞혀요',
+    description: '비치볼로 좀비를 맞혀요',
     icon: '🚂',
     color: 0xe9d9ff,
     accent: 0x8b5cf6,

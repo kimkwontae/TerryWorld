@@ -48,23 +48,66 @@ function createCarTexture(scene: Phaser.Scene, key: string, palette: CarPalette)
   graphics.destroy();
 }
 
-function createWaterBalloonTexture(scene: Phaser.Scene): void {
-  const key = 'water-balloon';
+function createBeachBallTexture(scene: Phaser.Scene): void {
+  const key = 'beach-ball';
+  if (scene.textures.exists(key)) {
+    return;
+  }
+
+  const graphics = scene.make.graphics({ x: 0, y: 0 }, false);
+  const center = 28;
+  const radius = 25;
+  const colors = [0xef4444, 0xfacc15, 0x22c55e, 0x38bdf8, 0xa855f7, 0xfb923c];
+
+  for (let index = 0; index < 12; index += 1) {
+    const start = (index / 12) * Math.PI * 2;
+    const end = ((index + 1) / 12) * Math.PI * 2;
+    graphics.fillStyle(colors[index % colors.length], 1);
+    graphics.fillTriangle(
+      center,
+      center,
+      center + Math.cos(start) * radius,
+      center + Math.sin(start) * radius,
+      center + Math.cos(end) * radius,
+      center + Math.sin(end) * radius,
+    );
+  }
+
+  graphics.fillStyle(0xffffff, 0.85);
+  graphics.fillCircle(19, 18, 5);
+  graphics.lineStyle(3, 0xffffff, 0.9);
+  graphics.strokeCircle(center, center, radius);
+
+  graphics.generateTexture(key, 56, 56);
+  graphics.destroy();
+}
+
+function createTrainWheelTexture(scene: Phaser.Scene): void {
+  const key = 'train-wheel';
   if (scene.textures.exists(key)) {
     return;
   }
 
   const graphics = scene.make.graphics({ x: 0, y: 0 }, false);
 
-  graphics.fillStyle(0x38bdf8, 1);
-  graphics.fillCircle(22, 18, 14);
-  graphics.fillTriangle(14, 29, 30, 29, 22, 44);
-  graphics.fillStyle(0xffffff, 0.75);
-  graphics.fillCircle(17, 13, 4);
-  graphics.lineStyle(2, 0x0369a1, 0.75);
-  graphics.strokeCircle(22, 18, 14);
+  graphics.fillStyle(0x111827, 1);
+  graphics.fillCircle(20, 20, 18);
+  graphics.lineStyle(3, 0x6b7280, 1);
+  for (let index = 0; index < 4; index += 1) {
+    const angle = (index * Math.PI) / 2;
+    graphics.lineBetween(
+      20,
+      20,
+      20 + Math.cos(angle) * 15,
+      20 + Math.sin(angle) * 15,
+    );
+  }
+  graphics.fillStyle(0x9ca3af, 1);
+  graphics.fillCircle(20, 20, 6);
+  graphics.lineStyle(3, 0xd1d5db, 0.9);
+  graphics.strokeCircle(20, 20, 18);
 
-  graphics.generateTexture(key, 44, 48);
+  graphics.generateTexture(key, 40, 40);
   graphics.destroy();
 }
 
@@ -142,7 +185,8 @@ export function generatePlaceholderTextures(scene: Phaser.Scene): void {
     createCarTexture(scene, key, palette);
   });
 
-  createWaterBalloonTexture(scene);
+  createBeachBallTexture(scene);
+  createTrainWheelTexture(scene);
   createStarTexture(scene);
   createHeartTexture(scene);
   createSparkTexture(scene);

@@ -7,15 +7,28 @@ import {
   FOODS,
   getReaction,
   type AnimalDefinition,
+  type AnimalReaction,
   type FoodDefinition,
 } from './data/animals';
+
+type AnimalState = 'idle' | 'walking' | 'reacting';
 
 interface AnimalView {
   definition: AnimalDefinition;
   container: Phaser.GameObjects.Container;
+  emoji: Phaser.GameObjects.Text;
+  name: Phaser.GameObjects.Text;
+  homeX: number;
+  homeY: number;
+  targetX: number;
+  targetY: number;
+  state: AnimalState;
+  nextMoveAt: number;
+  phase: number;
 }
 
 const FOOD_ORIGIN_Y = 612;
+const WALK_SPEED = 42;
 
 export class AnimalFarmScene extends BaseGameScene {
   private animalViews: AnimalView[] = [];
@@ -57,6 +70,61 @@ export class AnimalFarmScene extends BaseGameScene {
       this.input.off('drag', this.handleDrag, this);
       this.input.off('dragend', this.handleDragEnd, this);
     });
+  }
+
+  update(time: number, delta: number): void {
+    const step = Math.min(delta, 50) / 1000;
+    this.animalViews.forEach((view) => this.updateAnimal(view, time, step));
+  }
+
+  private updateAnimal(view: AnimalView, time: number, step: number): void {
+    if (view.state === 'reacting') {
+      return;
+    }
+
+    if (view.state === 'idle') {
+      view.emoji.y = -18 + Math.sin(time / 400 + view.phase) * 1.5;
+      view.emoji.setAngle(0);
+
+      if (time >= view.nextMoveAt) {
+        view.state = 'walking';
+        view.targetX = Phaser.Math.Clamp(
+          view.homeX + Phaser.Math.Between(-view.definition.roamX, view.definition.roamX),
+          100,
+          1180,
+        );
+        view.targetY = Phaser.Math.Clamp(
+          view.homeY + Phaser.Math.Between(-view.definition.roamY, view.definition.roamY),
+          235,
+          450,
+        );
+      }
+      return;
+    }
+
+    const dx = view.targetX - view.container.x;
+    const dy = view.targetY - view.container.y;
+    const distance = Math.hypot(dx, dy);
+
+    if (distance < 5) {
+      view.state = 'idle';
+      view.nextMoveAt = time + Phaser.Math.Between(650, 1800);
+      view.emoji.y = -18;
+      view.emoji.setAngle(0);
+      return;
+    }
+
+    const move = Math.min(WALK_SPEED * step, distance);
+    view.container.x += (dx / distance) * move;
+    view.container.y += (dy / distance) * move;
+    view.container.setDepth(view.container.y);
+
+    if (Math.abs(dx) > 1) {
+      view.emoji.setScale(dx < 0 ? -1 : 1, 1);
+    }
+
+    view.emoji.y = -18 + Math.sin(time / 120 + view.phase) * 3;
+    view.emoji.setAngle(Math.sin(time / 140 + view.phase) * 3);
   }
 
   private drawBackground(): void {
@@ -107,19 +175,15 @@ export class AnimalFarmScene extends BaseGameScene {
       const container = this.add.container(definition.x, definition.y);
 
       const shadow = this.add.graphics();
-      shadow.fillStyle(0x14532d, 0.16);
-      shadow.fillEllipse(0, 66, 132, 30);
-
-      const ring = this.add.graphics();
-      ring.lineStyle(5, 0xffffff, 0.55);
-      ring.strokeCircle(0, 0, 94);
+      shadow.fillStyle(0x14532d, 0.18);
+      shadow.fillEllipse(0, 54, 126, 28);
 
       const emoji = this.add
-        .text(0, -12, definition.emoji, { fontSize: '96px' })
+        .text(0, -18, definition.emoji, { fontSize: '104px' })
         .setOrigin(0.5);
 
       const name = this.add
-        .text(0, 62, definition.name, {
+        .text(0, 74, definition.name, {
           fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
           fontSize: '24px',
           fontStyle: 'bold',
@@ -129,8 +193,22 @@ export class AnimalFarmScene extends BaseGameScene {
         })
         .setOrigin(0.5);
 
-      container.add([shadow, ring, emoji, name]);
-      return { definition, container };
+      container.add([shadow, emoji, name]);
+      container.setDepth(definition.y);
+
+      return {
+        definition,
+        container,
+        emoji,
+        name,
+        homeX: definition.x,
+        homeY: definition.y,
+        targetX: definition.x,
+        targetY: definition.y,
+        state: 'idle' as AnimalState,
+        nextMoveAt: this.time.now + Phaser.Math.Between(300, 1600),
+        phase: Phaser.Math.FloatBetween(0, Math.PI * 2),
+      };
     });
   }
 
@@ -252,6 +330,10 @@ export class AnimalFarmScene extends BaseGameScene {
     const foodId = food.getData('foodId') as string;
     const reaction = getReaction(view.definition, foodId);
 
+    view.state = 'reacting';
+    view.emoji.setAngle(0);
+    view.emoji.y = -18;
+
     food.setData('busy', true);
     this.input.setDraggable(food, false);
 
@@ -271,68 +353,279 @@ export class AnimalFarmScene extends BaseGameScene {
     });
   }
 
-  private showReaction(view: AnimalView, reaction: 'like' | 'neutral' | 'dislike'): void {
+  private showReaction(view: AnimalView, reaction: AnimalReaction): void {
+    view.state = 'reacting';
+    view.container.setAngle(0);
+    view.emoji.setAngle(0);
+
     if (reaction === 'like') {
-      AudioManager.sfx('happy');
-      this.spawnHearts(view.container.x, view.container.y);
-      this.tweens.add({
-        targets: view.container,
-        y: view.container.y - 20,
-        duration: 130,
-        yoyo: true,
-        repeat: 1,
-        ease: 'Quad.easeOut',
-      });
-      this.showBubble(view.container.x, view.container.y - 112, '❤️');
+      this.playHappyReaction(view);
       this.fedAnimals.add(view.definition.id);
       this.checkAllAnimalsMet();
-      return;
+    } else if (reaction === 'dislike') {
+      this.playDislikeReaction(view);
+    } else {
+      this.playNeutralReaction(view);
     }
 
-    if (reaction === 'dislike') {
-      AudioManager.sfx('reject');
-      this.tweens.add({
-        targets: view.container,
-        x: view.container.x + 12,
-        duration: 55,
-        yoyo: true,
-        repeat: 3,
-        ease: 'Sine.easeInOut',
-      });
-      this.showBubble(view.container.x, view.container.y - 112, '😖');
-      return;
-    }
+    const hold = reaction === 'like' ? 1400 : 1000;
+    this.time.delayedCall(hold, () => {
+      if (!view.container.active) {
+        return;
+      }
+      view.state = 'idle';
+      view.nextMoveAt = this.time.now + 650;
+      view.container.setAngle(0);
+      view.emoji.setAngle(0);
+    });
+  }
 
-    AudioManager.sfx('neutral');
+  private playHappyReaction(view: AnimalView): void {
+    AudioManager.sfx('happy');
+
+    switch (view.definition.reaction) {
+      case 'moo':
+        this.tweens.add({
+          targets: view.container,
+          y: view.container.y - 26,
+          duration: 140,
+          yoyo: true,
+          repeat: 2,
+          ease: 'Quad.easeOut',
+        });
+        this.spawnHearts(view.container.x, view.container.y - 30);
+        this.spawnEmojiBurst(view.container.x, view.container.y - 50, '🥛', 2);
+        this.showSpeech(
+          view.container.x,
+          view.container.y - 108,
+          `${view.definition.voice} ❤️`,
+          0x86efac,
+        );
+        break;
+
+      case 'oink':
+        this.tweens.add({
+          targets: view.container,
+          angle: 360,
+          duration: 700,
+          ease: 'Cubic.easeInOut',
+          onComplete: () => view.container.setAngle(0),
+        });
+        this.spawnPuffs(view.container.x, view.container.y + 24, 0x92400e, 10);
+        this.spawnEmojiBurst(view.container.x, view.container.y - 40, '🍎', 2);
+        this.showSpeech(
+          view.container.x,
+          view.container.y - 108,
+          `${view.definition.voice} 🍎`,
+          0xfca5a5,
+        );
+        break;
+
+      case 'wool':
+        this.tweens.add({
+          targets: view.container,
+          y: view.container.y - 36,
+          duration: 150,
+          yoyo: true,
+          repeat: 1,
+          ease: 'Quad.easeOut',
+        });
+        this.spawnPuffs(view.container.x, view.container.y - 10, 0xffffff, 10);
+        this.spawnEmojiBurst(view.container.x, view.container.y - 50, '☁️', 2);
+        this.showSpeech(
+          view.container.x,
+          view.container.y - 108,
+          `${view.definition.voice} ☁️`,
+          0xbfdbfe,
+        );
+        break;
+
+      case 'cluck':
+        this.tweens.add({
+          targets: view.container,
+          y: view.container.y - 30,
+          duration: 120,
+          yoyo: true,
+          repeat: 2,
+          ease: 'Quad.easeOut',
+        });
+        this.tweens.add({
+          targets: view.emoji,
+          angle: 7,
+          duration: 80,
+          yoyo: true,
+          repeat: 4,
+          ease: 'Sine.easeInOut',
+          onComplete: () => view.emoji.setAngle(0),
+        });
+        this.spawnPuffs(view.container.x, view.container.y + 10, 0xfef3c7, 7);
+        this.spawnEmojiBurst(view.container.x, view.container.y - 46, '🥚', 2);
+        this.showSpeech(
+          view.container.x,
+          view.container.y - 108,
+          `${view.definition.voice} 🥚`,
+          0xfde68a,
+        );
+        break;
+
+      case 'hop':
+        this.tweens.add({
+          targets: view.container,
+          y: view.container.y - 50,
+          duration: 120,
+          yoyo: true,
+          repeat: 2,
+          ease: 'Quad.easeOut',
+        });
+        this.spawnHearts(view.container.x, view.container.y - 40);
+        this.spawnEmojiBurst(view.container.x, view.container.y - 50, '🥕', 2);
+        this.showSpeech(
+          view.container.x,
+          view.container.y - 108,
+          `${view.definition.voice} 🥕`,
+          0xf9a8d4,
+        );
+        break;
+    }
+  }
+
+  private playDislikeReaction(view: AnimalView): void {
+    AudioManager.sfx('reject');
+
     this.tweens.add({
       targets: view.container,
-      angle: 5,
+      x: view.container.x + 14,
+      duration: 55,
+      yoyo: true,
+      repeat: 3,
+      ease: 'Sine.easeInOut',
+    });
+
+    this.spawnPuffs(view.container.x, view.container.y + 30, 0x94a3b8, 3);
+    this.showSpeech(
+      view.container.x,
+      view.container.y - 108,
+      `${view.definition.voice} 😖`,
+      0xfca5a5,
+    );
+  }
+
+  private playNeutralReaction(view: AnimalView): void {
+    AudioManager.sfx('neutral');
+
+    this.tweens.add({
+      targets: view.emoji,
+      angle: 7,
       duration: 90,
       yoyo: true,
       repeat: 1,
       ease: 'Sine.easeInOut',
-      onComplete: () => view.container.setAngle(0),
+      onComplete: () => view.emoji.setAngle(0),
     });
-    this.showBubble(view.container.x, view.container.y - 112, '❓');
+
+    this.showSpeech(
+      view.container.x,
+      view.container.y - 108,
+      `어? ${view.definition.voice}?`,
+      0xfde68a,
+    );
   }
 
-  private showBubble(x: number, y: number, emoji: string): void {
-    const bubble = this.add
-      .text(x, y, emoji, {
+  private showSpeech(x: number, y: number, text: string, accent: number): void {
+    const label = this.add
+      .text(0, 0, text, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '52px',
+        fontSize: '22px',
+        fontStyle: 'bold',
+        color: '#365314',
       })
-      .setOrigin(0.5)
-      .setDepth(1500);
+      .setOrigin(0.5);
+
+    const width = label.width + 36;
+    const height = label.height + 18;
+    const background = this.add.graphics();
+    background.fillStyle(0xffffff, 0.96);
+    background.fillRoundedRect(-width / 2, -height / 2, width, height, 14);
+    background.lineStyle(3, accent, 0.9);
+    background.strokeRoundedRect(-width / 2, -height / 2, width, height, 14);
+    background.fillStyle(0xffffff, 0.96);
+    background.fillTriangle(-8, height / 2 - 2, 8, height / 2 - 2, 0, height / 2 + 12);
+
+    const bubble = this.add.container(x, y);
+    bubble.add([background, label]);
+    bubble.setDepth(2000).setAlpha(0).setScale(0.8);
 
     this.tweens.add({
       targets: bubble,
-      y: y - 46,
+      scaleX: 1,
+      scaleY: 1,
+      alpha: 1,
+      duration: 160,
+      ease: 'Back.easeOut',
+    });
+
+    this.tweens.add({
+      targets: bubble,
+      y: y - 36,
       alpha: 0,
-      duration: 850,
+      delay: 650,
+      duration: 550,
       ease: 'Quad.easeOut',
       onComplete: () => bubble.destroy(),
     });
+  }
+
+  private spawnPuffs(x: number, y: number, color: number, count: number): void {
+    for (let index = 0; index < count; index += 1) {
+      const puff = this.add
+        .image(x + Phaser.Math.Between(-42, 42), y + Phaser.Math.Between(-8, 26), 'smoke')
+        .setTint(color)
+        .setDepth(1800)
+        .setScale(Phaser.Math.FloatBetween(0.25, 0.5))
+        .setAlpha(0.8);
+
+      this.tweens.add({
+        targets: puff,
+        x: puff.x + Phaser.Math.Between(-60, 60),
+        y: puff.y - Phaser.Math.Between(30, 80),
+        scaleX: 1.1,
+        scaleY: 1.1,
+        alpha: 0,
+        duration: Phaser.Math.Between(480, 780),
+        ease: 'Quad.easeOut',
+        onComplete: () => puff.destroy(),
+      });
+    }
+  }
+
+  private spawnEmojiBurst(
+    x: number,
+    y: number,
+    emoji: string,
+    count: number,
+  ): void {
+    for (let index = 0; index < count; index += 1) {
+      const item = this.add
+        .text(
+          x + Phaser.Math.Between(-30, 30),
+          y + Phaser.Math.Between(-10, 20),
+          emoji,
+          { fontSize: '38px' },
+        )
+        .setOrigin(0.5)
+        .setDepth(1900);
+
+      this.tweens.add({
+        targets: item,
+        x: item.x + Phaser.Math.Between(-45, 45),
+        y: item.y - Phaser.Math.Between(50, 95),
+        alpha: 0,
+        angle: Phaser.Math.Between(-30, 30),
+        duration: Phaser.Math.Between(700, 1000),
+        ease: 'Quad.easeOut',
+        onComplete: () => item.destroy(),
+      });
+    }
   }
 
   private spawnHearts(x: number, y: number): void {
@@ -340,7 +633,7 @@ export class AnimalFarmScene extends BaseGameScene {
       const heart = this.add
         .image(x + Phaser.Math.Between(-60, 60), y + Phaser.Math.Between(-20, 30), 'heart')
         .setScale(Phaser.Math.FloatBetween(0.5, 0.9))
-        .setDepth(1600);
+        .setDepth(1900);
 
       this.tweens.add({
         targets: heart,
