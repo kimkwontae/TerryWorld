@@ -8,6 +8,7 @@ interface CarPalette {
 
 const CAR_PALETTES: Record<string, CarPalette> = {
   'car-blue': { body: 0x3b82f6, roof: 0x93c5fd, trim: 0x1d4ed8 },
+  'car-black': { body: 0x111827, roof: 0x4b5563, trim: 0x000000 },
   'car-yellow': { body: 0xfacc15, roof: 0xfef08a, trim: 0xb45309 },
   'car-red': { body: 0xef4444, roof: 0xfca5a5, trim: 0xb91c1c },
   'car-green': { body: 0x22c55e, roof: 0x86efac, trim: 0x15803d },

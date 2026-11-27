@@ -8,7 +8,7 @@ import { TouchSteerInput } from './systems/TouchSteerInput';
 
 type BumperMode = 'timed' | 'free';
 
-const TIMED_SECONDS = 90;
+const TIMED_SECONDS = 60;
 
 export class BumperCarsScene extends BaseGameScene {
   private player: BumperCar | null = null;
@@ -122,7 +122,7 @@ export class BumperCarsScene extends BaseGameScene {
       })
       .setOrigin(0.5);
 
-    const timedButton = new Button(this, 640, 380, 380, 84, '⏱️ 90초 놀이', () => {
+    const timedButton = new Button(this, 640, 380, 380, 84, '⏱️ 60초 놀이', () => {
       this.startGame('timed');
     }, {
       fill: 0x60a5fa,
@@ -202,7 +202,7 @@ export class BumperCarsScene extends BaseGameScene {
   }
 
   private spawnCars(): void {
-    this.player = new BumperCar(this, 640, 420, 'car-blue', true, 'player');
+    this.player = new BumperCar(this, 640, 420, 'car-black', true, 'player');
 
     this.npcs = [
       new BumperCar(this, 260, 280, 'car-yellow', false, 'npc-0'),
@@ -271,7 +271,7 @@ export class BumperCarsScene extends BaseGameScene {
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'bumper-cars',
         title: '범버카',
-        message: '90초 동안 신나게 달렸어요!',
+        message: '60초 동안 신나게 달렸어요!',
         emoji: '🚗',
         accent: 0x3b82f6,
       });

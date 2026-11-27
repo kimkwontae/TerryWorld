@@ -56,6 +56,76 @@ const TRAVELERS: PersonDefinition[] = [
     pantsColor: 0xb45309,
     shoeColor: 0x111827,
   },
+  {
+    id: 'uncle',
+    name: '삼촌',
+    headEmoji: '🧔',
+    cheer: '멋지다!',
+    cheerEmoji: '👍',
+    shirtColor: 0x0ea5e9,
+    pantsColor: 0x075985,
+    shoeColor: 0x111827,
+  },
+  {
+    id: 'aunt',
+    name: '이모',
+    headEmoji: '👩‍🦰',
+    cheer: '신난다!',
+    cheerEmoji: '🌷',
+    shirtColor: 0xf472b6,
+    pantsColor: 0x9d174d,
+    shoeColor: 0x111827,
+  },
+  {
+    id: 'teacher',
+    name: '선생님',
+    headEmoji: '🧑‍🏫',
+    cheer: '모두 탑승!',
+    cheerEmoji: '📚',
+    shirtColor: 0x8b5cf6,
+    pantsColor: 0x5b21b6,
+    shoeColor: 0x111827,
+  },
+  {
+    id: 'doctor',
+    name: '의사',
+    headEmoji: '🧑‍⚕️',
+    cheer: '건강하게 출발!',
+    cheerEmoji: '🩺',
+    shirtColor: 0xf8fafc,
+    pantsColor: 0x0e7490,
+    shoeColor: 0x111827,
+  },
+  {
+    id: 'firefighter',
+    name: '소방관',
+    headEmoji: '🧑‍🚒',
+    cheer: '출동!',
+    cheerEmoji: '🚒',
+    shirtColor: 0xdc2626,
+    pantsColor: 0x7f1d1d,
+    shoeColor: 0x111827,
+  },
+  {
+    id: 'police',
+    name: '경찰관',
+    headEmoji: '👮',
+    cheer: '안전 운행!',
+    cheerEmoji: '🚓',
+    shirtColor: 0x1d4ed8,
+    pantsColor: 0x1e3a8a,
+    shoeColor: 0x111827,
+  },
+  {
+    id: 'chef',
+    name: '요리사',
+    headEmoji: '🧑‍🍳',
+    cheer: '맛있는 여행!',
+    cheerEmoji: '🍳',
+    shirtColor: 0xfef3c7,
+    pantsColor: 0x92400e,
+    shoeColor: 0x111827,
+  },
 ];
 
 interface WindowSlot {
@@ -121,7 +191,7 @@ export class TrainTravelScene extends BaseGameScene {
       .setDepth(1000);
 
     this.countText = this.add
-      .text(640, 236, '가족 0/5', {
+      .text(640, 236, `승객 0/${TRAVELERS.length}`, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '24px',
         fontStyle: 'bold',
@@ -133,7 +203,7 @@ export class TrainTravelScene extends BaseGameScene {
       .setDepth(1000);
 
     this.spawnTimer = this.time.addEvent({
-      delay: 1500,
+      delay: 1200,
       loop: true,
       callback: this.spawnPerson,
       callbackScope: this,
@@ -296,14 +366,16 @@ export class TrainTravelScene extends BaseGameScene {
       }
     };
 
+    drawCar(-750, 0xfbbf24, 0xfde68a);
     drawCar(-560, 0xa78bfa, 0xd8b4fe);
     drawCar(-370, 0x34d399, 0x86efac);
     drawCar(-180, 0x60a5fa, 0x93c5fd);
 
     graphics.fillStyle(0x374151, 1);
-    graphics.fillRect(-380, 80, 20, 12);
-    graphics.fillRect(-190, 80, 20, 12);
-    graphics.fillRect(0, 80, 20, 12);
+    graphics.fillRect(-575, 80, 20, 12);
+    graphics.fillRect(-385, 80, 20, 12);
+    graphics.fillRect(-195, 80, 20, 12);
+    graphics.fillRect(-15, 80, 20, 12);
 
     graphics.fillStyle(0xef4444, 1);
     graphics.fillRoundedRect(-10, 0, 280, 120, 22);
@@ -329,6 +401,7 @@ export class TrainTravelScene extends BaseGameScene {
     train.add(graphics);
 
     const wheelPositions = [
+      -715, -660, -605,
       -525, -470, -415,
       -335, -280, -225,
       -145, -90, -35,
@@ -367,7 +440,7 @@ export class TrainTravelScene extends BaseGameScene {
   private spawnPerson(): void {
     if (
       this.completed ||
-      this.people.length >= 3 ||
+      this.people.length >= 5 ||
       this.spawnQueue.length === 0
     ) {
       return;
@@ -463,8 +536,8 @@ export class TrainTravelScene extends BaseGameScene {
 
     const person = gameObject;
     const overTrain =
-      person.x > 250 &&
-      person.x < 1140 &&
+      person.x > 90 &&
+      person.x < 1180 &&
       person.y > 320 &&
       person.y < 570;
 
@@ -561,7 +634,7 @@ export class TrainTravelScene extends BaseGameScene {
       repeat: 1,
       ease: 'Quad.easeOut',
     });
-    this.countText.setText(`가족 ${this.seated.size}/${TRAVELERS.length}`);
+    this.countText.setText(`승객 ${this.seated.size}/${TRAVELERS.length}`);
 
     if (this.seated.size >= TRAVELERS.length) {
       this.time.delayedCall(900, () => this.finishGame());
@@ -754,11 +827,11 @@ export class TrainTravelScene extends BaseGameScene {
     background.strokeRoundedRect(-320, -100, 640, 200, 34);
 
     const emoji = this.add
-      .text(0, -42, '👨‍👩‍👧‍👦', { fontSize: '58px' })
+      .text(0, -42, '🎉', { fontSize: '58px' })
       .setOrigin(0.5);
 
     const title = this.add
-      .text(0, 18, '가족 모두 탑승했어요!', {
+      .text(0, 18, '승객 모두 탑승했어요!', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '38px',
         fontStyle: 'bold',
@@ -791,7 +864,7 @@ export class TrainTravelScene extends BaseGameScene {
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'train-travel',
         title: '기차여행',
-        message: '가족을 모두 기차에 태웠어요!',
+        message: '사람들을 모두 기차에 태웠어요!',
         emoji: '🚂',
         accent: 0x3b82f6,
       });

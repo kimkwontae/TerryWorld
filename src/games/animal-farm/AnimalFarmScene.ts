@@ -218,9 +218,9 @@ export class AnimalFarmScene extends BaseGameScene {
   private createFoodTray(): void {
     const tray = this.add.graphics();
     tray.fillStyle(0xffffff, 0.55);
-    tray.fillRoundedRect(270, 550, 740, 124, 30);
+    tray.fillRoundedRect(140, 550, 1000, 124, 30);
     tray.lineStyle(5, 0xffffff, 0.85);
-    tray.strokeRoundedRect(270, 550, 740, 124, 30);
+    tray.strokeRoundedRect(140, 550, 1000, 124, 30);
 
     this.add
       .text(640, 548, '먹이', {
@@ -233,8 +233,11 @@ export class AnimalFarmScene extends BaseGameScene {
       })
       .setOrigin(0.5);
 
+    const spacing = 125;
+    const startX = 640 - ((FOODS.length - 1) * spacing) / 2;
+
     FOODS.forEach((definition, index) => {
-      this.createFood(definition, 320 + index * 160, FOOD_ORIGIN_Y);
+      this.createFood(definition, startX + index * spacing, FOOD_ORIGIN_Y);
     });
   }
 
@@ -487,6 +490,72 @@ export class AnimalFarmScene extends BaseGameScene {
           view.container.y - 108,
           `${view.definition.voice} 🥕`,
           0xf9a8d4,
+        );
+        break;
+
+      case 'quack':
+        this.tweens.add({
+          targets: view.container,
+          y: view.container.y - 24,
+          duration: 110,
+          yoyo: true,
+          repeat: 2,
+          ease: 'Quad.easeOut',
+        });
+        this.tweens.add({
+          targets: view.emoji,
+          angle: 10,
+          duration: 80,
+          yoyo: true,
+          repeat: 4,
+          ease: 'Sine.easeInOut',
+          onComplete: () => view.emoji.setAngle(0),
+        });
+        this.spawnPuffs(view.container.x, view.container.y + 10, 0x38bdf8, 9);
+        this.spawnEmojiBurst(view.container.x, view.container.y - 46, '💧', 2);
+        this.showSpeech(
+          view.container.x,
+          view.container.y - 108,
+          `${view.definition.voice} 💧`,
+          0x7dd3fc,
+        );
+        break;
+
+      case 'bleat':
+        this.tweens.add({
+          targets: view.container,
+          x: view.container.x + 22,
+          duration: 100,
+          yoyo: true,
+          repeat: 2,
+          ease: 'Quad.easeOut',
+        });
+        this.spawnPuffs(view.container.x, view.container.y + 26, 0xd6d3d1, 6);
+        this.spawnEmojiBurst(view.container.x, view.container.y - 46, '🌿', 2);
+        this.showSpeech(
+          view.container.x,
+          view.container.y - 108,
+          `${view.definition.voice} 🌿`,
+          0xd6d3d1,
+        );
+        break;
+
+      case 'neigh':
+        this.tweens.add({
+          targets: view.container,
+          y: view.container.y - 40,
+          duration: 130,
+          yoyo: true,
+          repeat: 2,
+          ease: 'Quad.easeOut',
+        });
+        this.spawnPuffs(view.container.x, view.container.y + 30, 0xd97706, 8);
+        this.spawnEmojiBurst(view.container.x, view.container.y - 50, '🌾', 3);
+        this.showSpeech(
+          view.container.x,
+          view.container.y - 108,
+          `${view.definition.voice} 🌾`,
+          0xfcd34d,
         );
         break;
     }

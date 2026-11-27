@@ -5,7 +5,15 @@ export interface FoodDefinition {
   color: number;
 }
 
-export type AnimalReactionKind = 'moo' | 'oink' | 'wool' | 'cluck' | 'hop';
+export type AnimalReactionKind =
+  | 'moo'
+  | 'oink'
+  | 'wool'
+  | 'cluck'
+  | 'hop'
+  | 'quack'
+  | 'bleat'
+  | 'neigh';
 
 export interface AnimalDefinition {
   id: string;
@@ -28,6 +36,9 @@ export const FOODS: FoodDefinition[] = [
   { id: 'apple', label: '사과', emoji: '🍎', color: 0xef4444 },
   { id: 'corn', label: '옥수수', emoji: '🌽', color: 0xfacc15 },
   { id: 'fish', label: '물고기', emoji: '🐟', color: 0x38bdf8 },
+  { id: 'hay', label: '건초', emoji: '🌾', color: 0xd97706 },
+  { id: 'banana', label: '바나나', emoji: '🍌', color: 0xeab308 },
+  { id: 'bread', label: '빵', emoji: '🍞', color: 0xb45309 },
 ];
 
 export const ANIMALS: AnimalDefinition[] = [
@@ -37,12 +48,12 @@ export const ANIMALS: AnimalDefinition[] = [
     emoji: '🐄',
     voice: '음메~',
     reaction: 'moo',
-    x: 205,
-    y: 330,
-    roamX: 110,
-    roamY: 48,
-    liked: ['grass', 'corn'],
-    neutral: ['carrot', 'apple'],
+    x: 180,
+    y: 320,
+    roamX: 78,
+    roamY: 38,
+    liked: ['grass', 'corn', 'hay'],
+    neutral: ['carrot', 'apple', 'banana', 'bread'],
     disliked: ['fish'],
   },
   {
@@ -51,12 +62,12 @@ export const ANIMALS: AnimalDefinition[] = [
     emoji: '🐖',
     voice: '꿀꿀!',
     reaction: 'oink',
-    x: 430,
-    y: 278,
-    roamX: 100,
-    roamY: 52,
-    liked: ['apple', 'corn'],
-    neutral: ['grass', 'carrot'],
+    x: 380,
+    y: 270,
+    roamX: 78,
+    roamY: 40,
+    liked: ['apple', 'corn', 'bread', 'banana'],
+    neutral: ['grass', 'carrot', 'hay'],
     disliked: ['fish'],
   },
   {
@@ -65,12 +76,12 @@ export const ANIMALS: AnimalDefinition[] = [
     emoji: '🐑',
     voice: '메에~',
     reaction: 'wool',
-    x: 650,
-    y: 352,
-    roamX: 110,
-    roamY: 48,
-    liked: ['grass', 'carrot'],
-    neutral: ['apple', 'corn'],
+    x: 560,
+    y: 360,
+    roamX: 78,
+    roamY: 38,
+    liked: ['grass', 'carrot', 'hay'],
+    neutral: ['apple', 'corn', 'banana', 'bread'],
     disliked: ['fish'],
   },
   {
@@ -79,12 +90,12 @@ export const ANIMALS: AnimalDefinition[] = [
     emoji: '🐓',
     voice: '꼬꼬댁!',
     reaction: 'cluck',
-    x: 870,
-    y: 278,
-    roamX: 100,
-    roamY: 52,
-    liked: ['corn', 'grass'],
-    neutral: ['apple', 'carrot'],
+    x: 760,
+    y: 270,
+    roamX: 78,
+    roamY: 40,
+    liked: ['corn', 'grass', 'bread'],
+    neutral: ['apple', 'carrot', 'banana', 'hay'],
     disliked: ['fish'],
   },
   {
@@ -93,12 +104,54 @@ export const ANIMALS: AnimalDefinition[] = [
     emoji: '🐇',
     voice: '깡충!',
     reaction: 'hop',
-    x: 1075,
+    x: 940,
     y: 330,
-    roamX: 100,
-    roamY: 48,
-    liked: ['carrot', 'apple'],
-    neutral: ['grass', 'corn'],
+    roamX: 78,
+    roamY: 38,
+    liked: ['carrot', 'apple', 'grass'],
+    neutral: ['corn', 'banana', 'bread', 'hay'],
+    disliked: ['fish'],
+  },
+  {
+    id: 'duck',
+    name: '오리',
+    emoji: '🦆',
+    voice: '꽥꽥!',
+    reaction: 'quack',
+    x: 300,
+    y: 430,
+    roamX: 78,
+    roamY: 34,
+    liked: ['fish', 'grass', 'bread'],
+    neutral: ['corn', 'carrot', 'apple', 'hay'],
+    disliked: ['banana'],
+  },
+  {
+    id: 'goat',
+    name: '염소',
+    emoji: '🐐',
+    voice: '메에~',
+    reaction: 'bleat',
+    x: 700,
+    y: 440,
+    roamX: 78,
+    roamY: 34,
+    liked: ['grass', 'hay', 'carrot'],
+    neutral: ['apple', 'corn', 'banana', 'bread'],
+    disliked: ['fish'],
+  },
+  {
+    id: 'horse',
+    name: '말',
+    emoji: '🐴',
+    voice: '히히힝!',
+    reaction: 'neigh',
+    x: 1080,
+    y: 400,
+    roamX: 78,
+    roamY: 36,
+    liked: ['grass', 'hay', 'apple', 'carrot'],
+    neutral: ['corn', 'banana', 'bread'],
     disliked: ['fish'],
   },
 ];

@@ -17,6 +17,7 @@ interface FishView {
   direction: number;
   phase: number;
   size: number;
+  eating: boolean;
 }
 
 const FISH_TYPES: FishDefinition[] = [
@@ -73,6 +74,20 @@ export class AquariumScene extends BaseGameScene {
       callbackScope: this,
     });
 
+    this.time.addEvent({
+      delay: 620,
+      loop: true,
+      callback: this.spawnCaustic,
+      callbackScope: this,
+    });
+
+    this.time.addEvent({
+      delay: 720,
+      loop: true,
+      callback: this.spawnFishBubbles,
+      callbackScope: this,
+    });
+
     this.input.on('dragstart', this.handleDragStart, this);
     this.input.on('drag', this.handleDrag, this);
     this.input.on('dragend', this.handleDragEnd, this);
@@ -92,6 +107,10 @@ export class AquariumScene extends BaseGameScene {
     const step = Math.min(delta, 50) / 1000;
 
     for (const fish of this.fishViews) {
+      if (fish.eating) {
+        continue;
+      }
+
       const margin = 80 * fish.size;
       const minX = TANK.left + margin;
       const maxX = TANK.right - margin;
@@ -144,6 +163,22 @@ export class AquariumScene extends BaseGameScene {
     graphics.lineStyle(4, 0xffffff, 0.65);
     graphics.strokeRoundedRect(TANK.x + 20, TANK.y + 20, TANK.width - 40, TANK.height - 40, 34);
 
+    const rays = this.add.graphics().setDepth(1);
+    rays.fillStyle(0xffffff, 0.1);
+    rays.fillTriangle(180, TANK.y, 300, TANK.y, 120, TANK.bottom);
+    rays.fillTriangle(620, TANK.y, 760, TANK.y, 520, TANK.bottom);
+    rays.fillTriangle(980, TANK.y, 1100, TANK.y, 900, TANK.bottom);
+    rays.setBlendMode(Phaser.BlendModes.ADD);
+
+    this.tweens.add({
+      targets: rays,
+      alpha: { from: 0.5, to: 1 },
+      duration: 2400,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+
     const decorations = [
       { x: 160, y: 612, emoji: '🌿', size: 62 },
       { x: 310, y: 628, emoji: '🪸', size: 48 },
@@ -152,6 +187,9 @@ export class AquariumScene extends BaseGameScene {
       { x: 930, y: 616, emoji: '🌿', size: 58 },
       { x: 1110, y: 628, emoji: '🪸', size: 46 },
       { x: 1180, y: 606, emoji: '🪨', size: 40 },
+      { x: 400, y: 626, emoji: '⭐', size: 32 },
+      { x: 850, y: 632, emoji: '🐚', size: 38 },
+      { x: 1060, y: 620, emoji: '🌺', size: 34 },
     ];
 
     decorations.forEach((decoration) => {
@@ -177,6 +215,9 @@ export class AquariumScene extends BaseGameScene {
     this.fishViews = FISH_TYPES.map((definition, index) => {
       const position = positions[index];
       const container = this.add.container(position.x, position.y);
+      const aura = this.add
+        .circle(0, 0, 44, 0x7dd3fc, 0.14)
+        .setBlendMode(Phaser.BlendModes.ADD);
       const glow = this.add.ellipse(0, 30, 110, 26, 0x0369a1, 0.12);
 
       const emoji = this.add
@@ -186,7 +227,7 @@ export class AquariumScene extends BaseGameScene {
         })
         .setOrigin(0.5);
 
-      container.add([glow, emoji]);
+      container.add([aura, glow, emoji]);
       container.setScale(position.size);
       container.setDepth(position.y);
 
@@ -198,6 +239,7 @@ export class AquariumScene extends BaseGameScene {
         direction: index % 2 === 0 ? 1 : -1,
         phase: Phaser.Math.FloatBetween(0, Math.PI * 2),
         size: position.size,
+        eating: false,
       };
     });
   }
@@ -338,19 +380,34 @@ export class AquariumScene extends BaseGameScene {
         }
 
         fish.size += GROW_STEP;
+        fish.eating = true;
         AudioManager.sfx('happy');
-        this.spawnBubbles(fish.container.x, fish.container.y, 7);
+        this.spawnBubbles(fish.container.x, fish.container.y, 10);
+        this.spawnFishGlow(fish);
+        this.showEatBubble(fish.container.x, fish.container.y - 42);
+
+        this.tweens.add({
+          targets: fish.container,
+          angle: 360,
+          duration: 420,
+          ease: 'Cubic.easeOut',
+          onComplete: () => fish.container.setAngle(0),
+        });
 
         this.tweens.add({
           targets: fish.container,
           scaleX: fish.size,
           scaleY: fish.size,
-          duration: 320,
+          duration: 380,
           ease: 'Back.easeOut',
         });
 
+        this.time.delayedCall(480, () => {
+          fish.eating = false;
+        });
+
         if (fish.size >= WIN_SIZE) {
-          this.completeWithFish(fish);
+          this.time.delayedCall(520, () => this.completeWithFish(fish));
         }
       },
     });
@@ -362,9 +419,11 @@ export class AquariumScene extends BaseGameScene {
     }
 
     this.completed = true;
+    fish.eating = true;
     this.food.disableInteractive();
     AudioManager.sfx('success');
-    this.spawnBubbles(fish.container.x, fish.container.y, 18);
+    this.spawnBubbles(fish.container.x, fish.container.y, 24);
+    this.spawnFishGlow(fish);
 
     this.tweens.add({
       targets: fish.container,
@@ -477,6 +536,192 @@ export class AquariumScene extends BaseGameScene {
         this.tutorial = null;
       },
     });
+  }
+
+  private spawnFishGlow(fish: FishView): void {
+    const x = fish.container.x;
+    const y = fish.container.y;
+    const size = Math.max(fish.size, 1);
+
+    const glow = this.add
+      .image(x, y, 'spark')
+      .setTint(0x7dd3fc)
+      .setDepth(2500)
+      .setScale(1.5 * size)
+      .setAlpha(0.8)
+      .setBlendMode(Phaser.BlendModes.ADD);
+
+    this.tweens.add({
+      targets: glow,
+      scaleX: 8 * size,
+      scaleY: 8 * size,
+      alpha: 0,
+      duration: 620,
+      ease: 'Quad.easeOut',
+      onComplete: () => glow.destroy(),
+    });
+
+    const ring = this.add
+      .circle(x, y, 30, 0x000000, 0)
+      .setStrokeStyle(6, 0x7dd3fc, 0.9)
+      .setDepth(2500);
+
+    this.tweens.add({
+      targets: ring,
+      scaleX: 2.8,
+      scaleY: 2.8,
+      alpha: 0,
+      duration: 520,
+      ease: 'Quad.easeOut',
+      onComplete: () => ring.destroy(),
+    });
+
+    const colors = [0xffffff, 0xfacc15, 0xfb7185, 0x38bdf8, 0xa855f7];
+
+    for (let index = 0; index < 10; index += 1) {
+      const spark = this.add
+        .image(x, y, 'spark')
+        .setTint(colors[index % colors.length])
+        .setDepth(2600)
+        .setScale(Phaser.Math.FloatBetween(0.5, 1))
+        .setBlendMode(Phaser.BlendModes.ADD);
+
+      this.tweens.add({
+        targets: spark,
+        x: x + Phaser.Math.Between(-110, 110),
+        y: y + Phaser.Math.Between(-100, 70),
+        alpha: 0,
+        scaleX: 0.2,
+        scaleY: 0.2,
+        duration: Phaser.Math.Between(420, 720),
+        ease: 'Quad.easeOut',
+        onComplete: () => spark.destroy(),
+      });
+    }
+
+    for (let index = 0; index < 3; index += 1) {
+      const heart = this.add
+        .image(
+          x + Phaser.Math.Between(-30, 30),
+          y + Phaser.Math.Between(-20, 10),
+          'heart',
+        )
+        .setDepth(2600)
+        .setScale(Phaser.Math.FloatBetween(0.5, 0.8));
+
+      this.tweens.add({
+        targets: heart,
+        y: heart.y - Phaser.Math.Between(55, 90),
+        x: heart.x + Phaser.Math.Between(-30, 30),
+        alpha: 0,
+        duration: 700,
+        ease: 'Quad.easeOut',
+        onComplete: () => heart.destroy(),
+      });
+    }
+  }
+
+  private showEatBubble(x: number, y: number): void {
+    const label = this.add
+      .text(0, 0, '냠냠! 😋', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '22px',
+        fontStyle: 'bold',
+        color: '#0c4a6e',
+      })
+      .setOrigin(0.5);
+
+    const width = label.width + 30;
+    const height = label.height + 16;
+    const background = this.add.graphics();
+    background.fillStyle(0xffffff, 0.96);
+    background.fillRoundedRect(-width / 2, -height / 2, width, height, 12);
+    background.lineStyle(3, 0x7dd3fc, 0.9);
+    background.strokeRoundedRect(-width / 2, -height / 2, width, height, 12);
+
+    const bubble = this.add.container(x, y).setDepth(2700);
+    bubble.add([background, label]);
+    bubble.setScale(0.7).setAlpha(0);
+
+    this.tweens.add({
+      targets: bubble,
+      scaleX: 1,
+      scaleY: 1,
+      alpha: 1,
+      duration: 160,
+      ease: 'Back.easeOut',
+    });
+
+    this.tweens.add({
+      targets: bubble,
+      y: y - 36,
+      alpha: 0,
+      delay: 650,
+      duration: 450,
+      onComplete: () => bubble.destroy(),
+    });
+  }
+
+  private spawnCaustic(): void {
+    if (this.completed) {
+      return;
+    }
+
+    const spark = this.add
+      .image(
+        Phaser.Math.Between(TANK.left + 30, TANK.right - 30),
+        Phaser.Math.Between(TANK.top + 40, TANK.bottom - 40),
+        'spark',
+      )
+      .setTint(0xffffff)
+      .setDepth(3)
+      .setScale(0.2)
+      .setAlpha(0)
+      .setBlendMode(Phaser.BlendModes.ADD);
+
+    this.tweens.add({
+      targets: spark,
+      alpha: { from: 0, to: 0.8 },
+      scaleX: 1.1,
+      scaleY: 1.1,
+      duration: 520,
+      yoyo: true,
+      hold: 80,
+      ease: 'Sine.easeInOut',
+      onComplete: () => spark.destroy(),
+    });
+  }
+
+  private spawnFishBubbles(): void {
+    if (this.completed || this.fishViews.length === 0) {
+      return;
+    }
+
+    const fish = Phaser.Utils.Array.GetRandom(this.fishViews);
+
+    for (let index = 0; index < 2; index += 1) {
+      const bubble = this.add
+        .circle(
+          fish.container.x - fish.direction * Phaser.Math.Between(20, 45),
+          fish.container.y + Phaser.Math.Between(-15, 15),
+          Phaser.Math.Between(3, 7),
+          0xffffff,
+          0.5,
+        )
+        .setDepth(4);
+
+      this.tweens.add({
+        targets: bubble,
+        y: bubble.y - Phaser.Math.Between(50, 100),
+        x: bubble.x + Phaser.Math.Between(-25, 25),
+        alpha: 0,
+        scaleX: 1.3,
+        scaleY: 1.3,
+        duration: Phaser.Math.Between(700, 1200),
+        ease: 'Sine.easeOut',
+        onComplete: () => bubble.destroy(),
+      });
+    }
   }
 
   private showFoodMiss(): void {

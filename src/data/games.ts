@@ -31,7 +31,7 @@ export const MINI_GAMES: MiniGameDefinition[] = [
     id: 'train-travel',
     title: '기차여행',
     sceneKey: 'TrainTravelScene',
-    description: '가족을 기차에 태워요',
+    description: '사람들을 기차에 태워요',
     icon: '🚂',
     color: 0xffe4e6,
     accent: 0xef4444,
