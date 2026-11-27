@@ -1,0 +1,47 @@
+import type { StickerDefinition } from '../types';
+import { SaveManager } from './SaveManager';
+
+export const STICKERS: StickerDefinition[] = [
+  {
+    id: 'sticker-animal-farm',
+    gameId: 'animal-farm',
+    label: '동물 친구',
+    emoji: '🐮',
+    color: 0x7bc96f,
+  },
+  {
+    id: 'sticker-bumper-cars',
+    gameId: 'bumper-cars',
+    label: '범버카 달인',
+    emoji: '🚗',
+    color: 0x3b82f6,
+  },
+  {
+    id: 'sticker-zombie-train',
+    gameId: 'zombie-train',
+    label: '용감한 기관사',
+    emoji: '🚂',
+    color: 0x8b5cf6,
+  },
+];
+
+export function getStickerForGame(gameId: string): StickerDefinition | undefined {
+  return STICKERS.find((sticker) => sticker.gameId === gameId);
+}
+
+export function completeGame(gameId: string): {
+  sticker: StickerDefinition | undefined;
+  isNew: boolean;
+  playCount: number;
+} {
+  const playCount = SaveManager.markGamePlayed(gameId);
+  const sticker = getStickerForGame(gameId);
+  const isNew = sticker ? SaveManager.addSticker(sticker.id) : false;
+
+  return { sticker, isNew, playCount };
+}
+
+export function getEarnedStickers(): StickerDefinition[] {
+  const owned = new Set(SaveManager.get().stickers);
+  return STICKERS.filter((sticker) => owned.has(sticker.id));
+}

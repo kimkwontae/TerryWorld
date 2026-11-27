@@ -1,0 +1,51 @@
+import Phaser from 'phaser';
+import { AnimalFarmScene } from '../games/animal-farm/AnimalFarmScene';
+import { BumperCarsScene } from '../games/bumper-cars/BumperCarsScene';
+import { ZombieTrainScene } from '../games/zombie-train/ZombieTrainScene';
+import { BootScene } from '../scenes/BootScene';
+import { ParkScene } from '../scenes/ParkScene';
+import { PauseScene } from '../scenes/PauseScene';
+import { PreloadScene } from '../scenes/PreloadScene';
+import { ResultScene } from '../scenes/ResultScene';
+import { SettingsScene } from '../scenes/SettingsScene';
+
+export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
+  return {
+    type: Phaser.AUTO,
+    parent,
+    width: 1280,
+    height: 720,
+    backgroundColor: '#8ed6ff',
+    scale: {
+      mode: Phaser.Scale.FIT,
+      autoCenter: Phaser.Scale.CENTER_BOTH,
+      width: 1280,
+      height: 720,
+    },
+    physics: {
+      default: 'arcade',
+      arcade: {
+        gravity: { x: 0, y: 0 },
+        debug: false,
+      },
+    },
+    input: {
+      activePointers: 3,
+    },
+    render: {
+      antialias: true,
+      roundPixels: false,
+    },
+    scene: [
+      BootScene,
+      PreloadScene,
+      ParkScene,
+      AnimalFarmScene,
+      BumperCarsScene,
+      ZombieTrainScene,
+      ResultScene,
+      PauseScene,
+      SettingsScene,
+    ],
+  };
+}

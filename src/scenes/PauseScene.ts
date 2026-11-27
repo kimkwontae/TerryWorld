@@ -1,0 +1,55 @@
+import Phaser from 'phaser';
+import { SCENE_KEYS } from '../game/events';
+import { AudioManager } from '../systems/AudioManager';
+import { PausePanel } from '../ui/PausePanel';
+
+interface PauseSceneData {
+  gameScene?: string;
+  autoPaused?: boolean;
+}
+
+export class PauseScene extends Phaser.Scene {
+  private gameScene: string | null = null;
+  private autoPaused = false;
+
+  constructor() {
+    super(SCENE_KEYS.PAUSE);
+  }
+
+  init(data: PauseSceneData): void {
+    this.gameScene = data.gameScene ?? null;
+    this.autoPaused = data.autoPaused ?? false;
+  }
+
+  create(): void {
+    this.add.rectangle(640, 360, 1280, 720, 0x0f172a, 0.52);
+    new PausePanel(this, {
+      autoPaused: this.autoPaused,
+      onResume: () => this.resumeGame(),
+      onSettings: () => this.openSettings(),
+      onHome: () => this.goHome(),
+    });
+  }
+
+  private resumeGame(): void {
+    AudioManager.sfx('click');
+    if (this.gameScene) {
+      this.scene.resume(this.gameScene);
+    }
+    this.scene.stop();
+  }
+
+  private openSettings(): void {
+    AudioManager.sfx('click');
+    this.scene.launch(SCENE_KEYS.SETTINGS, { returnScene: this.scene.key });
+    this.scene.pause();
+  }
+
+  private goHome(): void {
+    AudioManager.sfx('click');
+    if (this.gameScene) {
+      this.scene.stop(this.gameScene);
+    }
+    this.scene.start(SCENE_KEYS.PARK);
+  }
+}

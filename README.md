@@ -1,0 +1,59 @@
+# Terri Amusement Park
+
+만 3세 어린이를 위한 오프라인 놀이동산 미니게임 모음입니다.
+Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
+패키징할 예정입니다.
+
+## 현재 상태
+
+- Phase 0: 환경 조사 및 문서화 완료
+- Phase 1: Phaser/Vite/TypeScript 기반 구성 완료
+- Phase 2: 놀이동산 허브 및 Scene 전환 완료
+- Phase 3: 동물농장 프로토타입 완료
+- Phase 4: 범버카 프로토타입 완료
+- Phase 5: 좀비 트레인 프로토타입 완료
+- Phase 6: 공통 설정/일시정지/저장/보상 기초 완료
+- Phase 7: 실제 에셋 교체 — 미착수
+- Phase 8: Capacitor Android 패키징 — 미착수
+
+모든 그래픽과 소리는 임시 도형, 이모지, Web Audio 합성음입니다.
+실제 에셋 교체는 Phase 7에서 진행합니다.
+
+## 개발 명령
+
+이 Termux 환경에는 `/usr/bin/env`가 없어서 `npm run` 스크립트가
+Node 경로를 직접 지정합니다.
+
+```bash
+npm install
+npm run typecheck
+npm run build
+npm run dev -- --host 0.0.0.0
+```
+
+## 검증
+
+- `npm run typecheck` 통과
+- `npm run build` 통과
+- Android 17 기기의 headless Firefox 160.0.1에서 1280×720 스모크
+  테스트 수행: 허브, 동물농장 드래그, 범버카 자유/90초 모드,
+  좀비 트레인 피격/회복/스테이지 전환/결과, 일시정지/재개,
+  홈 복귀, 설정, 스티커 저장 및 새로고침 후 유지
+
+자세한 내용은 `docs/TESTING.md`를 참고하세요. Chrome WebView,
+실제 손가락 터치, 오디오 출력, FPS, Android AAB 빌드는 아직
+검증하지 않았습니다.
+
+## 문서
+
+- `DEVELOPMENT_PLAN.md` --- 제품 요구사항 및 구현 순서 (SSOT)
+- `docs/ENVIRONMENT.md` --- Termux/Android 개발 환경 기록
+- `docs/DECISIONS.md` --- 주요 기술 결정 기록
+- `docs/TESTING.md` --- 실제 실행한 검증 기록
+
+## Android 빌드 전략
+
+Termux에서는 웹 빌드와 타입 검사를 수행합니다. Android SDK/Gradle
+네이티브 빌드는 GitHub Actions 또는 별도 Linux/Windows 빌드 머신에서
+수행하는 것을 전제로 합니다. 자세한 내용은 `docs/DECISIONS.md`를
+참고하세요.
