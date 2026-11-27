@@ -1,0 +1,503 @@
+import Phaser from 'phaser';
+import { SCENE_KEYS } from '../../game/events';
+import { AudioManager } from '../../systems/AudioManager';
+import { BaseGameScene } from '../BaseGameScene';
+
+interface FishDefinition {
+  id: string;
+  emoji: string;
+  speed: number;
+}
+
+interface FishView {
+  definition: FishDefinition;
+  container: Phaser.GameObjects.Container;
+  emoji: Phaser.GameObjects.Text;
+  baseY: number;
+  direction: number;
+  phase: number;
+  size: number;
+}
+
+const FISH_TYPES: FishDefinition[] = [
+  { id: 'blue-fish', emoji: '🐟', speed: 46 },
+  { id: 'clown-fish', emoji: '🐠', speed: 40 },
+  { id: 'puffer-fish', emoji: '🐡', speed: 34 },
+  { id: 'shark', emoji: '🦈', speed: 52 },
+  { id: 'dolphin', emoji: '🐬', speed: 44 },
+];
+
+const TANK = new Phaser.Geom.Rectangle(70, 160, 1140, 500);
+const FOOD_ORIGIN = { x: 640, y: 670 };
+const GROW_STEP = 0.33;
+const WIN_SIZE = 3.0;
+
+export class AquariumScene extends BaseGameScene {
+  private fishViews: FishView[] = [];
+  private food!: Phaser.GameObjects.Container;
+  private completed = false;
+
+  constructor() {
+    super('AquariumScene');
+  }
+
+  create(): void {
+    AudioManager.playMusic('aquarium');
+
+    this.fishViews = [];
+    this.completed = false;
+
+    this.drawTank();
+    this.setupCommonUi('아쿠아리움');
+
+    this.add
+      .text(640, 126, '먹이를 물고기에게 끌어다 주세요', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '25px',
+        fontStyle: 'bold',
+        color: '#0c4a6e',
+        stroke: '#ffffff',
+        strokeThickness: 7,
+      })
+      .setOrigin(0.5);
+
+    this.createFish();
+    this.createFood();
+
+    this.time.addEvent({
+      delay: 380,
+      loop: true,
+      callback: this.spawnBubble,
+      callbackScope: this,
+    });
+
+    this.input.on('dragstart', this.handleDragStart, this);
+    this.input.on('drag', this.handleDrag, this);
+    this.input.on('dragend', this.handleDragEnd, this);
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.input.off('dragstart', this.handleDragStart, this);
+      this.input.off('drag', this.handleDrag, this);
+      this.input.off('dragend', this.handleDragEnd, this);
+    });
+  }
+
+  update(time: number, delta: number): void {
+    if (this.completed) {
+      return;
+    }
+
+    const step = Math.min(delta, 50) / 1000;
+
+    for (const fish of this.fishViews) {
+      const margin = 80 * fish.size;
+      const minX = TANK.left + margin;
+      const maxX = TANK.right - margin;
+      const minY = TANK.top + margin;
+      const maxY = TANK.bottom - margin;
+
+      fish.container.x += fish.direction * fish.definition.speed * step;
+      fish.container.y = Phaser.Math.Clamp(
+        fish.baseY + Math.sin(time / 340 + fish.phase) * 18,
+        minY,
+        maxY,
+      );
+
+      if (fish.container.x <= minX) {
+        fish.container.x = minX;
+        fish.direction = 1;
+      } else if (fish.container.x >= maxX) {
+        fish.container.x = maxX;
+        fish.direction = -1;
+      }
+
+      fish.emoji.setScale(fish.direction < 0 ? -1 : 1, 1);
+      fish.container.setAngle(Math.sin(time / 300 + fish.phase) * 4);
+      fish.container.setDepth(fish.container.y);
+    }
+  }
+
+  private drawTank(): void {
+    const graphics = this.add.graphics();
+    graphics.fillGradientStyle(0xe0f2fe, 0xe0f2fe, 0xa5f3fc, 0xa5f3fc, 1);
+    graphics.fillRect(0, 0, 1280, 720);
+
+    graphics.fillStyle(0x0f766e, 0.18);
+    graphics.fillRoundedRect(TANK.x, TANK.y, TANK.width, TANK.height, 44);
+    graphics.fillStyle(0x38bdf8, 0.32);
+    graphics.fillRoundedRect(TANK.x + 12, TANK.y + 12, TANK.width - 24, TANK.height - 24, 36);
+
+    graphics.fillStyle(0xffffff, 0.08);
+    graphics.fillTriangle(230, TANK.y, 340, TANK.y, 180, TANK.bottom);
+    graphics.fillTriangle(720, TANK.y, 840, TANK.y, 620, TANK.bottom);
+    graphics.fillTriangle(1020, TANK.y, 1100, TANK.y, 950, TANK.bottom);
+
+    graphics.fillStyle(0xfde68a, 0.95);
+    graphics.fillEllipse(640, 640, 1060, 130);
+    graphics.fillStyle(0xfef3c7, 0.9);
+    graphics.fillEllipse(640, 650, 900, 90);
+
+    graphics.lineStyle(16, 0x0284c7, 1);
+    graphics.strokeRoundedRect(TANK.x, TANK.y, TANK.width, TANK.height, 44);
+    graphics.lineStyle(4, 0xffffff, 0.65);
+    graphics.strokeRoundedRect(TANK.x + 20, TANK.y + 20, TANK.width - 40, TANK.height - 40, 34);
+
+    const decorations = [
+      { x: 160, y: 612, emoji: '🌿', size: 62 },
+      { x: 310, y: 628, emoji: '🪸', size: 48 },
+      { x: 530, y: 620, emoji: '🌿', size: 54 },
+      { x: 760, y: 630, emoji: '🪨', size: 52 },
+      { x: 930, y: 616, emoji: '🌿', size: 58 },
+      { x: 1110, y: 628, emoji: '🪸', size: 46 },
+      { x: 1180, y: 606, emoji: '🪨', size: 40 },
+    ];
+
+    decorations.forEach((decoration) => {
+      this.add
+        .text(decoration.x, decoration.y, decoration.emoji, {
+          fontSize: `${decoration.size}px`,
+        })
+        .setOrigin(0.5)
+        .setDepth(2)
+        .setAlpha(0.9);
+    });
+  }
+
+  private createFish(): void {
+    const positions = [
+      { x: 220, y: 330, size: 0.85 },
+      { x: 430, y: 450, size: 0.75 },
+      { x: 650, y: 380, size: 0.9 },
+      { x: 860, y: 520, size: 0.7 },
+      { x: 1040, y: 300, size: 0.8 },
+    ];
+
+    this.fishViews = FISH_TYPES.map((definition, index) => {
+      const position = positions[index];
+      const container = this.add.container(position.x, position.y);
+      const glow = this.add.ellipse(0, 30, 110, 26, 0x0369a1, 0.12);
+
+      const emoji = this.add
+        .text(0, 0, definition.emoji, {
+          fontSize: '96px',
+          padding: { top: 18, bottom: 18, left: 18, right: 18 },
+        })
+        .setOrigin(0.5);
+
+      container.add([glow, emoji]);
+      container.setScale(position.size);
+      container.setDepth(position.y);
+
+      return {
+        definition,
+        container,
+        emoji,
+        baseY: position.y,
+        direction: index % 2 === 0 ? 1 : -1,
+        phase: Phaser.Math.FloatBetween(0, Math.PI * 2),
+        size: position.size,
+      };
+    });
+  }
+
+  private createFood(): void {
+    const food = this.add.container(FOOD_ORIGIN.x, FOOD_ORIGIN.y);
+
+    const tray = this.add.graphics();
+    tray.fillStyle(0xffffff, 0.75);
+    tray.fillRoundedRect(-110, -46, 220, 92, 26);
+    tray.lineStyle(4, 0xffffff, 0.9);
+    tray.strokeRoundedRect(-110, -46, 220, 92, 26);
+
+    const background = this.add.graphics();
+    background.fillStyle(0xffffff, 0.95);
+    background.fillCircle(0, -6, 40);
+    background.lineStyle(4, 0xfb923c, 0.8);
+    background.strokeCircle(0, -6, 40);
+
+    const emoji = this.add
+      .text(0, -12, '🦐', { fontSize: '42px' })
+      .setOrigin(0.5);
+
+    const label = this.add
+      .text(0, 38, '먹이', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '18px',
+        fontStyle: 'bold',
+        color: '#0c4a6e',
+      })
+      .setOrigin(0.5);
+
+    food.add([tray, background, emoji, label]);
+    food.setSize(100, 100);
+    food.setInteractive(
+      new Phaser.Geom.Rectangle(0, 0, 100, 100),
+      Phaser.Geom.Rectangle.Contains,
+    );
+    this.input.setDraggable(food);
+    food.setData('busy', false);
+    food.setData('originX', FOOD_ORIGIN.x);
+    food.setData('originY', FOOD_ORIGIN.y);
+    food.setDepth(20);
+
+    this.food = food;
+  }
+
+  private handleDragStart(
+    _pointer: Phaser.Input.Pointer,
+    gameObject: Phaser.GameObjects.GameObject,
+  ): void {
+    if (gameObject !== this.food || this.food.getData('busy') || this.completed) {
+      return;
+    }
+
+    AudioManager.sfx('pop');
+    this.food.setDepth(3000);
+    this.food.setScale(1.1);
+    this.children.bringToTop(this.food);
+  }
+
+  private handleDrag(
+    _pointer: Phaser.Input.Pointer,
+    gameObject: Phaser.GameObjects.GameObject,
+    dragX: number,
+    dragY: number,
+  ): void {
+    if (gameObject !== this.food || this.food.getData('busy') || this.completed) {
+      return;
+    }
+
+    this.food.setPosition(dragX, dragY);
+  }
+
+  private handleDragEnd(
+    _pointer: Phaser.Input.Pointer,
+    gameObject: Phaser.GameObjects.GameObject,
+  ): void {
+    if (gameObject !== this.food || this.food.getData('busy') || this.completed) {
+      return;
+    }
+
+    this.food.setScale(1);
+    const insideTank =
+      this.food.x > TANK.left + 20 &&
+      this.food.x < TANK.right - 20 &&
+      this.food.y > TANK.top + 20 &&
+      this.food.y < TANK.bottom - 20;
+
+    if (insideTank) {
+      const fish = this.findFishNear(this.food.x, this.food.y);
+      if (fish) {
+        this.feedFish(fish, this.food.x, this.food.y);
+      } else {
+        this.showFoodMiss();
+      }
+    }
+
+    this.returnFood();
+  }
+
+  private findFishNear(x: number, y: number): FishView | undefined {
+    let nearest: FishView | undefined;
+    let nearestDistance = Number.POSITIVE_INFINITY;
+
+    for (const fish of this.fishViews) {
+      const distance = Phaser.Math.Distance.Between(
+        x,
+        y,
+        fish.container.x,
+        fish.container.y,
+      );
+      const reach = 150 + fish.size * 24;
+
+      if (distance < reach && distance < nearestDistance) {
+        nearest = fish;
+        nearestDistance = distance;
+      }
+    }
+
+    return nearest;
+  }
+
+  private feedFish(fish: FishView, foodX: number, foodY: number): void {
+    const pellet = this.add
+      .text(foodX, foodY, '🦐', { fontSize: '34px' })
+      .setOrigin(0.5)
+      .setDepth(2500);
+
+    this.tweens.add({
+      targets: pellet,
+      x: fish.container.x,
+      y: fish.container.y,
+      scaleX: 0.6,
+      scaleY: 0.6,
+      duration: 230,
+      ease: 'Quad.easeIn',
+      onComplete: () => {
+        pellet.destroy();
+        if (this.completed) {
+          return;
+        }
+
+        fish.size += GROW_STEP;
+        AudioManager.sfx('happy');
+        this.spawnBubbles(fish.container.x, fish.container.y, 7);
+
+        this.tweens.add({
+          targets: fish.container,
+          scaleX: fish.size,
+          scaleY: fish.size,
+          duration: 320,
+          ease: 'Back.easeOut',
+        });
+
+        if (fish.size >= WIN_SIZE) {
+          this.completeWithFish(fish);
+        }
+      },
+    });
+  }
+
+  private completeWithFish(fish: FishView): void {
+    if (this.completed) {
+      return;
+    }
+
+    this.completed = true;
+    this.food.disableInteractive();
+    AudioManager.sfx('success');
+    this.spawnBubbles(fish.container.x, fish.container.y, 18);
+
+    this.tweens.add({
+      targets: fish.container,
+      x: 640,
+      y: 390,
+      scaleX: 6,
+      scaleY: 6,
+      duration: 700,
+      ease: 'Cubic.easeInOut',
+    });
+
+    const banner = this.add
+      .text(640, 210, '물고기가 아주 커졌어요!', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '48px',
+        fontStyle: 'bold',
+        color: '#ffffff',
+        stroke: '#0c4a6e',
+        strokeThickness: 12,
+      })
+      .setOrigin(0.5)
+      .setDepth(3000)
+      .setAlpha(0);
+
+    this.tweens.add({
+      targets: banner,
+      alpha: 1,
+      y: 180,
+      duration: 400,
+      ease: 'Back.easeOut',
+    });
+
+    this.time.delayedCall(1900, () => {
+      this.scene.start(SCENE_KEYS.RESULT, {
+        gameId: 'aquarium',
+        title: '아쿠아리움',
+        message: '물고기가 아주 커졌어요!',
+        emoji: '🐠',
+        accent: 0x06b6d4,
+      });
+    });
+  }
+
+  private showFoodMiss(): void {
+    const bubble = this.add
+      .text(this.food.x, this.food.y - 20, '냠냠?', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '22px',
+        fontStyle: 'bold',
+        color: '#0c4a6e',
+        backgroundColor: '#ffffff',
+        padding: { x: 12, y: 6 },
+      })
+      .setOrigin(0.5)
+      .setDepth(3000);
+
+    this.tweens.add({
+      targets: bubble,
+      y: bubble.y - 40,
+      alpha: 0,
+      duration: 700,
+      onComplete: () => bubble.destroy(),
+    });
+  }
+
+  private returnFood(): void {
+    this.food.setData('busy', true);
+    this.input.setDraggable(this.food, false);
+
+    this.tweens.add({
+      targets: this.food,
+      x: FOOD_ORIGIN.x,
+      y: FOOD_ORIGIN.y,
+      scaleX: 1,
+      scaleY: 1,
+      duration: 260,
+      ease: 'Back.easeOut',
+      onComplete: () => {
+        this.food.setDepth(20);
+        this.food.setData('busy', false);
+        this.input.setDraggable(this.food, true);
+      },
+    });
+  }
+
+  private spawnBubble(): void {
+    if (this.completed) {
+      return;
+    }
+
+    const x = Phaser.Math.Between(TANK.left + 40, TANK.right - 40);
+    const radius = Phaser.Math.Between(4, 10);
+    const bubble = this.add
+      .circle(x, TANK.bottom - 10, radius, 0xffffff, 0.35)
+      .setDepth(3);
+
+    this.tweens.add({
+      targets: bubble,
+      y: TANK.top + 30,
+      alpha: 0,
+      scaleX: 1.6,
+      scaleY: 1.6,
+      duration: Phaser.Math.Between(2200, 3600),
+      ease: 'Sine.easeIn',
+      onComplete: () => bubble.destroy(),
+    });
+  }
+
+  private spawnBubbles(x: number, y: number, count: number): void {
+    for (let index = 0; index < count; index += 1) {
+      const bubble = this.add
+        .circle(
+          x + Phaser.Math.Between(-40, 40),
+          y + Phaser.Math.Between(-20, 20),
+          Phaser.Math.Between(4, 9),
+          0xffffff,
+          0.55,
+        )
+        .setDepth(2500);
+
+      this.tweens.add({
+        targets: bubble,
+        x: bubble.x + Phaser.Math.Between(-35, 35),
+        y: bubble.y - Phaser.Math.Between(60, 130),
+        alpha: 0,
+        scaleX: 1.5,
+        scaleY: 1.5,
+        duration: Phaser.Math.Between(500, 900),
+        ease: 'Quad.easeOut',
+        onComplete: () => bubble.destroy(),
+      });
+    }
+  }
+}

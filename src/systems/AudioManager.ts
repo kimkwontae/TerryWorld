@@ -42,6 +42,12 @@ const TRACKS: Record<string, TrackDefinition> = {
     gain: 0.04,
     notes: [57, 60, 64, 69, 64, 60, 57, 60, 55, 59, 62, 67, 62, 59, 55, 59],
   },
+  aquarium: {
+    tempo: 520,
+    type: 'sine',
+    gain: 0.04,
+    notes: [72, 76, 79, 76, 72, 74, 77, 74, 69, 72, 76, 72, 69, 71, 74, 71],
+  },
   result: {
     tempo: 300,
     type: 'sine',

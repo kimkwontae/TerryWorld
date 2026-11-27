@@ -17,11 +17,18 @@ export const STICKERS: StickerDefinition[] = [
     color: 0x3b82f6,
   },
   {
-    id: 'sticker-zombie-train',
-    gameId: 'zombie-train',
-    label: '용감한 기관사',
+    id: 'sticker-train-travel',
+    gameId: 'train-travel',
+    label: '기차 친구',
     emoji: '🚂',
-    color: 0x8b5cf6,
+    color: 0x3b82f6,
+  },
+  {
+    id: 'sticker-aquarium',
+    gameId: 'aquarium',
+    label: '물고기 친구',
+    emoji: '🐠',
+    color: 0x06b6d4,
   },
 ];
 

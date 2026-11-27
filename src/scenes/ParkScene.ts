@@ -171,7 +171,7 @@ export class ParkScene extends Phaser.Scene {
   }
 
   private drawGameCards(): void {
-    const positions = [320, 640, 960];
+    const positions = [205, 495, 785, 1075];
 
     MINI_GAMES.forEach((game, index) => {
       this.createGameCard(game, positions[index], 372, index);
@@ -188,51 +188,51 @@ export class ParkScene extends Phaser.Scene {
 
     const shadow = this.add.graphics();
     shadow.fillStyle(0x0f172a, 0.14);
-    shadow.fillRoundedRect(-144, -182, 300, 380, 30);
+    shadow.fillRoundedRect(-129, -182, 270, 380, 28);
 
     const background = this.add.graphics();
     background.fillStyle(0xffffff, 0.95);
-    background.fillRoundedRect(-150, -190, 300, 380, 30);
+    background.fillRoundedRect(-135, -190, 270, 380, 28);
     background.lineStyle(6, game.accent, 0.35);
-    background.strokeRoundedRect(-150, -190, 300, 380, 30);
+    background.strokeRoundedRect(-135, -190, 270, 380, 28);
 
     const iconBackground = this.add.graphics();
     iconBackground.fillStyle(game.color, 1);
-    iconBackground.fillCircle(0, -92, 74);
+    iconBackground.fillCircle(0, -94, 66);
     iconBackground.lineStyle(5, 0xffffff, 0.9);
-    iconBackground.strokeCircle(0, -92, 74);
+    iconBackground.strokeCircle(0, -94, 66);
 
     const icon = this.add
-      .text(0, -94, game.icon, { fontSize: '92px' })
+      .text(0, -96, game.icon, { fontSize: '80px' })
       .setOrigin(0.5);
 
     const title = this.add
-      .text(0, 12, game.title, {
+      .text(0, 8, game.title, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '34px',
+        fontSize: '31px',
         fontStyle: 'bold',
         color: '#1e293b',
       })
       .setOrigin(0.5);
 
     const description = this.add
-      .text(0, 58, game.description, {
+      .text(0, 54, game.description, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '19px',
+        fontSize: '18px',
         color: '#64748b',
         align: 'center',
-        wordWrap: { width: 250 },
+        wordWrap: { width: 230 },
       })
       .setOrigin(0.5);
 
     const pill = this.add.graphics();
     pill.fillStyle(game.accent, 1);
-    pill.fillRoundedRect(-100, 106, 200, 58, 29);
+    pill.fillRoundedRect(-90, 106, 180, 54, 27);
 
     const pillText = this.add
-      .text(0, 135, '놀러가기', {
+      .text(0, 133, '놀러가기', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '25px',
+        fontSize: '23px',
         fontStyle: 'bold',
         color: '#ffffff',
       })
@@ -248,9 +248,9 @@ export class ParkScene extends Phaser.Scene {
       pill,
       pillText,
     ]);
-    card.setSize(300, 380);
+    card.setSize(270, 380);
     card.setInteractive(
-      new Phaser.Geom.Rectangle(0, 0, 300, 380),
+      new Phaser.Geom.Rectangle(0, 0, 270, 380),
       Phaser.Geom.Rectangle.Contains,
     );
 
@@ -301,8 +301,11 @@ export class ParkScene extends Phaser.Scene {
 
     const earned = new Set(getEarnedStickers().map((sticker) => sticker.id));
 
+    const spacing = 92;
+    const startX = 640 - ((STICKERS.length - 1) * spacing) / 2;
+
     STICKERS.forEach((sticker, index) => {
-      const x = 640 + (index - 1) * 96;
+      const x = startX + index * spacing;
       const slot = this.add.graphics();
       slot.fillStyle(earned.has(sticker.id) ? 0xffffff : 0xffffff, earned.has(sticker.id) ? 0.95 : 0.45);
       slot.fillRoundedRect(x - 36, 626, 72, 72, 22);

@@ -11,7 +11,8 @@ Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
 - Phase 2: 놀이동산 허브 및 Scene 전환 완료
 - Phase 3: 동물농장 프로토타입 완료
 - Phase 4: 범버카 프로토타입 완료
-- Phase 5: 좀비 트레인 프로토타입 완료
+- Phase 5: 기차여행 프로토타입 완료
+- Phase 5.5: 아쿠아리움 프로토타입 완료
 - Phase 6: 공통 설정/일시정지/저장/보상 기초 완료
 - Phase 7: 실제 에셋 교체 — 미착수
 - Phase 8: Capacitor Android 패키징 — 미착수
@@ -36,8 +37,9 @@ npm run dev -- --host 0.0.0.0
 - `npm run typecheck` 통과
 - `npm run build` 통과
 - Android 17 기기의 headless Firefox 160.0.1에서 1280×720 스모크
-  테스트 수행: 허브, 동물농장 드래그, 범버카 자유/90초 모드,
-  좀비 트레인 피격/회복/스테이지 전환/결과, 일시정지/재개,
+  테스트 수행: 4개 게임 카드 허브, 동물농장 드래그/배회,
+  범버카 자유/90초 모드, 기차여행 승객 드래그/창문 탑승,
+  아쿠아리움 먹이 주기/물고기 성장/결과, 일시정지/재개,
   홈 복귀, 설정, 스티커 저장 및 새로고침 후 유지
 
 자세한 내용은 `docs/TESTING.md`를 참고하세요. Chrome WebView,

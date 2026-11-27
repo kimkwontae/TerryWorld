@@ -1,0 +1,660 @@
+import Phaser from 'phaser';
+import { SCENE_KEYS } from '../../game/events';
+import { AudioManager } from '../../systems/AudioManager';
+import { BaseGameScene } from '../BaseGameScene';
+import { StageSystem } from './systems/StageSystem';
+import { Person, type PersonDefinition } from './entities/Person';
+
+const TRAVELERS: PersonDefinition[] = [
+  {
+    id: 'dad',
+    name: '아빠',
+    headEmoji: '👨',
+    shirtColor: 0x3b82f6,
+    pantsColor: 0x1e3a8a,
+    shoeColor: 0x111827,
+  },
+  {
+    id: 'mom',
+    name: '엄마',
+    headEmoji: '👩',
+    shirtColor: 0xfb7185,
+    pantsColor: 0x9d174d,
+    shoeColor: 0x111827,
+  },
+  {
+    id: 'grandma',
+    name: '할머니',
+    headEmoji: '👵',
+    shirtColor: 0xa78bfa,
+    pantsColor: 0x6d28d9,
+    shoeColor: 0x111827,
+  },
+  {
+    id: 'grandpa',
+    name: '할아버지',
+    headEmoji: '👴',
+    shirtColor: 0x34d399,
+    pantsColor: 0x047857,
+    shoeColor: 0x111827,
+  },
+  {
+    id: 'kid',
+    name: '꼬마',
+    headEmoji: '🧒',
+    shirtColor: 0xfacc15,
+    pantsColor: 0xb45309,
+    shoeColor: 0x111827,
+  },
+];
+
+interface WindowSlot {
+  x: number;
+  y: number;
+  occupied: boolean;
+}
+
+const WALK_Y = 640;
+
+export class TrainTravelScene extends BaseGameScene {
+  private readonly stageSystem = new StageSystem();
+  private train!: Phaser.GameObjects.Container;
+  private bgGraphics!: Phaser.GameObjects.Graphics;
+  private progressFill!: Phaser.GameObjects.Rectangle;
+  private stageText!: Phaser.GameObjects.Text;
+  private countText!: Phaser.GameObjects.Text;
+  private decorations: Phaser.GameObjects.Text[] = [];
+  private people: Person[] = [];
+  private spawnQueue: PersonDefinition[] = [];
+  private windowSlots: WindowSlot[] = [];
+  private seated = new Set<string>();
+  private wheels: Phaser.GameObjects.Image[] = [];
+  private spawnTimer: Phaser.Time.TimerEvent | null = null;
+  private decorTimer: Phaser.Time.TimerEvent | null = null;
+  private smokeTimer: Phaser.Time.TimerEvent | null = null;
+  private completed = false;
+
+  constructor() {
+    super('TrainTravelScene');
+  }
+
+  create(): void {
+    AudioManager.playMusic('train');
+
+    this.stageSystem.reset();
+    this.decorations = [];
+    this.people = [];
+    this.spawnQueue = [...TRAVELERS];
+    this.windowSlots = [];
+    this.seated = new Set<string>();
+    this.wheels = [];
+    this.completed = false;
+    this.spawnTimer = null;
+    this.decorTimer = null;
+    this.smokeTimer = null;
+
+    this.drawBackground();
+    this.drawProgress();
+    this.drawTrain();
+    this.setupCommonUi('기차여행');
+
+    this.add
+      .text(640, 198, '지나가는 사람을 드래그해 기차에 태워요!', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '23px',
+        fontStyle: 'bold',
+        color: '#14507a',
+        stroke: '#ffffff',
+        strokeThickness: 6,
+      })
+      .setOrigin(0.5)
+      .setDepth(1000);
+
+    this.countText = this.add
+      .text(640, 236, '가족 0/5', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '24px',
+        fontStyle: 'bold',
+        color: '#1e3a8a',
+        stroke: '#ffffff',
+        strokeThickness: 5,
+      })
+      .setOrigin(0.5)
+      .setDepth(1000);
+
+    this.spawnTimer = this.time.addEvent({
+      delay: 1500,
+      loop: true,
+      callback: this.spawnPerson,
+      callbackScope: this,
+    });
+
+    this.decorTimer = this.time.addEvent({
+      delay: 320,
+      loop: true,
+      callback: this.spawnDecoration,
+      callbackScope: this,
+    });
+
+    this.input.on('dragstart', this.handleDragStart, this);
+    this.input.on('drag', this.handleDrag, this);
+    this.input.on('dragend', this.handleDragEnd, this);
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.input.off('dragstart', this.handleDragStart, this);
+      this.input.off('drag', this.handleDrag, this);
+      this.input.off('dragend', this.handleDragEnd, this);
+    });
+
+    this.time.delayedCall(500, () => this.spawnPerson());
+  }
+
+  update(time: number, delta: number): void {
+    if (this.completed) {
+      return;
+    }
+
+    const transition = this.stageSystem.update(delta);
+
+    if (transition.changed) {
+      this.onStageChanged();
+    }
+
+    if (transition.completed) {
+      //  종점에 도착해도 가족을 모두 태울 때까지 여행은 계속된다.
+      this.progressFill.setScale(1, 1);
+    } else {
+      this.progressFill.setScale(this.stageSystem.progress, 1);
+    }
+
+    this.decorations = this.decorations.filter((decoration) => decoration.active);
+    for (const decoration of this.decorations) {
+      decoration.x -= (310 * delta) / 1000;
+      if (decoration.x < -80) {
+        decoration.destroy();
+      }
+    }
+
+    const step = Math.min(delta, 50) / 1000;
+
+    for (const person of this.people) {
+      if (!person.active || person.isDragging()) {
+        continue;
+      }
+
+      const speed = person.getData('speed') as number;
+      person.x -= speed * step;
+      person.y = WALK_Y + Math.sin(time / 140 + person.x / 60) * 2;
+      person.walk(time);
+
+      if (person.x < -110) {
+        person.destroy();
+        this.spawnQueue.push(person.definition);
+      }
+    }
+
+    this.people = this.people.filter((person) => person.active);
+  }
+
+  private drawBackground(): void {
+    this.bgGraphics = this.add.graphics().setDepth(0);
+    this.paintBackground();
+  }
+
+  private paintBackground(): void {
+    const stage = this.stageSystem.current;
+    const graphics = this.bgGraphics;
+
+    graphics.clear();
+    graphics.fillGradientStyle(
+      stage.skyTop,
+      stage.skyTop,
+      stage.skyBottom,
+      stage.skyBottom,
+      1,
+    );
+    graphics.fillRect(0, 0, 1280, 720);
+
+    graphics.fillStyle(0xffffff, 0.35);
+    graphics.fillCircle(1080, 118, 58);
+
+    graphics.fillStyle(stage.hill, 0.9);
+    graphics.fillEllipse(180, 600, 780, 300);
+    graphics.fillEllipse(1060, 610, 820, 320);
+
+    graphics.fillStyle(stage.ground, 1);
+    graphics.fillRect(0, 560, 1280, 160);
+    graphics.fillStyle(stage.groundDark, 1);
+    graphics.fillRect(0, 620, 1280, 100);
+
+    graphics.fillStyle(0x475569, 1);
+    graphics.fillRect(0, 566, 1280, 10);
+    graphics.fillStyle(0x94a3b8, 1);
+    for (let x = 0; x < 1280; x += 60) {
+      graphics.fillRect(x, 574, 10, 8);
+    }
+  }
+
+  private drawProgress(): void {
+    const stage = this.stageSystem.current;
+
+    this.stageText = this.add
+      .text(640, 112, this.stageLabel(), {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '26px',
+        fontStyle: 'bold',
+        color: '#14507a',
+        stroke: '#ffffff',
+        strokeThickness: 7,
+      })
+      .setOrigin(0.5)
+      .setDepth(1000);
+
+    this.add
+      .rectangle(640, 152, 620, 24, 0xffffff, 0.55)
+      .setStrokeStyle(3, 0xffffff, 0.8)
+      .setDepth(1000);
+
+    this.progressFill = this.add
+      .rectangle(330, 152, 620, 16, stage.accent, 1)
+      .setOrigin(0, 0.5)
+      .setDepth(1001)
+      .setScale(0, 1);
+  }
+
+  private drawTrain(): void {
+    const train = this.add.container(850, 420).setDepth(30);
+    const graphics = this.add.graphics();
+
+    const drawCar = (left: number, bodyColor: number, roofColor: number): void => {
+      graphics.fillStyle(bodyColor, 1);
+      graphics.fillRoundedRect(left, 30, 180, 95, 16);
+      graphics.fillStyle(roofColor, 1);
+      graphics.fillRoundedRect(left + 10, 20, 160, 20, 10);
+      graphics.fillStyle(0x1f2937, 0.9);
+      graphics.fillRect(left + 8, 112, 164, 8);
+
+      for (let index = 0; index < 3; index += 1) {
+        const windowLeft = left + 18 + index * 54;
+        graphics.fillStyle(0xe0f2fe, 1);
+        graphics.fillRoundedRect(windowLeft, 54, 42, 38, 8);
+        this.windowSlots.push({
+          x: train.x + windowLeft + 21,
+          y: train.y + 54 + 19,
+          occupied: false,
+        });
+      }
+    };
+
+    drawCar(-560, 0xa78bfa, 0xd8b4fe);
+    drawCar(-370, 0x34d399, 0x86efac);
+    drawCar(-180, 0x60a5fa, 0x93c5fd);
+
+    graphics.fillStyle(0x374151, 1);
+    graphics.fillRect(-380, 80, 20, 12);
+    graphics.fillRect(-190, 80, 20, 12);
+    graphics.fillRect(0, 80, 20, 12);
+
+    graphics.fillStyle(0xef4444, 1);
+    graphics.fillRoundedRect(-10, 0, 280, 120, 22);
+    graphics.fillStyle(0xfca5a5, 1);
+    graphics.fillRoundedRect(0, -10, 260, 22, 10);
+
+    graphics.fillStyle(0xfbbf24, 1);
+    graphics.fillRoundedRect(28, -72, 112, 82, 16);
+    graphics.fillStyle(0xdbeafe, 1);
+    graphics.fillRoundedRect(44, -60, 80, 46, 10);
+
+    graphics.fillStyle(0x7f1d1d, 1);
+    graphics.fillRoundedRect(178, -72, 40, 74, 8);
+    graphics.fillStyle(0x991b1b, 1);
+    graphics.fillRoundedRect(168, -84, 60, 18, 8);
+
+    graphics.fillStyle(0xfbbf24, 1);
+    graphics.fillRoundedRect(248, 62, 32, 48, 8);
+
+    graphics.fillStyle(0xfacc15, 1);
+    graphics.fillTriangle(70, -72, 102, -72, 86, -104);
+
+    train.add(graphics);
+
+    const wheelPositions = [
+      -525, -470, -415,
+      -335, -280, -225,
+      -145, -90, -35,
+      30, 120, 210,
+    ];
+
+    this.wheels = wheelPositions.map((x) => {
+      const wheel = this.add.image(x, 130, 'train-wheel').setScale(0.9);
+      train.add(wheel);
+      return wheel;
+    });
+
+    this.tweens.add({
+      targets: this.wheels,
+      angle: 360,
+      duration: 420,
+      repeat: -1,
+      ease: 'Linear',
+    });
+
+    this.train = train;
+
+    this.smokeTimer = this.time.addEvent({
+      delay: 220,
+      loop: true,
+      callback: this.emitSmoke,
+      callbackScope: this,
+    });
+  }
+
+  private stageLabel(): string {
+    const stage = this.stageSystem.current;
+    return `${stage.emoji} ${stage.name}  ·  ${this.stageSystem.stageIndex + 1}/${this.stageSystem.stageCount}`;
+  }
+
+  private spawnPerson(): void {
+    if (
+      this.completed ||
+      this.people.length >= 3 ||
+      this.spawnQueue.length === 0
+    ) {
+      return;
+    }
+
+    const definition = this.spawnQueue.shift();
+    if (!definition) {
+      return;
+    }
+
+    const person = new Person(this, definition, 1340, WALK_Y);
+    person.setData('speed', Phaser.Math.Between(52, 74));
+    this.input.setDraggable(person);
+    this.people.push(person);
+  }
+
+  private spawnDecoration(): void {
+    if (this.completed) {
+      return;
+    }
+
+    const stage = this.stageSystem.current;
+    const emoji = Phaser.Utils.Array.GetRandom(stage.decorations);
+    const decoration = this.add
+      .text(1340, Phaser.Math.Between(470, 640), emoji, {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: `${Phaser.Math.Between(30, 54)}px`,
+      })
+      .setOrigin(0.5)
+      .setDepth(5)
+      .setAlpha(0.95);
+
+    this.decorations.push(decoration);
+  }
+
+  private emitSmoke(): void {
+    if (!this.train) {
+      return;
+    }
+
+    const smoke = this.add
+      .image(this.train.x + 200, this.train.y - 96, 'smoke')
+      .setDepth(25)
+      .setScale(0.55)
+      .setAlpha(0.7);
+
+    this.tweens.add({
+      targets: smoke,
+      x: smoke.x + 40,
+      y: smoke.y - 90,
+      scaleX: 1.8,
+      scaleY: 1.8,
+      alpha: 0,
+      duration: 900,
+      ease: 'Quad.easeOut',
+      onComplete: () => smoke.destroy(),
+    });
+  }
+
+  private handleDragStart(
+    _pointer: Phaser.Input.Pointer,
+    gameObject: Phaser.GameObjects.GameObject,
+  ): void {
+    if (!(gameObject instanceof Person)) {
+      return;
+    }
+
+    AudioManager.sfx('pop');
+    gameObject.setDragging(true);
+    this.children.bringToTop(gameObject);
+  }
+
+  private handleDrag(
+    _pointer: Phaser.Input.Pointer,
+    gameObject: Phaser.GameObjects.GameObject,
+    dragX: number,
+    dragY: number,
+  ): void {
+    if (!(gameObject instanceof Person)) {
+      return;
+    }
+
+    gameObject.setPosition(dragX, dragY);
+  }
+
+  private handleDragEnd(
+    _pointer: Phaser.Input.Pointer,
+    gameObject: Phaser.GameObjects.GameObject,
+  ): void {
+    if (!(gameObject instanceof Person)) {
+      return;
+    }
+
+    const person = gameObject;
+    const overTrain =
+      person.x > 250 &&
+      person.x < 1140 &&
+      person.y > 320 &&
+      person.y < 570;
+
+    if (overTrain && this.seatPerson(person)) {
+      return;
+    }
+
+    this.returnPersonToWalkway(person);
+  }
+
+  private seatPerson(person: Person): boolean {
+    const slot = this.windowSlots.find((windowSlot) => !windowSlot.occupied);
+
+    if (!slot) {
+      return false;
+    }
+
+    slot.occupied = true;
+    this.seated.add(person.definition.id);
+    this.people = this.people.filter((item) => item !== person);
+
+    const portrait = this.add.container(slot.x, slot.y).setDepth(35);
+    const shoulders = this.add.graphics();
+    shoulders.fillStyle(person.definition.shirtColor, 1);
+    shoulders.fillRoundedRect(-17, 7, 34, 16, 7);
+
+    const head = this.add
+      .text(0, -7, person.definition.headEmoji, {
+        fontSize: '32px',
+        padding: { top: 12, bottom: 4, left: 4, right: 4 },
+      })
+      .setOrigin(0.5);
+
+    portrait.add([shoulders, head]);
+    portrait.setScale(0.2).setAlpha(0);
+
+    this.tweens.add({
+      targets: portrait,
+      scaleX: 1,
+      scaleY: 1,
+      alpha: 1,
+      duration: 280,
+      ease: 'Back.easeOut',
+    });
+
+    person.destroy();
+    AudioManager.sfx('happy');
+    this.spawnSparkles(slot.x, slot.y);
+    this.countText.setText(`가족 ${this.seated.size}/${TRAVELERS.length}`);
+
+    if (this.seated.size >= TRAVELERS.length) {
+      this.finishGame();
+    }
+
+    return true;
+  }
+
+  private returnPersonToWalkway(person: Person): void {
+    person.setDragging(false);
+    const targetX = Phaser.Math.Clamp(person.x, 60, 1220);
+
+    this.tweens.add({
+      targets: person,
+      x: targetX,
+      y: WALK_Y,
+      duration: 220,
+      ease: 'Quad.easeOut',
+      onComplete: () => {
+        if (person.active) {
+          person.setDepth(WALK_Y);
+        }
+      },
+    });
+  }
+
+  private spawnSparkles(x: number, y: number): void {
+    const colors = [0xfacc15, 0xfb7185, 0x38bdf8, 0x86efac];
+
+    for (let index = 0; index < 8; index += 1) {
+      const spark = this.add
+        .image(x, y, 'spark')
+        .setTint(colors[index % colors.length])
+        .setDepth(60)
+        .setScale(Phaser.Math.FloatBetween(0.5, 1));
+
+      this.tweens.add({
+        targets: spark,
+        x: x + Phaser.Math.Between(-45, 45),
+        y: y + Phaser.Math.Between(-45, 30),
+        alpha: 0,
+        scaleX: 0.2,
+        scaleY: 0.2,
+        duration: Phaser.Math.Between(350, 600),
+        ease: 'Quad.easeOut',
+        onComplete: () => spark.destroy(),
+      });
+    }
+  }
+
+  private onStageChanged(): void {
+    const stage = this.stageSystem.current;
+
+    this.paintBackground();
+    this.stageText.setText(this.stageLabel());
+    this.progressFill.setFillStyle(stage.accent, 1);
+    AudioManager.sfx('pop');
+
+    const banner = this.add
+      .text(640, 300, `${stage.emoji} ${stage.name}`, {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '58px',
+        fontStyle: 'bold',
+        color: '#ffffff',
+        stroke: '#14507a',
+        strokeThickness: 12,
+      })
+      .setOrigin(0.5)
+      .setDepth(2500)
+      .setScale(0.8);
+
+    this.tweens.add({
+      targets: banner,
+      scaleX: 1,
+      scaleY: 1,
+      duration: 240,
+      ease: 'Back.easeOut',
+    });
+
+    this.tweens.add({
+      targets: banner,
+      y: 245,
+      alpha: 0,
+      delay: 1000,
+      duration: 500,
+      ease: 'Quad.easeIn',
+      onComplete: () => banner.destroy(),
+    });
+  }
+
+  private finishGame(): void {
+    if (this.completed) {
+      return;
+    }
+
+    this.completed = true;
+    this.spawnTimer?.remove();
+    this.decorTimer?.remove();
+    this.smokeTimer?.remove();
+    this.people.forEach((person) => person.disableInteractive());
+    AudioManager.sfx('success');
+
+    const banner = this.add.container(640, 330).setDepth(3000);
+    const background = this.add.graphics();
+    background.fillStyle(0xffffff, 0.96);
+    background.fillRoundedRect(-320, -100, 640, 200, 34);
+    background.lineStyle(6, 0x3b82f6, 0.55);
+    background.strokeRoundedRect(-320, -100, 640, 200, 34);
+
+    const emoji = this.add
+      .text(0, -42, '👨‍👩‍👧‍👦', { fontSize: '58px' })
+      .setOrigin(0.5);
+
+    const title = this.add
+      .text(0, 18, '가족 모두 탑승했어요!', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '38px',
+        fontStyle: 'bold',
+        color: '#14507a',
+      })
+      .setOrigin(0.5);
+
+    const subtitle = this.add
+      .text(0, 62, '기차여행을 떠나 볼까요?', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '20px',
+        color: '#1d4ed8',
+      })
+      .setOrigin(0.5);
+
+    banner.add([background, emoji, title, subtitle]);
+    banner.setScale(0.8);
+    banner.setAlpha(0);
+
+    this.tweens.add({
+      targets: banner,
+      scaleX: 1,
+      scaleY: 1,
+      alpha: 1,
+      duration: 280,
+      ease: 'Back.easeOut',
+    });
+
+    this.time.delayedCall(1700, () => {
+      this.scene.start(SCENE_KEYS.RESULT, {
+        gameId: 'train-travel',
+        title: '기차여행',
+        message: '가족을 모두 기차에 태웠어요!',
+        emoji: '🚂',
+        accent: 0x3b82f6,
+      });
+    });
+  }
+}

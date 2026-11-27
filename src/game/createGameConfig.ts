@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { AnimalFarmScene } from '../games/animal-farm/AnimalFarmScene';
+import { AquariumScene } from '../games/aquarium/AquariumScene';
 import { BumperCarsScene } from '../games/bumper-cars/BumperCarsScene';
-import { ZombieTrainScene } from '../games/zombie-train/ZombieTrainScene';
+import { TrainTravelScene } from '../games/train-travel/TrainTravelScene';
 import { BootScene } from '../scenes/BootScene';
 import { ParkScene } from '../scenes/ParkScene';
 import { PauseScene } from '../scenes/PauseScene';
@@ -41,8 +42,9 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
       PreloadScene,
       ParkScene,
       AnimalFarmScene,
+      AquariumScene,
       BumperCarsScene,
-      ZombieTrainScene,
+      TrainTravelScene,
       ResultScene,
       PauseScene,
       SettingsScene,

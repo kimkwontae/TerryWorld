@@ -48,40 +48,6 @@ function createCarTexture(scene: Phaser.Scene, key: string, palette: CarPalette)
   graphics.destroy();
 }
 
-function createBeachBallTexture(scene: Phaser.Scene): void {
-  const key = 'beach-ball';
-  if (scene.textures.exists(key)) {
-    return;
-  }
-
-  const graphics = scene.make.graphics({ x: 0, y: 0 }, false);
-  const center = 28;
-  const radius = 25;
-  const colors = [0xef4444, 0xfacc15, 0x22c55e, 0x38bdf8, 0xa855f7, 0xfb923c];
-
-  for (let index = 0; index < 12; index += 1) {
-    const start = (index / 12) * Math.PI * 2;
-    const end = ((index + 1) / 12) * Math.PI * 2;
-    graphics.fillStyle(colors[index % colors.length], 1);
-    graphics.fillTriangle(
-      center,
-      center,
-      center + Math.cos(start) * radius,
-      center + Math.sin(start) * radius,
-      center + Math.cos(end) * radius,
-      center + Math.sin(end) * radius,
-    );
-  }
-
-  graphics.fillStyle(0xffffff, 0.85);
-  graphics.fillCircle(19, 18, 5);
-  graphics.lineStyle(3, 0xffffff, 0.9);
-  graphics.strokeCircle(center, center, radius);
-
-  graphics.generateTexture(key, 56, 56);
-  graphics.destroy();
-}
-
 function createTrainWheelTexture(scene: Phaser.Scene): void {
   const key = 'train-wheel';
   if (scene.textures.exists(key)) {
@@ -185,7 +151,6 @@ export function generatePlaceholderTextures(scene: Phaser.Scene): void {
     createCarTexture(scene, key, palette);
   });
 
-  createBeachBallTexture(scene);
   createTrainWheelTexture(scene);
   createStarTexture(scene);
   createHeartTexture(scene);

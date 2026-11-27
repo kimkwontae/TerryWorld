@@ -179,7 +179,10 @@ export class AnimalFarmScene extends BaseGameScene {
       shadow.fillEllipse(0, 54, 126, 28);
 
       const emoji = this.add
-        .text(0, -18, definition.emoji, { fontSize: '104px' })
+        .text(0, -18, definition.emoji, {
+          fontSize: '104px',
+          padding: { top: 26, bottom: 12, left: 12, right: 12 },
+        })
         .setOrigin(0.5);
 
       const name = this.add

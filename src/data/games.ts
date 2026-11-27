@@ -28,13 +28,22 @@ export const MINI_GAMES: MiniGameDefinition[] = [
     accent: 0x3b82f6,
   },
   {
-    id: 'zombie-train',
-    title: '좀비 트레인',
-    sceneKey: 'ZombieTrainScene',
-    description: '비치볼로 좀비를 맞혀요',
+    id: 'train-travel',
+    title: '기차여행',
+    sceneKey: 'TrainTravelScene',
+    description: '가족을 기차에 태워요',
     icon: '🚂',
-    color: 0xe9d9ff,
-    accent: 0x8b5cf6,
+    color: 0xffe4e6,
+    accent: 0xef4444,
+  },
+  {
+    id: 'aquarium',
+    title: '아쿠아리움',
+    sceneKey: 'AquariumScene',
+    description: '물고기에게 먹이를 주세요',
+    icon: '🐠',
+    color: 0xcffafe,
+    accent: 0x06b6d4,
   },
 ];
 
