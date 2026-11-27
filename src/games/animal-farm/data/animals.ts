@@ -143,7 +143,7 @@ export const ANIMALS: AnimalDefinition[] = [
   {
     id: 'horse',
     name: '말',
-    emoji: '🐴',
+    emoji: '🐎',
     voice: '히히힝!',
     reaction: 'neigh',
     x: 1080,
