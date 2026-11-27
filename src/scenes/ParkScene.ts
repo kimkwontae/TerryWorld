@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { MINI_GAMES, type MiniGameDefinition } from '../game/GameRegistry';
 import { SCENE_KEYS } from '../game/events';
 import { AudioManager } from '../systems/AudioManager';
+import { FullscreenManager } from '../systems/FullscreenManager';
 import { STICKERS, getEarnedStickers } from '../systems/RewardManager';
 import { Button } from '../ui/Button';
 
@@ -160,6 +161,19 @@ export class ParkScene extends Phaser.Scene {
         strokeThickness: 7,
       })
       .setOrigin(0.5);
+
+    if (FullscreenManager.isSupported()) {
+      new Button(this, 1048, 64, 164, 58, '⛶ 전체화면', () => {
+        AudioManager.sfx('click');
+        void FullscreenManager.toggle();
+      }, {
+        fill: 0xffffff,
+        hoverFill: 0xe0f2fe,
+        fontSize: 20,
+        strokeColor: 0x0f172a,
+        strokeWidth: 3,
+      });
+    }
 
     new Button(this, 1200, 64, 108, 78, '⚙️', () => this.openSettings(), {
       fill: 0xffffff,

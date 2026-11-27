@@ -767,9 +767,10 @@ Scene을 기록한다.
 
 ### Phase 8 --- Android 패키징 및 출시 준비
 
--   [ ] Capacitor 설정
--   [ ] Android 프로젝트 생성/동기화
--   [ ] Landscape 고정
+-   [x] Capacitor 설정
+-   [x] Android 프로젝트 생성/동기화
+-   [x] Landscape 고정
+-   [x] GitHub Actions 디버그 APK 워크플로
 -   [ ] 앱 아이콘 및 스플래시
 -   [ ] 실제 Android 기기 테스트
 -   [ ] AAB 빌드

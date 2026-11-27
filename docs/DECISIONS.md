@@ -170,3 +170,37 @@
 - 이유: Phaser Text는 폰트 메트릭 기반으로 캔버스를 만들기 때문에
   이모지 글리프가 상단으로 초과할 수 있다.
 - 후속 작업: 다른 이모지 Text에도 동일 문제가 보이면 패딩을 적용.
+
+## D-013. 브라우저 전체화면 버튼과 앱 전체화면 설정
+
+- 날짜: 2026-11-27
+- 상태: 채택
+- 배경: 브라우저에서 주소창/탭 UI 때문에 게임 화면이 작게 보인다는
+  피드백이 있었다.
+- 결정:
+  - 허브 우측 상단에 `⛶ 전체화면` 버튼을 추가하고 Fullscreen API로
+    `document.documentElement`를 전체화면으로 전환한다.
+  - CSS 높이를 `100dvh`로 보정한다.
+  - Android 앱은 테마에 `windowFullscreen`을 적용하고 Activity를
+    `sensorLandscape`로 고정한다.
+- 이유: 브라우저와 설치형 앱 모두에서 게임 캔버스를 화면에 가득
+  채우기 위해서다.
+- 한계: iOS Safari와 일부 WebView는 Fullscreen API 지원이 다를 수
+  있다. 설치형 앱에서는 Android 테마가 우선 적용된다.
+
+## D-014. APK는 Capacitor Android 프로젝트 + GitHub Actions로 빌드
+
+- 날짜: 2026-11-27
+- 상태: 채택
+- 배경: 사용자가 설치 가능한 APK를 요청했지만 현재 Termux 환경에는
+  Android SDK, JDK, Gradle이 없고 네이티브 빌드가 검증되지 않았다.
+- 결정:
+  - `capacitor.config.ts`와 `android/` 프로젝트를 생성한다.
+  - GitHub Actions에서 웹 빌드 → `cap sync android` →
+    `assembleDebug`를 실행하고 APK artifact를 업로드한다.
+  - Termux에서는 웹 빌드와 `cap sync`까지만 수행한다.
+- 이유: 재현 가능한 원격 빌드로 설치 가능한 APK를 제공하면서,
+  검증되지 않은 Termux 네이티브 툴체인을 억지로 구성하지 않기
+  위해서다.
+- 후속 작업: 실제 기기에서 디버그 APK 설치 테스트, 릴리스 AAB 서명
+  및 Play Console 정책 검토.

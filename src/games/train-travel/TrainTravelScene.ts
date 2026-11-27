@@ -10,6 +10,8 @@ const TRAVELERS: PersonDefinition[] = [
     id: 'dad',
     name: '아빠',
     headEmoji: '👨',
+    cheer: '가자, 출발!',
+    cheerEmoji: '💪',
     shirtColor: 0x3b82f6,
     pantsColor: 0x1e3a8a,
     shoeColor: 0x111827,
@@ -18,6 +20,8 @@ const TRAVELERS: PersonDefinition[] = [
     id: 'mom',
     name: '엄마',
     headEmoji: '👩',
+    cheer: '고마워~',
+    cheerEmoji: '💕',
     shirtColor: 0xfb7185,
     pantsColor: 0x9d174d,
     shoeColor: 0x111827,
@@ -26,6 +30,8 @@ const TRAVELERS: PersonDefinition[] = [
     id: 'grandma',
     name: '할머니',
     headEmoji: '👵',
+    cheer: '어여 가자~',
+    cheerEmoji: '🌸',
     shirtColor: 0xa78bfa,
     pantsColor: 0x6d28d9,
     shoeColor: 0x111827,
@@ -34,6 +40,8 @@ const TRAVELERS: PersonDefinition[] = [
     id: 'grandpa',
     name: '할아버지',
     headEmoji: '👴',
+    cheer: '씩씩하게!',
+    cheerEmoji: '⭐',
     shirtColor: 0x34d399,
     pantsColor: 0x047857,
     shoeColor: 0x111827,
@@ -42,6 +50,8 @@ const TRAVELERS: PersonDefinition[] = [
     id: 'kid',
     name: '꼬마',
     headEmoji: '🧒',
+    cheer: '출발~!',
+    cheerEmoji: '🎈',
     shirtColor: 0xfacc15,
     pantsColor: 0xb45309,
     shoeColor: 0x111827,
@@ -54,7 +64,7 @@ interface WindowSlot {
   occupied: boolean;
 }
 
-const WALK_Y = 640;
+const WALK_Y = 632;
 
 export class TrainTravelScene extends BaseGameScene {
   private readonly stageSystem = new StageSystem();
@@ -488,7 +498,12 @@ export class TrainTravelScene extends BaseGameScene {
       })
       .setOrigin(0.5);
 
-    portrait.add([shoulders, head]);
+    const hand = this.add
+      .text(20, 2, '👋', { fontSize: '20px' })
+      .setOrigin(0.5)
+      .setAlpha(0);
+
+    portrait.add([shoulders, head, hand]);
     portrait.setScale(0.2).setAlpha(0);
 
     this.tweens.add({
@@ -498,18 +513,143 @@ export class TrainTravelScene extends BaseGameScene {
       alpha: 1,
       duration: 280,
       ease: 'Back.easeOut',
+      onComplete: () => {
+        this.tweens.add({
+          targets: portrait,
+          y: slot.y - 7,
+          duration: 220,
+          yoyo: true,
+          repeat: 1,
+          ease: 'Quad.easeOut',
+        });
+        this.tweens.add({
+          targets: hand,
+          alpha: 1,
+          angle: 18,
+          duration: 160,
+          yoyo: true,
+          repeat: 3,
+          ease: 'Sine.easeInOut',
+        });
+      },
     });
 
     person.destroy();
-    AudioManager.sfx('happy');
+    AudioManager.sfx('horn');
+    this.time.delayedCall(160, () => AudioManager.sfx('happy'));
     this.spawnSparkles(slot.x, slot.y);
+    this.spawnCheerParticles(slot.x, slot.y, person.definition.cheerEmoji);
+    this.showCheerBubble(
+      slot.x,
+      slot.y - 56,
+      `${person.definition.cheer} ${person.definition.cheerEmoji}`,
+      person.definition.shirtColor,
+    );
+    this.tweens.add({
+      targets: this.countText,
+      scaleX: 1.25,
+      scaleY: 1.25,
+      duration: 140,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+    });
+    this.tweens.add({
+      targets: this.train,
+      y: 416,
+      duration: 120,
+      yoyo: true,
+      repeat: 1,
+      ease: 'Quad.easeOut',
+    });
     this.countText.setText(`가족 ${this.seated.size}/${TRAVELERS.length}`);
 
     if (this.seated.size >= TRAVELERS.length) {
-      this.finishGame();
+      this.time.delayedCall(900, () => this.finishGame());
     }
 
     return true;
+  }
+
+  private showCheerBubble(
+    x: number,
+    y: number,
+    text: string,
+    accent: number,
+  ): void {
+    const label = this.add
+      .text(0, 0, text, {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '20px',
+        fontStyle: 'bold',
+        color: '#14507a',
+      })
+      .setOrigin(0.5);
+
+    const width = label.width + 30;
+    const height = label.height + 16;
+    const background = this.add.graphics();
+    background.fillStyle(0xffffff, 0.96);
+    background.fillRoundedRect(-width / 2, -height / 2, width, height, 12);
+    background.lineStyle(3, accent, 0.85);
+    background.strokeRoundedRect(-width / 2, -height / 2, width, height, 12);
+    background.fillStyle(0xffffff, 0.96);
+    background.fillTriangle(-6, height / 2 - 2, 6, height / 2 - 2, 0, height / 2 + 9);
+
+    const bubble = this.add.container(x, y).setDepth(45);
+    bubble.add([background, label]);
+    bubble.setScale(0.7).setAlpha(0);
+
+    this.tweens.add({
+      targets: bubble,
+      scaleX: 1,
+      scaleY: 1,
+      alpha: 1,
+      duration: 180,
+      ease: 'Back.easeOut',
+    });
+
+    this.tweens.add({
+      targets: bubble,
+      y: y - 34,
+      alpha: 0,
+      delay: 900,
+      duration: 450,
+      ease: 'Quad.easeOut',
+      onComplete: () => bubble.destroy(),
+    });
+  }
+
+  private spawnCheerParticles(x: number, y: number, emoji: string): void {
+    for (let index = 0; index < 6; index += 1) {
+      const isHeart = index % 2 === 0;
+      const particle = isHeart
+        ? this.add.image(
+            x + Phaser.Math.Between(-24, 24),
+            y + Phaser.Math.Between(-12, 12),
+            'heart',
+          )
+        : this.add
+            .text(
+              x + Phaser.Math.Between(-24, 24),
+              y + Phaser.Math.Between(-12, 12),
+              emoji,
+              { fontSize: '22px' },
+            )
+            .setOrigin(0.5);
+
+      particle.setDepth(46).setScale(Phaser.Math.FloatBetween(0.4, 0.8));
+
+      this.tweens.add({
+        targets: particle,
+        x: particle.x + Phaser.Math.Between(-45, 45),
+        y: particle.y - Phaser.Math.Between(45, 80),
+        alpha: 0,
+        angle: Phaser.Math.Between(-25, 25),
+        duration: Phaser.Math.Between(550, 850),
+        ease: 'Quad.easeOut',
+        onComplete: () => particle.destroy(),
+      });
+    }
   }
 
   private returnPersonToWalkway(person: Person): void {

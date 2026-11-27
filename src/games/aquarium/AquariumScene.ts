@@ -35,6 +35,7 @@ const WIN_SIZE = 3.0;
 export class AquariumScene extends BaseGameScene {
   private fishViews: FishView[] = [];
   private food!: Phaser.GameObjects.Container;
+  private tutorial: Phaser.GameObjects.Container | null = null;
   private completed = false;
 
   constructor() {
@@ -63,6 +64,7 @@ export class AquariumScene extends BaseGameScene {
 
     this.createFish();
     this.createFood();
+    this.showFeedingTutorial();
 
     this.time.addEvent({
       delay: 380,
@@ -320,6 +322,8 @@ export class AquariumScene extends BaseGameScene {
   }
 
   private feedFish(fish: FishView, foodX: number, foodY: number): void {
+    this.hideFeedingTutorial();
+
     const pellet = this.add
       .text(foodX, foodY, '🦐', { fontSize: '34px' })
       .setOrigin(0.5)
@@ -407,6 +411,77 @@ export class AquariumScene extends BaseGameScene {
         emoji: '🐠',
         accent: 0x06b6d4,
       });
+    });
+  }
+
+  private showFeedingTutorial(): void {
+    const tutorial = this.add
+      .container(FOOD_ORIGIN.x, FOOD_ORIGIN.y)
+      .setDepth(2000);
+
+    const panel = this.add.graphics();
+    panel.fillStyle(0xffffff, 0.92);
+    panel.fillRoundedRect(-235, -154, 470, 70, 20);
+    panel.lineStyle(3, 0xfacc15, 0.8);
+    panel.strokeRoundedRect(-235, -154, 470, 70, 20);
+
+    const text = this.add
+      .text(0, -119, '먹이를 잡아서 물고기 위에 놓아요!', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '22px',
+        fontStyle: 'bold',
+        color: '#0c4a6e',
+      })
+      .setOrigin(0.5);
+
+    const ring = this.add
+      .circle(0, -6, 52, 0x000000, 0)
+      .setStrokeStyle(4, 0xfacc15, 0.9);
+
+    const hand = this.add
+      .text(62, -12, '👆', { fontSize: '42px' })
+      .setOrigin(0.5);
+
+    tutorial.add([panel, text, ring, hand]);
+    this.tutorial = tutorial;
+
+    this.tweens.add({
+      targets: ring,
+      scaleX: 1.45,
+      scaleY: 1.45,
+      alpha: 0,
+      duration: 1000,
+      repeat: -1,
+      ease: 'Quad.easeOut',
+    });
+
+    this.tweens.add({
+      targets: hand,
+      x: -125,
+      y: -145,
+      alpha: 0.8,
+      duration: 1200,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+  }
+
+  private hideFeedingTutorial(): void {
+    if (!this.tutorial) {
+      return;
+    }
+
+    this.tweens.add({
+      targets: this.tutorial,
+      alpha: 0,
+      scaleX: 0.9,
+      scaleY: 0.9,
+      duration: 220,
+      onComplete: () => {
+        this.tutorial?.destroy();
+        this.tutorial = null;
+      },
     });
   }
 

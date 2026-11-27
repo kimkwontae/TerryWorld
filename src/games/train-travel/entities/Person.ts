@@ -4,6 +4,8 @@ export interface PersonDefinition {
   id: string;
   name: string;
   headEmoji: string;
+  cheer: string;
+  cheerEmoji: string;
   shirtColor: number;
   pantsColor: number;
   shoeColor: number;
@@ -32,59 +34,59 @@ export class Person extends Phaser.GameObjects.Container {
     this.setSize(90, 170);
 
     scene.add.existing(this);
-    this.setScale(0.85);
+    this.setScale(0.9);
     this.setDepth(y);
 
     const visual = scene.add.container(0, 0);
-    const shadow = scene.add.ellipse(0, 78, 74, 18, 0x14532d, 0.22);
+    const shadow = scene.add.ellipse(0, 66, 74, 18, 0x14532d, 0.22);
 
-    this.leftLeg = scene.add.container(-10, 30);
+    this.leftLeg = scene.add.container(-10, 32);
     const leftLegRect = scene.add
-      .rectangle(0, 0, 10, 34, definition.pantsColor)
+      .rectangle(0, 0, 10, 38, definition.pantsColor)
       .setOrigin(0.5, 0);
     const leftShoe = scene.add
-      .rectangle(0, 34, 17, 8, definition.shoeColor)
+      .rectangle(0, 38, 18, 8, definition.shoeColor)
       .setOrigin(0.5, 0.5);
     this.leftLeg.add([leftLegRect, leftShoe]);
 
-    this.rightLeg = scene.add.container(10, 30);
+    this.rightLeg = scene.add.container(10, 32);
     const rightLegRect = scene.add
-      .rectangle(0, 0, 10, 34, definition.pantsColor)
+      .rectangle(0, 0, 10, 38, definition.pantsColor)
       .setOrigin(0.5, 0);
     const rightShoe = scene.add
-      .rectangle(0, 34, 17, 8, definition.shoeColor)
+      .rectangle(0, 38, 18, 8, definition.shoeColor)
       .setOrigin(0.5, 0.5);
     this.rightLeg.add([rightLegRect, rightShoe]);
 
     const body = scene.add.graphics();
     body.fillStyle(definition.shirtColor, 1);
-    body.fillRoundedRect(-22, -28, 44, 62, 16);
+    body.fillRoundedRect(-22, -30, 44, 66, 16);
     body.fillStyle(0xffffff, 0.35);
-    body.fillRoundedRect(-16, -22, 32, 16, 8);
+    body.fillRoundedRect(-16, -24, 32, 16, 8);
 
-    this.leftArm = scene.add.container(-24, -18);
+    this.leftArm = scene.add.container(-24, -20);
     const leftArmRect = scene.add
-      .rectangle(0, 0, 8, 38, 0xf5c6a5)
+      .rectangle(0, 0, 8, 42, 0xf5c6a5)
       .setOrigin(0.5, 0);
-    const leftHand = scene.add.circle(0, 37, 5, 0xf5c6a5);
+    const leftHand = scene.add.circle(0, 41, 5, 0xf5c6a5);
     this.leftArm.add([leftArmRect, leftHand]);
 
-    this.rightArm = scene.add.container(24, -18);
+    this.rightArm = scene.add.container(24, -20);
     const rightArmRect = scene.add
-      .rectangle(0, 0, 8, 38, 0xf5c6a5)
+      .rectangle(0, 0, 8, 42, 0xf5c6a5)
       .setOrigin(0.5, 0);
-    const rightHand = scene.add.circle(0, 37, 5, 0xf5c6a5);
+    const rightHand = scene.add.circle(0, 41, 5, 0xf5c6a5);
     this.rightArm.add([rightArmRect, rightHand]);
 
     const head = scene.add
       .text(0, -62, definition.headEmoji, {
-        fontSize: '54px',
-        padding: { top: 18, bottom: 8, left: 8, right: 8 },
+        fontSize: '48px',
+        padding: { top: 20, bottom: 8, left: 8, right: 8 },
       })
       .setOrigin(0.5);
 
     const name = scene.add
-      .text(0, 84, definition.name, {
+      .text(0, 76, definition.name, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '19px',
         fontStyle: 'bold',
@@ -119,12 +121,12 @@ export class Person extends Phaser.GameObjects.Container {
       return;
     }
 
-    const swing = Math.sin(time / 120 + this.phase) * 24;
+    const swing = Math.sin(time / 105 + this.phase) * 31;
     this.leftArm.setAngle(swing);
     this.rightArm.setAngle(-swing);
-    this.leftLeg.setAngle(-swing * 0.7);
-    this.rightLeg.setAngle(swing * 0.7);
-    this.visual.y = -Math.abs(Math.sin(time / 150 + this.phase)) * 2;
+    this.leftLeg.setAngle(-swing * 0.8);
+    this.rightLeg.setAngle(swing * 0.8);
+    this.visual.y = -Math.abs(Math.sin(time / 140 + this.phase)) * 2.5;
   }
 
   setDragging(dragging: boolean): void {
@@ -132,14 +134,14 @@ export class Person extends Phaser.GameObjects.Container {
     this.setDepth(dragging ? 3000 : this.y);
 
     if (dragging) {
-      this.setScale(0.95);
+      this.setScale(0.98);
       this.leftArm.setAngle(0);
       this.rightArm.setAngle(0);
       this.leftLeg.setAngle(0);
       this.rightLeg.setAngle(0);
       this.visual.y = 0;
     } else {
-      this.setScale(0.85);
+      this.setScale(0.9);
     }
   }
 

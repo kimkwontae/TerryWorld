@@ -32,6 +32,35 @@ npm run build
 npm run dev -- --host 0.0.0.0
 ```
 
+## 전체화면
+
+놀이동산 허브 우측 상단의 `⛶ 전체화면` 버튼을 누르면 브라우저
+전체화면으로 전환됩니다. Android APK로 설치하면 앱 자체가 가로
+전체화면으로 실행됩니다.
+
+## APK 설치 파일 만들기
+
+Termux에는 Android SDK/Java가 없어서 이 기기에서 APK를 직접 빌드할
+수 없습니다. 대신 `android/` Capacitor 프로젝트와 GitHub Actions
+워크플로를 준비해 두었습니다.
+
+1. 저장소를 GitHub에 push합니다.
+2. GitHub의 **Actions → Android Debug APK → Run workflow**를 실행합니다.
+3. 완료 후 `terri-amusement-debug-apk` artifact를 내려받아
+   `app-debug.apk`를 Android 기기에 설치합니다.
+
+로컬에 Android Studio/Android SDK가 있다면 다음으로 빌드할 수 있습니다.
+
+```bash
+npm run build
+npx cap sync android
+cd android
+./gradlew assembleDebug
+```
+
+디버그 APK는 테스트 설치용입니다. Play Store 제출용 AAB는 별도 서명
+키와 릴리스 빌드 설정이 필요합니다.
+
 ## 검증
 
 - `npm run typecheck` 통과
