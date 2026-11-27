@@ -128,7 +128,7 @@ export class ParkScene extends Phaser.Scene {
 
   private drawHeader(): void {
     this.add
-      .text(640, 76, '테리 놀이동산', {
+      .text(640, 76, '태리 놀이동산', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '58px',
         fontStyle: 'bold',

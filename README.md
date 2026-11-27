@@ -1,4 +1,4 @@
-# Terri Amusement Park
+# 태리 놀이동산
 
 만 3세 어린이를 위한 오프라인 놀이동산 미니게임 모음입니다.
 Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에

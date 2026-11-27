@@ -12,7 +12,7 @@ export class PreloadScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#8ed6ff');
 
     this.add
-      .text(640, 280, '테리 놀이동산', {
+      .text(640, 280, '태리 놀이동산', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '58px',
         fontStyle: 'bold',

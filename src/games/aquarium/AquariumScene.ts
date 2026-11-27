@@ -205,12 +205,6 @@ export class AquariumScene extends BaseGameScene {
   private createFood(): void {
     const food = this.add.container(FOOD_ORIGIN.x, FOOD_ORIGIN.y);
 
-    const tray = this.add.graphics();
-    tray.fillStyle(0xffffff, 0.75);
-    tray.fillRoundedRect(-110, -46, 220, 92, 26);
-    tray.lineStyle(4, 0xffffff, 0.9);
-    tray.strokeRoundedRect(-110, -46, 220, 92, 26);
-
     const background = this.add.graphics();
     background.fillStyle(0xffffff, 0.95);
     background.fillCircle(0, -6, 40);
@@ -230,7 +224,7 @@ export class AquariumScene extends BaseGameScene {
       })
       .setOrigin(0.5);
 
-    food.add([tray, background, emoji, label]);
+    food.add([background, emoji, label]);
     food.setSize(100, 100);
     food.setInteractive(
       new Phaser.Geom.Rectangle(0, 0, 100, 100),

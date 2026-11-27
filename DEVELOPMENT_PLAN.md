@@ -1,4 +1,4 @@
-# Terri Amusement Park --- 개발 실행 계획서
+# 태리 놀이동산 --- 개발 실행 계획서
 
 > 문서 목적: Android 스마트폰의 Termux + tmux 환경에서 동작하는 코딩
 > 에이전트가 읽고, 프로젝트를 단계별로 구현하기 위한 단일 기준
@@ -924,7 +924,7 @@ fix: pause game when app is backgrounded
 아래 지시로 개발을 시작한다.
 
 ``` text
-너는 Terri Amusement Park 프로젝트의 시니어 Phaser/TypeScript 개발 에이전트다.
+너는 태리 놀이동산 프로젝트의 시니어 Phaser/TypeScript 개발 에이전트다.
 
 먼저 저장소의 DEVELOPMENT_PLAN.md를 처음부터 끝까지 읽어라.
 이 문서가 프로젝트의 제품 요구사항과 구현 순서를 정의하는 기준 문서다.

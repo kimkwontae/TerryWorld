@@ -116,7 +116,14 @@ Chrome WebView/실제 손가락 터치 테스트는 아니다.
   - APK는 현재 Termux에서 빌드하지 않았고, GitHub Actions
     `Android Debug APK` 워크플로를 추가함.
 
-## 7. 테스트 중 발견해 수정한 문제
+## 7. 추가 수정 확인
+
+- 아쿠아리움 먹이 주변의 반투명 사각형 트레이를 제거하고, 먹이 아이콘과
+  라벨만 남긴 것을 확인함.
+- 허브/프리로드/브라우저 제목/Capacitor appName/Android strings.xml의
+  표시 이름을 `태리 놀이동산`으로 변경함.
+
+## 8. 테스트 중 발견해 수정한 문제
 
 - Phaser `Container`의 커스텀 hit area는 `displayOrigin` 때문에
   `-width/2, -height/2`가 아니라 `0, 0, width, height` 기준이어야
