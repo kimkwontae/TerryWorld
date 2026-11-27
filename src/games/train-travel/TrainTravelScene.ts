@@ -134,7 +134,7 @@ interface WindowSlot {
   occupied: boolean;
 }
 
-const WALK_Y = 632;
+const WALK_Y = 610;
 
 export class TrainTravelScene extends BaseGameScene {
   private readonly stageSystem = new StageSystem();

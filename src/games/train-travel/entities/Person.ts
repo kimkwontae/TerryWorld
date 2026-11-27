@@ -110,8 +110,10 @@ export class Person extends Phaser.GameObjects.Container {
     this.add(visual);
     this.visual = visual;
 
+    //  Android 하단 제스처 영역을 피하기 위해 발/이름표 아래쪽은
+    //  드래그 판정에서 제외하고 상체만 잡을 수 있게 한다.
     this.setInteractive(
-      new Phaser.Geom.Rectangle(0, 0, 90, 170),
+      new Phaser.Geom.Rectangle(0, 0, 90, 120),
       Phaser.Geom.Rectangle.Contains,
     );
   }

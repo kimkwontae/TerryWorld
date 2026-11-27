@@ -29,7 +29,7 @@ const FISH_TYPES: FishDefinition[] = [
 ];
 
 const TANK = new Phaser.Geom.Rectangle(70, 160, 1140, 500);
-const FOOD_ORIGIN = { x: 640, y: 670 };
+const FOOD_ORIGIN = { x: 640, y: 590 };
 const GROW_STEP = 0.33;
 const WIN_SIZE = 3.0;
 
@@ -276,7 +276,7 @@ export class AquariumScene extends BaseGameScene {
     food.setData('busy', false);
     food.setData('originX', FOOD_ORIGIN.x);
     food.setData('originY', FOOD_ORIGIN.y);
-    food.setDepth(20);
+    food.setDepth(1800);
 
     this.food = food;
   }
@@ -759,7 +759,7 @@ export class AquariumScene extends BaseGameScene {
       duration: 260,
       ease: 'Back.easeOut',
       onComplete: () => {
-        this.food.setDepth(20);
+        this.food.setDepth(1800);
         this.food.setData('busy', false);
         this.input.setDraggable(this.food, true);
       },

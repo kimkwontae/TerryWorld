@@ -27,7 +27,7 @@ interface AnimalView {
   phase: number;
 }
 
-const FOOD_ORIGIN_Y = 612;
+const FOOD_ORIGIN_Y = 560;
 const WALK_SPEED = 42;
 
 export class AnimalFarmScene extends BaseGameScene {
@@ -218,12 +218,12 @@ export class AnimalFarmScene extends BaseGameScene {
   private createFoodTray(): void {
     const tray = this.add.graphics();
     tray.fillStyle(0xffffff, 0.55);
-    tray.fillRoundedRect(140, 550, 1000, 124, 30);
+    tray.fillRoundedRect(140, 498, 1000, 124, 30);
     tray.lineStyle(5, 0xffffff, 0.85);
-    tray.strokeRoundedRect(140, 550, 1000, 124, 30);
+    tray.strokeRoundedRect(140, 498, 1000, 124, 30);
 
     this.add
-      .text(640, 548, '먹이', {
+      .text(640, 496, '먹이', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '18px',
         fontStyle: 'bold',

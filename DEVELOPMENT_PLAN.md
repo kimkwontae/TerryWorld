@@ -372,6 +372,8 @@ Registry는 Scene key와 표시 정보를 관리하고 Phaser Scene Manager가 �
 -   방향: Landscape
 -   Phaser Scale: `FIT` + 중앙 정렬
 -   UI는 화면 가장자리에서 안전 여백을 둔다.
+-   Android 하단 시스템 제스처를 피하기 위해 드래그 조작 대상은 화면
+    하단에서 약 90px 이상 위에 배치한다.
 -   중요한 터치 버튼은 실제 시각 크기보다 넓은 hit area를 둔다.
 -   화면 비율이 16:9가 아닌 기기에서는 배경을 확장하거나 여백 처리하고
     UI를 잘라내지 않는다.
