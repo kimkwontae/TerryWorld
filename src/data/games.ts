@@ -4,6 +4,7 @@ export interface MiniGameDefinition {
   sceneKey: string;
   description: string;
   icon: string;
+  iconTexture: string;
   color: number;
   accent: number;
 }
@@ -15,6 +16,7 @@ export const MINI_GAMES: MiniGameDefinition[] = [
     sceneKey: 'AnimalFarmScene',
     description: '동물들에게 먹이를 주세요',
     icon: '🐮',
+    iconTexture: 'animal-cow',
     color: 0xfff0b3,
     accent: 0x7bc96f,
   },
@@ -24,6 +26,7 @@ export const MINI_GAMES: MiniGameDefinition[] = [
     sceneKey: 'BumperCarsScene',
     description: '범버카를 운전해요',
     icon: '🚗',
+    iconTexture: 'automobile',
     color: 0xd6ecff,
     accent: 0x3b82f6,
   },
@@ -33,6 +36,7 @@ export const MINI_GAMES: MiniGameDefinition[] = [
     sceneKey: 'TrainTravelScene',
     description: '사람들을 기차에 태워요',
     icon: '🚂',
+    iconTexture: 'train-locomotive',
     color: 0xffe4e6,
     accent: 0xef4444,
   },
@@ -42,6 +46,7 @@ export const MINI_GAMES: MiniGameDefinition[] = [
     sceneKey: 'AquariumScene',
     description: '물고기에게 먹이를 주세요',
     icon: '🐠',
+    iconTexture: 'fish-tropical',
     color: 0xcffafe,
     accent: 0x06b6d4,
   },

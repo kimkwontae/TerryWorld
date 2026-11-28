@@ -4,6 +4,7 @@ export interface PersonDefinition {
   id: string;
   name: string;
   headEmoji: string;
+  headTexture: string;
   cheer: string;
   cheerEmoji: string;
   shirtColor: number;
@@ -79,10 +80,8 @@ export class Person extends Phaser.GameObjects.Container {
     this.rightArm.add([rightArmRect, rightHand]);
 
     const head = scene.add
-      .text(0, -62, definition.headEmoji, {
-        fontSize: '48px',
-        padding: { top: 20, bottom: 8, left: 8, right: 8 },
-      })
+      .image(0, -62, definition.headTexture)
+      .setDisplaySize(58, 58)
       .setOrigin(0.5);
 
     const name = scene.add

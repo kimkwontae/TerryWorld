@@ -7,6 +7,7 @@ export const STICKERS: StickerDefinition[] = [
     gameId: 'animal-farm',
     label: '동물 친구',
     emoji: '🐮',
+    texture: 'animal-cow',
     color: 0x7bc96f,
   },
   {
@@ -14,6 +15,7 @@ export const STICKERS: StickerDefinition[] = [
     gameId: 'bumper-cars',
     label: '범버카 달인',
     emoji: '🚗',
+    texture: 'automobile',
     color: 0x3b82f6,
   },
   {
@@ -21,6 +23,7 @@ export const STICKERS: StickerDefinition[] = [
     gameId: 'train-travel',
     label: '기차 친구',
     emoji: '🚂',
+    texture: 'train-locomotive',
     color: 0x3b82f6,
   },
   {
@@ -28,6 +31,7 @@ export const STICKERS: StickerDefinition[] = [
     gameId: 'aquarium',
     label: '물고기 친구',
     emoji: '🐠',
+    texture: 'fish-tropical',
     color: 0x06b6d4,
   },
 ];

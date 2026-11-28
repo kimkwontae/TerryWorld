@@ -20,12 +20,18 @@ export class SettingsScene extends Phaser.Scene {
 
   create(): void {
     this.add.rectangle(640, 360, 1280, 720, 0x0f172a, 0.48);
-    new SettingsPanel(this, () => this.close());
+    new SettingsPanel(this, () => this.close(), () => this.openCredits());
   }
 
   private close(): void {
     AudioManager.sfx('click');
     this.scene.resume(this.returnScene);
     this.scene.stop();
+  }
+
+  private openCredits(): void {
+    AudioManager.sfx('click');
+    this.scene.launch('CreditsScene', { returnScene: this.scene.key });
+    this.scene.pause();
   }
 }

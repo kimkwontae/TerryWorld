@@ -45,11 +45,13 @@
 
 | 영역 | 권장 소스 | 비고 |
 | --- | --- | --- |
-| 동물, 자동차, 기차, 물고기 | Kenney 등 **CC0** 팩 | 라이선스 리스크가 가장 낮음 |
+| 동물, 사람, 물고기, 음식 | Microsoft Fluent Emoji 3D (MIT) | 3D 카툰 일관성, 상업 이용 가능 |
+| 자동차 | Kenney Racing Pack (CC0) | 탑다운 차량 |
+| 수조 장식 | Kenney Fish Pack (CC0) | 해초/돌/산호 |
 | 배경 | 직접 벡터 제작 또는 CC0 | AI는 컨셉/시안 단계에서만 |
 | UI 버튼/아이콘 | 직접 SVG/PNG 제작 | 터치 영역과 색을 정확히 제어 |
 | 효과음/배경음 | 직접 합성 또는 CC0 | CC0 증빙 보관 |
-| 스티커/보상 | 직접 제작 또는 CC0 | 게임별 통일된 수집 요소 |
+| 스티커/보상 | Fluent Emoji + 직접 제작 | 게임별 통일된 수집 요소 |
 | 폰트 | OFL 폰트 | 라이선스 전문 동봉 |
 
 예시 CC0 소스:
@@ -237,12 +239,47 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
 - [ ] 에셋 목록과 파일명이 확정됨
 - [ ] 스타일 파일럿 1세트가 실제 기기에서 확인됨
 - [ ] 모든 외부 에셋의 출처/라이선스가 기록됨
-- [ ] `licenses/`에 라이선스 원문/증빙이 보관됨
-- [ ] `THIRD_PARTY_NOTICES.md`에 코드/에셋 고지가 정리됨
-- [ ] 앱 안에 크레딧/라이선스 화면이 있음
-- [ ] AI 생성물은 컨셉 단계에만 사용하고 최종 에셋은 원본/CC0임
+- [x] `licenses/`에 라이선스 원문/증빙이 보관됨
+- [x] `THIRD_PARTY_NOTICES.md`에 코드/에셋 고지가 정리됨
+- [x] 앱 안에 크레딧/라이선스 화면이 있음
+- [x] AI 생성물은 컨셉 단계에만 사용하고 최종 에셋은 원본/CC0/MIT임
 - [ ] 임시 이모지/도형이 실제 에셋으로 교체됨
 - [ ] 로딩 시간과 메모리가 측정됨
 - [ ] 16:9 이외 화면 비율에서 잘림이 없음
 - [ ] 실제 기기에서 터치/성능 테스트 완료
 - [ ] 배포 전 라이선스 검토 완료
+
+
+## 10. 현재 적용된 실제 에셋
+
+### Fluent Emoji 3D (MIT)
+
+- 출처: https://github.com/microsoft/fluentui-emoji
+- 라이선스: MIT (`licenses/fluentui-emoji-MIT.txt`)
+- 적용 위치: `public/assets/fluent/`
+- 적용 대상:
+  - 동물 8종: 소, 돼지, 양, 닭, 토끼, 오리, 염소, 말
+  - 음식 8종: 풀, 당근, 사과, 옥수수, 물고기, 건초, 바나나, 빵
+  - 승객 얼굴 12종
+  - 물고기 5종: 기본, 열대, 복어, 상어, 돌고래
+  - 먹이 새우, 기관차, 자동차 아이콘
+
+### Kenney Racing Pack (CC0)
+
+- 출처: https://kenney.nl/assets/racing-pack
+- 라이선스: CC0 1.0 (`licenses/kenney-racing-pack-CC0.txt`)
+- 적용 위치: `public/assets/kenney/bumper-cars/`
+- 적용 대상: 검정 플레이어 차량, NPC 4종
+
+### Kenney Fish Pack (CC0)
+
+- 출처: https://kenney.nl/assets/fish-pack
+- 라이선스: CC0 1.0 (`licenses/kenney-fish-pack-CC0.txt`)
+- 적용 위치: `public/assets/kenney/aquarium/`
+- 적용 대상: 해초, 돌 장식
+
+### 아직 임시/원본 도형인 부분
+
+- UI 버튼, 패널, 배경, 기차 객차, 범퍼 아레나, 수조 프레임
+- 이 부분은 프로젝트 원본 Phaser Graphics이므로 라이선스 문제는 없다.
+- 추후 실제 일러스트로 교체할 수 있다.

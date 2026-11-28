@@ -18,7 +18,7 @@ export class BumperCar extends Phaser.Physics.Arcade.Image {
     this.setDepth(20);
 
     const body = this.body as Phaser.Physics.Arcade.Body;
-    body.setCircle(28, 20, 4);
+    body.setCircle(32, 4, 34);
     body.setBounce(1, 1);
     body.setCollideWorldBounds(true);
     body.setMaxVelocity(430, 430);

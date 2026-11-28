@@ -12,6 +12,7 @@ export interface StickerDefinition {
   gameId: string;
   label: string;
   emoji: string;
+  texture: string;
   color: number;
 }
 

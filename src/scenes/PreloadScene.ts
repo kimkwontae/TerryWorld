@@ -1,10 +1,17 @@
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../game/events';
+import { IMAGE_ASSETS } from '../game/assets';
 import { generatePlaceholderTextures } from '../systems/AssetManager';
 
 export class PreloadScene extends Phaser.Scene {
   constructor() {
     super(SCENE_KEYS.PRELOAD);
+  }
+
+  preload(): void {
+    IMAGE_ASSETS.forEach((asset) => {
+      this.load.image(asset.key, asset.path);
+    });
   }
 
   create(): void {

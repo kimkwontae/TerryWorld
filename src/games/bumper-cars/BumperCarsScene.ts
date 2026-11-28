@@ -51,7 +51,7 @@ export class BumperCarsScene extends BaseGameScene {
 
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     if (body.velocity.lengthSq() > 900) {
-      this.player.setRotation(Math.atan2(body.velocity.y, body.velocity.x));
+      this.player.setRotation(Math.atan2(body.velocity.y, body.velocity.x) + Math.PI / 2);
     }
   }
 
@@ -208,14 +208,14 @@ export class BumperCarsScene extends BaseGameScene {
       new BumperCar(this, 260, 280, 'car-yellow', false, 'npc-0'),
       new BumperCar(this, 1020, 280, 'car-red', false, 'npc-1'),
       new BumperCar(this, 260, 560, 'car-green', false, 'npc-2'),
-      new BumperCar(this, 1020, 560, 'car-purple', false, 'npc-3'),
+      new BumperCar(this, 1020, 560, 'car-blue', false, 'npc-3'),
     ];
 
     this.npcs.forEach((npc) => {
       const angle = Phaser.Math.FloatBetween(0, Math.PI * 2);
       const speed = Phaser.Math.Between(130, 200);
       npc.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
-      npc.setRotation(angle);
+      npc.setRotation(angle + Math.PI / 2);
     });
 
     this.physics.add.collider(
@@ -287,7 +287,7 @@ export class BumperCarsScene extends BaseGameScene {
       const angle = Phaser.Math.FloatBetween(0, Math.PI * 2);
       const speed = Phaser.Math.Between(130, 210);
       npc.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
-      npc.setRotation(angle);
+      npc.setRotation(angle + Math.PI / 2);
     });
   }
 

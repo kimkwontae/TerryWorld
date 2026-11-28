@@ -217,7 +217,8 @@ export class ParkScene extends Phaser.Scene {
     iconBackground.strokeCircle(0, -94, 66);
 
     const icon = this.add
-      .text(0, -96, game.icon, { fontSize: '80px' })
+      .image(0, -96, game.iconTexture)
+      .setDisplaySize(84, 84)
       .setOrigin(0.5);
 
     const title = this.add
@@ -326,15 +327,22 @@ export class ParkScene extends Phaser.Scene {
       slot.lineStyle(4, sticker.color, earned.has(sticker.id) ? 0.8 : 0.25);
       slot.strokeRoundedRect(x - 36, 626, 72, 72, 22);
 
-      this.add
-        .text(x, 662, earned.has(sticker.id) ? sticker.emoji : '?', {
-          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-          fontSize: '38px',
-          fontStyle: 'bold',
-          color: '#94a3b8',
-        })
-        .setOrigin(0.5)
-        .setAlpha(earned.has(sticker.id) ? 1 : 0.55);
+      if (earned.has(sticker.id)) {
+        this.add
+          .image(x, 662, sticker.texture)
+          .setDisplaySize(42, 42)
+          .setOrigin(0.5);
+      } else {
+        this.add
+          .text(x, 662, '?', {
+            fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+            fontSize: '38px',
+            fontStyle: 'bold',
+            color: '#94a3b8',
+          })
+          .setOrigin(0.5)
+          .setAlpha(0.55);
+      }
     });
   }
 

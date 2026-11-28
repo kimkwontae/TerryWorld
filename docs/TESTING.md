@@ -146,7 +146,20 @@ Chrome WebView/실제 손가락 터치 테스트는 아니다.
   - 수조에 움직이는 빛줄기, 반짝임, 물고기 주변 오라를 추가함.
   - 별/조개/꽃 장식을 추가함.
 
-## 9. 테스트 중 발견해 수정한 문제
+## 9. 실제 에셋 1차 교체 확인
+
+- Fluent Emoji 3D(MIT) 에셋을 `public/assets/fluent/`에 추가하고
+  동물 8종, 음식 8종, 승객 얼굴 12종, 물고기 5종, 먹이 새우,
+  기관차/자동차 아이콘에 적용함.
+- Kenney Racing Pack(CC0) 차량 5종을 범버카에 적용함.
+- Kenney Fish Pack(CC0) 해초/돌 장식을 아쿠아리움에 적용함.
+- 허브 게임 카드 아이콘과 스티커를 실제 이미지로 교체함.
+- `public/licenses/`와 `THIRD_PARTY_NOTICES.md`에 MIT/CC0 고지를
+  포함함.
+- headless Firefox 1280×720에서 동물농장, 범버카, 기차여행,
+  아쿠아리움, 허브 화면을 확인함.
+
+## 10. 테스트 중 발견해 수정한 문제
 
 - Phaser `Container`의 커스텀 hit area는 `displayOrigin` 때문에
   `-width/2, -height/2`가 아니라 `0, 0, width, height` 기준이어야

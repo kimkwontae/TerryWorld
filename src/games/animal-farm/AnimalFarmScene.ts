@@ -16,7 +16,7 @@ type AnimalState = 'idle' | 'walking' | 'reacting';
 interface AnimalView {
   definition: AnimalDefinition;
   container: Phaser.GameObjects.Container;
-  emoji: Phaser.GameObjects.Text;
+  sprite: Phaser.GameObjects.Image;
   name: Phaser.GameObjects.Text;
   homeX: number;
   homeY: number;
@@ -83,8 +83,8 @@ export class AnimalFarmScene extends BaseGameScene {
     }
 
     if (view.state === 'idle') {
-      view.emoji.y = -18 + Math.sin(time / 400 + view.phase) * 1.5;
-      view.emoji.setAngle(0);
+      view.sprite.y = -18 + Math.sin(time / 400 + view.phase) * 1.5;
+      view.sprite.setAngle(0);
 
       if (time >= view.nextMoveAt) {
         view.state = 'walking';
@@ -109,8 +109,8 @@ export class AnimalFarmScene extends BaseGameScene {
     if (distance < 5) {
       view.state = 'idle';
       view.nextMoveAt = time + Phaser.Math.Between(650, 1800);
-      view.emoji.y = -18;
-      view.emoji.setAngle(0);
+      view.sprite.y = -18;
+      view.sprite.setAngle(0);
       return;
     }
 
@@ -120,11 +120,11 @@ export class AnimalFarmScene extends BaseGameScene {
     view.container.setDepth(view.container.y);
 
     if (Math.abs(dx) > 1) {
-      view.emoji.setScale(dx < 0 ? -1 : 1, 1);
+      view.sprite.setFlipX(dx < 0);
     }
 
-    view.emoji.y = -18 + Math.sin(time / 120 + view.phase) * 3;
-    view.emoji.setAngle(Math.sin(time / 140 + view.phase) * 3);
+    view.sprite.y = -18 + Math.sin(time / 120 + view.phase) * 3;
+    view.sprite.setAngle(Math.sin(time / 140 + view.phase) * 3);
   }
 
   private drawBackground(): void {
@@ -178,11 +178,9 @@ export class AnimalFarmScene extends BaseGameScene {
       shadow.fillStyle(0x14532d, 0.18);
       shadow.fillEllipse(0, 54, 126, 28);
 
-      const emoji = this.add
-        .text(0, -18, definition.emoji, {
-          fontSize: '104px',
-          padding: { top: 26, bottom: 12, left: 12, right: 12 },
-        })
+      const sprite = this.add
+        .image(0, -18, definition.texture)
+        .setDisplaySize(128, 128)
         .setOrigin(0.5);
 
       const name = this.add
@@ -196,13 +194,13 @@ export class AnimalFarmScene extends BaseGameScene {
         })
         .setOrigin(0.5);
 
-      container.add([shadow, emoji, name]);
+      container.add([shadow, sprite, name]);
       container.setDepth(definition.y);
 
       return {
         definition,
         container,
-        emoji,
+        sprite,
         name,
         homeX: definition.x,
         homeY: definition.y,
@@ -250,8 +248,9 @@ export class AnimalFarmScene extends BaseGameScene {
     background.lineStyle(4, definition.color, 0.65);
     background.strokeCircle(0, 0, 48);
 
-    const emoji = this.add
-      .text(0, -8, definition.emoji, { fontSize: '50px' })
+    const image = this.add
+      .image(0, -8, definition.texture)
+      .setDisplaySize(58, 58)
       .setOrigin(0.5);
 
     const label = this.add
@@ -263,7 +262,7 @@ export class AnimalFarmScene extends BaseGameScene {
       })
       .setOrigin(0.5);
 
-    food.add([background, emoji, label]);
+    food.add([background, image, label]);
     food.setSize(100, 100);
     food.setInteractive(
       new Phaser.Geom.Rectangle(0, 0, 100, 100),
@@ -337,8 +336,8 @@ export class AnimalFarmScene extends BaseGameScene {
     const reaction = getReaction(view.definition, foodId);
 
     view.state = 'reacting';
-    view.emoji.setAngle(0);
-    view.emoji.y = -18;
+    view.sprite.setAngle(0);
+    view.sprite.y = -18;
 
     food.setData('busy', true);
     this.input.setDraggable(food, false);
@@ -362,7 +361,7 @@ export class AnimalFarmScene extends BaseGameScene {
   private showReaction(view: AnimalView, reaction: AnimalReaction): void {
     view.state = 'reacting';
     view.container.setAngle(0);
-    view.emoji.setAngle(0);
+    view.sprite.setAngle(0);
 
     if (reaction === 'like') {
       this.playHappyReaction(view);
@@ -382,7 +381,7 @@ export class AnimalFarmScene extends BaseGameScene {
       view.state = 'idle';
       view.nextMoveAt = this.time.now + 650;
       view.container.setAngle(0);
-      view.emoji.setAngle(0);
+      view.sprite.setAngle(0);
     });
   }
 
@@ -456,13 +455,13 @@ export class AnimalFarmScene extends BaseGameScene {
           ease: 'Quad.easeOut',
         });
         this.tweens.add({
-          targets: view.emoji,
+          targets: view.sprite,
           angle: 7,
           duration: 80,
           yoyo: true,
           repeat: 4,
           ease: 'Sine.easeInOut',
-          onComplete: () => view.emoji.setAngle(0),
+          onComplete: () => view.sprite.setAngle(0),
         });
         this.spawnPuffs(view.container.x, view.container.y + 10, 0xfef3c7, 7);
         this.spawnEmojiBurst(view.container.x, view.container.y - 46, '🥚', 2);
@@ -503,13 +502,13 @@ export class AnimalFarmScene extends BaseGameScene {
           ease: 'Quad.easeOut',
         });
         this.tweens.add({
-          targets: view.emoji,
+          targets: view.sprite,
           angle: 10,
           duration: 80,
           yoyo: true,
           repeat: 4,
           ease: 'Sine.easeInOut',
-          onComplete: () => view.emoji.setAngle(0),
+          onComplete: () => view.sprite.setAngle(0),
         });
         this.spawnPuffs(view.container.x, view.container.y + 10, 0x38bdf8, 9);
         this.spawnEmojiBurst(view.container.x, view.container.y - 46, '💧', 2);
@@ -586,13 +585,13 @@ export class AnimalFarmScene extends BaseGameScene {
     AudioManager.sfx('neutral');
 
     this.tweens.add({
-      targets: view.emoji,
+      targets: view.sprite,
       angle: 7,
       duration: 90,
       yoyo: true,
       repeat: 1,
       ease: 'Sine.easeInOut',
-      onComplete: () => view.emoji.setAngle(0),
+      onComplete: () => view.sprite.setAngle(0),
     });
 
     this.showSpeech(

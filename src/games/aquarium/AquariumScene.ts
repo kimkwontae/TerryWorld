@@ -6,13 +6,14 @@ import { BaseGameScene } from '../BaseGameScene';
 interface FishDefinition {
   id: string;
   emoji: string;
+  texture: string;
   speed: number;
 }
 
 interface FishView {
   definition: FishDefinition;
   container: Phaser.GameObjects.Container;
-  emoji: Phaser.GameObjects.Text;
+  sprite: Phaser.GameObjects.Image;
   baseY: number;
   direction: number;
   phase: number;
@@ -21,11 +22,11 @@ interface FishView {
 }
 
 const FISH_TYPES: FishDefinition[] = [
-  { id: 'blue-fish', emoji: '🐟', speed: 46 },
-  { id: 'clown-fish', emoji: '🐠', speed: 40 },
-  { id: 'puffer-fish', emoji: '🐡', speed: 34 },
-  { id: 'shark', emoji: '🦈', speed: 52 },
-  { id: 'dolphin', emoji: '🐬', speed: 44 },
+  { id: 'blue-fish', emoji: '🐟', texture: 'fish-blue', speed: 46 },
+  { id: 'clown-fish', emoji: '🐠', texture: 'fish-tropical', speed: 40 },
+  { id: 'puffer-fish', emoji: '🐡', texture: 'fish-blowfish', speed: 34 },
+  { id: 'shark', emoji: '🦈', texture: 'fish-shark', speed: 52 },
+  { id: 'dolphin', emoji: '🐬', texture: 'fish-dolphin', speed: 44 },
 ];
 
 const TANK = new Phaser.Geom.Rectangle(70, 160, 1140, 500);
@@ -132,7 +133,7 @@ export class AquariumScene extends BaseGameScene {
         fish.direction = -1;
       }
 
-      fish.emoji.setScale(fish.direction < 0 ? -1 : 1, 1);
+      fish.sprite.setFlipX(fish.direction < 0);
       fish.container.setAngle(Math.sin(time / 300 + fish.phase) * 4);
       fish.container.setDepth(fish.container.y);
     }
@@ -180,23 +181,19 @@ export class AquariumScene extends BaseGameScene {
     });
 
     const decorations = [
-      { x: 160, y: 612, emoji: '🌿', size: 62 },
-      { x: 310, y: 628, emoji: '🪸', size: 48 },
-      { x: 530, y: 620, emoji: '🌿', size: 54 },
-      { x: 760, y: 630, emoji: '🪨', size: 52 },
-      { x: 930, y: 616, emoji: '🌿', size: 58 },
-      { x: 1110, y: 628, emoji: '🪸', size: 46 },
-      { x: 1180, y: 606, emoji: '🪨', size: 40 },
-      { x: 400, y: 626, emoji: '⭐', size: 32 },
-      { x: 850, y: 632, emoji: '🐚', size: 38 },
-      { x: 1060, y: 620, emoji: '🌺', size: 34 },
+      { x: 160, y: 612, key: 'decor-seaweed-a', size: 92 },
+      { x: 310, y: 628, key: 'decor-seaweed-c', size: 72 },
+      { x: 530, y: 620, key: 'decor-seaweed-e', size: 84 },
+      { x: 760, y: 630, key: 'decor-rock-a', size: 84 },
+      { x: 930, y: 616, key: 'decor-seaweed-a', size: 88 },
+      { x: 1110, y: 628, key: 'decor-seaweed-c', size: 70 },
+      { x: 1180, y: 606, key: 'decor-rock-b', size: 66 },
     ];
 
     decorations.forEach((decoration) => {
       this.add
-        .text(decoration.x, decoration.y, decoration.emoji, {
-          fontSize: `${decoration.size}px`,
-        })
+        .image(decoration.x, decoration.y, decoration.key)
+        .setDisplaySize(decoration.size, decoration.size)
         .setOrigin(0.5)
         .setDepth(2)
         .setAlpha(0.9);
@@ -220,21 +217,19 @@ export class AquariumScene extends BaseGameScene {
         .setBlendMode(Phaser.BlendModes.ADD);
       const glow = this.add.ellipse(0, 30, 110, 26, 0x0369a1, 0.12);
 
-      const emoji = this.add
-        .text(0, 0, definition.emoji, {
-          fontSize: '96px',
-          padding: { top: 18, bottom: 18, left: 18, right: 18 },
-        })
+      const sprite = this.add
+        .image(0, 0, definition.texture)
+        .setDisplaySize(110, 110)
         .setOrigin(0.5);
 
-      container.add([aura, glow, emoji]);
+      container.add([aura, glow, sprite]);
       container.setScale(position.size);
       container.setDepth(position.y);
 
       return {
         definition,
         container,
-        emoji,
+        sprite,
         baseY: position.y,
         direction: index % 2 === 0 ? 1 : -1,
         phase: Phaser.Math.FloatBetween(0, Math.PI * 2),
@@ -253,8 +248,9 @@ export class AquariumScene extends BaseGameScene {
     background.lineStyle(4, 0xfb923c, 0.8);
     background.strokeCircle(0, -6, 40);
 
-    const emoji = this.add
-      .text(0, -12, '🦐', { fontSize: '42px' })
+    const image = this.add
+      .image(0, -12, 'food-shrimp')
+      .setDisplaySize(48, 48)
       .setOrigin(0.5);
 
     const label = this.add
@@ -266,7 +262,7 @@ export class AquariumScene extends BaseGameScene {
       })
       .setOrigin(0.5);
 
-    food.add([background, emoji, label]);
+    food.add([background, image, label]);
     food.setSize(100, 100);
     food.setInteractive(
       new Phaser.Geom.Rectangle(0, 0, 100, 100),

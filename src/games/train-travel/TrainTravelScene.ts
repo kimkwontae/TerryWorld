@@ -10,6 +10,7 @@ const TRAVELERS: PersonDefinition[] = [
     id: 'dad',
     name: '아빠',
     headEmoji: '👨',
+    headTexture: 'person-dad',
     cheer: '가자, 출발!',
     cheerEmoji: '💪',
     shirtColor: 0x3b82f6,
@@ -20,6 +21,7 @@ const TRAVELERS: PersonDefinition[] = [
     id: 'mom',
     name: '엄마',
     headEmoji: '👩',
+    headTexture: 'person-mom',
     cheer: '고마워~',
     cheerEmoji: '💕',
     shirtColor: 0xfb7185,
@@ -30,6 +32,7 @@ const TRAVELERS: PersonDefinition[] = [
     id: 'grandma',
     name: '할머니',
     headEmoji: '👵',
+    headTexture: 'person-grandma',
     cheer: '어여 가자~',
     cheerEmoji: '🌸',
     shirtColor: 0xa78bfa,
@@ -40,6 +43,7 @@ const TRAVELERS: PersonDefinition[] = [
     id: 'grandpa',
     name: '할아버지',
     headEmoji: '👴',
+    headTexture: 'person-grandpa',
     cheer: '씩씩하게!',
     cheerEmoji: '⭐',
     shirtColor: 0x34d399,
@@ -50,6 +54,7 @@ const TRAVELERS: PersonDefinition[] = [
     id: 'kid',
     name: '꼬마',
     headEmoji: '🧒',
+    headTexture: 'person-kid',
     cheer: '출발~!',
     cheerEmoji: '🎈',
     shirtColor: 0xfacc15,
@@ -60,6 +65,7 @@ const TRAVELERS: PersonDefinition[] = [
     id: 'uncle',
     name: '삼촌',
     headEmoji: '🧔',
+    headTexture: 'person-uncle',
     cheer: '멋지다!',
     cheerEmoji: '👍',
     shirtColor: 0x0ea5e9,
@@ -70,6 +76,7 @@ const TRAVELERS: PersonDefinition[] = [
     id: 'aunt',
     name: '이모',
     headEmoji: '👩‍🦰',
+    headTexture: 'person-aunt',
     cheer: '신난다!',
     cheerEmoji: '🌷',
     shirtColor: 0xf472b6,
@@ -80,6 +87,7 @@ const TRAVELERS: PersonDefinition[] = [
     id: 'teacher',
     name: '선생님',
     headEmoji: '🧑‍🏫',
+    headTexture: 'person-teacher',
     cheer: '모두 탑승!',
     cheerEmoji: '📚',
     shirtColor: 0x8b5cf6,
@@ -90,6 +98,7 @@ const TRAVELERS: PersonDefinition[] = [
     id: 'doctor',
     name: '의사',
     headEmoji: '🧑‍⚕️',
+    headTexture: 'person-doctor',
     cheer: '건강하게 출발!',
     cheerEmoji: '🩺',
     shirtColor: 0xf8fafc,
@@ -100,6 +109,7 @@ const TRAVELERS: PersonDefinition[] = [
     id: 'firefighter',
     name: '소방관',
     headEmoji: '🧑‍🚒',
+    headTexture: 'person-firefighter',
     cheer: '출동!',
     cheerEmoji: '🚒',
     shirtColor: 0xdc2626,
@@ -110,6 +120,7 @@ const TRAVELERS: PersonDefinition[] = [
     id: 'police',
     name: '경찰관',
     headEmoji: '👮',
+    headTexture: 'person-police',
     cheer: '안전 운행!',
     cheerEmoji: '🚓',
     shirtColor: 0x1d4ed8,
@@ -120,6 +131,7 @@ const TRAVELERS: PersonDefinition[] = [
     id: 'chef',
     name: '요리사',
     headEmoji: '🧑‍🍳',
+    headTexture: 'person-chef',
     cheer: '맛있는 여행!',
     cheerEmoji: '🍳',
     shirtColor: 0xfef3c7,
@@ -565,10 +577,8 @@ export class TrainTravelScene extends BaseGameScene {
     shoulders.fillRoundedRect(-17, 7, 34, 16, 7);
 
     const head = this.add
-      .text(0, -7, person.definition.headEmoji, {
-        fontSize: '32px',
-        padding: { top: 12, bottom: 4, left: 4, right: 4 },
-      })
+      .image(0, -7, person.definition.headTexture)
+      .setDisplaySize(36, 36)
       .setOrigin(0.5);
 
     const hand = this.add

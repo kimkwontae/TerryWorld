@@ -14,11 +14,14 @@ Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
 - Phase 5: 기차여행 프로토타입 완료
 - Phase 5.5: 아쿠아리움 프로토타입 완료
 - Phase 6: 공통 설정/일시정지/저장/보상 기초 완료
-- Phase 7: 실제 에셋 교체 — 미착수
+- Phase 7: 실제 에셋 1차 교체 완료 (Fluent Emoji 3D, Kenney Racing/Fish Pack)
 - Phase 8: Capacitor Android 프로젝트/디버그 APK 워크플로 준비 완료 (실제 APK 빌드 미실행)
 
-모든 그래픽과 소리는 임시 도형, 이모지, Web Audio 합성음입니다.
-실제 에셋 교체는 Phase 7에서 진행합니다.
+캐릭터/음식/물고기/승객 얼굴은 Fluent Emoji 3D(MIT), 범버카와 수조 장식은
+Kenney CC0 에셋으로 교체했습니다. UI/배경/기차 객차 등은 프로젝트 원본
+Phaser Graphics이며, 사운드는 Web Audio 합성음입니다.
+
+설정 화면의 `라이선스` 버튼에서 주요 라이선스를 확인할 수 있습니다.
 
 ## 개발 명령
 

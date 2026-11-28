@@ -7,7 +7,11 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
   private readonly musicButton: Button;
   private readonly sfxButton: Button;
 
-  constructor(scene: Phaser.Scene, onClose: () => void) {
+  constructor(
+    scene: Phaser.Scene,
+    onClose: () => void,
+    onLicenses: () => void,
+  ) {
     super(scene, 640, 360);
 
     const panel = scene.add.graphics();
@@ -65,11 +69,20 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
       strokeWidth: 3,
     });
 
-    const closeButton = new Button(scene, 0, 160, 220, 76, '닫기', onClose, {
+    const licenseButton = new Button(scene, -105, 160, 180, 68, '라이선스', onLicenses, {
+      fill: 0xfde68a,
+      hoverFill: 0xfef3c7,
+      textColor: '#78350f',
+      fontSize: 24,
+      strokeColor: 0xb45309,
+      strokeWidth: 3,
+    });
+
+    const closeButton = new Button(scene, 105, 160, 180, 68, '닫기', onClose, {
       fill: 0x60a5fa,
       hoverFill: 0x93c5fd,
       textColor: '#ffffff',
-      fontSize: 30,
+      fontSize: 26,
       strokeColor: 0x1e3a8a,
       strokeWidth: 3,
     });
@@ -90,6 +103,7 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
       this.musicButton,
       this.sfxButton,
       note,
+      licenseButton,
       closeButton,
     ]);
 

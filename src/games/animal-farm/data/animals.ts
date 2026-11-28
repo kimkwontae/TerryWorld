@@ -2,6 +2,7 @@ export interface FoodDefinition {
   id: string;
   label: string;
   emoji: string;
+  texture: string;
   color: number;
 }
 
@@ -19,6 +20,7 @@ export interface AnimalDefinition {
   id: string;
   name: string;
   emoji: string;
+  texture: string;
   voice: string;
   reaction: AnimalReactionKind;
   x: number;
@@ -31,19 +33,20 @@ export interface AnimalDefinition {
 }
 
 export const FOODS: FoodDefinition[] = [
-  { id: 'grass', label: '풀', emoji: '🌿', color: 0x4ade80 },
-  { id: 'carrot', label: '당근', emoji: '🥕', color: 0xfb923c },
-  { id: 'apple', label: '사과', emoji: '🍎', color: 0xef4444 },
-  { id: 'corn', label: '옥수수', emoji: '🌽', color: 0xfacc15 },
-  { id: 'fish', label: '물고기', emoji: '🐟', color: 0x38bdf8 },
-  { id: 'hay', label: '건초', emoji: '🌾', color: 0xd97706 },
-  { id: 'banana', label: '바나나', emoji: '🍌', color: 0xeab308 },
-  { id: 'bread', label: '빵', emoji: '🍞', color: 0xb45309 },
+  { id: 'grass', texture: 'food-grass', label: '풀', emoji: '🌿', color: 0x4ade80 },
+  { id: 'carrot', texture: 'food-carrot', label: '당근', emoji: '🥕', color: 0xfb923c },
+  { id: 'apple', texture: 'food-apple', label: '사과', emoji: '🍎', color: 0xef4444 },
+  { id: 'corn', texture: 'food-corn', label: '옥수수', emoji: '🌽', color: 0xfacc15 },
+  { id: 'fish', texture: 'food-fish', label: '물고기', emoji: '🐟', color: 0x38bdf8 },
+  { id: 'hay', texture: 'food-hay', label: '건초', emoji: '🌾', color: 0xd97706 },
+  { id: 'banana', texture: 'food-banana', label: '바나나', emoji: '🍌', color: 0xeab308 },
+  { id: 'bread', texture: 'food-bread', label: '빵', emoji: '🍞', color: 0xb45309 },
 ];
 
 export const ANIMALS: AnimalDefinition[] = [
   {
     id: 'cow',
+    texture: 'animal-cow',
     name: '소',
     emoji: '🐄',
     voice: '음메~',
@@ -58,6 +61,7 @@ export const ANIMALS: AnimalDefinition[] = [
   },
   {
     id: 'pig',
+    texture: 'animal-pig',
     name: '돼지',
     emoji: '🐖',
     voice: '꿀꿀!',
@@ -72,6 +76,7 @@ export const ANIMALS: AnimalDefinition[] = [
   },
   {
     id: 'sheep',
+    texture: 'animal-sheep',
     name: '양',
     emoji: '🐑',
     voice: '메에~',
@@ -86,6 +91,7 @@ export const ANIMALS: AnimalDefinition[] = [
   },
   {
     id: 'chicken',
+    texture: 'animal-chicken',
     name: '닭',
     emoji: '🐓',
     voice: '꼬꼬댁!',
@@ -100,6 +106,7 @@ export const ANIMALS: AnimalDefinition[] = [
   },
   {
     id: 'rabbit',
+    texture: 'animal-rabbit',
     name: '토끼',
     emoji: '🐇',
     voice: '깡충!',
@@ -114,6 +121,7 @@ export const ANIMALS: AnimalDefinition[] = [
   },
   {
     id: 'duck',
+    texture: 'animal-duck',
     name: '오리',
     emoji: '🦆',
     voice: '꽥꽥!',
@@ -128,6 +136,7 @@ export const ANIMALS: AnimalDefinition[] = [
   },
   {
     id: 'goat',
+    texture: 'animal-goat',
     name: '염소',
     emoji: '🐐',
     voice: '메에~',
@@ -142,6 +151,7 @@ export const ANIMALS: AnimalDefinition[] = [
   },
   {
     id: 'horse',
+    texture: 'animal-horse',
     name: '말',
     emoji: '🐎',
     voice: '히히힝!',

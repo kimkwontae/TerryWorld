@@ -68,7 +68,7 @@ export class ResultScene extends Phaser.Scene {
       const reward = completeGame(this.result.gameId);
       if (reward.sticker) {
         this.drawStickerCard(
-          reward.sticker.emoji,
+          reward.sticker.texture,
           reward.sticker.label,
           reward.isNew,
           reward.sticker.color,
@@ -159,7 +159,7 @@ export class ResultScene extends Phaser.Scene {
   }
 
   private drawStickerCard(
-    emoji: string,
+    texture: string,
     label: string,
     isNew: boolean,
     color: number,
@@ -173,7 +173,8 @@ export class ResultScene extends Phaser.Scene {
     background.strokeRoundedRect(-230, -48, 460, 96, 26);
 
     const icon = this.add
-      .text(-160, 0, emoji, { fontSize: '56px' })
+      .image(-160, 0, texture)
+      .setDisplaySize(62, 62)
       .setOrigin(0.5);
 
     const title = this.add
