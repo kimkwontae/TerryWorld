@@ -81,6 +81,7 @@ cd android
 - `docs/ENVIRONMENT.md` --- Termux/Android 개발 환경 기록
 - `docs/DECISIONS.md` --- 주요 기술 결정 기록
 - `docs/TESTING.md` --- 실제 실행한 검증 기록
+- `docs/ASSET_GUIDE.md` --- 실제 에셋 제작/교체/라이선스 기준
 
 ## Android 빌드 전략
 
