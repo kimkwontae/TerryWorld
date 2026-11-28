@@ -9,7 +9,7 @@ export interface StageDefinition {
   ground: number;
   groundDark: number;
   accent: number;
-  decorations: string[];
+  decorationTextures: string[];
 }
 
 export const STAGES: StageDefinition[] = [
@@ -24,7 +24,7 @@ export const STAGES: StageDefinition[] = [
     ground: 0x86efac,
     groundDark: 0x22c55e,
     accent: 0x22c55e,
-    decorations: ['🌳', '🌲', '🍄', '🌼'],
+    decorationTextures: ['bg-tree', 'bg-pine', 'bg-mushroom', 'bg-tree'],
   },
   {
     id: 'village',
@@ -37,7 +37,7 @@ export const STAGES: StageDefinition[] = [
     ground: 0xd6b48a,
     groundDark: 0xb08968,
     accent: 0xf59e0b,
-    decorations: ['🏠', '🏡', '🌳', '🚏'],
+    decorationTextures: ['bg-house', 'bg-tree', 'bg-pine', 'bg-house'],
   },
   {
     id: 'desert',
@@ -50,7 +50,7 @@ export const STAGES: StageDefinition[] = [
     ground: 0xfcd34d,
     groundDark: 0xf59e0b,
     accent: 0xf97316,
-    decorations: ['🌵', '🪨', '☀️', '🐍'],
+    decorationTextures: ['bg-cactus', 'bg-cactus', 'bg-cactus'],
   },
   {
     id: 'snow',
@@ -63,7 +63,7 @@ export const STAGES: StageDefinition[] = [
     ground: 0xf1f5f9,
     groundDark: 0xcbd5e1,
     accent: 0x60a5fa,
-    decorations: ['❄️', '⛄', '🌲', '🧣'],
+    decorationTextures: ['bg-snowman', 'bg-pine', 'bg-pine', 'bg-snowman'],
   },
   {
     id: 'terminal',
@@ -76,6 +76,6 @@ export const STAGES: StageDefinition[] = [
     ground: 0xa7f3d0,
     groundDark: 0x34d399,
     accent: 0x8b5cf6,
-    decorations: ['🎡', '🎠', '🎪', '🎈'],
+    decorationTextures: ['bg-ferris', 'bg-circus', 'bg-tree', 'bg-balloon'],
   },
 ];

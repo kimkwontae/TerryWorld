@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { AudioManager } from '../systems/AudioManager';
 import { SaveManager } from '../systems/SaveManager';
 import { Button } from './Button';
+import { drawToyPanel } from './toyPanel';
 
 export class SettingsPanel extends Phaser.GameObjects.Container {
   private readonly musicButton: Button;
@@ -15,12 +16,7 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
     super(scene, 640, 360);
 
     const panel = scene.add.graphics();
-    panel.fillStyle(0x0f172a, 0.22);
-    panel.fillRoundedRect(-372, -232, 744, 464, 34);
-    panel.fillStyle(0xfffdf5, 1);
-    panel.fillRoundedRect(-360, -244, 720, 464, 34);
-    panel.lineStyle(5, 0xffffff, 0.9);
-    panel.strokeRoundedRect(-360, -244, 720, 464, 34);
+    drawToyPanel(panel, -360, -244, 720, 464, 34);
 
     const title = scene.add
       .text(0, -178, '소리 설정', {

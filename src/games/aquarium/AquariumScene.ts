@@ -13,7 +13,7 @@ interface FishDefinition {
 interface FishView {
   definition: FishDefinition;
   container: Phaser.GameObjects.Container;
-  sprite: Phaser.GameObjects.Image;
+  sprite: Phaser.GameObjects.Sprite;
   baseY: number;
   direction: number;
   phase: number;
@@ -144,10 +144,26 @@ export class AquariumScene extends BaseGameScene {
     graphics.fillGradientStyle(0xe0f2fe, 0xe0f2fe, 0xa5f3fc, 0xa5f3fc, 1);
     graphics.fillRect(0, 0, 1280, 720);
 
-    graphics.fillStyle(0x0f766e, 0.18);
+    graphics.fillStyle(0x0f172a, 0.2);
+    graphics.fillRoundedRect(
+      TANK.x + 8,
+      TANK.y + 14,
+      TANK.width,
+      TANK.height,
+      44,
+    );
+
+    graphics.fillStyle(0x38bdf8, 0.45);
     graphics.fillRoundedRect(TANK.x, TANK.y, TANK.width, TANK.height, 44);
-    graphics.fillStyle(0x38bdf8, 0.32);
-    graphics.fillRoundedRect(TANK.x + 12, TANK.y + 12, TANK.width - 24, TANK.height - 24, 36);
+
+    graphics.fillStyle(0xffffff, 0.16);
+    graphics.fillRoundedRect(
+      TANK.x + 22,
+      TANK.y + 20,
+      TANK.width - 44,
+      74,
+      30,
+    );
 
     graphics.fillStyle(0xffffff, 0.08);
     graphics.fillTriangle(230, TANK.y, 340, TANK.y, 180, TANK.bottom);
@@ -159,10 +175,15 @@ export class AquariumScene extends BaseGameScene {
     graphics.fillStyle(0xfef3c7, 0.9);
     graphics.fillEllipse(640, 650, 900, 90);
 
-    graphics.lineStyle(16, 0x0284c7, 1);
+    graphics.lineStyle(18, 0x075985, 0.8);
     graphics.strokeRoundedRect(TANK.x, TANK.y, TANK.width, TANK.height, 44);
-    graphics.lineStyle(4, 0xffffff, 0.65);
+    graphics.lineStyle(10, 0x38bdf8, 1);
+    graphics.strokeRoundedRect(TANK.x + 7, TANK.y + 7, TANK.width - 14, TANK.height - 14, 38);
+    graphics.lineStyle(4, 0xffffff, 0.7);
     graphics.strokeRoundedRect(TANK.x + 20, TANK.y + 20, TANK.width - 40, TANK.height - 40, 34);
+    graphics.lineStyle(12, 0xffffff, 0.1);
+    graphics.lineBetween(TANK.x + 90, TANK.y + 24, TANK.x + 300, TANK.bottom - 40);
+    graphics.lineBetween(TANK.x + 170, TANK.y + 24, TANK.x + 380, TANK.bottom - 40);
 
     const rays = this.add.graphics().setDepth(1);
     rays.fillStyle(0xffffff, 0.1);
@@ -218,9 +239,10 @@ export class AquariumScene extends BaseGameScene {
       const glow = this.add.ellipse(0, 30, 110, 26, 0x0369a1, 0.12);
 
       const sprite = this.add
-        .image(0, 0, definition.texture)
+        .sprite(0, 0, `${definition.texture}-sheet`, 0)
         .setDisplaySize(110, 110)
         .setOrigin(0.5);
+      sprite.play(`${definition.texture}-swim`);
 
       container.add([aura, glow, sprite]);
       container.setScale(position.size);

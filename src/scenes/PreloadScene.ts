@@ -1,6 +1,15 @@
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../game/events';
-import { IMAGE_ASSETS } from '../game/assets';
+import {
+  ANIMAL_SPRITE_KEYS,
+  FISH_SPRITE_KEYS,
+  IMAGE_ASSETS,
+  TOON_ATLASES,
+} from '../game/assets';
+import {
+  createAnimalSpriteSheet,
+  createFishSpriteSheet,
+} from '../game/spriteSheets';
 import { generatePlaceholderTextures } from '../systems/AssetManager';
 
 export class PreloadScene extends Phaser.Scene {
@@ -12,10 +21,53 @@ export class PreloadScene extends Phaser.Scene {
     IMAGE_ASSETS.forEach((asset) => {
       this.load.image(asset.key, asset.path);
     });
+
+    TOON_ATLASES.forEach((key) => {
+      this.load.atlasXML(
+        key,
+        `assets/toon/${key}.png`,
+        `assets/toon/${key}.xml`,
+      );
+    });
   }
 
   create(): void {
     generatePlaceholderTextures(this);
+
+    TOON_ATLASES.forEach((key) => {
+      if (!this.anims.exists(`${key}-walk`)) {
+        this.anims.create({
+          key: `${key}-walk`,
+          frames: this.anims.generateFrameNames(key, {
+            prefix: 'walk',
+            start: 0,
+            end: 7,
+          }),
+          frameRate: 10,
+          repeat: -1,
+        });
+      }
+
+      if (!this.anims.exists(`${key}-cheer`)) {
+        this.anims.create({
+          key: `${key}-cheer`,
+          frames: [
+            { key, frame: 'cheer0' },
+            { key, frame: 'cheer1' },
+          ],
+          frameRate: 4,
+          repeat: -1,
+        });
+      }
+    });
+
+    ANIMAL_SPRITE_KEYS.forEach((key) => {
+      createAnimalSpriteSheet(this, key);
+    });
+
+    FISH_SPRITE_KEYS.forEach((key) => {
+      createFishSpriteSheet(this, key);
+    });
     this.cameras.main.setBackgroundColor('#8ed6ff');
 
     this.add

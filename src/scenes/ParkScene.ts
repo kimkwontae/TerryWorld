@@ -5,6 +5,7 @@ import { AudioManager } from '../systems/AudioManager';
 import { FullscreenManager } from '../systems/FullscreenManager';
 import { STICKERS, getEarnedStickers } from '../systems/RewardManager';
 import { Button } from '../ui/Button';
+import { drawToyPanel } from '../ui/toyPanel';
 
 export class ParkScene extends Phaser.Scene {
   constructor() {
@@ -24,10 +25,10 @@ export class ParkScene extends Phaser.Scene {
     graphics.fillGradientStyle(0x7dd3fc, 0x7dd3fc, 0xe0f2fe, 0xe0f2fe, 1);
     graphics.fillRect(0, 0, 1280, 720);
 
-    graphics.fillStyle(0xfff3b0, 0.65);
-    graphics.fillCircle(1090, 118, 76);
-    graphics.fillStyle(0xffe066, 1);
-    graphics.fillCircle(1090, 118, 52);
+    this.add
+      .image(1090, 118, 'bg-sun')
+      .setDisplaySize(150, 150)
+      .setDepth(0);
 
     graphics.fillStyle(0x86efac, 1);
     graphics.fillEllipse(260, 640, 820, 300);
@@ -47,8 +48,9 @@ export class ParkScene extends Phaser.Scene {
     this.drawCloud(1120, 210, 41000);
 
     const balloonLeft = this.add
-      .text(70, 430, '🎈', { fontSize: '54px' })
-      .setAlpha(0.9);
+      .image(70, 430, 'bg-balloon')
+      .setDisplaySize(58, 78)
+      .setAlpha(0.95);
     this.tweens.add({
       targets: balloonLeft,
       y: 380,
@@ -59,8 +61,9 @@ export class ParkScene extends Phaser.Scene {
     });
 
     const balloonRight = this.add
-      .text(1210, 390, '🎈', { fontSize: '48px' })
-      .setAlpha(0.9);
+      .image(1210, 390, 'bg-balloon')
+      .setDisplaySize(52, 70)
+      .setAlpha(0.95);
     this.tweens.add({
       targets: balloonRight,
       y: 340,
@@ -73,8 +76,9 @@ export class ParkScene extends Phaser.Scene {
 
   private drawCloud(x: number, y: number, duration: number): void {
     const cloud = this.add
-      .text(x, y, '☁️', { fontSize: '78px' })
-      .setAlpha(0.88);
+      .image(x, y, 'bg-cloud')
+      .setDisplaySize(170, 110)
+      .setAlpha(0.92);
 
     this.tweens.add({
       targets: cloud,
@@ -87,42 +91,18 @@ export class ParkScene extends Phaser.Scene {
   }
 
   private drawFerrisWheel(): void {
-    const wheel = this.add.container(128, 318);
-    const graphics = this.add.graphics();
+    const wheel = this.add
+      .image(128, 318, 'bg-ferris')
+      .setDisplaySize(300, 300)
+      .setAlpha(0.96);
 
-    graphics.lineStyle(9, 0xffffff, 0.95);
-    graphics.strokeCircle(0, 0, 112);
-    graphics.strokeCircle(0, 0, 76);
-    graphics.lineStyle(5, 0xffffff, 0.7);
-
-    const cabinColors = [0xf87171, 0xfbbf24, 0x34d399, 0x60a5fa, 0xa78bfa, 0xfb7185];
-    for (let index = 0; index < 8; index += 1) {
-      const angle = (index * Math.PI) / 4;
-      const endX = Math.cos(angle) * 112;
-      const endY = Math.sin(angle) * 112;
-      graphics.lineBetween(0, 0, endX, endY);
-      graphics.fillStyle(cabinColors[index % cabinColors.length], 1);
-      graphics.fillCircle(endX, endY, 13);
-    }
-
-    graphics.fillStyle(0xf59e0b, 1);
-    graphics.fillCircle(0, 0, 16);
-    graphics.fillStyle(0xffffff, 1);
-    graphics.fillCircle(0, 0, 6);
-
-    const stand = this.add.graphics().setPosition(128, 318);
-    stand.lineStyle(10, 0x94a3b8, 1);
-    stand.lineBetween(-56, 118, 0, 0);
-    stand.lineBetween(56, 118, 0, 0);
-    stand.lineBetween(-70, 132, 70, 132);
-
-    wheel.add([graphics]);
     this.tweens.add({
       targets: wheel,
-      angle: 360,
-      duration: 36000,
+      y: 306,
+      duration: 3600,
+      yoyo: true,
       repeat: -1,
-      ease: 'Linear',
+      ease: 'Sine.easeInOut',
     });
   }
 
@@ -200,20 +180,19 @@ export class ParkScene extends Phaser.Scene {
   ): void {
     const card = this.add.container(x, y);
 
-    const shadow = this.add.graphics();
-    shadow.fillStyle(0x0f172a, 0.14);
-    shadow.fillRoundedRect(-129, -182, 270, 380, 28);
-
     const background = this.add.graphics();
-    background.fillStyle(0xffffff, 0.95);
-    background.fillRoundedRect(-135, -190, 270, 380, 28);
-    background.lineStyle(6, game.accent, 0.35);
-    background.strokeRoundedRect(-135, -190, 270, 380, 28);
+    drawToyPanel(background, -135, -190, 270, 380, 28, 0xffffff);
+    background.lineStyle(5, game.accent, 0.28);
+    background.strokeRoundedRect(-124, -179, 248, 358, 22);
 
     const iconBackground = this.add.graphics();
+    iconBackground.fillStyle(0x0f172a, 0.18);
+    iconBackground.fillCircle(2, -88, 68);
     iconBackground.fillStyle(game.color, 1);
     iconBackground.fillCircle(0, -94, 66);
-    iconBackground.lineStyle(5, 0xffffff, 0.9);
+    iconBackground.fillStyle(0xffffff, 0.28);
+    iconBackground.fillEllipse(0, -114, 92, 34);
+    iconBackground.lineStyle(5, 0xffffff, 0.85);
     iconBackground.strokeCircle(0, -94, 66);
 
     const icon = this.add
@@ -241,8 +220,12 @@ export class ParkScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     const pill = this.add.graphics();
+    pill.fillStyle(0x0f172a, 0.18);
+    pill.fillRoundedRect(-88, 112, 180, 54, 27);
     pill.fillStyle(game.accent, 1);
     pill.fillRoundedRect(-90, 106, 180, 54, 27);
+    pill.fillStyle(0xffffff, 0.3);
+    pill.fillRoundedRect(-80, 112, 160, 18, 9);
 
     const pillText = this.add
       .text(0, 133, '놀러가기', {
@@ -254,7 +237,6 @@ export class ParkScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     card.add([
-      shadow,
       background,
       iconBackground,
       icon,

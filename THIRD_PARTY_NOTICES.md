@@ -40,6 +40,7 @@ Android 의존성의 전체 라이선스는 Android Gradle 빌드 시 생성되�
 | --- | --- | --- | --- |
 | 동물·사람 얼굴·음식·물고기·기관차 아이콘 | Microsoft Fluent Emoji 3D | MIT | `licenses/fluentui-emoji-MIT.txt` |
 | 범버카 차량 | Kenney Racing Pack | CC0 1.0 | `licenses/kenney-racing-pack-CC0.txt` |
+| 기차여행 승객 스프라이트 | Kenney Toon Characters | CC0 1.0 | `licenses/kenney-toon-characters-CC0.txt` |
 | 아쿠아리움 해초/돌 장식 | Kenney Fish Pack | CC0 1.0 | `licenses/kenney-fish-pack-CC0.txt` |
 | UI/배경/도형 | 프로젝트 원본 | 프로젝트 소유 | - |
 

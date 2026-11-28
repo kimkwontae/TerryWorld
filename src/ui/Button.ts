@@ -104,19 +104,38 @@ export class Button extends Phaser.GameObjects.Container {
   private draw(fill: number): void {
     this.background.clear();
 
+    this.background.fillStyle(0x0f172a, 0.22);
+    this.background.fillRoundedRect(
+      -this.buttonWidth / 2 + 2,
+      -this.buttonHeight / 2 + 7,
+      this.buttonWidth,
+      this.buttonHeight,
+      this.options.radius,
+    );
+
+    this.background.fillStyle(fill, 1);
+    this.background.fillRoundedRect(
+      -this.buttonWidth / 2,
+      -this.buttonHeight / 2,
+      this.buttonWidth,
+      this.buttonHeight,
+      this.options.radius,
+    );
+
+    this.background.fillStyle(0xffffff, 0.32);
+    this.background.fillRoundedRect(
+      -this.buttonWidth / 2 + 9,
+      -this.buttonHeight / 2 + 7,
+      this.buttonWidth - 18,
+      Math.max(10, this.buttonHeight * 0.3),
+      this.options.radius * 0.6,
+    );
+
     if (this.options.strokeWidth > 0) {
       this.background.lineStyle(
         this.options.strokeWidth,
         this.options.strokeColor,
-        0.25,
-      );
-      this.background.fillStyle(fill, 1);
-      this.background.fillRoundedRect(
-        -this.buttonWidth / 2,
-        -this.buttonHeight / 2,
-        this.buttonWidth,
-        this.buttonHeight,
-        this.options.radius,
+        0.35,
       );
       this.background.strokeRoundedRect(
         -this.buttonWidth / 2,
@@ -125,15 +144,7 @@ export class Button extends Phaser.GameObjects.Container {
         this.buttonHeight,
         this.options.radius,
       );
-    } else {
-      this.background.fillStyle(fill, 1);
-      this.background.fillRoundedRect(
-        -this.buttonWidth / 2,
-        -this.buttonHeight / 2,
-        this.buttonWidth,
-        this.buttonHeight,
-        this.options.radius,
-      );
     }
   }
+
 }

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { Button } from './Button';
+import { drawToyPanel } from './toyPanel';
 
 export interface PausePanelOptions {
   autoPaused?: boolean;
@@ -13,12 +14,7 @@ export class PausePanel extends Phaser.GameObjects.Container {
     super(scene, 640, 360);
 
     const panel = scene.add.graphics();
-    panel.fillStyle(0x0f172a, 0.25);
-    panel.fillRoundedRect(-282, -250, 564, 500, 34);
-    panel.fillStyle(0xfffdf5, 1);
-    panel.fillRoundedRect(-270, -262, 540, 500, 34);
-    panel.lineStyle(5, 0xffffff, 0.9);
-    panel.strokeRoundedRect(-270, -262, 540, 500, 34);
+    drawToyPanel(panel, -270, -262, 540, 500, 34);
 
     const title = scene.add
       .text(0, -190, '잠깐 쉬는 중', {

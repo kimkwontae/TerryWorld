@@ -5,6 +5,7 @@ import { AudioManager } from '../systems/AudioManager';
 import { completeGame } from '../systems/RewardManager';
 import type { GameResultData } from '../types';
 import { Button } from '../ui/Button';
+import { drawToyPanel } from '../ui/toyPanel';
 
 const CONFETTI_COLORS = [0xf87171, 0xfbbf24, 0x34d399, 0x60a5fa, 0xa78bfa, 0xfb7185];
 
@@ -128,10 +129,9 @@ export class ResultScene extends Phaser.Scene {
     graphics.fillCircle(1030, 560, 220);
     graphics.fillCircle(210, 620, 180);
 
-    graphics.fillStyle(0xffffff, 0.75);
-    graphics.fillRoundedRect(300, 100, 680, 520, 46);
-    graphics.lineStyle(6, accent, 0.22);
-    graphics.strokeRoundedRect(300, 100, 680, 520, 46);
+    drawToyPanel(graphics, 300, 100, 680, 520, 46, 0xffffff);
+    graphics.lineStyle(5, accent, 0.22);
+    graphics.strokeRoundedRect(312, 112, 656, 496, 38);
   }
 
   private spawnConfetti(): void {
@@ -167,10 +167,9 @@ export class ResultScene extends Phaser.Scene {
     const card = this.add.container(640, 448);
 
     const background = this.add.graphics();
-    background.fillStyle(0xffffff, 0.95);
-    background.fillRoundedRect(-230, -48, 460, 96, 26);
-    background.lineStyle(5, color, 0.55);
-    background.strokeRoundedRect(-230, -48, 460, 96, 26);
+    drawToyPanel(background, -230, -48, 460, 96, 26, 0xffffff);
+    background.lineStyle(4, color, 0.5);
+    background.strokeRoundedRect(-222, -40, 444, 80, 20);
 
     const icon = this.add
       .image(-160, 0, texture)

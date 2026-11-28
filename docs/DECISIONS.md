@@ -290,8 +290,10 @@
   없어서, 스타일이 일관된 Fluent Emoji 3D를 캐릭터/음식/물고기에
   사용하고 자동차/수조 장식은 Kenney CC0를 사용한다.
 - 결정:
-  - Fluent Emoji 3D(MIT): 동물 8종, 음식 8종, 승객 얼굴 12종,
-    물고기 5종, 새우 먹이, 기관차/자동차 아이콘.
+  - Fluent Emoji 3D(MIT): 동물 8종, 음식 8종, 물고기 5종, 새우 먹이,
+    기관차/자동차 아이콘, 배경 소품(구름/해/나무/집/선인장/눈사람).
+  - Kenney Toon Characters(CC0): 기차여행 승객 12명의 3D 토이
+    스프라이트 시트 및 walk/cheer 애니메이션.
   - Kenney Racing Pack(CC0): 범버카 차량 5종.
   - Kenney Fish Pack(CC0): 아쿠아리움 해초/돌 장식.
   - UI/배경/기차 객차/아레나/수조 프레임은 프로젝트 원본 Phaser

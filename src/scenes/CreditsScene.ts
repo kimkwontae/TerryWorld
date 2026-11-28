@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { SCENE_KEYS } from '../game/events';
 import { AudioManager } from '../systems/AudioManager';
 import { Button } from '../ui/Button';
+import { drawToyPanel } from '../ui/toyPanel';
 
 interface CreditsSceneData {
   returnScene?: string;
@@ -22,10 +23,7 @@ export class CreditsScene extends Phaser.Scene {
     this.add.rectangle(640, 360, 1280, 720, 0x0f172a, 0.55);
 
     const panel = this.add.graphics();
-    panel.fillStyle(0xfffdf5, 1);
-    panel.fillRoundedRect(150, 70, 980, 580, 34);
-    panel.lineStyle(5, 0xffffff, 0.9);
-    panel.strokeRoundedRect(150, 70, 980, 580, 34);
+    drawToyPanel(panel, 150, 70, 980, 580, 34);
 
     this.add
       .text(640, 120, '라이선스', {
@@ -39,11 +37,12 @@ export class CreditsScene extends Phaser.Scene {
     this.add
       .text(
         640,
-        190,
+        180,
         '그래픽\n' +
           '• Microsoft Fluent Emoji 3D — MIT\n' +
           '• Kenney Racing Pack — CC0 1.0\n' +
           '• Kenney Fish Pack — CC0 1.0\n' +
+          '• Kenney Toon Characters — CC0 1.0\n' +
           '• 태리 놀이동산 원본 그래픽\n\n' +
           '소프트웨어\n' +
           '• Phaser — MIT\n' +
@@ -53,16 +52,16 @@ export class CreditsScene extends Phaser.Scene {
           '전체 라이선스 원문은 앱 패키지의 public/licenses 폴더에 포함되어 있습니다.',
         {
           fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-          fontSize: '21px',
+          fontSize: '18px',
           color: '#334155',
           align: 'left',
-          lineSpacing: 8,
-          wordWrap: { width: 780 },
+          lineSpacing: 5,
+          wordWrap: { width: 820 },
         },
       )
       .setOrigin(0.5, 0);
 
-    new Button(this, 640, 600, 220, 68, '닫기', () => this.close(), {
+    new Button(this, 640, 612, 220, 58, '닫기', () => this.close(), {
       fill: 0x60a5fa,
       hoverFill: 0x93c5fd,
       textColor: '#ffffff',

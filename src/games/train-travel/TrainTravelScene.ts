@@ -9,8 +9,7 @@ const TRAVELERS: PersonDefinition[] = [
   {
     id: 'dad',
     name: '아빠',
-    headEmoji: '👨',
-    headTexture: 'person-dad',
+    atlasKey: 'person-male',
     cheer: '가자, 출발!',
     cheerEmoji: '💪',
     shirtColor: 0x3b82f6,
@@ -20,8 +19,7 @@ const TRAVELERS: PersonDefinition[] = [
   {
     id: 'mom',
     name: '엄마',
-    headEmoji: '👩',
-    headTexture: 'person-mom',
+    atlasKey: 'person-female',
     cheer: '고마워~',
     cheerEmoji: '💕',
     shirtColor: 0xfb7185,
@@ -31,8 +29,8 @@ const TRAVELERS: PersonDefinition[] = [
   {
     id: 'grandma',
     name: '할머니',
-    headEmoji: '👵',
-    headTexture: 'person-grandma',
+    atlasKey: 'person-female-adventurer',
+    scale: 0.84,
     cheer: '어여 가자~',
     cheerEmoji: '🌸',
     shirtColor: 0xa78bfa,
@@ -42,8 +40,8 @@ const TRAVELERS: PersonDefinition[] = [
   {
     id: 'grandpa',
     name: '할아버지',
-    headEmoji: '👴',
-    headTexture: 'person-grandpa',
+    atlasKey: 'person-male-adventurer',
+    scale: 0.84,
     cheer: '씩씩하게!',
     cheerEmoji: '⭐',
     shirtColor: 0x34d399,
@@ -53,8 +51,8 @@ const TRAVELERS: PersonDefinition[] = [
   {
     id: 'kid',
     name: '꼬마',
-    headEmoji: '🧒',
-    headTexture: 'person-kid',
+    atlasKey: 'person-male',
+    scale: 0.72,
     cheer: '출발~!',
     cheerEmoji: '🎈',
     shirtColor: 0xfacc15,
@@ -64,8 +62,7 @@ const TRAVELERS: PersonDefinition[] = [
   {
     id: 'uncle',
     name: '삼촌',
-    headEmoji: '🧔',
-    headTexture: 'person-uncle',
+    atlasKey: 'person-male-adventurer',
     cheer: '멋지다!',
     cheerEmoji: '👍',
     shirtColor: 0x0ea5e9,
@@ -75,8 +72,7 @@ const TRAVELERS: PersonDefinition[] = [
   {
     id: 'aunt',
     name: '이모',
-    headEmoji: '👩‍🦰',
-    headTexture: 'person-aunt',
+    atlasKey: 'person-female-adventurer',
     cheer: '신난다!',
     cheerEmoji: '🌷',
     shirtColor: 0xf472b6,
@@ -86,8 +82,7 @@ const TRAVELERS: PersonDefinition[] = [
   {
     id: 'teacher',
     name: '선생님',
-    headEmoji: '🧑‍🏫',
-    headTexture: 'person-teacher',
+    atlasKey: 'person-female',
     cheer: '모두 탑승!',
     cheerEmoji: '📚',
     shirtColor: 0x8b5cf6,
@@ -97,8 +92,7 @@ const TRAVELERS: PersonDefinition[] = [
   {
     id: 'doctor',
     name: '의사',
-    headEmoji: '🧑‍⚕️',
-    headTexture: 'person-doctor',
+    atlasKey: 'person-female',
     cheer: '건강하게 출발!',
     cheerEmoji: '🩺',
     shirtColor: 0xf8fafc,
@@ -108,8 +102,7 @@ const TRAVELERS: PersonDefinition[] = [
   {
     id: 'firefighter',
     name: '소방관',
-    headEmoji: '🧑‍🚒',
-    headTexture: 'person-firefighter',
+    atlasKey: 'person-male',
     cheer: '출동!',
     cheerEmoji: '🚒',
     shirtColor: 0xdc2626,
@@ -119,8 +112,7 @@ const TRAVELERS: PersonDefinition[] = [
   {
     id: 'police',
     name: '경찰관',
-    headEmoji: '👮',
-    headTexture: 'person-police',
+    atlasKey: 'person-male-adventurer',
     cheer: '안전 운행!',
     cheerEmoji: '🚓',
     shirtColor: 0x1d4ed8,
@@ -130,8 +122,7 @@ const TRAVELERS: PersonDefinition[] = [
   {
     id: 'chef',
     name: '요리사',
-    headEmoji: '🧑‍🍳',
-    headTexture: 'person-chef',
+    atlasKey: 'person-male',
     cheer: '맛있는 여행!',
     cheerEmoji: '🍳',
     shirtColor: 0xfef3c7,
@@ -155,7 +146,7 @@ export class TrainTravelScene extends BaseGameScene {
   private progressFill!: Phaser.GameObjects.Rectangle;
   private stageText!: Phaser.GameObjects.Text;
   private countText!: Phaser.GameObjects.Text;
-  private decorations: Phaser.GameObjects.Text[] = [];
+  private decorations: Phaser.GameObjects.Image[] = [];
   private people: Person[] = [];
   private spawnQueue: PersonDefinition[] = [];
   private windowSlots: WindowSlot[] = [];
@@ -291,6 +282,23 @@ export class TrainTravelScene extends BaseGameScene {
   private drawBackground(): void {
     this.bgGraphics = this.add.graphics().setDepth(0);
     this.paintBackground();
+
+    this.add
+      .image(1080, 118, 'bg-sun')
+      .setDisplaySize(130, 130)
+      .setDepth(1);
+
+    this.add
+      .image(230, 120, 'bg-cloud')
+      .setDisplaySize(150, 96)
+      .setDepth(1)
+      .setAlpha(0.9);
+
+    this.add
+      .image(720, 90, 'bg-cloud')
+      .setDisplaySize(120, 78)
+      .setDepth(1)
+      .setAlpha(0.85);
   }
 
   private paintBackground(): void {
@@ -358,24 +366,38 @@ export class TrainTravelScene extends BaseGameScene {
     const train = this.add.container(850, 420).setDepth(30);
     const graphics = this.add.graphics();
 
+    graphics.fillStyle(0x0f172a, 0.16);
+    graphics.fillEllipse(0, 140, 900, 42);
+
     const drawCar = (left: number, bodyColor: number, roofColor: number): void => {
+      graphics.fillStyle(0x0f172a, 0.18);
+      graphics.fillRoundedRect(left + 6, 36, 180, 98, 18);
+
       graphics.fillStyle(bodyColor, 1);
       graphics.fillRoundedRect(left, 30, 180, 95, 16);
+
+      graphics.fillStyle(0xffffff, 0.26);
+      graphics.fillRoundedRect(left + 12, 37, 156, 24, 10);
+
       graphics.fillStyle(roofColor, 1);
       graphics.fillRoundedRect(left + 10, 20, 160, 20, 10);
-      graphics.fillStyle(0x1f2937, 0.9);
-      graphics.fillRect(left + 8, 112, 164, 8);
+      graphics.fillStyle(0xffffff, 0.35);
+      graphics.fillRoundedRect(left + 18, 23, 144, 8, 4);
 
       for (let index = 0; index < 3; index += 1) {
         const windowLeft = left + 18 + index * 54;
-        graphics.fillStyle(0xe0f2fe, 1);
+        graphics.fillStyle(0xbfe9ff, 1);
         graphics.fillRoundedRect(windowLeft, 54, 42, 38, 8);
+        graphics.fillStyle(0xffffff, 0.42);
+        graphics.fillRoundedRect(windowLeft + 5, 58, 16, 10, 4);
         this.windowSlots.push({
           x: train.x + windowLeft + 21,
           y: train.y + 54 + 19,
           occupied: false,
         });
       }
+      graphics.fillStyle(0x1f2937, 0.9);
+      graphics.fillRect(left + 8, 112, 164, 8);
     };
 
     drawCar(-750, 0xfbbf24, 0xfde68a);
@@ -389,8 +411,12 @@ export class TrainTravelScene extends BaseGameScene {
     graphics.fillRect(-195, 80, 20, 12);
     graphics.fillRect(-15, 80, 20, 12);
 
+    graphics.fillStyle(0x0f172a, 0.18);
+    graphics.fillRoundedRect(4, 8, 280, 120, 22);
     graphics.fillStyle(0xef4444, 1);
     graphics.fillRoundedRect(-10, 0, 280, 120, 22);
+    graphics.fillStyle(0xffffff, 0.28);
+    graphics.fillRoundedRect(2, 10, 256, 30, 14);
     graphics.fillStyle(0xfca5a5, 1);
     graphics.fillRoundedRect(0, -10, 260, 22, 10);
 
@@ -475,12 +501,11 @@ export class TrainTravelScene extends BaseGameScene {
     }
 
     const stage = this.stageSystem.current;
-    const emoji = Phaser.Utils.Array.GetRandom(stage.decorations);
+    const texture = Phaser.Utils.Array.GetRandom(stage.decorationTextures);
+    const size = Phaser.Math.Between(60, 104);
     const decoration = this.add
-      .text(1340, Phaser.Math.Between(470, 640), emoji, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: `${Phaser.Math.Between(30, 54)}px`,
-      })
+      .image(1340, Phaser.Math.Between(580, 640), texture)
+      .setDisplaySize(size, size)
       .setOrigin(0.5)
       .setDepth(5)
       .setAlpha(0.95);
@@ -572,21 +597,13 @@ export class TrainTravelScene extends BaseGameScene {
     this.people = this.people.filter((item) => item !== person);
 
     const portrait = this.add.container(slot.x, slot.y).setDepth(35);
-    const shoulders = this.add.graphics();
-    shoulders.fillStyle(person.definition.shirtColor, 1);
-    shoulders.fillRoundedRect(-17, 7, 34, 16, 7);
-
-    const head = this.add
-      .image(0, -7, person.definition.headTexture)
-      .setDisplaySize(36, 36)
+    const portraitSprite = this.add
+      .sprite(0, 0, person.definition.atlasKey, 'cheer0')
+      .setDisplaySize(30, 40)
       .setOrigin(0.5);
+    portraitSprite.play(`${person.definition.atlasKey}-cheer`);
 
-    const hand = this.add
-      .text(20, 2, '👋', { fontSize: '20px' })
-      .setOrigin(0.5)
-      .setAlpha(0);
-
-    portrait.add([shoulders, head, hand]);
+    portrait.add([portraitSprite]);
     portrait.setScale(0.2).setAlpha(0);
 
     this.tweens.add({
@@ -604,15 +621,6 @@ export class TrainTravelScene extends BaseGameScene {
           yoyo: true,
           repeat: 1,
           ease: 'Quad.easeOut',
-        });
-        this.tweens.add({
-          targets: hand,
-          alpha: 1,
-          angle: 18,
-          duration: 160,
-          yoyo: true,
-          repeat: 3,
-          ease: 'Sine.easeInOut',
         });
       },
     });

@@ -17,6 +17,10 @@
   - Created/distributed by Kenney (www.kenney.nl)
   - CC0 1.0
   - `kenney-fish-pack-CC0.txt`
+- Kenney Toon Characters
+  - Created/distributed by Kenney (www.kenney.nl)
+  - CC0 1.0
+  - `kenney-toon-characters-CC0.txt`
 
 ## 소프트웨어
 

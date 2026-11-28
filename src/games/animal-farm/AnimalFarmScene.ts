@@ -16,7 +16,7 @@ type AnimalState = 'idle' | 'walking' | 'reacting';
 interface AnimalView {
   definition: AnimalDefinition;
   container: Phaser.GameObjects.Container;
-  sprite: Phaser.GameObjects.Image;
+  sprite: Phaser.GameObjects.Sprite;
   name: Phaser.GameObjects.Text;
   homeX: number;
   homeY: number;
@@ -132,10 +132,32 @@ export class AnimalFarmScene extends BaseGameScene {
     graphics.fillGradientStyle(0xa7f3d0, 0xa7f3d0, 0xfef9c3, 0xfef9c3, 1);
     graphics.fillRect(0, 0, 1280, 720);
 
-    graphics.fillStyle(0xfde68a, 1);
-    graphics.fillCircle(1120, 120, 58);
-    graphics.fillStyle(0xfef3c7, 1);
-    graphics.fillCircle(1120, 120, 44);
+    this.add
+      .image(1120, 120, 'bg-sun')
+      .setDisplaySize(140, 140)
+      .setDepth(0);
+
+    this.add
+      .image(250, 110, 'bg-cloud')
+      .setDisplaySize(160, 100)
+      .setDepth(0)
+      .setAlpha(0.92);
+
+    this.add
+      .image(820, 90, 'bg-cloud')
+      .setDisplaySize(130, 84)
+      .setDepth(0)
+      .setAlpha(0.88);
+
+    this.add
+      .image(1230, 460, 'bg-tree')
+      .setDisplaySize(130, 170)
+      .setDepth(0);
+
+    this.add
+      .image(40, 470, 'bg-pine')
+      .setDisplaySize(100, 150)
+      .setDepth(0);
 
     graphics.fillStyle(0x86efac, 1);
     graphics.fillEllipse(220, 560, 760, 280);
@@ -179,9 +201,10 @@ export class AnimalFarmScene extends BaseGameScene {
       shadow.fillEllipse(0, 54, 126, 28);
 
       const sprite = this.add
-        .image(0, -18, definition.texture)
+        .sprite(0, -18, `${definition.texture}-sheet`, 0)
         .setDisplaySize(128, 128)
         .setOrigin(0.5);
+      sprite.play(`${definition.texture}-walk`);
 
       const name = this.add
         .text(0, 74, definition.name, {

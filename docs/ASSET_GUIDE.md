@@ -45,7 +45,8 @@
 
 | 영역 | 권장 소스 | 비고 |
 | --- | --- | --- |
-| 동물, 사람, 물고기, 음식 | Microsoft Fluent Emoji 3D (MIT) | 3D 카툰 일관성, 상업 이용 가능 |
+| 동물, 물고기, 음식, 배경 소품 | Microsoft Fluent Emoji 3D (MIT) | 3D 토이 카툰 일관성 |
+| 승객 캐릭터 | Kenney Toon Characters (CC0) | 3D 토이 스타일 + 스프라이트 시트 |
 | 자동차 | Kenney Racing Pack (CC0) | 탑다운 차량 |
 | 수조 장식 | Kenney Fish Pack (CC0) | 해초/돌/산호 |
 | 배경 | 직접 벡터 제작 또는 CC0 | AI는 컨셉/시안 단계에서만 |
@@ -263,6 +264,8 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
   - 승객 얼굴 12종
   - 물고기 5종: 기본, 열대, 복어, 상어, 돌고래
   - 먹이 새우, 기관차, 자동차 아이콘
+  - 배경 소품: 구름, 해, 나무, 소나무, 집, 선인장, 눈사람, 관람차,
+    서커스 텐트, 버섯, 풍선
 
 ### Kenney Racing Pack (CC0)
 
@@ -271,12 +274,28 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
 - 적용 위치: `public/assets/kenney/bumper-cars/`
 - 적용 대상: 검정 플레이어 차량, NPC 4종
 
+### Kenney Toon Characters (CC0)
+
+- 출처: https://kenney.nl/assets/toon-characters
+- 라이선스: CC0 1.0 (`licenses/kenney-toon-characters-CC0.txt`)
+- 적용 위치: `public/assets/toon/`
+- 적용 대상: 기차여행 승객 12명의 walk/cheer 스프라이트 시트
+- 애니메이션: `walk0`~`walk7`, `cheer0`~`cheer1` atlas 프레임
+
 ### Kenney Fish Pack (CC0)
 
 - 출처: https://kenney.nl/assets/fish-pack
 - 라이선스: CC0 1.0 (`licenses/kenney-fish-pack-CC0.txt`)
 - 적용 위치: `public/assets/kenney/aquarium/`
 - 적용 대상: 해초, 돌 장식
+
+### 스프라이트 시트
+
+- 승객: Kenney Toon Characters의 atlas XML/PNG를 `this.load.atlasXML`로
+  로드하고 Phaser Animation으로 재생한다.
+- 동물/물고기: Fluent Emoji 3D 원본 이미지를 부팅 시 canvas로 4프레임
+  스프라이트 시트로 변환하고 Phaser Animation으로 재생한다.
+  (`src/game/spriteSheets.ts`)
 
 ### 아직 임시/원본 도형인 부분
 

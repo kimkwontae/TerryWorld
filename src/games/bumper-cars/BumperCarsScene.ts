@@ -22,6 +22,10 @@ export class BumperCarsScene extends BaseGameScene {
   private modeLayer: Phaser.GameObjects.Container | null = null;
   private started = false;
   private readonly collisionCooldowns = new Map<string, number>();
+  private carShadows: Array<{
+    car: BumperCar;
+    shadow: Phaser.GameObjects.Ellipse;
+  }> = [];
 
   constructor() {
     super('BumperCarsScene');
@@ -53,6 +57,10 @@ export class BumperCarsScene extends BaseGameScene {
     if (body.velocity.lengthSq() > 900) {
       this.player.setRotation(Math.atan2(body.velocity.y, body.velocity.x) + Math.PI / 2);
     }
+
+    this.carShadows.forEach(({ car, shadow }) => {
+      shadow.setPosition(car.x, car.y + 20);
+    });
   }
 
   private drawBackground(): void {
@@ -62,10 +70,19 @@ export class BumperCarsScene extends BaseGameScene {
     graphics.fillGradientStyle(0xbfdbfe, 0xbfdbfe, 0xe0f2fe, 0xe0f2fe, 1);
     graphics.fillRect(0, 0, 1280, 720);
 
-    graphics.fillStyle(0xfef3c7, 1);
+    graphics.fillStyle(0x0f172a, 0.18);
+    graphics.fillRoundedRect(70, 176, 1160, 480, 34);
+
+    graphics.fillStyle(0xfff8dc, 1);
     graphics.fillRoundedRect(60, 160, 1160, 480, 34);
-    graphics.lineStyle(12, 0xfbbf24, 1);
+
+    graphics.fillStyle(0xffffff, 0.28);
+    graphics.fillRoundedRect(78, 176, 1124, 42, 20);
+
+    graphics.lineStyle(16, 0xd97706, 0.55);
     graphics.strokeRoundedRect(60, 160, 1160, 480, 34);
+    graphics.lineStyle(8, 0xfbbf24, 1);
+    graphics.strokeRoundedRect(68, 168, 1144, 464, 30);
 
     for (let row = 0; row < 6; row += 1) {
       for (let column = 0; column < 14; column += 1) {
@@ -216,6 +233,13 @@ export class BumperCarsScene extends BaseGameScene {
       const speed = Phaser.Math.Between(130, 200);
       npc.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
       npc.setRotation(angle + Math.PI / 2);
+    });
+
+    this.carShadows = [this.player, ...this.npcs].map((car) => {
+      const shadow = this.add
+        .ellipse(car.x, car.y + 20, 72, 30, 0x0f172a, 0.18)
+        .setDepth(10);
+      return { car, shadow };
     });
 
     this.physics.add.collider(

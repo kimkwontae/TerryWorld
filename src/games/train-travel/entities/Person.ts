@@ -3,24 +3,19 @@ import Phaser from 'phaser';
 export interface PersonDefinition {
   id: string;
   name: string;
-  headEmoji: string;
-  headTexture: string;
+  atlasKey: string;
   cheer: string;
   cheerEmoji: string;
   shirtColor: number;
   pantsColor: number;
   shoeColor: number;
+  scale?: number;
 }
 
 export class Person extends Phaser.GameObjects.Container {
   readonly definition: PersonDefinition;
-  private readonly leftArm: Phaser.GameObjects.Container;
-  private readonly rightArm: Phaser.GameObjects.Container;
-  private readonly leftLeg: Phaser.GameObjects.Container;
-  private readonly rightLeg: Phaser.GameObjects.Container;
-  private readonly visual: Phaser.GameObjects.Container;
+  private readonly sprite: Phaser.GameObjects.Sprite;
   private dragging = false;
-  private readonly phase: number;
 
   constructor(
     scene: Phaser.Scene,
@@ -31,61 +26,21 @@ export class Person extends Phaser.GameObjects.Container {
     super(scene, x, y);
 
     this.definition = definition;
-    this.phase = Phaser.Math.FloatBetween(0, Math.PI * 2);
-    this.setSize(90, 170);
+    this.setSize(90, 120);
 
     scene.add.existing(this);
-    this.setScale(0.9);
+    this.setScale(definition.scale ?? 0.9);
     this.setDepth(y);
 
-    const visual = scene.add.container(0, 0);
-    const shadow = scene.add.ellipse(0, 66, 74, 18, 0x14532d, 0.22);
-
-    this.leftLeg = scene.add.container(-10, 32);
-    const leftLegRect = scene.add
-      .rectangle(0, 0, 10, 38, definition.pantsColor)
-      .setOrigin(0.5, 0);
-    const leftShoe = scene.add
-      .rectangle(0, 38, 18, 8, definition.shoeColor)
-      .setOrigin(0.5, 0.5);
-    this.leftLeg.add([leftLegRect, leftShoe]);
-
-    this.rightLeg = scene.add.container(10, 32);
-    const rightLegRect = scene.add
-      .rectangle(0, 0, 10, 38, definition.pantsColor)
-      .setOrigin(0.5, 0);
-    const rightShoe = scene.add
-      .rectangle(0, 38, 18, 8, definition.shoeColor)
-      .setOrigin(0.5, 0.5);
-    this.rightLeg.add([rightLegRect, rightShoe]);
-
-    const body = scene.add.graphics();
-    body.fillStyle(definition.shirtColor, 1);
-    body.fillRoundedRect(-22, -30, 44, 66, 16);
-    body.fillStyle(0xffffff, 0.35);
-    body.fillRoundedRect(-16, -24, 32, 16, 8);
-
-    this.leftArm = scene.add.container(-24, -20);
-    const leftArmRect = scene.add
-      .rectangle(0, 0, 8, 42, 0xf5c6a5)
-      .setOrigin(0.5, 0);
-    const leftHand = scene.add.circle(0, 41, 5, 0xf5c6a5);
-    this.leftArm.add([leftArmRect, leftHand]);
-
-    this.rightArm = scene.add.container(24, -20);
-    const rightArmRect = scene.add
-      .rectangle(0, 0, 8, 42, 0xf5c6a5)
-      .setOrigin(0.5, 0);
-    const rightHand = scene.add.circle(0, 41, 5, 0xf5c6a5);
-    this.rightArm.add([rightArmRect, rightHand]);
-
-    const head = scene.add
-      .image(0, -62, definition.headTexture)
-      .setDisplaySize(58, 58)
+    const shadow = scene.add.ellipse(0, 62, 66, 16, 0x14532d, 0.22);
+    const sprite = scene.add
+      .sprite(0, 0, definition.atlasKey, 'idle')
+      .setDisplaySize(96, 128)
       .setOrigin(0.5);
+    sprite.play(`${definition.atlasKey}-walk`);
 
     const name = scene.add
-      .text(0, 76, definition.name, {
+      .text(0, 72, definition.name, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '19px',
         fontStyle: 'bold',
@@ -95,39 +50,23 @@ export class Person extends Phaser.GameObjects.Container {
       })
       .setOrigin(0.5);
 
-    visual.add([
-      shadow,
-      this.leftLeg,
-      this.rightLeg,
-      body,
-      this.leftArm,
-      this.rightArm,
-      head,
-      name,
-    ]);
+    this.add([shadow, sprite, name]);
+    this.sprite = sprite;
 
-    this.add(visual);
-    this.visual = visual;
-
-    //  Android 하단 제스처 영역을 피하기 위해 발/이름표 아래쪽은
-    //  드래그 판정에서 제외하고 상체만 잡을 수 있게 한다.
     this.setInteractive(
       new Phaser.Geom.Rectangle(0, 0, 90, 120),
       Phaser.Geom.Rectangle.Contains,
     );
   }
 
-  walk(time: number): void {
+  walk(_time: number): void {
     if (this.dragging) {
       return;
     }
 
-    const swing = Math.sin(time / 105 + this.phase) * 31;
-    this.leftArm.setAngle(swing);
-    this.rightArm.setAngle(-swing);
-    this.leftLeg.setAngle(-swing * 0.8);
-    this.rightLeg.setAngle(swing * 0.8);
-    this.visual.y = -Math.abs(Math.sin(time / 140 + this.phase)) * 2.5;
+    if (!this.sprite.anims.isPlaying) {
+      this.sprite.play(`${this.definition.atlasKey}-walk`);
+    }
   }
 
   setDragging(dragging: boolean): void {
@@ -135,14 +74,12 @@ export class Person extends Phaser.GameObjects.Container {
     this.setDepth(dragging ? 3000 : this.y);
 
     if (dragging) {
-      this.setScale(0.98);
-      this.leftArm.setAngle(0);
-      this.rightArm.setAngle(0);
-      this.leftLeg.setAngle(0);
-      this.rightLeg.setAngle(0);
-      this.visual.y = 0;
+      this.sprite.anims.stop();
+      this.sprite.setFrame('idle');
+      this.setScale((this.definition.scale ?? 0.9) * 1.06);
     } else {
-      this.setScale(0.9);
+      this.setScale(this.definition.scale ?? 0.9);
+      this.sprite.play(`${this.definition.atlasKey}-walk`);
     }
   }
 
