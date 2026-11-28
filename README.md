@@ -82,6 +82,8 @@ cd android
 - `docs/DECISIONS.md` --- 주요 기술 결정 기록
 - `docs/TESTING.md` --- 실제 실행한 검증 기록
 - `docs/ASSET_GUIDE.md` --- 실제 에셋 제작/교체/라이선스 기준
+- `THIRD_PARTY_NOTICES.md` --- 배포용 제3자 라이선스 고지
+- `licenses/` --- 오픈소스 라이선스 원문
 
 ## Android 빌드 전략
 
