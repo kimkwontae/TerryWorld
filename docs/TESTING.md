@@ -200,8 +200,8 @@ Chrome WebView/실제 손가락 터치 테스트는 아니다.
 
 - 동물농장: 이전 평면 농장 배경으로 복원하고 닭을 전신 Rooster
   에셋으로 교체함.
-- 범버카: Kenney Isometric Vehicles 16방향 atlas로 교체하고
-  쿼터뷰 아레나에 맞춤.
+- 범버카: Kenney Isometric Vehicles 16방향 atlas를 4x4 compact
+  atlas + hqx 4x로 고화질화하여 쿼터뷰 아레나에 맞춤.
 - 기차여행: 객차 간격을 20px로 조정해 1/2번째 칸 겹침을 제거함.
   승객 이름을 중립 이름(하늘, 별, 솔 등)으로 바꾸고 무작위 순서로
   등장시켜 외형과 이름의 역할 불일치를 없앰.

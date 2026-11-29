@@ -21,8 +21,8 @@ Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
 배경에서 동물이 배회하고, 범버카는 쿼터뷰 아이소메트릭 아레나와
 16방향 차량을 사용합니다. 동물/물고기/음식/배경 소품은 Fluent
 Emoji 3D(MIT), 승객은 Kenney Toon Characters(CC0) 스프라이트 시트,
-범버카는 Kenney Isometric Vehicles(CC0), 수조 장식은 Kenney Fish
-Pack(CC0)을 사용합니다. UI/기차 객차/아레나/수조 프레임은 프로젝트
+범버카는 Kenney Isometric Vehicles(CC0)를 hqx 4x로 고화질화한
+쿼터뷰 차량, 수조 장식은 Kenney Fish Pack(CC0)을 사용합니다. UI/기차 객차/아레나/수조 프레임은 프로젝트
 원본 Phaser Graphics이며, 사운드는 Web Audio 합성음입니다.
 
 설정 화면의 `라이선스` 버튼에서 주요 라이선스를 확인할 수 있습니다.

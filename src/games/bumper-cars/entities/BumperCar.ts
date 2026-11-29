@@ -26,14 +26,14 @@ export class BumperCar extends Phaser.GameObjects.Container {
 
     this.sprite = scene.add
       .sprite(0, 0, atlasKey, `${framePrefix}_000.png`)
-      .setScale(3.6);
+      .setScale(1);
     this.add(this.sprite);
 
     this.setName(name);
     this.setDepth(20);
 
     const body = this.body as Phaser.Physics.Arcade.Body;
-    body.setCircle(32, 18, 8);
+    body.setCircle(36, 14, 4);
     body.setBounce(1, 1);
     body.setCollideWorldBounds(true);
     body.setMaxVelocity(430, 430);

@@ -319,8 +319,8 @@
 - 결정:
   - 동물농장은 이전 평면 농장 배경으로 되돌리고, 닭은 Fluent
     Rooster 전신 이미지로 교체한다.
-  - 범버카는 Kenney Isometric Vehicles(CC0)의 16방향 atlas를 사용해
-    쿼터뷰 차량으로 교체한다.
+  - 범버카는 Kenney Isometric Vehicles(CC0)의 16방향 atlas를
+    4x4 compact atlas + hqx 4x로 고화질화해 쿼터뷰 차량으로 교체한다.
   - 기차 객차 간격을 20px로 벌리고, 승객 이름은 중립 이름 풀에서
     무작위로 표시한다.
   - 아쿠아리움 물고기 뒤 aura/그림자 원을 제거한다.

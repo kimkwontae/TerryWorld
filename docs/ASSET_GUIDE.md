@@ -273,6 +273,8 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
 - 라이선스: CC0 1.0 (`licenses/kenney-isometric-vehicles-CC0.txt`)
 - 적용 위치: `public/assets/kenney/bumper-cars/`
 - 적용 대상: 범버카 5대의 16방향 아이소메트릭 스프라이트 atlas
+- 가공: 32px 원본 프레임을 4x4 compact atlas로 재배치한 뒤 hqx 4x
+  업스케일(576×576)하여 사용
 
 ### Kenney Toon Characters (CC0)
 
