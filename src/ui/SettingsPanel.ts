@@ -48,38 +48,38 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
     this.musicButton = new Button(scene, 210, -62, 190, 72, '', () => {
       this.toggleMusic();
     }, {
-      fill: 0x86efac,
-      hoverFill: 0xbbf7d0,
+      fill: 0xa9e3bd,
+      hoverFill: 0xcdf2d8,
       fontSize: 28,
-      strokeColor: 0x166534,
+      strokeColor: 0x6fae86,
       strokeWidth: 3,
     });
 
     this.sfxButton = new Button(scene, 210, 42, 190, 72, '', () => {
       this.toggleSfx();
     }, {
-      fill: 0x86efac,
-      hoverFill: 0xbbf7d0,
+      fill: 0xa9e3bd,
+      hoverFill: 0xcdf2d8,
       fontSize: 28,
-      strokeColor: 0x166534,
+      strokeColor: 0x6fae86,
       strokeWidth: 3,
     });
 
     const licenseButton = new Button(scene, -105, 160, 180, 68, '라이선스', onLicenses, {
-      fill: 0xfde68a,
-      hoverFill: 0xfef3c7,
+      fill: 0xffe5a6,
+      hoverFill: 0xfff2ce,
       textColor: '#78350f',
       fontSize: 24,
-      strokeColor: 0xb45309,
+      strokeColor: 0xd9ae5e,
       strokeWidth: 3,
     });
 
     const closeButton = new Button(scene, 105, 160, 180, 68, '닫기', onClose, {
-      fill: 0x60a5fa,
-      hoverFill: 0x93c5fd,
-      textColor: '#ffffff',
+      fill: 0x96c6f2,
+      hoverFill: 0xbcdcf8,
+      textColor: '#1e3a8a',
       fontSize: 26,
-      strokeColor: 0x1e3a8a,
+      strokeColor: 0x6d9fce,
       strokeWidth: 3,
     });
 

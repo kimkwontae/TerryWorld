@@ -42,11 +42,6 @@ export const IMAGE_ASSETS: ImageAsset[] = [
   { key: 'bg-balloon', path: 'assets/fluent/bg-balloon.png' },
 
   // Kenney CC0
-  { key: 'car-black', path: 'assets/kenney/bumper-cars/car-black.png' },
-  { key: 'car-blue', path: 'assets/kenney/bumper-cars/car-blue.png' },
-  { key: 'car-green', path: 'assets/kenney/bumper-cars/car-green.png' },
-  { key: 'car-red', path: 'assets/kenney/bumper-cars/car-red.png' },
-  { key: 'car-yellow', path: 'assets/kenney/bumper-cars/car-yellow.png' },
   { key: 'decor-rock-a', path: 'assets/kenney/aquarium/background_rock_a.png' },
   { key: 'decor-rock-b', path: 'assets/kenney/aquarium/background_rock_b.png' },
   { key: 'decor-seaweed-a', path: 'assets/kenney/aquarium/background_seaweed_a.png' },
@@ -79,4 +74,13 @@ export const FISH_SPRITE_KEYS = [
   'fish-blowfish',
   'fish-shark',
   'fish-dolphin',
+] as const;
+
+
+export const CAR_ATLASES = [
+  'iso-car-black',
+  'iso-car-blue',
+  'iso-car-green',
+  'iso-car-red',
+  'iso-car-silver',
 ] as const;

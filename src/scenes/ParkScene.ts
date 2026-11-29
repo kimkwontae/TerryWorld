@@ -5,6 +5,15 @@ import { AudioManager } from '../systems/AudioManager';
 import { FullscreenManager } from '../systems/FullscreenManager';
 import { STICKERS, getEarnedStickers } from '../systems/RewardManager';
 import { Button } from '../ui/Button';
+import {
+  PASTEL,
+  drawIsoBlockCluster,
+  drawIsoBush,
+  drawIsoFlower,
+  drawIsoGround,
+  drawIsoTree,
+  drawSoftShadow,
+} from '../ui/isometric';
 import { drawToyPanel } from '../ui/toyPanel';
 
 export class ParkScene extends Phaser.Scene {
@@ -21,39 +30,74 @@ export class ParkScene extends Phaser.Scene {
   }
 
   private drawBackground(): void {
-    const graphics = this.add.graphics();
-    graphics.fillGradientStyle(0x7dd3fc, 0x7dd3fc, 0xe0f2fe, 0xe0f2fe, 1);
+    const graphics = this.add.graphics().setDepth(0);
+    graphics.fillGradientStyle(
+      PASTEL.skyTop,
+      PASTEL.skyTop,
+      PASTEL.skyBottom,
+      PASTEL.skyBottom,
+      1,
+    );
     graphics.fillRect(0, 0, 1280, 720);
 
+    // Warm glow behind the sun keeps the sky soft instead of flat.
+    graphics.fillStyle(PASTEL.skyWarm, 0.5);
+    graphics.fillCircle(898, 44, 72);
+    graphics.fillStyle(0xfff6d8, 0.55);
+    graphics.fillCircle(898, 44, 52);
+
     this.add
-      .image(1090, 118, 'bg-sun')
-      .setDisplaySize(150, 150)
-      .setDepth(0);
+      .image(898, 42, 'bg-sun')
+      .setDisplaySize(84, 84)
+      .setDepth(1);
 
-    graphics.fillStyle(0x86efac, 1);
-    graphics.fillEllipse(260, 640, 820, 300);
-    graphics.fillStyle(0x4ade80, 1);
-    graphics.fillEllipse(1030, 660, 900, 300);
-    graphics.fillStyle(0xbbf7d0, 1);
-    graphics.fillRect(0, 600, 1280, 120);
+    // The hub floats on a chunky pastel isometric island.
+    drawIsoGround(graphics, {
+      originX: 640,
+      originY: 300,
+      cols: 9,
+      rows: 9,
+      tileW: 150,
+      tileH: 75,
+      thickness: 30,
+      topColors: [PASTEL.grassA, PASTEL.grassB],
+      colorAt: (col, row) => {
+        if ((col * 7 + row * 11) % 23 === 0) {
+          return PASTEL.peach;
+        }
+        if ((col * 5 + row * 3) % 31 === 0) {
+          return PASTEL.butter;
+        }
+        return null;
+      },
+    });
 
-    graphics.fillStyle(0xfde68a, 1);
-    graphics.fillEllipse(640, 740, 860, 240);
-    graphics.fillStyle(0xfef3c7, 1);
-    graphics.fillEllipse(640, 748, 760, 200);
+    // Round toy trees, bushes and blocks around the board edge.
+    drawIsoTree(graphics, 54, 662, 1.15);
+    drawIsoTree(graphics, 1228, 650, 1.0, PASTEL.grassA, 0xcff3dd);
+    drawIsoTree(graphics, 946, 704, 0.8, PASTEL.grassA, 0xd4f5e2);
+    drawIsoBush(graphics, 160, 706, 1.05, PASTEL.grassB);
+    drawIsoBush(graphics, 1150, 706, 0.9, PASTEL.mint);
+    drawIsoBlockCluster(graphics, 860, 716, 0.85);
+    drawIsoBlockCluster(graphics, 400, 724, 0.6);
 
-    this.drawFerrisWheel();
-    this.drawCloud(190, 150, 46000);
-    this.drawCloud(760, 96, 52000);
-    this.drawCloud(1120, 210, 41000);
+    drawIsoFlower(graphics, 110, 700, PASTEL.rose, 1.2);
+    drawIsoFlower(graphics, 310, 716, PASTEL.lilac, 1.0);
+    drawIsoFlower(graphics, 1010, 716, PASTEL.butter, 1.1);
+    drawIsoFlower(graphics, 1196, 690, PASTEL.rose, 0.9);
+
+    this.drawCloud(250, 128, 52000);
+    this.drawCloud(740, 88, 47000);
+    this.drawCloud(1010, 196, 41000);
 
     const balloonLeft = this.add
-      .image(70, 430, 'bg-balloon')
+      .image(28, 332, 'bg-balloon')
       .setDisplaySize(58, 78)
+      .setDepth(2)
       .setAlpha(0.95);
     this.tweens.add({
       targets: balloonLeft,
-      y: 380,
+      y: 286,
       duration: 2200,
       yoyo: true,
       repeat: -1,
@@ -61,12 +105,13 @@ export class ParkScene extends Phaser.Scene {
     });
 
     const balloonRight = this.add
-      .image(1210, 390, 'bg-balloon')
+      .image(1252, 330, 'bg-balloon')
       .setDisplaySize(52, 70)
+      .setDepth(2)
       .setAlpha(0.95);
     this.tweens.add({
       targets: balloonRight,
-      y: 340,
+      y: 284,
       duration: 2600,
       yoyo: true,
       repeat: -1,
@@ -87,22 +132,6 @@ export class ParkScene extends Phaser.Scene {
       repeat: -1,
       onRepeat: () => cloud.setX(-140),
       ease: 'Linear',
-    });
-  }
-
-  private drawFerrisWheel(): void {
-    const wheel = this.add
-      .image(128, 318, 'bg-ferris')
-      .setDisplaySize(300, 300)
-      .setAlpha(0.96);
-
-    this.tweens.add({
-      targets: wheel,
-      y: 306,
-      duration: 3600,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
     });
   }
 
@@ -180,14 +209,20 @@ export class ParkScene extends Phaser.Scene {
   ): void {
     const card = this.add.container(x, y);
 
+    // Soft contact shadow so the card reads as a solid toy standing on the island.
+    const contactShadow = this.add.graphics();
+    drawSoftShadow(contactShadow, 0, 196, 246, 38, 0.2);
+
     const background = this.add.graphics();
     drawToyPanel(background, -135, -190, 270, 380, 28, 0xffffff);
     background.lineStyle(5, game.accent, 0.28);
     background.strokeRoundedRect(-124, -179, 248, 358, 22);
 
     const iconBackground = this.add.graphics();
-    iconBackground.fillStyle(0x0f172a, 0.18);
-    iconBackground.fillCircle(2, -88, 68);
+    iconBackground.fillStyle(0x50617d, 0.06);
+    iconBackground.fillCircle(0, -85, 75);
+    iconBackground.fillStyle(0x50617d, 0.1);
+    iconBackground.fillCircle(1, -89, 70);
     iconBackground.fillStyle(game.color, 1);
     iconBackground.fillCircle(0, -94, 66);
     iconBackground.fillStyle(0xffffff, 0.28);
@@ -220,8 +255,12 @@ export class ParkScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     const pill = this.add.graphics();
-    pill.fillStyle(0x0f172a, 0.18);
-    pill.fillRoundedRect(-88, 112, 180, 54, 27);
+    pill.fillStyle(0x50617d, 0.06);
+    pill.fillRoundedRect(-92, 118, 188, 56, 29);
+    pill.fillStyle(0x50617d, 0.1);
+    pill.fillRoundedRect(-90, 114, 184, 56, 28);
+    pill.fillStyle(0x50617d, 0.15);
+    pill.fillRoundedRect(-88, 111, 180, 54, 27);
     pill.fillStyle(game.accent, 1);
     pill.fillRoundedRect(-90, 106, 180, 54, 27);
     pill.fillStyle(0xffffff, 0.3);
@@ -237,6 +276,7 @@ export class ParkScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     card.add([
+      contactShadow,
       background,
       iconBackground,
       icon,
@@ -285,6 +325,17 @@ export class ParkScene extends Phaser.Scene {
   }
 
   private drawStickerShelf(): void {
+    const tray = this.add.graphics();
+    drawSoftShadow(tray, 640, 704, 560, 108, 0.14);
+    tray.fillStyle(PASTEL.creamDeep, 0.95);
+    tray.fillRoundedRect(338, 588, 604, 128, 34);
+    tray.fillStyle(PASTEL.cream, 0.92);
+    tray.fillRoundedRect(338, 582, 604, 128, 34);
+    tray.fillStyle(0xffffff, 0.36);
+    tray.fillRoundedRect(348, 590, 584, 42, 22);
+    tray.lineStyle(4, 0xffffff, 0.8);
+    tray.strokeRoundedRect(338, 582, 604, 128, 34);
+
     this.add
       .text(640, 604, '내 스티커', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
@@ -304,8 +355,12 @@ export class ParkScene extends Phaser.Scene {
     STICKERS.forEach((sticker, index) => {
       const x = startX + index * spacing;
       const slot = this.add.graphics();
-      slot.fillStyle(earned.has(sticker.id) ? 0xffffff : 0xffffff, earned.has(sticker.id) ? 0.95 : 0.45);
+      slot.fillStyle(PASTEL.shadow, 0.14);
+      slot.fillRoundedRect(x - 33, 632, 72, 72, 22);
+      slot.fillStyle(0xffffff, earned.has(sticker.id) ? 0.95 : 0.55);
       slot.fillRoundedRect(x - 36, 626, 72, 72, 22);
+      slot.fillStyle(0xffffff, 0.3);
+      slot.fillRoundedRect(x - 28, 632, 56, 20, 10);
       slot.lineStyle(4, sticker.color, earned.has(sticker.id) ? 0.8 : 0.25);
       slot.strokeRoundedRect(x - 36, 626, 72, 72, 22);
 

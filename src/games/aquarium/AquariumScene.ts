@@ -1,6 +1,11 @@
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
+import {
+  PASTEL,
+  drawIsoBlockCluster,
+  drawSoftShadow,
+} from '../../ui/isometric';
 import { BaseGameScene } from '../BaseGameScene';
 
 interface FishDefinition {
@@ -69,21 +74,21 @@ export class AquariumScene extends BaseGameScene {
     this.showFeedingTutorial();
 
     this.time.addEvent({
-      delay: 380,
+      delay: 650,
       loop: true,
       callback: this.spawnBubble,
       callbackScope: this,
     });
 
     this.time.addEvent({
-      delay: 620,
+      delay: 900,
       loop: true,
       callback: this.spawnCaustic,
       callbackScope: this,
     });
 
     this.time.addEvent({
-      delay: 720,
+      delay: 1100,
       loop: true,
       callback: this.spawnFishBubbles,
       callbackScope: this,
@@ -92,11 +97,13 @@ export class AquariumScene extends BaseGameScene {
     this.input.on('dragstart', this.handleDragStart, this);
     this.input.on('drag', this.handleDrag, this);
     this.input.on('dragend', this.handleDragEnd, this);
+    this.events.on(Phaser.Scenes.Events.PAUSE, this.resetFoodInput, this);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input.off('dragstart', this.handleDragStart, this);
       this.input.off('drag', this.handleDrag, this);
       this.input.off('dragend', this.handleDragEnd, this);
+      this.events.off(Phaser.Scenes.Events.PAUSE, this.resetFoodInput, this);
     });
   }
 
@@ -128,32 +135,44 @@ export class AquariumScene extends BaseGameScene {
       if (fish.container.x <= minX) {
         fish.container.x = minX;
         fish.direction = 1;
+        fish.sprite.setFlipX(false);
       } else if (fish.container.x >= maxX) {
         fish.container.x = maxX;
         fish.direction = -1;
+        fish.sprite.setFlipX(true);
       }
-
-      fish.sprite.setFlipX(fish.direction < 0);
-      fish.container.setAngle(Math.sin(time / 300 + fish.phase) * 4);
-      fish.container.setDepth(fish.container.y);
     }
   }
 
   private drawTank(): void {
-    const graphics = this.add.graphics();
-    graphics.fillGradientStyle(0xe0f2fe, 0xe0f2fe, 0xa5f3fc, 0xa5f3fc, 1);
+    const graphics = this.add.graphics().setDepth(0);
+    graphics.fillGradientStyle(
+      0xd6efff,
+      0xd6efff,
+      0xf2fdf9,
+      0xf2fdf9,
+      1,
+    );
     graphics.fillRect(0, 0, 1280, 720);
 
-    graphics.fillStyle(0x0f172a, 0.2);
+    // Soft pastel room glow behind the toy aquarium.
+    graphics.fillStyle(PASTEL.skyWarm, 0.32);
+    graphics.fillCircle(640, 420, 520);
+    graphics.fillStyle(0xffffff, 0.28);
+    graphics.fillCircle(640, 400, 380);
+
+    drawSoftShadow(graphics, 640, 678, 1120, 44, 0.18);
+
+    graphics.fillStyle(0x0f172a, 0.16);
     graphics.fillRoundedRect(
-      TANK.x + 8,
-      TANK.y + 14,
+      TANK.x + 10,
+      TANK.y + 18,
       TANK.width,
       TANK.height,
       44,
     );
 
-    graphics.fillStyle(0x38bdf8, 0.45);
+    graphics.fillStyle(0x7dd3fc, 0.55);
     graphics.fillRoundedRect(TANK.x, TANK.y, TANK.width, TANK.height, 44);
 
     graphics.fillStyle(0xffffff, 0.16);
@@ -184,6 +203,17 @@ export class AquariumScene extends BaseGameScene {
     graphics.lineStyle(12, 0xffffff, 0.1);
     graphics.lineBetween(TANK.x + 90, TANK.y + 24, TANK.x + 300, TANK.bottom - 40);
     graphics.lineBetween(TANK.x + 170, TANK.y + 24, TANK.x + 380, TANK.bottom - 40);
+
+    // Thick pastel plinth makes the glass tank read as a solid toy object.
+    graphics.fillStyle(PASTEL.creamDeep, 1);
+    graphics.fillRoundedRect(52, 656, 1176, 46, 22);
+    graphics.fillStyle(PASTEL.cream, 1);
+    graphics.fillRoundedRect(52, 646, 1176, 44, 22);
+    graphics.fillStyle(0xffffff, 0.5);
+    graphics.fillRoundedRect(66, 651, 1148, 12, 6);
+
+    drawIsoBlockCluster(graphics, 64, 716, 0.34);
+    drawIsoBlockCluster(graphics, 1216, 716, 0.34);
 
     const rays = this.add.graphics().setDepth(1);
     rays.fillStyle(0xffffff, 0.1);
@@ -233,18 +263,14 @@ export class AquariumScene extends BaseGameScene {
     this.fishViews = FISH_TYPES.map((definition, index) => {
       const position = positions[index];
       const container = this.add.container(position.x, position.y);
-      const aura = this.add
-        .circle(0, 0, 44, 0x7dd3fc, 0.14)
-        .setBlendMode(Phaser.BlendModes.ADD);
-      const glow = this.add.ellipse(0, 30, 110, 26, 0x0369a1, 0.12);
-
       const sprite = this.add
         .sprite(0, 0, `${definition.texture}-sheet`, 0)
         .setDisplaySize(110, 110)
         .setOrigin(0.5);
       sprite.play(`${definition.texture}-swim`);
+      sprite.setFlipX(index % 2 === 0 ? false : true);
 
-      container.add([aura, glow, sprite]);
+      container.add([sprite]);
       container.setScale(position.size);
       container.setDepth(position.y);
 
@@ -297,6 +323,14 @@ export class AquariumScene extends BaseGameScene {
     food.setDepth(1800);
 
     this.food = food;
+  }
+
+  private resetFoodInput(): void {
+    this.tweens.killTweensOf(this.food);
+    this.food.setPosition(FOOD_ORIGIN.x, FOOD_ORIGIN.y);
+    this.food.setScale(1).setDepth(1800);
+    this.food.setData('busy', false);
+    this.input.setDraggable(this.food, true);
   }
 
   private handleDragStart(
@@ -596,7 +630,7 @@ export class AquariumScene extends BaseGameScene {
 
     const colors = [0xffffff, 0xfacc15, 0xfb7185, 0x38bdf8, 0xa855f7];
 
-    for (let index = 0; index < 10; index += 1) {
+    for (let index = 0; index < 7; index += 1) {
       const spark = this.add
         .image(x, y, 'spark')
         .setTint(colors[index % colors.length])
@@ -617,7 +651,7 @@ export class AquariumScene extends BaseGameScene {
       });
     }
 
-    for (let index = 0; index < 3; index += 1) {
+    for (let index = 0; index < 2; index += 1) {
       const heart = this.add
         .image(
           x + Phaser.Math.Between(-30, 30),

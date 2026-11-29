@@ -32,7 +32,7 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
       },
     },
     input: {
-      activePointers: 3,
+      activePointers: 2,
     },
     render: {
       antialias: true,

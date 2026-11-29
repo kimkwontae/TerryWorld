@@ -23,7 +23,7 @@ export abstract class BaseGameScene extends Phaser.Scene {
   }
 
   protected openPause(autoPaused: boolean): void {
-    if (this.scene.isActive(SCENE_KEYS.PAUSE)) {
+    if (this.scene.isPaused() || this.scene.isActive(SCENE_KEYS.PAUSE)) {
       return;
     }
 

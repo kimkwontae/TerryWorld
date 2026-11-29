@@ -47,7 +47,7 @@
 | --- | --- | --- |
 | 동물, 물고기, 음식, 배경 소품 | Microsoft Fluent Emoji 3D (MIT) | 3D 토이 카툰 일관성 |
 | 승객 캐릭터 | Kenney Toon Characters (CC0) | 3D 토이 스타일 + 스프라이트 시트 |
-| 자동차 | Kenney Racing Pack (CC0) | 탑다운 차량 |
+| 자동차 | Kenney Isometric Vehicles (CC0) | 쿼터뷰 차량 |
 | 수조 장식 | Kenney Fish Pack (CC0) | 해초/돌/산호 |
 | 배경 | 직접 벡터 제작 또는 CC0 | AI는 컨셉/시안 단계에서만 |
 | UI 버튼/아이콘 | 직접 SVG/PNG 제작 | 터치 영역과 색을 정확히 제어 |
@@ -267,12 +267,12 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
   - 배경 소품: 구름, 해, 나무, 소나무, 집, 선인장, 눈사람, 관람차,
     서커스 텐트, 버섯, 풍선
 
-### Kenney Racing Pack (CC0)
+### Kenney Isometric Vehicles (CC0)
 
-- 출처: https://kenney.nl/assets/racing-pack
-- 라이선스: CC0 1.0 (`licenses/kenney-racing-pack-CC0.txt`)
+- 출처: https://kenney.nl/assets/isometric-tiles-vehicles
+- 라이선스: CC0 1.0 (`licenses/kenney-isometric-vehicles-CC0.txt`)
 - 적용 위치: `public/assets/kenney/bumper-cars/`
-- 적용 대상: 검정 플레이어 차량, NPC 4종
+- 적용 대상: 범버카 5대의 16방향 아이소메트릭 스프라이트 atlas
 
 ### Kenney Toon Characters (CC0)
 
@@ -292,7 +292,10 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
 ### 스프라이트 시트
 
 - 승객: Kenney Toon Characters의 atlas XML/PNG를 `this.load.atlasXML`로
-  로드하고 Phaser Animation으로 재생한다.
+  로드하고 Phaser Animation으로 재생한다. 이름은 중립 이름 풀에서
+  무작위 순서로 등장한다.
+- 범버카: Kenney Isometric Vehicles atlas의 16방향 프레임을 이동
+  방향에 맞춰 선택한다.
 - 동물/물고기: Fluent Emoji 3D 원본 이미지를 부팅 시 canvas로 4프레임
   스프라이트 시트로 변환하고 Phaser Animation으로 재생한다.
   (`src/game/spriteSheets.ts`)

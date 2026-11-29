@@ -104,10 +104,26 @@ export class Button extends Phaser.GameObjects.Container {
   private draw(fill: number): void {
     this.background.clear();
 
-    this.background.fillStyle(0x0f172a, 0.22);
+    this.background.fillStyle(0x50617d, 0.06);
+    this.background.fillRoundedRect(
+      -this.buttonWidth / 2 - 2,
+      -this.buttonHeight / 2 + 11,
+      this.buttonWidth + 4,
+      this.buttonHeight + 2,
+      this.options.radius + 2,
+    );
+    this.background.fillStyle(0x50617d, 0.09);
+    this.background.fillRoundedRect(
+      -this.buttonWidth / 2,
+      -this.buttonHeight / 2 + 8,
+      this.buttonWidth + 2,
+      this.buttonHeight + 2,
+      this.options.radius + 1,
+    );
+    this.background.fillStyle(0x50617d, 0.15);
     this.background.fillRoundedRect(
       -this.buttonWidth / 2 + 2,
-      -this.buttonHeight / 2 + 7,
+      -this.buttonHeight / 2 + 6,
       this.buttonWidth,
       this.buttonHeight,
       this.options.radius,

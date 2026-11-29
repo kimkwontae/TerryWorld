@@ -45,6 +45,10 @@ export class TouchSteerInput {
     };
   }
 
+  reset(): void {
+    this.pointerDown = false;
+  }
+
   destroy(): void {
     this.scene.input.off('pointerdown', this.onPointerDown, this);
     this.scene.input.off('pointermove', this.onPointerMove, this);

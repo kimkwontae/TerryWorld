@@ -3,6 +3,15 @@ import { SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
 import { BaseGameScene } from '../BaseGameScene';
 import { Button } from '../../ui/Button';
+import { drawToyPanel } from '../../ui/toyPanel';
+import {
+  PASTEL,
+  drawIsoBlockCluster,
+  drawIsoDiamond,
+  drawIsoGround,
+  drawIsoTree,
+  drawSoftShadow,
+} from '../../ui/isometric';
 import { BumperCar } from './entities/BumperCar';
 import { TouchSteerInput } from './systems/TouchSteerInput';
 
@@ -24,6 +33,7 @@ export class BumperCarsScene extends BaseGameScene {
   private readonly collisionCooldowns = new Map<string, number>();
   private carShadows: Array<{
     car: BumperCar;
+    shadowWide: Phaser.GameObjects.Ellipse;
     shadow: Phaser.GameObjects.Ellipse;
   }> = [];
 
@@ -36,6 +46,10 @@ export class BumperCarsScene extends BaseGameScene {
     this.drawBackground();
     this.setupCommonUi('범버카');
     this.showModeSelect();
+    this.events.on(Phaser.Scenes.Events.PAUSE, this.resetSteering, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.PAUSE, this.resetSteering, this);
+    });
   }
 
   update(): void {
@@ -46,80 +60,133 @@ export class BumperCarsScene extends BaseGameScene {
     const steering = this.steer.getSteering(this.player.x, this.player.y);
 
     if (steering.active && steering.hasDirection) {
-      this.player.setAcceleration(steering.x * 1100, steering.y * 1100);
-      this.player.setDrag(0, 0);
+      this.player.setDrive(steering.x * 1100, steering.y * 1100, 0);
     } else {
-      this.player.setAcceleration(0, 0);
-      this.player.setDrag(520, 520);
+      this.player.setDrive(0, 0, 520);
     }
 
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     if (body.velocity.lengthSq() > 900) {
-      this.player.setRotation(Math.atan2(body.velocity.y, body.velocity.x) + Math.PI / 2);
+      this.player.faceDirection(Math.atan2(body.velocity.y, body.velocity.x));
     }
 
-    this.carShadows.forEach(({ car, shadow }) => {
-      shadow.setPosition(car.x, car.y + 20);
+    this.carShadows.forEach(({ car, shadowWide, shadow }) => {
+      shadowWide.setPosition(car.x, car.y + 21);
+      shadow.setPosition(car.x, car.y + 19);
     });
+  }
+
+  private resetSteering(): void {
+    this.steer?.reset();
   }
 
   private drawBackground(): void {
     this.physics.world.setBounds(80, 180, 1120, 440);
 
-    const graphics = this.add.graphics();
-    graphics.fillGradientStyle(0xbfdbfe, 0xbfdbfe, 0xe0f2fe, 0xe0f2fe, 1);
+    const graphics = this.add.graphics().setDepth(0);
+    graphics.fillGradientStyle(
+      PASTEL.skyTop,
+      PASTEL.skyTop,
+      PASTEL.skyBottom,
+      PASTEL.skyBottom,
+      1,
+    );
     graphics.fillRect(0, 0, 1280, 720);
 
-    graphics.fillStyle(0x0f172a, 0.18);
-    graphics.fillRoundedRect(70, 176, 1160, 480, 34);
+    graphics.fillStyle(PASTEL.skyWarm, 0.42);
+    graphics.fillCircle(986, 40, 72);
+    this.add
+      .image(986, 38, 'bg-sun')
+      .setDisplaySize(92, 92)
+      .setDepth(1);
 
-    graphics.fillStyle(0xfff8dc, 1);
+    // Pastel isometric garden peeks out around the bumper-car platform.
+    drawIsoGround(graphics, {
+      originX: 640,
+      originY: 92,
+      cols: 8,
+      rows: 8,
+      tileW: 180,
+      tileH: 90,
+      thickness: 26,
+      shadowAlpha: 0.08,
+      topColors: [PASTEL.grassA, PASTEL.grassB],
+    });
+
+    drawIsoTree(graphics, 26, 148, 0.62);
+    drawIsoTree(graphics, 1254, 144, 0.58, PASTEL.grassA, 0xcff3dd);
+    drawIsoBlockCluster(graphics, 40, 714, 0.65);
+
+    // The arena is a thick, rounded toy tray sitting on the island.
+    drawSoftShadow(graphics, 640, 654, 1130, 76, 0.2);
+    graphics.fillStyle(PASTEL.creamDeep, 1);
+    graphics.fillRoundedRect(66, 176, 1160, 480, 36);
+    graphics.fillStyle(PASTEL.cream, 1);
     graphics.fillRoundedRect(60, 160, 1160, 480, 34);
+    graphics.fillStyle(0xffffff, 0.3);
+    graphics.fillRoundedRect(78, 174, 1124, 40, 20);
 
-    graphics.fillStyle(0xffffff, 0.28);
-    graphics.fillRoundedRect(78, 176, 1124, 42, 20);
+    // Isometric checker floor clipped to the rounded arena.
+    const floorMaskShape = this.make.graphics({ x: 0, y: 0 }, false);
+    floorMaskShape.fillStyle(0xffffff, 1);
+    floorMaskShape.fillRoundedRect(78, 178, 1124, 444, 30);
+    const floorMask = floorMaskShape.createGeometryMask();
 
-    graphics.lineStyle(16, 0xd97706, 0.55);
-    graphics.strokeRoundedRect(60, 160, 1160, 480, 34);
-    graphics.lineStyle(8, 0xfbbf24, 1);
-    graphics.strokeRoundedRect(68, 168, 1144, 464, 30);
+    const floor = this.add.graphics().setDepth(1);
+    floor.setMask(floorMask);
+    floor.fillStyle(0xfff5e4, 1);
+    floor.fillRect(76, 176, 1128, 448);
 
-    for (let row = 0; row < 6; row += 1) {
-      for (let column = 0; column < 14; column += 1) {
-        if ((row + column) % 2 === 0) {
-          graphics.fillStyle(0xffffff, 0.3);
-          graphics.fillRect(80 + column * 80, 180 + row * 73.33, 80, 73.33);
+    for (let row = -12; row < 18; row += 1) {
+      for (let col = -12; col < 18; col += 1) {
+        const centerX = 640 + (col - row) * 80;
+        const centerY = 120 + (col + row) * 40;
+        if (centerX < 0 || centerX > 1280 || centerY < 140 || centerY > 660) {
+          continue;
         }
+        const base =
+          (col + row) % 2 === 0 ? 0xfff3df : 0xfffbef;
+        const accent =
+          (col * 3 + row * 5) % 37 === 0
+            ? PASTEL.skyBlue
+            : (col * 5 + row * 7) % 41 === 0
+              ? PASTEL.peach
+              : base;
+        drawIsoDiamond(floor, centerX, centerY, 82, 40, accent, 1);
       }
     }
 
+    const rim = this.add.graphics().setDepth(2);
+    rim.lineStyle(14, 0xe8b874, 0.65);
+    rim.strokeRoundedRect(60, 160, 1160, 480, 34);
+    rim.lineStyle(7, 0xffd98e, 1);
+    rim.strokeRoundedRect(68, 168, 1144, 464, 30);
+    rim.lineStyle(3, 0xffffff, 0.72);
+    rim.strokeRoundedRect(80, 180, 1120, 440, 24);
+
     const decorations = [
-      { x: 46, y: 190, emoji: '🚧' },
-      { x: 1234, y: 190, emoji: '🚧' },
-      { x: 46, y: 620, emoji: '🎪' },
-      { x: 1234, y: 620, emoji: '🎪' },
-      { x: 150, y: 130, emoji: '🎈' },
-      { x: 1130, y: 130, emoji: '🎈' },
+      { x: 128, y: 128, emoji: '🎈' },
+      { x: 1152, y: 128, emoji: '🎈' },
     ];
 
     decorations.forEach((decoration) => {
       this.add
         .text(decoration.x, decoration.y, decoration.emoji, { fontSize: '42px' })
         .setOrigin(0.5)
-        .setAlpha(0.95);
+        .setAlpha(0.95)
+        .setDepth(2);
     });
   }
 
   private showModeSelect(): void {
     this.modeLayer = this.add.container(0, 0).setDepth(2500);
 
-    const overlay = this.add.rectangle(640, 360, 1280, 720, 0x0f172a, 0.46);
+    const overlay = this.add.rectangle(640, 360, 1280, 720, 0x3f4c63, 0.3);
 
     const panel = this.add.graphics();
-    panel.fillStyle(0xfffdf5, 1);
-    panel.fillRoundedRect(350, 150, 580, 460, 36);
-    panel.lineStyle(6, 0x3b82f6, 0.28);
-    panel.strokeRoundedRect(350, 150, 580, 460, 36);
+    drawToyPanel(panel, 350, 150, 580, 460, 36, PASTEL.cream);
+    panel.lineStyle(5, PASTEL.skyBlue, 0.55);
+    panel.strokeRoundedRect(362, 162, 556, 436, 28);
 
     const title = this.add
       .text(640, 218, '범버카', {
@@ -142,22 +209,22 @@ export class BumperCarsScene extends BaseGameScene {
     const timedButton = new Button(this, 640, 380, 380, 84, '⏱️ 60초 놀이', () => {
       this.startGame('timed');
     }, {
-      fill: 0x60a5fa,
-      hoverFill: 0x93c5fd,
-      textColor: '#ffffff',
+      fill: 0x96c6f2,
+      hoverFill: 0xbcdcf8,
+      textColor: '#1e3a8a',
       fontSize: 32,
-      strokeColor: 0x1e3a8a,
+      strokeColor: 0x6d9fce,
       strokeWidth: 4,
     });
 
     const freeButton = new Button(this, 640, 486, 380, 84, '🎈 자유 놀이', () => {
       this.startGame('free');
     }, {
-      fill: 0xfde68a,
-      hoverFill: 0xfef3c7,
+      fill: 0xffe2a0,
+      hoverFill: 0xfff0c8,
       textColor: '#78350f',
       fontSize: 32,
-      strokeColor: 0xb45309,
+      strokeColor: 0xd9a94f,
       strokeWidth: 4,
     });
 
@@ -219,27 +286,38 @@ export class BumperCarsScene extends BaseGameScene {
   }
 
   private spawnCars(): void {
-    this.player = new BumperCar(this, 640, 420, 'car-black', true, 'player');
+    this.player = new BumperCar(
+      this,
+      640,
+      420,
+      'iso-car-black',
+      'carBlack2',
+      true,
+      'player',
+    );
 
     this.npcs = [
-      new BumperCar(this, 260, 280, 'car-yellow', false, 'npc-0'),
-      new BumperCar(this, 1020, 280, 'car-red', false, 'npc-1'),
-      new BumperCar(this, 260, 560, 'car-green', false, 'npc-2'),
-      new BumperCar(this, 1020, 560, 'car-blue', false, 'npc-3'),
+      new BumperCar(this, 260, 280, 'iso-car-blue', 'carBlue2', false, 'npc-0'),
+      new BumperCar(this, 1020, 280, 'iso-car-red', 'carRed2', false, 'npc-1'),
+      new BumperCar(this, 260, 560, 'iso-car-green', 'carGreen2', false, 'npc-2'),
+      new BumperCar(this, 1020, 560, 'iso-car-silver', 'carSilver2', false, 'npc-3'),
     ];
 
     this.npcs.forEach((npc) => {
       const angle = Phaser.Math.FloatBetween(0, Math.PI * 2);
       const speed = Phaser.Math.Between(130, 200);
-      npc.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
-      npc.setRotation(angle + Math.PI / 2);
+      npc.move(Math.cos(angle) * speed, Math.sin(angle) * speed);
+      npc.faceDirection(angle);
     });
 
     this.carShadows = [this.player, ...this.npcs].map((car) => {
+      const shadowWide = this.add
+        .ellipse(car.x, car.y + 21, 86, 36, 0x3f5068, 0.09)
+        .setDepth(9);
       const shadow = this.add
-        .ellipse(car.x, car.y + 20, 72, 30, 0x0f172a, 0.18)
+        .ellipse(car.x, car.y + 19, 62, 24, 0x3f5068, 0.2)
         .setDepth(10);
-      return { car, shadow };
+      return { car, shadowWide, shadow };
     });
 
     this.physics.add.collider(
@@ -310,8 +388,8 @@ export class BumperCarsScene extends BaseGameScene {
     this.npcs.forEach((npc) => {
       const angle = Phaser.Math.FloatBetween(0, Math.PI * 2);
       const speed = Phaser.Math.Between(130, 210);
-      npc.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
-      npc.setRotation(angle + Math.PI / 2);
+      npc.move(Math.cos(angle) * speed, Math.sin(angle) * speed);
+      npc.faceDirection(angle);
     });
   }
 

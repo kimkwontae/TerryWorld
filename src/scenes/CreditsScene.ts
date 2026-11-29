@@ -40,7 +40,6 @@ export class CreditsScene extends Phaser.Scene {
         180,
         '그래픽\n' +
           '• Microsoft Fluent Emoji 3D — MIT\n' +
-          '• Kenney Racing Pack — CC0 1.0\n' +
           '• Kenney Fish Pack — CC0 1.0\n' +
           '• Kenney Toon Characters — CC0 1.0\n' +
           '• 태리 놀이동산 원본 그래픽\n\n' +

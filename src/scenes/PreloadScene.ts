@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { SCENE_KEYS } from '../game/events';
 import {
   ANIMAL_SPRITE_KEYS,
+  CAR_ATLASES,
   FISH_SPRITE_KEYS,
   IMAGE_ASSETS,
   TOON_ATLASES,
@@ -11,6 +12,7 @@ import {
   createFishSpriteSheet,
 } from '../game/spriteSheets';
 import { generatePlaceholderTextures } from '../systems/AssetManager';
+import { PASTEL, drawIsoGround, drawIsoTree } from '../ui/isometric';
 
 export class PreloadScene extends Phaser.Scene {
   constructor() {
@@ -27,6 +29,14 @@ export class PreloadScene extends Phaser.Scene {
         key,
         `assets/toon/${key}.png`,
         `assets/toon/${key}.xml`,
+      );
+    });
+
+    CAR_ATLASES.forEach((key) => {
+      this.load.atlasXML(
+        key,
+        `assets/kenney/bumper-cars/${key}.png`,
+        `assets/kenney/bumper-cars/${key}.xml`,
       );
     });
   }
@@ -68,7 +78,29 @@ export class PreloadScene extends Phaser.Scene {
     FISH_SPRITE_KEYS.forEach((key) => {
       createFishSpriteSheet(this, key);
     });
-    this.cameras.main.setBackgroundColor('#8ed6ff');
+    this.cameras.main.setBackgroundColor('#cbe9ff');
+
+    const background = this.add.graphics().setDepth(-10);
+    background.fillGradientStyle(
+      PASTEL.skyTop,
+      PASTEL.skyTop,
+      PASTEL.skyBottom,
+      PASTEL.skyBottom,
+      1,
+    );
+    background.fillRect(0, 0, 1280, 720);
+    drawIsoGround(background, {
+      originX: 640,
+      originY: 456,
+      cols: 7,
+      rows: 7,
+      tileW: 190,
+      tileH: 95,
+      thickness: 24,
+      shadowAlpha: 0.1,
+    });
+    drawIsoTree(background, 74, 690, 0.9);
+    drawIsoTree(background, 1204, 688, 0.85);
 
     this.add
       .text(640, 280, '태리 놀이동산', {

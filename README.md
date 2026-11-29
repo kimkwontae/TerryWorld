@@ -14,13 +14,16 @@ Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
 - Phase 5: 기차여행 프로토타입 완료
 - Phase 5.5: 아쿠아리움 프로토타입 완료
 - Phase 6: 공통 설정/일시정지/저장/보상 기초 완료
-- Phase 7: 실제 에셋 1차 교체 완료 (Fluent Emoji 3D, Kenney Racing/Fish Pack)
+- Phase 7: 실제 에셋 교체 완료 (Fluent Emoji 3D, Kenney Toon/Isometric/Fish)
 - Phase 8: Capacitor Android 프로젝트/디버그 APK 워크플로 준비 완료 (실제 APK 빌드 미실행)
 
-전체 화면을 3D 토이 스타일로 구성했습니다. 동물/물고기/음식/배경 소품은
-Fluent Emoji 3D(MIT), 승객은 Kenney Toon Characters(CC0) 스프라이트 시트,
-범버카와 수조 장식은 Kenney CC0 에셋을 사용합니다. UI/기차 객차/아레나/
-수조 프레임은 프로젝트 원본 Phaser Graphics이며, 사운드는 Web Audio 합성음입니다.
+전체 화면을 3D 토이 스타일로 구성했습니다. 동물농장은 평면 농장
+배경에서 동물이 배회하고, 범버카는 쿼터뷰 아이소메트릭 아레나와
+16방향 차량을 사용합니다. 동물/물고기/음식/배경 소품은 Fluent
+Emoji 3D(MIT), 승객은 Kenney Toon Characters(CC0) 스프라이트 시트,
+범버카는 Kenney Isometric Vehicles(CC0), 수조 장식은 Kenney Fish
+Pack(CC0)을 사용합니다. UI/기차 객차/아레나/수조 프레임은 프로젝트
+원본 Phaser Graphics이며, 사운드는 Web Audio 합성음입니다.
 
 설정 화면의 `라이선스` 버튼에서 주요 라이선스를 확인할 수 있습니다.
 
@@ -73,7 +76,9 @@ cd android
   테스트 수행: 4개 게임 카드 허브, 동물농장 8종 동물/8종 먹이,
   범버카 검정 플레이어/자유·60초 모드, 기차여행 승객 12명/객차 4칸,
   아쿠아리움 먹이 반응/광원/물고기 성장/결과, 일시정지/재개,
-  홈 복귀, 설정, 스티커 저장 및 새로고침 후 유지
+  홈 복귀, 설정, 스티커 저장 및 새로고침 후 유지. 파스텔 아이소메트릭
+  배경과 부드러운 그림자는 허브·동물농장·범버카·기차여행·아쿠아리움·
+  설정·일시정지 화면 스크린샷으로 확인
 
 자세한 내용은 `docs/TESTING.md`를 참고하세요. Chrome WebView,
 실제 손가락 터치, 오디오 출력, FPS, Android AAB 빌드는 아직

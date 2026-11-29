@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
 import { AudioManager } from '../../systems/AudioManager';
 import { completeGame } from '../../systems/RewardManager';
+import { PASTEL, drawSoftShadow } from '../../ui/isometric';
 import {
   ANIMALS,
   FOODS,
@@ -32,6 +33,7 @@ const WALK_SPEED = 42;
 
 export class AnimalFarmScene extends BaseGameScene {
   private animalViews: AnimalView[] = [];
+  private foodItems: Phaser.GameObjects.Container[] = [];
   private fedAnimals = new Set<string>();
   private completed = false;
 
@@ -42,6 +44,7 @@ export class AnimalFarmScene extends BaseGameScene {
   create(): void {
     AudioManager.playMusic('farm');
     this.animalViews = [];
+    this.foodItems = [];
     this.fedAnimals = new Set<string>();
     this.completed = false;
     this.drawBackground();
@@ -64,11 +67,13 @@ export class AnimalFarmScene extends BaseGameScene {
     this.input.on('dragstart', this.handleDragStart, this);
     this.input.on('drag', this.handleDrag, this);
     this.input.on('dragend', this.handleDragEnd, this);
+    this.events.on(Phaser.Scenes.Events.PAUSE, this.resetDragState, this);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input.off('dragstart', this.handleDragStart, this);
       this.input.off('drag', this.handleDrag, this);
       this.input.off('dragend', this.handleDragEnd, this);
+      this.events.off(Phaser.Scenes.Events.PAUSE, this.resetDragState, this);
     });
   }
 
@@ -83,9 +88,6 @@ export class AnimalFarmScene extends BaseGameScene {
     }
 
     if (view.state === 'idle') {
-      view.sprite.y = -18 + Math.sin(time / 400 + view.phase) * 1.5;
-      view.sprite.setAngle(0);
-
       if (time >= view.nextMoveAt) {
         view.state = 'walking';
         view.targetX = Phaser.Math.Clamp(
@@ -109,22 +111,16 @@ export class AnimalFarmScene extends BaseGameScene {
     if (distance < 5) {
       view.state = 'idle';
       view.nextMoveAt = time + Phaser.Math.Between(650, 1800);
-      view.sprite.y = -18;
-      view.sprite.setAngle(0);
       return;
     }
 
     const move = Math.min(WALK_SPEED * step, distance);
     view.container.x += (dx / distance) * move;
     view.container.y += (dy / distance) * move;
-    view.container.setDepth(view.container.y);
 
     if (Math.abs(dx) > 1) {
       view.sprite.setFlipX(dx < 0);
     }
-
-    view.sprite.y = -18 + Math.sin(time / 120 + view.phase) * 3;
-    view.sprite.setAngle(Math.sin(time / 140 + view.phase) * 3);
   }
 
   private drawBackground(): void {
@@ -197,8 +193,7 @@ export class AnimalFarmScene extends BaseGameScene {
       const container = this.add.container(definition.x, definition.y);
 
       const shadow = this.add.graphics();
-      shadow.fillStyle(0x14532d, 0.18);
-      shadow.fillEllipse(0, 54, 126, 28);
+      drawSoftShadow(shadow, 0, 54, 122, 27, 0.22, 0x2f6b4a);
 
       const sprite = this.add
         .sprite(0, -18, `${definition.texture}-sheet`, 0)
@@ -238,9 +233,14 @@ export class AnimalFarmScene extends BaseGameScene {
 
   private createFoodTray(): void {
     const tray = this.add.graphics();
-    tray.fillStyle(0xffffff, 0.55);
+    drawSoftShadow(tray, 640, 622, 960, 110, 0.13);
+    tray.fillStyle(PASTEL.creamDeep, 0.75);
+    tray.fillRoundedRect(146, 508, 1000, 128, 32);
+    tray.fillStyle(PASTEL.cream, 0.94);
     tray.fillRoundedRect(140, 498, 1000, 124, 30);
-    tray.lineStyle(5, 0xffffff, 0.85);
+    tray.fillStyle(0xffffff, 0.4);
+    tray.fillRoundedRect(154, 506, 972, 34, 18);
+    tray.lineStyle(5, 0xffffff, 0.9);
     tray.strokeRoundedRect(140, 498, 1000, 124, 30);
 
     this.add
@@ -265,10 +265,15 @@ export class AnimalFarmScene extends BaseGameScene {
   private createFood(definition: FoodDefinition, x: number, y: number): void {
     const food = this.add.container(x, y);
 
+    const shadow = this.add.graphics();
+    drawSoftShadow(shadow, 0, 12, 84, 24, 0.15);
+
     const background = this.add.graphics();
     background.fillStyle(0xffffff, 0.95);
     background.fillCircle(0, 0, 48);
-    background.lineStyle(4, definition.color, 0.65);
+    background.fillStyle(0xffffff, 0.4);
+    background.fillEllipse(-4, -24, 54, 20);
+    background.lineStyle(4, definition.color, 0.6);
     background.strokeCircle(0, 0, 48);
 
     const image = this.add
@@ -285,7 +290,7 @@ export class AnimalFarmScene extends BaseGameScene {
       })
       .setOrigin(0.5);
 
-    food.add([background, image, label]);
+    food.add([shadow, background, image, label]);
     food.setSize(100, 100);
     food.setInteractive(
       new Phaser.Geom.Rectangle(0, 0, 100, 100),
@@ -298,6 +303,20 @@ export class AnimalFarmScene extends BaseGameScene {
     food.setData('originY', y);
     food.setData('busy', false);
     food.setDepth(10);
+    this.foodItems.push(food);
+  }
+
+  private resetDragState(): void {
+    this.foodItems.forEach((food) => {
+      this.tweens.killTweensOf(food);
+      food.setPosition(
+        food.getData('originX') as number,
+        food.getData('originY') as number,
+      );
+      food.setScale(1).setAlpha(1).setDepth(10);
+      food.setData('busy', false);
+      this.input.setDraggable(food, true);
+    });
   }
 
   private handleDragStart(

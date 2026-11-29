@@ -2,13 +2,21 @@ import Phaser from 'phaser';
 import { SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
 import { BaseGameScene } from '../BaseGameScene';
+import {
+  PASTEL,
+  drawIsoBlock,
+  drawIsoBush,
+  drawIsoGround,
+  drawIsoTree,
+  mixTowardWhite,
+} from '../../ui/isometric';
 import { StageSystem } from './systems/StageSystem';
 import { Person, type PersonDefinition } from './entities/Person';
 
 const TRAVELERS: PersonDefinition[] = [
   {
     id: 'dad',
-    name: '아빠',
+    name: '하늘',
     atlasKey: 'person-male',
     cheer: '가자, 출발!',
     cheerEmoji: '💪',
@@ -18,7 +26,7 @@ const TRAVELERS: PersonDefinition[] = [
   },
   {
     id: 'mom',
-    name: '엄마',
+    name: '별',
     atlasKey: 'person-female',
     cheer: '고마워~',
     cheerEmoji: '💕',
@@ -28,7 +36,7 @@ const TRAVELERS: PersonDefinition[] = [
   },
   {
     id: 'grandma',
-    name: '할머니',
+    name: '솔',
     atlasKey: 'person-female-adventurer',
     scale: 0.84,
     cheer: '어여 가자~',
@@ -39,7 +47,7 @@ const TRAVELERS: PersonDefinition[] = [
   },
   {
     id: 'grandpa',
-    name: '할아버지',
+    name: '단비',
     atlasKey: 'person-male-adventurer',
     scale: 0.84,
     cheer: '씩씩하게!',
@@ -50,7 +58,7 @@ const TRAVELERS: PersonDefinition[] = [
   },
   {
     id: 'kid',
-    name: '꼬마',
+    name: '나래',
     atlasKey: 'person-male',
     scale: 0.72,
     cheer: '출발~!',
@@ -61,7 +69,7 @@ const TRAVELERS: PersonDefinition[] = [
   },
   {
     id: 'uncle',
-    name: '삼촌',
+    name: '보라',
     atlasKey: 'person-male-adventurer',
     cheer: '멋지다!',
     cheerEmoji: '👍',
@@ -71,7 +79,7 @@ const TRAVELERS: PersonDefinition[] = [
   },
   {
     id: 'aunt',
-    name: '이모',
+    name: '누리',
     atlasKey: 'person-female-adventurer',
     cheer: '신난다!',
     cheerEmoji: '🌷',
@@ -81,7 +89,7 @@ const TRAVELERS: PersonDefinition[] = [
   },
   {
     id: 'teacher',
-    name: '선생님',
+    name: '다온',
     atlasKey: 'person-female',
     cheer: '모두 탑승!',
     cheerEmoji: '📚',
@@ -91,7 +99,7 @@ const TRAVELERS: PersonDefinition[] = [
   },
   {
     id: 'doctor',
-    name: '의사',
+    name: '라온',
     atlasKey: 'person-female',
     cheer: '건강하게 출발!',
     cheerEmoji: '🩺',
@@ -101,7 +109,7 @@ const TRAVELERS: PersonDefinition[] = [
   },
   {
     id: 'firefighter',
-    name: '소방관',
+    name: '새롬',
     atlasKey: 'person-male',
     cheer: '출동!',
     cheerEmoji: '🚒',
@@ -111,7 +119,7 @@ const TRAVELERS: PersonDefinition[] = [
   },
   {
     id: 'police',
-    name: '경찰관',
+    name: '가온',
     atlasKey: 'person-male-adventurer',
     cheer: '안전 운행!',
     cheerEmoji: '🚓',
@@ -121,7 +129,7 @@ const TRAVELERS: PersonDefinition[] = [
   },
   {
     id: 'chef',
-    name: '요리사',
+    name: '온',
     atlasKey: 'person-male',
     cheer: '맛있는 여행!',
     cheerEmoji: '🍳',
@@ -146,7 +154,7 @@ export class TrainTravelScene extends BaseGameScene {
   private progressFill!: Phaser.GameObjects.Rectangle;
   private stageText!: Phaser.GameObjects.Text;
   private countText!: Phaser.GameObjects.Text;
-  private decorations: Phaser.GameObjects.Image[] = [];
+  private decorations: Phaser.GameObjects.Container[] = [];
   private people: Person[] = [];
   private spawnQueue: PersonDefinition[] = [];
   private windowSlots: WindowSlot[] = [];
@@ -167,7 +175,7 @@ export class TrainTravelScene extends BaseGameScene {
     this.stageSystem.reset();
     this.decorations = [];
     this.people = [];
-    this.spawnQueue = [...TRAVELERS];
+    this.spawnQueue = Phaser.Utils.Array.Shuffle([...TRAVELERS]);
     this.windowSlots = [];
     this.seated = new Set<string>();
     this.wheels = [];
@@ -222,17 +230,19 @@ export class TrainTravelScene extends BaseGameScene {
     this.input.on('dragstart', this.handleDragStart, this);
     this.input.on('drag', this.handleDrag, this);
     this.input.on('dragend', this.handleDragEnd, this);
+    this.events.on(Phaser.Scenes.Events.PAUSE, this.resetPassengerInput, this);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input.off('dragstart', this.handleDragStart, this);
       this.input.off('drag', this.handleDrag, this);
       this.input.off('dragend', this.handleDragEnd, this);
+      this.events.off(Phaser.Scenes.Events.PAUSE, this.resetPassengerInput, this);
     });
 
     this.time.delayedCall(500, () => this.spawnPerson());
   }
 
-  update(time: number, delta: number): void {
+  update(_time: number, delta: number): void {
     if (this.completed) {
       return;
     }
@@ -267,8 +277,7 @@ export class TrainTravelScene extends BaseGameScene {
 
       const speed = person.getData('speed') as number;
       person.x -= speed * step;
-      person.y = WALK_Y + Math.sin(time / 140 + person.x / 60) * 2;
-      person.walk(time);
+      person.walk(0);
 
       if (person.x < -110) {
         person.destroy();
@@ -284,8 +293,8 @@ export class TrainTravelScene extends BaseGameScene {
     this.paintBackground();
 
     this.add
-      .image(1080, 118, 'bg-sun')
-      .setDisplaySize(130, 130)
+      .image(1052, 108, 'bg-sun')
+      .setDisplaySize(112, 112)
       .setDepth(1);
 
     this.add
@@ -315,23 +324,61 @@ export class TrainTravelScene extends BaseGameScene {
     );
     graphics.fillRect(0, 0, 1280, 720);
 
-    graphics.fillStyle(0xffffff, 0.35);
-    graphics.fillCircle(1080, 118, 58);
+    graphics.fillStyle(PASTEL.skyWarm, 0.38);
+    graphics.fillCircle(1052, 108, 68);
+    graphics.fillStyle(0xffffff, 0.42);
+    graphics.fillCircle(1052, 108, 48);
 
-    graphics.fillStyle(stage.hill, 0.9);
-    graphics.fillEllipse(180, 600, 780, 300);
-    graphics.fillEllipse(1060, 610, 820, 320);
+    // Soft pastel hills fade into the isometric toy valley.
+    graphics.fillStyle(mixTowardWhite(stage.hill, 0.35), 0.72);
+    graphics.fillEllipse(160, 548, 720, 260);
+    graphics.fillEllipse(1080, 556, 780, 280);
 
-    graphics.fillStyle(stage.ground, 1);
-    graphics.fillRect(0, 560, 1280, 160);
-    graphics.fillStyle(stage.groundDark, 1);
-    graphics.fillRect(0, 620, 1280, 100);
+    drawIsoGround(graphics, {
+      originX: 640,
+      originY: 430,
+      cols: 9,
+      rows: 9,
+      tileW: 176,
+      tileH: 88,
+      thickness: 26,
+      shadowAlpha: 0.1,
+      topColors: [mixTowardWhite(stage.hill, 0.18), stage.ground],
+      sideLight: mixTowardWhite(stage.groundDark, 0.3),
+      sideDark: stage.groundDark,
+      colorAt: (col, row) => {
+        if (col === 2 || row === 2) {
+          return mixTowardWhite(stage.hill, 0.62);
+        }
+        if ((col * 5 + row * 7) % 43 === 0) {
+          return mixTowardWhite(stage.hill, 0.4);
+        }
+        return null;
+      },
+    });
 
-    graphics.fillStyle(0x475569, 1);
-    graphics.fillRect(0, 566, 1280, 10);
-    graphics.fillStyle(0x94a3b8, 1);
-    for (let x = 0; x < 1280; x += 60) {
-      graphics.fillRect(x, 574, 10, 8);
+    // Rounded toy scenery around the board.
+    drawIsoTree(graphics, 44, 662, 0.9, mixTowardWhite(stage.hill, 0.18));
+    drawIsoTree(graphics, 1236, 654, 0.82, stage.hill);
+    drawIsoBush(graphics, 1000, 706, 0.85, mixTowardWhite(stage.hill, 0.35));
+    drawIsoBlock(graphics, 1140, 700, {
+      width: 64,
+      height: 30,
+      topColor: PASTEL.lilac,
+      leftColor: 0xb9a8ea,
+      rightColor: 0xa794df,
+    });
+
+    // Chunky toy railway sits on top of the valley floor.
+    graphics.fillStyle(0xb7c6d8, 0.85);
+    graphics.fillRoundedRect(0, 620, 1280, 22, 10);
+    graphics.fillStyle(0xdfe9f4, 1);
+    graphics.fillRoundedRect(0, 560, 1280, 16, 8);
+    graphics.fillStyle(0xffffff, 0.5);
+    graphics.fillRoundedRect(0, 562, 1280, 5, 2);
+    graphics.fillStyle(0x9fb2c7, 1);
+    for (let x = 0; x < 1280; x += 64) {
+      graphics.fillRoundedRect(x + 4, 572, 12, 52, 4);
     }
   }
 
@@ -367,7 +414,7 @@ export class TrainTravelScene extends BaseGameScene {
     const graphics = this.add.graphics();
 
     graphics.fillStyle(0x0f172a, 0.16);
-    graphics.fillEllipse(0, 140, 900, 42);
+    graphics.fillEllipse(0, 140, 1100, 42);
 
     const drawCar = (left: number, bodyColor: number, roofColor: number): void => {
       graphics.fillStyle(0x0f172a, 0.18);
@@ -400,48 +447,48 @@ export class TrainTravelScene extends BaseGameScene {
       graphics.fillRect(left + 8, 112, 164, 8);
     };
 
-    drawCar(-750, 0xfbbf24, 0xfde68a);
-    drawCar(-560, 0xa78bfa, 0xd8b4fe);
-    drawCar(-370, 0x34d399, 0x86efac);
-    drawCar(-180, 0x60a5fa, 0x93c5fd);
+    drawCar(-780, 0xf7d48b, 0xfcecc4);
+    drawCar(-580, 0xc9b8f0, 0xe6dcfb);
+    drawCar(-380, 0x9fdcbf, 0xd0efdf);
+    drawCar(-180, 0xa9cdf1, 0xd8e9fb);
 
-    graphics.fillStyle(0x374151, 1);
-    graphics.fillRect(-575, 80, 20, 12);
-    graphics.fillRect(-385, 80, 20, 12);
-    graphics.fillRect(-195, 80, 20, 12);
-    graphics.fillRect(-15, 80, 20, 12);
+    graphics.fillStyle(0x374151, 0.8);
+    graphics.fillRect(-600, 80, 20, 12);
+    graphics.fillRect(-400, 80, 20, 12);
+    graphics.fillRect(-200, 80, 20, 12);
+    graphics.fillRect(-22, 80, 20, 12);
 
-    graphics.fillStyle(0x0f172a, 0.18);
+    graphics.fillStyle(0x50617d, 0.16);
     graphics.fillRoundedRect(4, 8, 280, 120, 22);
-    graphics.fillStyle(0xef4444, 1);
+    graphics.fillStyle(0xf2a3a3, 1);
     graphics.fillRoundedRect(-10, 0, 280, 120, 22);
-    graphics.fillStyle(0xffffff, 0.28);
+    graphics.fillStyle(0xffffff, 0.3);
     graphics.fillRoundedRect(2, 10, 256, 30, 14);
-    graphics.fillStyle(0xfca5a5, 1);
+    graphics.fillStyle(0xf8c4c4, 1);
     graphics.fillRoundedRect(0, -10, 260, 22, 10);
 
-    graphics.fillStyle(0xfbbf24, 1);
+    graphics.fillStyle(0xf6d597, 1);
     graphics.fillRoundedRect(28, -72, 112, 82, 16);
-    graphics.fillStyle(0xdbeafe, 1);
+    graphics.fillStyle(0xdcecfa, 1);
     graphics.fillRoundedRect(44, -60, 80, 46, 10);
 
-    graphics.fillStyle(0x7f1d1d, 1);
+    graphics.fillStyle(0xb47b7b, 1);
     graphics.fillRoundedRect(178, -72, 40, 74, 8);
-    graphics.fillStyle(0x991b1b, 1);
+    graphics.fillStyle(0xc98f8f, 1);
     graphics.fillRoundedRect(168, -84, 60, 18, 8);
 
-    graphics.fillStyle(0xfbbf24, 1);
+    graphics.fillStyle(0xf6d597, 1);
     graphics.fillRoundedRect(248, 62, 32, 48, 8);
 
-    graphics.fillStyle(0xfacc15, 1);
+    graphics.fillStyle(0xf9df8f, 1);
     graphics.fillTriangle(70, -72, 102, -72, 86, -104);
 
     train.add(graphics);
 
     const wheelPositions = [
-      -715, -660, -605,
-      -525, -470, -415,
-      -335, -280, -225,
+      -745, -690, -635,
+      -545, -490, -435,
+      -345, -290, -235,
       -145, -90, -35,
       30, 120, 210,
     ];
@@ -503,13 +550,24 @@ export class TrainTravelScene extends BaseGameScene {
     const stage = this.stageSystem.current;
     const texture = Phaser.Utils.Array.GetRandom(stage.decorationTextures);
     const size = Phaser.Math.Between(60, 104);
-    const decoration = this.add
-      .image(1340, Phaser.Math.Between(580, 640), texture)
+    const baseY = Phaser.Math.Between(580, 640);
+    const decoration = this.add.container(1340, baseY).setDepth(5);
+
+    const shadow = this.add.ellipse(
+      0,
+      size * 0.36,
+      size * 0.82,
+      size * 0.2,
+      0x3b5a49,
+      0.16,
+    );
+    const image = this.add
+      .image(0, 0, texture)
       .setDisplaySize(size, size)
       .setOrigin(0.5)
-      .setDepth(5)
       .setAlpha(0.95);
 
+    decoration.add([shadow, image]);
     this.decorations.push(decoration);
   }
 
@@ -534,6 +592,17 @@ export class TrainTravelScene extends BaseGameScene {
       duration: 900,
       ease: 'Quad.easeOut',
       onComplete: () => smoke.destroy(),
+    });
+  }
+
+  private resetPassengerInput(): void {
+    this.people.forEach((person) => {
+      if (person.isDragging()) {
+        this.tweens.killTweensOf(person);
+        person.setDragging(false);
+        person.setPosition(Phaser.Math.Clamp(person.x, 60, 1220), WALK_Y);
+        person.setDepth(WALK_Y);
+      }
     });
   }
 

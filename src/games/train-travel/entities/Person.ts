@@ -32,7 +32,8 @@ export class Person extends Phaser.GameObjects.Container {
     this.setScale(definition.scale ?? 0.9);
     this.setDepth(y);
 
-    const shadow = scene.add.ellipse(0, 62, 66, 16, 0x14532d, 0.22);
+    const shadow = scene.add.ellipse(0, 62, 78, 22, 0x2f5e45, 0.1);
+    const shadowCore = scene.add.ellipse(0, 61, 58, 14, 0x2f5e45, 0.2);
     const sprite = scene.add
       .sprite(0, 0, definition.atlasKey, 'idle')
       .setDisplaySize(96, 128)
@@ -50,7 +51,7 @@ export class Person extends Phaser.GameObjects.Container {
       })
       .setOrigin(0.5);
 
-    this.add([shadow, sprite, name]);
+    this.add([shadow, shadowCore, sprite, name]);
     this.sprite = sprite;
 
     this.setInteractive(

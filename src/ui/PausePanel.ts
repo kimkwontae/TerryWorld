@@ -43,29 +43,29 @@ export class PausePanel extends Phaser.GameObjects.Container {
       .setOrigin(0.5);
 
     const resumeButton = new Button(scene, 0, -30, 300, 82, '계속 놀기', options.onResume, {
-      fill: 0x4ade80,
-      hoverFill: 0x86efac,
+      fill: 0xa9e3bd,
+      hoverFill: 0xcdf2d8,
       textColor: '#14532d',
       fontSize: 32,
-      strokeColor: 0x166534,
+      strokeColor: 0x6fae86,
       strokeWidth: 4,
     });
 
     const settingsButton = new Button(scene, 0, 68, 300, 76, '소리 설정', options.onSettings, {
-      fill: 0xfde68a,
-      hoverFill: 0xfef3c7,
+      fill: 0xffe5a6,
+      hoverFill: 0xfff2ce,
       textColor: '#78350f',
       fontSize: 28,
-      strokeColor: 0xb45309,
+      strokeColor: 0xd9ae5e,
       strokeWidth: 3,
     });
 
     const homeButton = new Button(scene, 0, 164, 300, 76, '놀이동산으로', options.onHome, {
-      fill: 0xbfdbfe,
-      hoverFill: 0xdbeafe,
+      fill: 0xb9daf8,
+      hoverFill: 0xd9ecfc,
       textColor: '#1e3a8a',
       fontSize: 28,
-      strokeColor: 0x1e40af,
+      strokeColor: 0x7da8cf,
       strokeWidth: 3,
     });
 
