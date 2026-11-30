@@ -48,7 +48,7 @@ export class ParkScene extends Phaser.Scene {
 
     this.add
       .image(898, 42, 'bg-sun')
-      .setDisplaySize(84, 84)
+      .setDisplaySize(70, 70)
       .setDepth(1);
 
     // The hub floats on a chunky pastel isometric island.
@@ -194,7 +194,7 @@ export class ParkScene extends Phaser.Scene {
   }
 
   private drawGameCards(): void {
-    const positions = [205, 495, 785, 1075];
+    const positions = [140, 390, 640, 890, 1140];
 
     MINI_GAMES.forEach((game, index) => {
       this.createGameCard(game, positions[index], 372, index);
@@ -211,34 +211,34 @@ export class ParkScene extends Phaser.Scene {
 
     // Soft contact shadow so the card reads as a solid toy standing on the island.
     const contactShadow = this.add.graphics();
-    drawSoftShadow(contactShadow, 0, 196, 246, 38, 0.2);
+    drawSoftShadow(contactShadow, 0, 196, 196, 34, 0.2);
 
     const background = this.add.graphics();
-    drawToyPanel(background, -135, -190, 270, 380, 28, 0xffffff);
+    drawToyPanel(background, -110, -190, 220, 380, 24, 0xffffff);
     background.lineStyle(5, game.accent, 0.28);
-    background.strokeRoundedRect(-124, -179, 248, 358, 22);
+    background.strokeRoundedRect(-100, -179, 200, 358, 18);
 
     const iconBackground = this.add.graphics();
     iconBackground.fillStyle(0x50617d, 0.06);
-    iconBackground.fillCircle(0, -85, 75);
+    iconBackground.fillCircle(0, -85, 62);
     iconBackground.fillStyle(0x50617d, 0.1);
-    iconBackground.fillCircle(1, -89, 70);
+    iconBackground.fillCircle(1, -89, 58);
     iconBackground.fillStyle(game.color, 1);
-    iconBackground.fillCircle(0, -94, 66);
+    iconBackground.fillCircle(0, -94, 54);
     iconBackground.fillStyle(0xffffff, 0.28);
-    iconBackground.fillEllipse(0, -114, 92, 34);
+    iconBackground.fillEllipse(0, -114, 80, 30);
     iconBackground.lineStyle(5, 0xffffff, 0.85);
-    iconBackground.strokeCircle(0, -94, 66);
+    iconBackground.strokeCircle(0, -94, 54);
 
     const icon = this.add
       .image(0, -96, game.iconTexture)
-      .setDisplaySize(84, 84)
+      .setDisplaySize(70, 70)
       .setOrigin(0.5);
 
     const title = this.add
       .text(0, 8, game.title, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '31px',
+        fontSize: '27px',
         fontStyle: 'bold',
         color: '#1e293b',
       })
@@ -247,29 +247,29 @@ export class ParkScene extends Phaser.Scene {
     const description = this.add
       .text(0, 54, game.description, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '18px',
+        fontSize: '16px',
         color: '#64748b',
         align: 'center',
-        wordWrap: { width: 230 },
+        wordWrap: { width: 190 },
       })
       .setOrigin(0.5);
 
     const pill = this.add.graphics();
     pill.fillStyle(0x50617d, 0.06);
-    pill.fillRoundedRect(-92, 118, 188, 56, 29);
+    pill.fillRoundedRect(-78, 118, 156, 50, 25);
     pill.fillStyle(0x50617d, 0.1);
-    pill.fillRoundedRect(-90, 114, 184, 56, 28);
+    pill.fillRoundedRect(-76, 114, 152, 50, 25);
     pill.fillStyle(0x50617d, 0.15);
-    pill.fillRoundedRect(-88, 111, 180, 54, 27);
+    pill.fillRoundedRect(-74, 111, 148, 48, 24);
     pill.fillStyle(game.accent, 1);
-    pill.fillRoundedRect(-90, 106, 180, 54, 27);
+    pill.fillRoundedRect(-76, 106, 152, 48, 24);
     pill.fillStyle(0xffffff, 0.3);
-    pill.fillRoundedRect(-80, 112, 160, 18, 9);
+    pill.fillRoundedRect(-68, 112, 136, 16, 8);
 
     const pillText = this.add
-      .text(0, 133, '놀러가기', {
+      .text(0, 130, '놀러가기', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '23px',
+        fontSize: '20px',
         fontStyle: 'bold',
         color: '#ffffff',
       })
@@ -285,9 +285,9 @@ export class ParkScene extends Phaser.Scene {
       pill,
       pillText,
     ]);
-    card.setSize(270, 380);
+    card.setSize(220, 380);
     card.setInteractive(
-      new Phaser.Geom.Rectangle(0, 0, 270, 380),
+      new Phaser.Geom.Rectangle(0, 0, 220, 380),
       Phaser.Geom.Rectangle.Contains,
     );
 

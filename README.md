@@ -13,6 +13,7 @@ Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
 - Phase 4: 범버카 프로토타입 완료
 - Phase 5: 기차여행 프로토타입 완료
 - Phase 5.5: 아쿠아리움 프로토타입 완료
+- Phase 5.6: 인형뽑기 프로토타입 완료
 - Phase 6: 공통 설정/일시정지/저장/보상 기초 완료
 - Phase 7: 실제 에셋 교체 완료 (Fluent Emoji 3D, Kenney Toon/Isometric/Fish)
 - Phase 8: Capacitor Android 프로젝트/디버그 APK 워크플로 준비 완료 (실제 APK 빌드 미실행)
@@ -73,7 +74,7 @@ cd android
 - `npm run typecheck` 통과
 - `npm run build` 통과
 - Android 17 기기의 headless Firefox 160.0.1에서 1280×720 스모크
-  테스트 수행: 4개 게임 카드 허브, 동물농장 8종 동물/8종 먹이,
+  테스트 수행: 5개 게임 카드 허브, 동물농장 8종 동물/8종 먹이,
   범버카 검정 플레이어/자유·60초 모드, 기차여행 승객 12명/객차 4칸,
   아쿠아리움 먹이 반응/광원/물고기 성장/결과, 일시정지/재개,
   홈 복귀, 설정, 스티커 저장 및 새로고침 후 유지. 파스텔 아이소메트릭

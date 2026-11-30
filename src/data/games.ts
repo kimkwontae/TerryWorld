@@ -50,6 +50,16 @@ export const MINI_GAMES: MiniGameDefinition[] = [
     color: 0xcffafe,
     accent: 0x06b6d4,
   },
+  {
+    id: 'claw-machine',
+    title: '인형뽑기',
+    sceneKey: 'ClawMachineScene',
+    description: '그림에 맞는 단어를 골라요',
+    icon: '🧸',
+    iconTexture: 'teddy-bear',
+    color: 0xffe4c4,
+    accent: 0xf59e0b,
+  },
 ];
 
 export function findGameById(id: string): MiniGameDefinition | undefined {

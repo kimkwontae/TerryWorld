@@ -4,6 +4,7 @@ import { AquariumScene } from '../games/aquarium/AquariumScene';
 import { BumperCarsScene } from '../games/bumper-cars/BumperCarsScene';
 import { TrainTravelScene } from '../games/train-travel/TrainTravelScene';
 import { BootScene } from '../scenes/BootScene';
+import { ClawMachineScene } from '../games/claw-machine/ClawMachineScene';
 import { CreditsScene } from '../scenes/CreditsScene';
 import { ParkScene } from '../scenes/ParkScene';
 import { PauseScene } from '../scenes/PauseScene';
@@ -49,6 +50,7 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
       ResultScene,
       PauseScene,
       SettingsScene,
+      ClawMachineScene,
       CreditsScene,
     ],
   };

@@ -266,6 +266,7 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
   - 먹이 새우, 기관차, 자동차 아이콘
   - 배경 소품: 구름, 해, 나무, 소나무, 집, 선인장, 눈사람, 관람차,
     서커스 텐트, 버섯, 풍선
+  - 인형뽑기: 과일 5종, 동물 5종, 탈것 5종, 사람 8종, 곰인형 아이콘
 
 ### Kenney Toon Characters (CC0)
 

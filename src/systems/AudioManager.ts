@@ -48,6 +48,12 @@ const TRACKS: Record<string, TrackDefinition> = {
     gain: 0.04,
     notes: [72, 76, 79, 76, 72, 74, 77, 74, 69, 72, 76, 72, 69, 71, 74, 71],
   },
+  claw: {
+    tempo: 460,
+    type: 'triangle',
+    gain: 0.042,
+    notes: [67, 72, 76, 79, 76, 72, 67, 72, 69, 74, 77, 81, 77, 74, 69, 74],
+  },
   result: {
     tempo: 300,
     type: 'sine',

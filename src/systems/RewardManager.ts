@@ -34,6 +34,14 @@ export const STICKERS: StickerDefinition[] = [
     texture: 'fish-tropical',
     color: 0x06b6d4,
   },
+  {
+    id: 'sticker-claw-machine',
+    gameId: 'claw-machine',
+    label: '뽑기 달인',
+    emoji: '🧸',
+    texture: 'teddy-bear',
+    color: 0xf59e0b,
+  },
 ];
 
 export function getStickerForGame(gameId: string): StickerDefinition | undefined {
