@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SCENE_KEYS } from '../../game/events';
+import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
 import { BaseGameScene } from '../BaseGameScene';
 import { drawSoftShadow } from '../../ui/isometric';
@@ -123,6 +123,7 @@ export class ClawMachineScene extends BaseGameScene {
   private leftArm!: Phaser.GameObjects.Rectangle;
   private rightArm!: Phaser.GameObjects.Rectangle;
   private heldItem: Phaser.GameObjects.Container | null = null;
+  private banner: Phaser.GameObjects.Text | null = null;
   private busy = false;
   private completed = false;
 
@@ -140,8 +141,19 @@ export class ClawMachineScene extends BaseGameScene {
     this.choiceButtons = [];
     this.targetItem = null;
     this.heldItem = null;
+    this.banner = null;
     this.busy = false;
     this.completed = false;
+
+    // Reset any in-flight crane animation before the common auto-pause runs.
+    this.game.events.on(GAME_EVENTS.APP_HIDDEN, this.handleAppHidden, this);
+    this.game.events.on(GAME_EVENTS.APP_VISIBLE, this.handleAppVisible, this);
+    this.events.on(Phaser.Scenes.Events.RESUME, this.handleSceneResume, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off(GAME_EVENTS.APP_HIDDEN, this.handleAppHidden, this);
+      this.game.events.off(GAME_EVENTS.APP_VISIBLE, this.handleAppVisible, this);
+      this.events.off(Phaser.Scenes.Events.RESUME, this.handleSceneResume, this);
+    });
 
     this.drawBackground();
     this.setupCommonUi('인형뽑기');
@@ -553,7 +565,69 @@ export class ClawMachineScene extends BaseGameScene {
     this.choiceButtons.forEach((button) => button.setEnabled(enabled));
   }
 
+  private handleAppHidden(): void {
+    if (this.completed) {
+      return;
+    }
+    if (this.busy || this.heldItem) {
+      this.resetAfterBackground();
+    }
+  }
+
+  private handleAppVisible(): void {
+    if (this.completed || this.scene.isPaused()) {
+      return;
+    }
+    if (this.busy) {
+      this.resetAfterBackground();
+    }
+  }
+
+  private handleSceneResume(): void {
+    if (this.completed) {
+      return;
+    }
+    if (this.busy) {
+      this.resetAfterBackground();
+    }
+  }
+
+  /**
+   * A background pause can interrupt a multi-step crane animation. Cancel the
+   * animation, put every prize back in its pile slot, and show a fresh word
+   * choice so the child is never left with disabled buttons.
+   */
+  private resetAfterBackground(): void {
+    if (this.completed || (!this.busy && !this.heldItem)) {
+      return;
+    }
+
+    this.tweens.killAll();
+    this.time.removeAllEvents();
+
+    if (this.banner) {
+      this.banner.destroy();
+      this.banner = null;
+    }
+
+    this.itemViews.forEach((view) => {
+      view.setPosition(
+        view.getData('baseX') as number,
+        view.getData('baseY') as number,
+      );
+      view.setAngle(view.getData('baseAngle') as number);
+      view.setScale(1).setAlpha(1).setDepth(20);
+    });
+
+    this.heldItem = null;
+    this.busy = false;
+    this.resetClaw();
+    this.nextMission();
+  }
+
   private showBanner(text: string): void {
+    this.banner?.destroy();
+
     const banner = this.add
       .text(640, 360, text, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
@@ -567,6 +641,7 @@ export class ClawMachineScene extends BaseGameScene {
       .setDepth(2500)
       .setScale(0.8)
       .setAlpha(0);
+    this.banner = banner;
 
     this.tweens.add({
       targets: banner,
@@ -583,7 +658,12 @@ export class ClawMachineScene extends BaseGameScene {
       alpha: 0,
       delay: 900,
       duration: 400,
-      onComplete: () => banner.destroy(),
+      onComplete: () => {
+        banner.destroy();
+        if (this.banner === banner) {
+          this.banner = null;
+        }
+      },
     });
   }
 
