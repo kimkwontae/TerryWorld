@@ -1,6 +1,8 @@
+import { Capacitor } from '@capacitor/core';
 import Phaser from 'phaser';
 import { MINI_GAMES, type MiniGameDefinition } from '../game/GameRegistry';
 import { SCENE_KEYS } from '../game/events';
+import { applyViewportCamera, VIEW } from '../game/viewport';
 import { AudioManager } from '../systems/AudioManager';
 import { FullscreenManager } from '../systems/FullscreenManager';
 import { STICKERS, getEarnedStickers } from '../systems/RewardManager';
@@ -23,6 +25,7 @@ export class ParkScene extends Phaser.Scene {
 
   create(): void {
     AudioManager.playMusic('park');
+    applyViewportCamera(this);
     this.drawBackground();
     this.drawHeader();
     this.drawGameCards();
@@ -38,7 +41,7 @@ export class ParkScene extends Phaser.Scene {
       PASTEL.skyBottom,
       1,
     );
-    graphics.fillRect(0, 0, 1280, 720);
+    graphics.fillRect(VIEW.left, VIEW.top, VIEW.width, VIEW.height);
 
     // Warm glow behind the sun keeps the sky soft instead of flat.
     graphics.fillStyle(PASTEL.skyWarm, 0.5);
@@ -171,7 +174,7 @@ export class ParkScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    if (FullscreenManager.isSupported()) {
+    if (!Capacitor.isNativePlatform() && FullscreenManager.isSupported()) {
       new Button(this, 1048, 64, 164, 58, '⛶ 전체화면', () => {
         AudioManager.sfx('click');
         void FullscreenManager.toggle();

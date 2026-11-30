@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { SCENE_KEYS } from '../game/events';
 import { AudioManager } from '../systems/AudioManager';
 import { SettingsPanel } from '../ui/SettingsPanel';
+import { applyViewportCamera, VIEW } from '../game/viewport';
 
 interface SettingsSceneData {
   returnScene?: string;
@@ -19,7 +20,8 @@ export class SettingsScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.add.rectangle(640, 360, 1280, 720, 0x0f172a, 0.48);
+    applyViewportCamera(this);
+    this.add.rectangle(640, 360, VIEW.width, VIEW.height, 0x0f172a, 0.48);
     new SettingsPanel(this, () => this.close(), () => this.openCredits());
   }
 

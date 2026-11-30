@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
+import { applyViewportCamera, VIEW } from '../../game/viewport';
 import { AudioManager } from '../../systems/AudioManager';
 import { completeGame } from '../../systems/RewardManager';
 import { PASTEL, drawSoftShadow } from '../../ui/isometric';
@@ -43,6 +44,7 @@ export class AnimalFarmScene extends BaseGameScene {
 
   create(): void {
     AudioManager.playMusic('farm');
+    applyViewportCamera(this);
     this.animalViews = [];
     this.foodItems = [];
     this.fedAnimals = new Set<string>();
@@ -126,7 +128,7 @@ export class AnimalFarmScene extends BaseGameScene {
   private drawBackground(): void {
     const graphics = this.add.graphics();
     graphics.fillGradientStyle(0xa7f3d0, 0xa7f3d0, 0xfef9c3, 0xfef9c3, 1);
-    graphics.fillRect(0, 0, 1280, 720);
+    graphics.fillRect(VIEW.left, VIEW.top, VIEW.width, VIEW.height);
 
     this.add
       .image(1120, 120, 'bg-sun')

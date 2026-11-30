@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { SCENE_KEYS } from '../game/events';
 import { AudioManager } from '../systems/AudioManager';
 import { PausePanel } from '../ui/PausePanel';
+import { applyViewportCamera, VIEW } from '../game/viewport';
 
 interface PauseSceneData {
   gameScene?: string;
@@ -22,7 +23,8 @@ export class PauseScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.add.rectangle(640, 360, 1280, 720, 0x0f172a, 0.52);
+    applyViewportCamera(this);
+    this.add.rectangle(640, 360, VIEW.width, VIEW.height, 0x0f172a, 0.52);
     new PausePanel(this, {
       autoPaused: this.autoPaused,
       onResume: () => this.resumeGame(),

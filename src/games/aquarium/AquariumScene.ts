@@ -7,6 +7,7 @@ import {
   drawSoftShadow,
 } from '../../ui/isometric';
 import { BaseGameScene } from '../BaseGameScene';
+import { applyViewportCamera, VIEW } from '../../game/viewport';
 
 interface FishDefinition {
   id: string;
@@ -51,6 +52,7 @@ export class AquariumScene extends BaseGameScene {
 
   create(): void {
     AudioManager.playMusic('aquarium');
+    applyViewportCamera(this);
 
     this.fishViews = [];
     this.completed = false;
@@ -153,7 +155,7 @@ export class AquariumScene extends BaseGameScene {
       0xf2fdf9,
       1,
     );
-    graphics.fillRect(0, 0, 1280, 720);
+    graphics.fillRect(VIEW.left, VIEW.top, VIEW.width, VIEW.height);
 
     // Soft pastel room glow behind the toy aquarium.
     graphics.fillStyle(PASTEL.skyWarm, 0.32);

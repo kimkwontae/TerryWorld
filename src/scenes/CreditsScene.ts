@@ -3,6 +3,7 @@ import { SCENE_KEYS } from '../game/events';
 import { AudioManager } from '../systems/AudioManager';
 import { Button } from '../ui/Button';
 import { drawToyPanel } from '../ui/toyPanel';
+import { applyViewportCamera, VIEW } from '../game/viewport';
 
 interface CreditsSceneData {
   returnScene?: string;
@@ -20,7 +21,8 @@ export class CreditsScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.add.rectangle(640, 360, 1280, 720, 0x0f172a, 0.55);
+    applyViewportCamera(this);
+    this.add.rectangle(640, 360, VIEW.width, VIEW.height, 0x0f172a, 0.55);
 
     const panel = this.add.graphics();
     drawToyPanel(panel, 150, 70, 980, 580, 34);

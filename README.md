@@ -16,7 +16,7 @@ Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
 - Phase 5.6: 인형뽑기 프로토타입 완료 (단계별 10종)
 - Phase 6: 공통 설정/일시정지/저장/보상 기초 완료
 - Phase 7: 실제 에셋 교체 완료 (Fluent Emoji 3D, Kenney Toon/Isometric/Fish)
-- Phase 8: Capacitor Android 프로젝트/디버그 APK 워크플로 준비 완료 (실제 APK 빌드 미실행)
+- Phase 8: Capacitor Android 프로젝트/디버그 APK 워크플로 완료
 
 전체 화면을 3D 토이 스타일로 구성했습니다. 동물농장은 평면 농장
 배경에서 동물이 배회하고, 범버카는 쿼터뷰 아이소메트릭 아레나와
@@ -27,6 +27,10 @@ Kenney Fish Pack(CC0)을 사용합니다. UI/기차 객차/아레나/수조 프�
 원본 Phaser Graphics이며, 사운드는 Web Audio 합성음입니다.
 
 설정 화면의 `라이선스` 버튼에서 주요 라이선스를 확인할 수 있습니다.
+
+기기 화면 비율에 맞춰 좌우 검은 여백 없이 채우는 몰입형 전체화면,
+뒤로가기 제스처 차단, 부모용 `화면 고정`(Android screen pinning)을
+지원합니다.
 
 ## 개발 명령
 

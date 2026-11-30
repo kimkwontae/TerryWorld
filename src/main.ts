@@ -4,10 +4,44 @@ import { createGameConfig } from './game/createGameConfig';
 import { GAME_EVENTS } from './game/events';
 import { AudioManager } from './systems/AudioManager';
 import { SaveManager } from './systems/SaveManager';
+import { refreshViewport } from './game/viewport';
+
+// On Android the WebView can resize once the system bars are hidden. Wait for
+// two stable frames so the game world is built for the final screen size.
+function waitForStableViewport(): Promise<void> {
+  return new Promise((resolve) => {
+    let lastWidth = window.innerWidth;
+    let lastHeight = window.innerHeight;
+    let stableFrames = 0;
+    let frames = 0;
+
+    const tick = (): void => {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      if (width === lastWidth && height === lastHeight) {
+        stableFrames += 1;
+      } else {
+        stableFrames = 0;
+        lastWidth = width;
+        lastHeight = height;
+      }
+      frames += 1;
+      if (stableFrames >= 2 || frames >= 12) {
+        resolve();
+        return;
+      }
+      requestAnimationFrame(tick);
+    };
+
+    requestAnimationFrame(tick);
+  });
+}
 
 async function start(): Promise<void> {
   await SaveManager.init();
   AudioManager.init(SaveManager.getSettings());
+  await waitForStableViewport();
+  refreshViewport();
 
   const game = new Phaser.Game(createGameConfig('game-container'));
 

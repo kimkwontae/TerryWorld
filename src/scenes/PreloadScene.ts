@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../game/events';
+import { applyViewportCamera, VIEW } from '../game/viewport';
 import {
   ANIMAL_SPRITE_KEYS,
   CAR_SVG_ASSETS,
@@ -38,6 +39,7 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   create(): void {
+    applyViewportCamera(this);
     generatePlaceholderTextures(this);
 
     TOON_ATLASES.forEach((key) => {
@@ -84,7 +86,7 @@ export class PreloadScene extends Phaser.Scene {
       PASTEL.skyBottom,
       1,
     );
-    background.fillRect(0, 0, 1280, 720);
+    background.fillRect(VIEW.left, VIEW.top, VIEW.width, VIEW.height);
     drawIsoGround(background, {
       originX: 640,
       originY: 456,

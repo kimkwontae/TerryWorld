@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { AudioManager } from '../systems/AudioManager';
+import { KioskMode } from '../systems/KioskMode';
 import { SaveManager } from '../systems/SaveManager';
 import { Button } from './Button';
 import { drawToyPanel } from './toyPanel';
@@ -7,6 +8,7 @@ import { drawToyPanel } from './toyPanel';
 export class SettingsPanel extends Phaser.GameObjects.Container {
   private readonly musicButton: Button;
   private readonly sfxButton: Button;
+  private pinButton: Button | null = null;
 
   constructor(
     scene: Phaser.Scene,
@@ -19,7 +21,7 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
     drawToyPanel(panel, -360, -244, 720, 464, 34);
 
     const title = scene.add
-      .text(0, -178, '소리 설정', {
+      .text(0, -178, '설정', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '40px',
         fontStyle: 'bold',
@@ -65,7 +67,12 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
       strokeWidth: 3,
     });
 
-    const licenseButton = new Button(scene, -105, 160, 180, 68, '라이선스', onLicenses, {
+    const pinSupported = KioskMode.isSupported();
+    const licenseX = pinSupported ? -230 : -105;
+    const closeX = pinSupported ? 230 : 105;
+    const bottomWidth = pinSupported ? 190 : 180;
+
+    const licenseButton = new Button(scene, licenseX, 160, bottomWidth, 68, '라이선스', onLicenses, {
       fill: 0xffe5a6,
       hoverFill: 0xfff2ce,
       textColor: '#78350f',
@@ -74,7 +81,7 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
       strokeWidth: 3,
     });
 
-    const closeButton = new Button(scene, 105, 160, 180, 68, '닫기', onClose, {
+    const closeButton = new Button(scene, closeX, 160, bottomWidth, 68, '닫기', onClose, {
       fill: 0x96c6f2,
       hoverFill: 0xbcdcf8,
       textColor: '#1e3a8a',
@@ -83,12 +90,32 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
       strokeWidth: 3,
     });
 
+    if (pinSupported) {
+      this.pinButton = new Button(scene, 0, 160, 190, 68, '화면 고정', () => {
+        void this.togglePin();
+      }, {
+        fill: 0xd9f0ff,
+        hoverFill: 0xeaf8ff,
+        textColor: '#1e3a8a',
+        fontSize: 23,
+        strokeColor: 0x7da8cf,
+        strokeWidth: 3,
+      });
+    }
+
     const note = scene.add
-      .text(0, 112, '소리는 화면을 처음 누른 뒤에 재생돼요', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '18px',
-        color: '#64748b',
-      })
+      .text(
+        0,
+        112,
+        pinSupported
+          ? '화면 고정은 부모님이 설정해 주세요'
+          : '소리는 화면을 처음 누른 뒤에 재생돼요',
+        {
+          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+          fontSize: '18px',
+          color: '#64748b',
+        },
+      )
       .setOrigin(0.5);
 
     this.add([
@@ -103,9 +130,68 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
       closeButton,
     ]);
 
+    if (this.pinButton) {
+      this.add(this.pinButton);
+    }
+
     this.setDepth(3000);
     this.updateLabels();
+    if (this.pinButton) {
+      void this.refreshPinLabel();
+    }
     scene.add.existing(this);
+  }
+
+  private async togglePin(): Promise<void> {
+    if (!this.pinButton) {
+      return;
+    }
+
+    AudioManager.sfx('click');
+    const pinned = await KioskMode.isPinned();
+    if (pinned) {
+      await KioskMode.stop();
+      if (this.pinButton.active) {
+        this.pinButton.setLabel('화면 고정');
+        this.pinButton.setFill(0xd9f0ff);
+      }
+      return;
+    }
+
+    this.pinButton.setLabel('고정 확인 중');
+    this.pinButton.setFill(0xffe5a6);
+    await KioskMode.start();
+
+    // The system pin confirmation dialog is asynchronous. Poll briefly so the
+    // label reflects the choice the parent made.
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      if (!this.pinButton.active) {
+        return;
+      }
+      if (await KioskMode.isPinned()) {
+        this.pinButton.setLabel('고정 해제');
+        this.pinButton.setFill(0xffd6a5);
+        return;
+      }
+    }
+
+    if (this.pinButton.active) {
+      this.pinButton.setLabel('화면 고정');
+      this.pinButton.setFill(0xd9f0ff);
+    }
+  }
+
+  private async refreshPinLabel(): Promise<void> {
+    if (!this.pinButton) {
+      return;
+    }
+    const pinned = await KioskMode.isPinned();
+    if (!this.pinButton.active) {
+      return;
+    }
+    this.pinButton.setLabel(pinned ? '고정 해제' : '화면 고정');
+    this.pinButton.setFill(pinned ? 0xffd6a5 : 0xd9f0ff);
   }
 
   private toggleMusic(): void {

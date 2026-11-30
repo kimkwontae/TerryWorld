@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../../game/events';
+import { applyViewportCamera, VIEW } from '../../game/viewport';
 import { AudioManager } from '../../systems/AudioManager';
 import { BaseGameScene } from '../BaseGameScene';
 import { Button } from '../../ui/Button';
@@ -43,6 +44,7 @@ export class BumperCarsScene extends BaseGameScene {
 
   create(): void {
     AudioManager.playMusic('bumper');
+    applyViewportCamera(this);
     this.drawBackground();
     this.setupCommonUi('범버카');
     this.showModeSelect();
@@ -91,7 +93,7 @@ export class BumperCarsScene extends BaseGameScene {
       PASTEL.skyBottom,
       1,
     );
-    graphics.fillRect(0, 0, 1280, 720);
+    graphics.fillRect(VIEW.left, VIEW.top, VIEW.width, VIEW.height);
 
     graphics.fillStyle(PASTEL.skyWarm, 0.42);
     graphics.fillCircle(986, 40, 72);
@@ -181,7 +183,7 @@ export class BumperCarsScene extends BaseGameScene {
   private showModeSelect(): void {
     this.modeLayer = this.add.container(0, 0).setDepth(2500);
 
-    const overlay = this.add.rectangle(640, 360, 1280, 720, 0x3f4c63, 0.3);
+    const overlay = this.add.rectangle(640, 360, VIEW.width, VIEW.height, 0x3f4c63, 0.3);
 
     const panel = this.add.graphics();
     drawToyPanel(panel, 350, 150, 580, 460, 36, PASTEL.cream);

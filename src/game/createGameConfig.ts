@@ -11,19 +11,20 @@ import { PauseScene } from '../scenes/PauseScene';
 import { PreloadScene } from '../scenes/PreloadScene';
 import { ResultScene } from '../scenes/ResultScene';
 import { SettingsScene } from '../scenes/SettingsScene';
+import { VIEW } from './viewport';
 
 export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
   return {
     type: Phaser.AUTO,
     parent,
-    width: 1280,
-    height: 720,
+    width: VIEW.width,
+    height: VIEW.height,
     backgroundColor: '#8ed6ff',
     scale: {
-      mode: Phaser.Scale.FIT,
+      mode: Phaser.Scale.ENVELOP,
       autoCenter: Phaser.Scale.CENTER_BOTH,
-      width: 1280,
-      height: 720,
+      width: VIEW.width,
+      height: VIEW.height,
     },
     physics: {
       default: 'arcade',

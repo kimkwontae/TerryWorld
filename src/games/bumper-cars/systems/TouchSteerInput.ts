@@ -57,7 +57,7 @@ export class TouchSteerInput {
   }
 
   private onPointerDown(pointer: Phaser.Input.Pointer): void {
-    if (pointer.y < 150) {
+    if (pointer.worldY < 150) {
       return;
     }
     this.pointerDown = true;

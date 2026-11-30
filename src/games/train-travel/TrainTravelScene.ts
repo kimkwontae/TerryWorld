@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
 import { BaseGameScene } from '../BaseGameScene';
+import { applyViewportCamera, VIEW } from '../../game/viewport';
 import {
   PASTEL,
   drawIsoBlock,
@@ -171,6 +172,7 @@ export class TrainTravelScene extends BaseGameScene {
 
   create(): void {
     AudioManager.playMusic('train');
+    applyViewportCamera(this);
 
     this.stageSystem.reset();
     this.decorations = [];
@@ -322,7 +324,7 @@ export class TrainTravelScene extends BaseGameScene {
       stage.skyBottom,
       1,
     );
-    graphics.fillRect(0, 0, 1280, 720);
+    graphics.fillRect(VIEW.left, VIEW.top, VIEW.width, VIEW.height);
 
     graphics.fillStyle(PASTEL.skyWarm, 0.38);
     graphics.fillCircle(1052, 108, 68);

@@ -5,6 +5,7 @@ import { BaseGameScene } from '../BaseGameScene';
 import { drawSoftShadow } from '../../ui/isometric';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { Button } from '../../ui/Button';
+import { applyViewportCamera, VIEW } from '../../game/viewport';
 
 interface ClawItem {
   id: string;
@@ -131,6 +132,7 @@ export class ClawMachineScene extends BaseGameScene {
 
   create(): void {
     AudioManager.playMusic('claw');
+    applyViewportCamera(this);
 
     this.categoryIndex = 0;
     this.remaining = [];
@@ -177,7 +179,7 @@ export class ClawMachineScene extends BaseGameScene {
   private drawBackground(): void {
     const graphics = this.add.graphics();
     graphics.fillGradientStyle(0xffe4ec, 0xffe4ec, 0xfff5d8, 0xfff5d8, 1);
-    graphics.fillRect(0, 0, 1280, 720);
+    graphics.fillRect(VIEW.left, VIEW.top, VIEW.width, VIEW.height);
 
     graphics.fillStyle(0xffffff, 0.3);
     graphics.fillCircle(160, 140, 140);
