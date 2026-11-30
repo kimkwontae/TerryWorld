@@ -44,6 +44,7 @@ export class PauseScene extends Phaser.Scene {
   private openSettings(): void {
     AudioManager.sfx('click');
     this.scene.launch(SCENE_KEYS.SETTINGS, { returnScene: this.scene.key });
+    this.scene.bringToTop(SCENE_KEYS.SETTINGS);
     this.scene.pause();
   }
 

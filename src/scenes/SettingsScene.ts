@@ -34,6 +34,7 @@ export class SettingsScene extends Phaser.Scene {
   private openCredits(): void {
     AudioManager.sfx('click');
     this.scene.launch('CreditsScene', { returnScene: this.scene.key });
+    this.scene.bringToTop('CreditsScene');
     this.scene.pause();
   }
 }

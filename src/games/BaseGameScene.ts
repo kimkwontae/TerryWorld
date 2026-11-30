@@ -46,6 +46,7 @@ export abstract class BaseGameScene extends Phaser.Scene {
       gameScene: this.scene.key,
       autoPaused,
     });
+    this.scene.bringToTop(SCENE_KEYS.PAUSE);
     this.scene.pause();
   }
 

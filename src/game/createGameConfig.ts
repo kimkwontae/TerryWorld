@@ -48,10 +48,10 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
       AquariumScene,
       BumperCarsScene,
       TrainTravelScene,
+      ClawMachineScene,
       ResultScene,
       PauseScene,
       SettingsScene,
-      ClawMachineScene,
       CreditsScene,
     ],
   };

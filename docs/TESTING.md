@@ -289,7 +289,17 @@ Chrome WebView/실제 손가락 터치 테스트는 아니다.
   적용함.
 - 실제 기기에서 크레인 이동 중 홈/전원 복귀 확인이 필요함.
 
-## 20. 테스트 중 발견해 수정한 문제
+## 20. 인형뽑기 일시정지 팝업 표시 확인
+
+- 1280x720 headless Firefox에서 크레인 이동 중 `blur`를 보내
+  `계속 놀기` 팝업이 크레인 화면 위에 표시되는 것을 스크린샷으로
+  확인함.
+- 씬 순서를 `... ClawMachineScene, ResultScene, PauseScene,
+  SettingsScene, CreditsScene`으로 바꾸고, 팝업/설정/라이선스
+  launch 시 `bringToTop`을 호출함.
+- 실제 기기에서 홈/전원/앱 전환 후 팝업과 터치를 확인해야 함.
+
+## 21. 테스트 중 발견해 수정한 문제
 
 - Phaser `Container`의 커스텀 hit area는 `displayOrigin` 때문에
   `-width/2, -height/2`가 아니라 `0, 0, width, height` 기준이어야
