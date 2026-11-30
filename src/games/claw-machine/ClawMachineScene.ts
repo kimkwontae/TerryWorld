@@ -145,12 +145,10 @@ export class ClawMachineScene extends BaseGameScene {
     this.busy = false;
     this.completed = false;
 
-    // Reset any in-flight crane animation before the common auto-pause runs.
-    this.game.events.on(GAME_EVENTS.APP_HIDDEN, this.handleAppHidden, this);
+    // Recover after the common auto-pause has appeared and the child resumes.
     this.game.events.on(GAME_EVENTS.APP_VISIBLE, this.handleAppVisible, this);
     this.events.on(Phaser.Scenes.Events.RESUME, this.handleSceneResume, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.game.events.off(GAME_EVENTS.APP_HIDDEN, this.handleAppHidden, this);
       this.game.events.off(GAME_EVENTS.APP_VISIBLE, this.handleAppVisible, this);
       this.events.off(Phaser.Scenes.Events.RESUME, this.handleSceneResume, this);
     });
@@ -565,30 +563,35 @@ export class ClawMachineScene extends BaseGameScene {
     this.choiceButtons.forEach((button) => button.setEnabled(enabled));
   }
 
-  private handleAppHidden(): void {
-    if (this.completed) {
-      return;
-    }
-    if (this.busy || this.heldItem) {
-      this.resetAfterBackground();
-    }
-  }
-
   private handleAppVisible(): void {
     if (this.completed || this.scene.isPaused()) {
       return;
     }
-    if (this.busy) {
-      this.resetAfterBackground();
-    }
+    this.safeResetAfterBackground();
   }
 
   private handleSceneResume(): void {
     if (this.completed) {
       return;
     }
-    if (this.busy) {
+    this.safeResetAfterBackground();
+  }
+
+  private safeResetAfterBackground(): void {
+    if (!this.busy && !this.heldItem) {
+      return;
+    }
+
+    try {
       this.resetAfterBackground();
+    } catch (error) {
+      console.warn('[ClawMachine] background recovery failed.', error);
+      this.busy = false;
+      this.heldItem = null;
+      this.tweens.killAll();
+      this.time.removeAllEvents();
+      this.resetClaw();
+      this.setButtonsEnabled(true);
     }
   }
 
