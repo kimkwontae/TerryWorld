@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f87171"/>
+      <stop offset="0.45" stop-color="#dc2626"/>
+      <stop offset="1" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fca5a5"/>
+      <stop offset="0.55" stop-color="#ef4444"/>
+      <stop offset="1" stop-color="#dc2626"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e0f7ff"/>
+      <stop offset="0.5" stop-color="#9bdcff"/>
+      <stop offset="1" stop-color="#52b8e8"/>
+    </linearGradient>
+    <linearGradient id="wheel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4b5563"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+  </defs>
+
+  <!-- wheels -->
+  <g stroke="#0f172a" stroke-width="4">
+    <rect x="35" y="72" width="34" height="58" rx="17" fill="url(#wheel)"/>
+    <rect x="187" y="72" width="34" height="58" rx="17" fill="url(#wheel)"/>
+    <rect x="35" y="168" width="34" height="58" rx="17" fill="url(#wheel)"/>
+    <rect x="187" y="168" width="34" height="58" rx="17" fill="url(#wheel)"/>
+  </g>
+  <g fill="#9ca3af">
+    <ellipse cx="52" cy="101" rx="7" ry="15"/>
+    <ellipse cx="204" cy="101" rx="7" ry="15"/>
+    <ellipse cx="52" cy="197" rx="7" ry="15"/>
+    <ellipse cx="204" cy="197" rx="7" ry="15"/>
+  </g>
+
+  <!-- body thickness / shadow edge -->
+  <rect x="54" y="44" width="152" height="176" rx="46" fill="#7f1d1d" opacity="0.55"/>
+
+  <!-- main body -->
+  <rect x="48" y="34" width="152" height="176" rx="44" fill="url(#body)" stroke="#0f172a" stroke-width="4"/>
+
+  <!-- side highlight -->
+  <path d="M64 62 Q66 44 88 40 L168 40 Q190 44 194 62 L194 74 Q190 58 168 54 L88 54 Q66 58 64 74 Z" fill="#ffffff" opacity="0.28"/>
+
+  <!-- front hood detail -->
+  <rect x="70" y="44" width="116" height="34" rx="16" fill="#f87171" opacity="0.28"/>
+  <rect x="78" y="48" width="24" height="14" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <rect x="154" y="48" width="24" height="14" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <rect x="106" y="50" width="44" height="10" rx="5" fill="#7f1d1d" opacity="0.45"/>
+
+  <!-- cabin / roof -->
+  <rect x="72" y="72" width="112" height="78" rx="28" fill="url(#roof)" stroke="#0f172a" stroke-width="4"/>
+  <rect x="82" y="80" width="92" height="26" rx="12" fill="url(#glass)" stroke="#e0f2fe" stroke-width="3"/>
+  <rect x="86" y="136" width="84" height="22" rx="10" fill="url(#glass)" stroke="#e0f2fe" stroke-width="3"/>
+  <rect x="88" y="108" width="80" height="20" rx="9" fill="#7f1d1d" opacity="0.35"/>
+  <ellipse cx="128" cy="92" rx="34" ry="11" fill="#ffffff" opacity="0.38"/>
+
+  <!-- rear lights and bumper -->
+  <rect x="78" y="198" width="24" height="12" rx="6" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+  <rect x="154" y="198" width="24" height="12" rx="6" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+  <rect x="58" y="212" width="140" height="12" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+
+  <!-- tiny toy shine -->
+  <path d="M58 150 Q58 186 78 202" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.32"/>
+</svg>

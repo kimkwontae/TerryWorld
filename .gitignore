@@ -10,3 +10,6 @@ android/.gradle/
 android/local.properties
 *.keystore
 *.jks
+
+# OpenCode local skill/cache data
+.opencode/

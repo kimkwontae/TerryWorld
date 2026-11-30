@@ -77,10 +77,12 @@ export const FISH_SPRITE_KEYS = [
 ] as const;
 
 
-export const CAR_ATLASES = [
-  'iso-car-black',
-  'iso-car-blue',
-  'iso-car-green',
-  'iso-car-red',
-  'iso-car-silver',
+
+
+export const CAR_SVG_ASSETS = [
+  { key: 'car-black', path: 'assets/cars/car-black.svg' },
+  { key: 'car-blue', path: 'assets/cars/car-blue.svg' },
+  { key: 'car-green', path: 'assets/cars/car-green.svg' },
+  { key: 'car-red', path: 'assets/cars/car-red.svg' },
+  { key: 'car-silver', path: 'assets/cars/car-silver.svg' },
 ] as const;

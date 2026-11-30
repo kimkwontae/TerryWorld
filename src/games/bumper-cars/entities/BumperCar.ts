@@ -1,39 +1,25 @@
 import Phaser from 'phaser';
 
-const DIRECTION_STEP = Math.PI / 8;
-
-export class BumperCar extends Phaser.GameObjects.Container {
-  private readonly sprite: Phaser.GameObjects.Sprite;
-  private readonly framePrefix: string;
-  private directionIndex = -1;
-
+export class BumperCar extends Phaser.Physics.Arcade.Image {
   constructor(
     scene: Phaser.Scene,
     x: number,
     y: number,
-    atlasKey: string,
-    framePrefix: string,
+    texture: string,
     isPlayer: boolean,
     name: string,
   ) {
-    super(scene, x, y);
-
-    this.framePrefix = framePrefix;
-    this.setSize(100, 80);
+    super(scene, x, y, texture);
 
     scene.add.existing(this);
     scene.physics.add.existing(this);
 
-    this.sprite = scene.add
-      .sprite(0, 0, atlasKey, `${framePrefix}_000.png`)
-      .setScale(1);
-    this.add(this.sprite);
-
     this.setName(name);
     this.setDepth(20);
+    this.setDisplaySize(160, 160);
 
     const body = this.body as Phaser.Physics.Arcade.Body;
-    body.setCircle(36, 14, 4);
+    body.setCircle(40, 40, 40);
     body.setBounce(1, 1);
     body.setCollideWorldBounds(true);
     body.setMaxVelocity(430, 430);
@@ -44,17 +30,7 @@ export class BumperCar extends Phaser.GameObjects.Container {
   }
 
   faceDirection(angle: number): void {
-    const index =
-      ((Math.round(angle / DIRECTION_STEP) + 8) % 16 + 16) % 16;
-
-    if (index === this.directionIndex) {
-      return;
-    }
-
-    this.directionIndex = index;
-    this.sprite.setFrame(
-      `${this.framePrefix}_${String(index).padStart(3, '0')}.png`,
-    );
+    this.setRotation(angle + Math.PI / 2);
   }
 
   setDrive(accelerationX: number, accelerationY: number, drag: number): void {

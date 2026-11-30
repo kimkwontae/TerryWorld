@@ -286,21 +286,13 @@ export class BumperCarsScene extends BaseGameScene {
   }
 
   private spawnCars(): void {
-    this.player = new BumperCar(
-      this,
-      640,
-      420,
-      'iso-car-black',
-      'carBlack2',
-      true,
-      'player',
-    );
+    this.player = new BumperCar(this, 640, 420, 'car-black', true, 'player');
 
     this.npcs = [
-      new BumperCar(this, 260, 280, 'iso-car-blue', 'carBlue2', false, 'npc-0'),
-      new BumperCar(this, 1020, 280, 'iso-car-red', 'carRed2', false, 'npc-1'),
-      new BumperCar(this, 260, 560, 'iso-car-green', 'carGreen2', false, 'npc-2'),
-      new BumperCar(this, 1020, 560, 'iso-car-silver', 'carSilver2', false, 'npc-3'),
+      new BumperCar(this, 260, 280, 'car-blue', false, 'npc-0'),
+      new BumperCar(this, 1020, 280, 'car-red', false, 'npc-1'),
+      new BumperCar(this, 260, 560, 'car-green', false, 'npc-2'),
+      new BumperCar(this, 1020, 560, 'car-silver', false, 'npc-3'),
     ];
 
     this.npcs.forEach((npc) => {

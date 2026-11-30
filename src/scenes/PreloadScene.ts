@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { SCENE_KEYS } from '../game/events';
 import {
   ANIMAL_SPRITE_KEYS,
-  CAR_ATLASES,
+  CAR_SVG_ASSETS,
   FISH_SPRITE_KEYS,
   IMAGE_ASSETS,
   TOON_ATLASES,
@@ -32,12 +32,8 @@ export class PreloadScene extends Phaser.Scene {
       );
     });
 
-    CAR_ATLASES.forEach((key) => {
-      this.load.atlasXML(
-        key,
-        `assets/kenney/bumper-cars/${key}.png`,
-        `assets/kenney/bumper-cars/${key}.xml`,
-      );
+    CAR_SVG_ASSETS.forEach((asset) => {
+      this.load.svg(asset.key, asset.path, { width: 160, height: 160 });
     });
   }
 
