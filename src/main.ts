@@ -5,6 +5,7 @@ import { GAME_EVENTS } from './game/events';
 import { AudioManager } from './systems/AudioManager';
 import { SaveManager } from './systems/SaveManager';
 import { refreshViewport } from './game/viewport';
+import { installInputRecovery } from './systems/InputRecovery';
 
 // On Android the WebView can resize once the system bars are hidden. Wait for
 // two stable frames so the game world is built for the final screen size.
@@ -44,6 +45,7 @@ async function start(): Promise<void> {
   refreshViewport();
 
   const game = new Phaser.Game(createGameConfig('game-container'));
+  installInputRecovery(game);
 
   if (import.meta.env.DEV) {
     (window as Window & { __terriGame?: Phaser.Game }).__terriGame = game;

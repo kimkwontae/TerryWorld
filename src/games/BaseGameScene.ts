@@ -8,6 +8,18 @@ export abstract class BaseGameScene extends Phaser.Scene {
     this.openPause(true);
   };
 
+  private readonly appVisibleHandler = (): void => {
+    const pauseScene = this.scene.manager.getScene(SCENE_KEYS.PAUSE);
+    const pauseVisible =
+      pauseScene?.sys.isActive() || pauseScene?.sys.isPaused() || false;
+
+    // If the pause scene failed to appear while the app was hidden, do not
+    // leave the game stuck in a paused state with no visible menu.
+    if (this.scene.isPaused() && !pauseVisible) {
+      this.scene.resume();
+    }
+  };
+
   protected setupCommonUi(title: string): void {
     new Hud(
       this,
@@ -17,8 +29,10 @@ export abstract class BaseGameScene extends Phaser.Scene {
     );
 
     this.game.events.on(GAME_EVENTS.APP_HIDDEN, this.appHiddenHandler);
+    this.game.events.on(GAME_EVENTS.APP_VISIBLE, this.appVisibleHandler);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.game.events.off(GAME_EVENTS.APP_HIDDEN, this.appHiddenHandler);
+      this.game.events.off(GAME_EVENTS.APP_VISIBLE, this.appVisibleHandler);
     });
   }
 

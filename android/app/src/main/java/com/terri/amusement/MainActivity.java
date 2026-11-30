@@ -43,10 +43,25 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().requestFocus();
+            // The WebView does not always emit a visibility/focus event after
+            // power-button or app-switch resumes. Nudge the web input reset.
+            getBridge().getWebView().evaluateJavascript(
+                "window.dispatchEvent(new Event('terri-native-resume'))", null);
+        }
+    }
+
+    @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
             enterImmersiveMode();
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().requestFocus();
+            }
         }
     }
 

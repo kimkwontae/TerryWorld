@@ -257,7 +257,20 @@ Chrome WebView/실제 손가락 터치 테스트는 아니다.
 - 자유 놀이 모드에서 5대가 아레나 안에서 정상적으로 움직이는 것을
   확인함.
 
-## 17. 테스트 중 발견해 수정한 문제
+## 17. 백그라운드 복귀 입력 복구 확인
+
+- headless Firefox에서 터치 포인터 2개를 강제로 `active=true`,
+  `isDown=true`로 만든 뒤 `focus` 이벤트를 보내면 두 포인터가 모두
+  `false`로 초기화되고 `activePointer`가 마우스 포인터로 돌아오는
+  것을 확인함.
+- 초기화 후 설정 버튼을 터치해 설정 화면이 정상적으로 열리는 것을
+  확인함.
+- 동물농장에서 `blur` → 일시정지 화면 표시, `focus` → 일시정지 유지,
+  `계속 놀기` 터치 → 게임 재개 흐름을 확인함.
+- `terri-native-resume` 이벤트로도 포인터가 초기화되는 것을 확인함.
+- Android 실제 기기에서 홈/전원/다른 앱 복귀 후 터치 확인이 필요함.
+
+## 18. 테스트 중 발견해 수정한 문제
 
 - Phaser `Container`의 커스텀 hit area는 `displayOrigin` 때문에
   `-width/2, -height/2`가 아니라 `0, 0, width, height` 기준이어야
