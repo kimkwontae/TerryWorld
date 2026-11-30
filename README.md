@@ -13,7 +13,7 @@ Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
 - Phase 4: 범버카 프로토타입 완료
 - Phase 5: 기차여행 프로토타입 완료
 - Phase 5.5: 아쿠아리움 프로토타입 완료
-- Phase 5.6: 인형뽑기 프로토타입 완료
+- Phase 5.6: 인형뽑기 프로토타입 완료 (단계별 10종)
 - Phase 6: 공통 설정/일시정지/저장/보상 기초 완료
 - Phase 7: 실제 에셋 교체 완료 (Fluent Emoji 3D, Kenney Toon/Isometric/Fish)
 - Phase 8: Capacitor Android 프로젝트/디버그 APK 워크플로 준비 완료 (실제 APK 빌드 미실행)

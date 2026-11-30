@@ -30,6 +30,11 @@ const CATEGORIES: ClawCategory[] = [
       { id: 'orange', label: '오렌지', texture: 'food-orange' },
       { id: 'watermelon', label: '수박', texture: 'food-watermelon' },
       { id: 'tomato', label: '토마토', texture: 'food-tomato' },
+      { id: 'banana', label: '바나나', texture: 'food-banana' },
+      { id: 'strawberry', label: '딸기', texture: 'food-strawberry' },
+      { id: 'pineapple', label: '파인애플', texture: 'food-pineapple' },
+      { id: 'peach', label: '복숭아', texture: 'food-peach' },
+      { id: 'lemon', label: '레몬', texture: 'food-lemon' },
     ],
   },
   {
@@ -42,6 +47,11 @@ const CATEGORIES: ClawCategory[] = [
       { id: 'rabbit', label: '토끼', texture: 'animal-rabbit' },
       { id: 'bear', label: '곰', texture: 'animal-bear' },
       { id: 'cow', label: '소', texture: 'animal-cow' },
+      { id: 'elephant', label: '코끼리', texture: 'animal-elephant' },
+      { id: 'panda', label: '판다', texture: 'animal-panda' },
+      { id: 'monkey', label: '원숭이', texture: 'animal-monkey' },
+      { id: 'giraffe', label: '기린', texture: 'animal-giraffe' },
+      { id: 'penguin', label: '펭귄', texture: 'animal-penguin' },
     ],
   },
   {
@@ -54,6 +64,11 @@ const CATEGORIES: ClawCategory[] = [
       { id: 'ambulance', label: '구급차', texture: 'vehicle-ambulance' },
       { id: 'bus', label: '버스', texture: 'vehicle-bus' },
       { id: 'taxi', label: '택시', texture: 'vehicle-taxi' },
+      { id: 'truck', label: '트럭', texture: 'vehicle-truck' },
+      { id: 'airplane', label: '비행기', texture: 'vehicle-airplane' },
+      { id: 'ship', label: '배', texture: 'vehicle-ship' },
+      { id: 'bicycle', label: '자전거', texture: 'vehicle-bicycle' },
+      { id: 'train', label: '기차', texture: 'vehicle-train' },
     ],
   },
   {
@@ -69,24 +84,30 @@ const CATEGORIES: ClawCategory[] = [
       { id: 'teacher', label: '선생님', texture: 'person-teacher' },
       { id: 'firefighter', label: '소방관', texture: 'person-firefighter' },
       { id: 'police-officer', label: '경찰관', texture: 'person-police' },
+      { id: 'baby', label: '아기', texture: 'person-baby' },
+      { id: 'chef', label: '요리사', texture: 'person-chef' },
     ],
   },
 ];
 
+// 10개 인형이 기계 안에 두 줄로 자연스럽게 쌓여 보이도록 배치한다.
 const PILE_POSITIONS = [
-  { x: 300, y: 350 },
-  { x: 440, y: 445 },
-  { x: 580, y: 360 },
-  { x: 720, y: 455 },
-  { x: 860, y: 355 },
-  { x: 990, y: 445 },
-  { x: 390, y: 300 },
-  { x: 890, y: 300 },
+  { x: 320, y: 352 },
+  { x: 480, y: 358 },
+  { x: 640, y: 350 },
+  { x: 800, y: 356 },
+  { x: 960, y: 352 },
+  { x: 320, y: 468 },
+  { x: 480, y: 462 },
+  { x: 640, y: 470 },
+  { x: 800, y: 464 },
+  { x: 960, y: 460 },
 ];
 
 const CLAW_TOP_Y = 248;
 const CLAW_HOME_X = 640;
-const CLAW_HOME_Y = 280;
+const CLAW_HOME_Y = 270;
+const CLAW_ARM_LENGTH = 30;
 
 export class ClawMachineScene extends BaseGameScene {
   private categoryIndex = 0;
@@ -250,11 +271,11 @@ export class ClawMachineScene extends BaseGameScene {
     body.fillCircle(0, 10, 7);
 
     this.leftArm = this.add
-      .rectangle(-14, 10, 9, 42, 0x94a3b8)
+      .rectangle(-14, 10, 9, CLAW_ARM_LENGTH, 0x94a3b8)
       .setOrigin(0.5, 0)
       .setAngle(-22);
     this.rightArm = this.add
-      .rectangle(14, 10, 9, 42, 0x94a3b8)
+      .rectangle(14, 10, 9, CLAW_ARM_LENGTH, 0x94a3b8)
       .setOrigin(0.5, 0)
       .setAngle(22);
 
@@ -292,10 +313,10 @@ export class ClawMachineScene extends BaseGameScene {
     category.items.forEach((item, index) => {
       const position = PILE_POSITIONS[index];
       const container = this.add.container(position.x, position.y).setDepth(20);
-      const shadow = this.add.ellipse(0, 40, 82, 24, 0x0f172a, 0.14);
+      const shadow = this.add.ellipse(0, 34, 74, 20, 0x0f172a, 0.14);
       const image = this.add
         .image(0, 0, item.texture)
-        .setDisplaySize(88, 88)
+        .setDisplaySize(78, 78)
         .setOrigin(0.5);
 
       const angle = Phaser.Math.Between(-12, 12);
@@ -351,7 +372,7 @@ export class ClawMachineScene extends BaseGameScene {
         item.label,
         () => this.handleChoice(item.id),
         {
-          fill: index % 2 === 0 ? 0xfef3c7 : 0xfff1f2,
+          fill: 0xfef3c7,
           hoverFill: 0xffffff,
           textColor: '#7c2d12',
           fontSize: 26,
@@ -393,16 +414,22 @@ export class ClawMachineScene extends BaseGameScene {
     view: Phaser.GameObjects.Container,
   ): Promise<void> {
     AudioManager.sfx('pop');
-    await this.moveClaw(view.x, view.y - 60, 480);
+
+    // 실제 인형뽑기처럼 상단 레일을 따라 좌우로 이동한 뒤 아래로 내려간다.
+    const approachY = Math.max(CLAW_HOME_Y, view.y - 70);
+    await this.moveClaw(view.x, CLAW_HOME_Y, 420);
+    if (approachY > CLAW_HOME_Y) {
+      await this.moveClaw(view.x, approachY, 420);
+    }
 
     // The word was correct, so the claw closes and actually grabs the prize.
     await this.closeClaw();
-    await this.moveClaw(view.x, view.y, 180);
+    await this.moveClaw(view.x, view.y, 160);
     this.heldItem = view;
-    view.setAngle(0);
+    view.setAngle(0).setDepth(40);
 
-    await this.moveClaw(view.x, 300, 420);
-    await this.moveClaw(CLAW_HOME_X, 300, 280);
+    await this.moveClaw(view.x, CLAW_HOME_Y, 360);
+    await this.moveClaw(CLAW_HOME_X, CLAW_HOME_Y, 380);
     await this.moveClaw(CLAW_HOME_X, 500, 300);
     this.heldItem = null;
     view.destroy();
@@ -419,14 +446,19 @@ export class ClawMachineScene extends BaseGameScene {
     _item: ClawItem,
     view: Phaser.GameObjects.Container,
   ): Promise<void> {
-    await this.moveClaw(view.x, view.y - 60, 420);
+    const approachY = Math.max(CLAW_HOME_Y, view.y - 70);
+    await this.moveClaw(view.x, CLAW_HOME_Y, 420);
+    if (approachY > CLAW_HOME_Y) {
+      await this.moveClaw(view.x, approachY, 420);
+    }
     await this.closeClaw();
-    await this.moveClaw(view.x, view.y, 180);
+    await this.moveClaw(view.x, view.y, 160);
     this.heldItem = view;
-    view.setAngle(0);
-    await this.moveClaw(view.x, view.y - 52, 320);
+    view.setAngle(0).setDepth(40);
+    await this.moveClaw(view.x, approachY, 300);
     await this.openClaw();
     this.heldItem = null;
+    view.setDepth(20);
     this.showBanner('앗, 놓쳤어요! 다시 해볼까요?');
     AudioManager.sfx('reject');
 
