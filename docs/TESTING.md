@@ -270,7 +270,15 @@ Chrome WebView/실제 손가락 터치 테스트는 아니다.
 - `terri-native-resume` 이벤트로도 포인터가 초기화되는 것을 확인함.
 - Android 실제 기기에서 홈/전원/다른 앱 복귀 후 터치 확인이 필요함.
 
-## 18. 테스트 중 발견해 수정한 문제
+## 18. 신나는 배경음/효과음 확인
+
+- headless Firefox에서 자동 재생을 허용한 프로필로 7개 배경음
+  트랙과 10개 효과음을 모두 실행해 런타임 오류가 없는 것을 확인함.
+- 성공 효과음의 코드 음을 MIDI 노트로 수정해 `setValueAtTime`
+  오류를 제거함.
+- 실제 기기 스피커에서 음량과 리듬감을 확인해야 함.
+
+## 19. 테스트 중 발견해 수정한 문제
 
 - Phaser `Container`의 커스텀 hit area는 `displayOrigin` 때문에
   `-width/2, -height/2`가 아니라 `0, 0, width, height` 기준이어야

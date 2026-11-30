@@ -45,10 +45,21 @@ jobs:
         run: npx cap sync android
 
       - name: Build debug APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
         run: |
           chmod +x android/gradlew
           cd android
           ./gradlew assembleDebug --no-daemon
+
+      - name: Verify APK signature and version
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -1)
+          echo "Build tools: $BUILD_TOOLS"
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | head -8
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | head -1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
