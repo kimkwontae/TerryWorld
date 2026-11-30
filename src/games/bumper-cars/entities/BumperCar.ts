@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
 
+const DISPLAY_SIZE = 160;
+const BODY_RADIUS = 60;
+
 export class BumperCar extends Phaser.Physics.Arcade.Image {
   constructor(
     scene: Phaser.Scene,
@@ -16,10 +19,14 @@ export class BumperCar extends Phaser.Physics.Arcade.Image {
 
     this.setName(name);
     this.setDepth(20);
-    this.setDisplaySize(160, 160);
+    this.setDisplaySize(DISPLAY_SIZE, DISPLAY_SIZE);
 
     const body = this.body as Phaser.Physics.Arcade.Body;
-    body.setCircle(40, 40, 40);
+    body.setCircle(
+      BODY_RADIUS,
+      DISPLAY_SIZE / 2 - BODY_RADIUS,
+      DISPLAY_SIZE / 2 - BODY_RADIUS,
+    );
     body.setBounce(1, 1);
     body.setCollideWorldBounds(true);
     body.setMaxVelocity(430, 430);

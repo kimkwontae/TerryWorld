@@ -73,8 +73,8 @@ export class BumperCarsScene extends BaseGameScene {
     }
 
     this.carShadows.forEach(({ car, shadowWide, shadow }) => {
-      shadowWide.setPosition(car.x, car.y + 21);
-      shadow.setPosition(car.x, car.y + 19);
+      shadowWide.setPosition(car.x, car.y + 26);
+      shadow.setPosition(car.x, car.y + 24);
     });
   }
 
@@ -306,10 +306,10 @@ export class BumperCarsScene extends BaseGameScene {
 
     this.carShadows = [this.player, ...this.npcs].map((car) => {
       const shadowWide = this.add
-        .ellipse(car.x, car.y + 21, 86, 36, 0x3f5068, 0.09)
+        .ellipse(car.x, car.y + 26, 116, 42, 0x3f5068, 0.09)
         .setDepth(9);
       const shadow = this.add
-        .ellipse(car.x, car.y + 19, 62, 24, 0x3f5068, 0.2)
+        .ellipse(car.x, car.y + 24, 88, 28, 0x3f5068, 0.2)
         .setDepth(10);
       return { car, shadowWide, shadow };
     });
