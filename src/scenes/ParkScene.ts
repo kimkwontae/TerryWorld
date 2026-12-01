@@ -296,6 +296,17 @@ export class ParkScene extends Phaser.Scene {
       Phaser.Geom.Rectangle.Contains,
     );
 
+    let pressId: number | null = null;
+    let pressX = 0;
+    let pressY = 0;
+    let dragged = false;
+    const tapSlop = 16;
+
+    const resetPress = (): void => {
+      pressId = null;
+      dragged = false;
+    };
+
     card.on('pointerover', () => {
       this.tweens.add({
         targets: card,
@@ -306,6 +317,7 @@ export class ParkScene extends Phaser.Scene {
       });
     });
     card.on('pointerout', () => {
+      resetPress();
       this.tweens.add({
         targets: card,
         scaleX: 1,
@@ -314,9 +326,51 @@ export class ParkScene extends Phaser.Scene {
         ease: 'Quad.easeOut',
       });
     });
-    card.on('pointerdown', () => {
-      AudioManager.sfx('click');
-      this.scene.start(game.sceneKey);
+    card.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (pressId !== null) {
+        return;
+      }
+      pressId = pointer.id;
+      pressX = pointer.worldX;
+      pressY = pointer.worldY;
+      dragged = false;
+    });
+    card.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+      if (pressId !== pointer.id || dragged) {
+        return;
+      }
+      if (
+        Phaser.Math.Distance.Between(
+          pressX,
+          pressY,
+          pointer.worldX,
+          pointer.worldY,
+        ) > tapSlop
+      ) {
+        dragged = true;
+      }
+    });
+    card.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      if (pressId !== pointer.id) {
+        return;
+      }
+      const moved = Phaser.Math.Distance.Between(
+        pressX,
+        pressY,
+        pointer.worldX,
+        pointer.worldY,
+      );
+      const isTap = !dragged && moved <= tapSlop;
+      resetPress();
+      if (isTap) {
+        AudioManager.sfx('click');
+        this.scene.start(game.sceneKey);
+      }
+    });
+    card.on('pointerupoutside', (pointer: Phaser.Input.Pointer) => {
+      if (pressId === pointer.id) {
+        resetPress();
+      }
     });
 
     this.tweens.add({
