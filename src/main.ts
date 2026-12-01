@@ -6,6 +6,7 @@ import { AudioManager } from './systems/AudioManager';
 import { SaveManager } from './systems/SaveManager';
 import { applyViewport, refreshViewport } from './game/viewport';
 import { installInputRecovery, resetGameInput } from './systems/InputRecovery';
+import { VoiceManager } from './systems/VoiceManager';
 
 // On Android the WebView can resize once the system bars are hidden. Wait for
 // two stable frames so the game world is built for the final screen size.
@@ -74,12 +75,16 @@ async function start(): Promise<void> {
   window.addEventListener('keydown', unlockAudio);
 
   document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      VoiceManager.stop();
+    }
     game.events.emit(
       document.hidden ? GAME_EVENTS.APP_HIDDEN : GAME_EVENTS.APP_VISIBLE,
     );
   });
 
   window.addEventListener('blur', () => {
+    VoiceManager.stop();
     game.events.emit(GAME_EVENTS.APP_HIDDEN);
   });
 

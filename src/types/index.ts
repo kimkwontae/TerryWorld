@@ -19,6 +19,7 @@ export interface StickerDefinition {
 export interface SaveSettings {
   music: boolean;
   sfx: boolean;
+  voice: boolean;
 }
 
 export interface SaveData {

@@ -5,6 +5,7 @@ import { SCENE_KEYS } from '../game/events';
 import { applyViewportCamera, VIEW } from '../game/viewport';
 import { setBackdrop } from '../game/backdrop';
 import { canNavigate, lockNavigation } from '../systems/NavigationGuard';
+import { VoiceManager } from '../systems/VoiceManager';
 import { AudioManager } from '../systems/AudioManager';
 import { FullscreenManager } from '../systems/FullscreenManager';
 import { STICKERS, getEarnedStickers } from '../systems/RewardManager';
@@ -29,6 +30,7 @@ export class ParkScene extends Phaser.Scene {
     AudioManager.playMusic('park');
     applyViewportCamera(this);
     setBackdrop(this, PASTEL.skyTop, PASTEL.skyBottom);
+    this.time.delayedCall(700, () => VoiceManager.speak('어떤 놀이를 할까요?'));
     this.drawBackground();
     this.drawHeader();
     this.drawGameCards();

@@ -2,12 +2,14 @@ import Phaser from 'phaser';
 import { AudioManager } from '../systems/AudioManager';
 import { KioskMode } from '../systems/KioskMode';
 import { SaveManager } from '../systems/SaveManager';
+import { VoiceManager } from '../systems/VoiceManager';
 import { Button } from './Button';
 import { drawToyPanel } from './toyPanel';
 
 export class SettingsPanel extends Phaser.GameObjects.Container {
   private readonly musicButton: Button;
   private readonly sfxButton: Button;
+  private voiceButton: Button | null = null;
   private pinButton: Button | null = null;
 
   constructor(
@@ -30,24 +32,36 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
       .setOrigin(0.5);
 
     const musicLabel = scene.add
-      .text(-260, -62, '🎵 배경음악', {
+      .text(-260, -96, '🎵 배경음악', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '30px',
+        fontSize: '28px',
         fontStyle: 'bold',
         color: '#334155',
       })
       .setOrigin(0, 0.5);
 
     const sfxLabel = scene.add
-      .text(-260, 42, '🔔 효과음', {
+      .text(-260, -28, '🔔 효과음', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '30px',
+        fontSize: '28px',
         fontStyle: 'bold',
         color: '#334155',
       })
       .setOrigin(0, 0.5);
 
-    this.musicButton = new Button(scene, 210, -62, 190, 72, '', () => {
+    const voiceSupported = VoiceManager.isSupported();
+    const voiceLabel = voiceSupported
+      ? scene.add
+          .text(-260, 40, '🗣️ 음성 안내', {
+            fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+            fontSize: '28px',
+            fontStyle: 'bold',
+            color: '#334155',
+          })
+          .setOrigin(0, 0.5)
+      : null;
+
+    this.musicButton = new Button(scene, 210, -96, 190, 64, '', () => {
       this.toggleMusic();
     }, {
       fill: 0xa9e3bd,
@@ -57,7 +71,7 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
       strokeWidth: 3,
     });
 
-    this.sfxButton = new Button(scene, 210, 42, 190, 72, '', () => {
+    this.sfxButton = new Button(scene, 210, -28, 190, 64, '', () => {
       this.toggleSfx();
     }, {
       fill: 0xa9e3bd,
@@ -66,6 +80,18 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
       strokeColor: 0x6fae86,
       strokeWidth: 3,
     });
+
+    if (voiceSupported) {
+      this.voiceButton = new Button(scene, 210, 40, 190, 64, '', () => {
+        this.toggleVoice();
+      }, {
+        fill: 0xa9e3bd,
+        hoverFill: 0xcdf2d8,
+        fontSize: 28,
+        strokeColor: 0x6fae86,
+        strokeWidth: 3,
+      });
+    }
 
     const pinSupported = KioskMode.isSupported();
     const licenseX = pinSupported ? -230 : -105;
@@ -106,29 +132,36 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
     const note = scene.add
       .text(
         0,
-        112,
+        104,
         pinSupported
           ? '화면 고정은 부모님이 설정해 주세요'
-          : '소리는 화면을 처음 누른 뒤에 재생돼요',
+          : voiceSupported
+            ? '음성은 기기의 한국어 음성으로 읽어요'
+            : '소리는 화면을 처음 누른 뒤에 재생돼요',
         {
           fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-          fontSize: '18px',
+          fontSize: '16px',
           color: '#64748b',
         },
       )
       .setOrigin(0.5);
 
-    this.add([
+    const children: Phaser.GameObjects.GameObject[] = [
       panel,
       title,
       musicLabel,
       sfxLabel,
       this.musicButton,
       this.sfxButton,
-      note,
-      licenseButton,
-      closeButton,
-    ]);
+    ];
+    if (voiceLabel) {
+      children.push(voiceLabel);
+    }
+    if (this.voiceButton) {
+      children.push(this.voiceButton);
+    }
+    children.push(note, licenseButton, closeButton);
+    this.add(children);
 
     if (this.pinButton) {
       this.add(this.pinButton);
@@ -210,6 +243,18 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
     this.updateLabels();
   }
 
+  private toggleVoice(): void {
+    const next = !SaveManager.getSettings().voice;
+    SaveManager.setSettings({ voice: next });
+    AudioManager.sfx('click');
+    this.updateLabels();
+    if (next) {
+      VoiceManager.speak('음성 안내를 켰어요');
+    } else {
+      VoiceManager.stop();
+    }
+  }
+
   private updateLabels(): void {
     const settings = SaveManager.getSettings();
 
@@ -218,5 +263,10 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
 
     this.sfxButton.setLabel(settings.sfx ? '켜짐' : '꺼짐');
     this.sfxButton.setFill(settings.sfx ? 0x86efac : 0xe5e7eb);
+
+    if (this.voiceButton) {
+      this.voiceButton.setLabel(settings.voice ? '켜짐' : '꺼짐');
+      this.voiceButton.setFill(settings.voice ? 0x86efac : 0xe5e7eb);
+    }
   }
 }

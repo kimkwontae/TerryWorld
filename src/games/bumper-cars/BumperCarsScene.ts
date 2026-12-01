@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
 import { applyViewportCamera, VIEW } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
+import { VoiceManager } from '../../systems/VoiceManager';
 import { AudioManager } from '../../systems/AudioManager';
 import { BaseGameScene } from '../BaseGameScene';
 import { Button } from '../../ui/Button';
@@ -66,6 +67,7 @@ export class BumperCarsScene extends BaseGameScene {
     this.drawBackground();
     this.setupCommonUi('범버카');
     this.showModeSelect();
+    this.time.delayedCall(700, () => VoiceManager.speak('어떻게 놀까요?'));
     this.events.on(Phaser.Scenes.Events.PAUSE, this.resetSteering, this);
     this.game.events.on(GAME_EVENTS.VIEWPORT_RESIZED, this.handleViewportResize, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {

@@ -16,6 +16,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(TerriNativePlugin.class);
+        registerPlugin(TerriTtsPlugin.class);
 
         // Lay the WebView out edge-to-edge before Capacitor creates it, so the
         // game measures the final screen size on its first frame.
