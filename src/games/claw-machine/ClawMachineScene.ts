@@ -7,7 +7,6 @@ import { drawToyPanel } from '../../ui/toyPanel';
 import { Button } from '../../ui/Button';
 import { applyViewportCamera, VIEW } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
-import { VoiceManager } from '../../systems/VoiceManager';
 
 interface ClawItem {
   id: string;
@@ -137,7 +136,6 @@ export class ClawMachineScene extends BaseGameScene {
     AudioManager.playMusic('claw');
     applyViewportCamera(this);
     setBackdrop(this, 0xffe4ec, 0xfff5d8);
-    this.time.delayedCall(700, () => VoiceManager.speak('그림과 같은 단어를 골라요'));
 
     this.categoryIndex = 0;
     this.remaining = [];
@@ -453,7 +451,6 @@ export class ClawMachineScene extends BaseGameScene {
     this.remaining = this.remaining.filter((remaining) => remaining.id !== item.id);
     this.showBanner('뽑기 성공! 🎉');
     AudioManager.sfx('success');
-    VoiceManager.speak('잘했어요!');
     await this.wait(620);
     this.resetClaw();
     this.nextMission();
@@ -478,7 +475,6 @@ export class ClawMachineScene extends BaseGameScene {
     view.setDepth(20);
     this.showBanner('앗, 놓쳤어요! 다시 해볼까요?');
     AudioManager.sfx('reject');
-    VoiceManager.speak('다시 해볼까요?');
 
     this.tweens.add({
       targets: view,

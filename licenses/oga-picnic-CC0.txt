@@ -1,0 +1,7 @@
+Children's Game Music 1 - Picnic
+Author: heartade
+Source: https://opengameart.org/content/childrens-game-music-1-picnic
+License: CC0 1.0 (public domain dedication)
+Used as: background music (farm)
+File: public/assets/audio/music/farm.ogg
+Verified: 2026-12-01

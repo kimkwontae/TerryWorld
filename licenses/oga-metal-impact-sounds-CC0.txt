@@ -1,0 +1,7 @@
+Metal Impact Sounds
+Author: BMacZero
+Source: https://opengameart.org/content/metal-impact-sounds
+License: CC0 1.0 (public domain dedication)
+Used as: bumper car impact sound effect (thud2.wav)
+File: public/assets/audio/sfx/bump.ogg
+Verified: 2026-12-01

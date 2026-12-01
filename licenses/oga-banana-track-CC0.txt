@@ -1,0 +1,7 @@
+Banana Track
+Author: skrjablin
+Source: https://opengameart.org/content/banana-track
+License: CC0 1.0 (public domain dedication)
+Used as: background music (bumper, claw)
+File: public/assets/audio/music/bumper.ogg
+Verified: 2026-12-01

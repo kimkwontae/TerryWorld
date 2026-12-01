@@ -17,7 +17,7 @@
 4. **명확한 허용 라이선스** — CC BY 4.0 등. 저작자 표시를 앱과 문서에
    포함하고, 수정 가능 여부를 확인한 경우
 5. **OFL 폰트** — 폰트 라이선스 전문을 동봉
-6. **직접 합성한 Web Audio 사운드** — 프로젝트 원본
+6. **CC0 음원** — OpenGameArt/Kenney 배경음·효과음
 
 ### 사용하지 않는 것이 안전한 것
 
@@ -51,7 +51,7 @@
 | 수조 장식 | Kenney Fish Pack (CC0) | 해초/돌/산호 |
 | 배경 | 직접 벡터 제작 또는 CC0 | AI는 컨셉/시안 단계에서만 |
 | UI 버튼/아이콘 | 직접 SVG/PNG 제작 | 터치 영역과 색을 정확히 제어 |
-| 효과음/배경음 | 직접 합성 또는 CC0 | CC0 증빙 보관 |
+| 효과음/배경음 | CC0 음원 (OpenGameArt/Kenney) | 출처/라이선스 증빙 보관 |
 | 스티커/보상 | Fluent Emoji + 직접 제작 | 게임별 통일된 수집 요소 |
 | 폰트 | OFL 폰트 | 라이선스 전문 동봉 |
 
@@ -97,6 +97,8 @@ AI 생성물은 최종 배포 에셋의 기본값으로 사용하지 않는다.
 - 홈/일시정지/설정/전체화면 아이콘
 - 스티커 4종
 - 공통 효과음: 탭, 성공, 거절, 충돌, 기차, 물고기
+- 배경음 5종: `public/assets/audio/music/`
+- 효과음 10종: `public/assets/audio/sfx/`
 
 ### 동물농장
 
@@ -292,6 +294,25 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
 - 3D 토이 느낌의 그라데이션, 고무 범퍼 링, 아이 운전자,
   스티어링 휠, 헤드라이트, 전원 폴 디테일
 - SVG 원본이므로 고해상도 렌더링이 가능하다.
+
+### CC0 음악/효과음
+
+- 위치: `public/assets/audio/music/`, `public/assets/audio/sfx/`
+- 배경음:
+  - `park.ogg` — Children's March Theme, Cleyton Kauffman (CC0)
+  - `farm.ogg` — Children's Game Music 1 - Picnic, heartade (CC0)
+  - `bumper.ogg` — Banana Track, skrjablin (CC0)
+  - `train.ogg` — Upbeat short Music Loop, BenjaTheMaker (CC0)
+  - `aquarium.ogg` — Happy Loop, wipics (CC0)
+- 효과음:
+  - `click`, `pop`, `happy`, `reject`, `neutral`, `success`, `whoosh`
+    — Kenney Interface Sounds (CC0)
+  - `splash` — 40 CC0 water/splash/slime SFX, rubberduck (CC0)
+  - `bump` — Metal Impact Sounds, BMacZero (CC0)
+  - `horn` — Car signal, Yaroslav_Novikov (CC0)
+- 모든 음원은 OGG Vorbis로 변환해 사용한다.
+- 라이선스 상세: `licenses/oga-*-CC0.txt`,
+  `licenses/kenney-interface-sounds-CC0.txt`
 
 ### 스프라이트 시트
 

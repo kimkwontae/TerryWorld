@@ -7,8 +7,8 @@
 
 - 프로젝트: 태리 놀이동산 (`terri-amusement`)
 - Copyright © 2026 kimkwontae. All rights reserved.
-- 현재 게임 코드, Phaser Graphics로 그린 도형, Web Audio로 합성한
-  사운드는 프로젝트 원본이다.
+- 현재 게임 코드와 Phaser Graphics로 그린 도형은 프로젝트 원본이다.
+- 배경음과 효과음은 아래 CC0 음원을 사용한다.
 - 시스템 이모지(🐄, 🚂, 🐠 등)는 운영체제가 렌더링하는 글리프이며,
   앱에 이미지 파일로 재배포되지 않는다. 최종 배포 전에는 자체 제작
   또는 CC0 에셋으로 교체하는 것을 권장한다.
@@ -42,6 +42,11 @@ Android 의존성의 전체 라이선스는 Android Gradle 빌드 시 생성되�
 | 기차여행 승객 스프라이트 | Kenney Toon Characters | CC0 1.0 | `licenses/kenney-toon-characters-CC0.txt` |
 | 아쿠아리움 해초/돌 장식 | Kenney Fish Pack | CC0 1.0 | `licenses/kenney-fish-pack-CC0.txt` |
 | UI/배경/도형 | 프로젝트 원본 | 프로젝트 소유 | - |
+| 배경음 5종 | OpenGameArt (Cleyton Kauffman, skrjablin, wipics, BenjaTheMaker, heartade) | CC0 1.0 | `licenses/oga-*-CC0.txt` |
+| 인터페이스 효과음 | Kenney Interface Sounds | CC0 1.0 | `licenses/kenney-interface-sounds-CC0.txt` |
+| 물보라 효과음 | OpenGameArt (rubberduck) | CC0 1.0 | `licenses/oga-water-splash-slime-CC0.txt` |
+| 금속 충돌 효과음 | OpenGameArt (BMacZero) | CC0 1.0 | `licenses/oga-metal-impact-sounds-CC0.txt` |
+| 자동차 경적 | OpenGameArt (Yaroslav_Novikov) | CC0 1.0 | `licenses/oga-car-signal-CC0.txt` |
 
 실제 이미지/폰트/사운드 에셋의 파일별 출처와 라이선스는
 `docs/ASSET_GUIDE.md`의 표에 기록한다.

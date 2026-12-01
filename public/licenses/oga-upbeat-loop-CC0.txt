@@ -1,0 +1,7 @@
+Upbeat short Music Loop (Vorbis ogg)
+Author: BenjaTheMaker
+Source: https://opengameart.org/content/upbeat-short-music-loop-vorbis-oog
+License: CC0 1.0 (public domain dedication)
+Used as: background music (train)
+File: public/assets/audio/music/train.ogg
+Verified: 2026-12-01

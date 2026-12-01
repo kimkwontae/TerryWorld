@@ -9,7 +9,6 @@ import {
 import { BaseGameScene } from '../BaseGameScene';
 import { applyViewportCamera, VIEW } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
-import { VoiceManager } from '../../systems/VoiceManager';
 
 interface FishDefinition {
   id: string;
@@ -56,7 +55,6 @@ export class AquariumScene extends BaseGameScene {
     AudioManager.playMusic('aquarium');
     applyViewportCamera(this);
     setBackdrop(this, 0xd6efff, 0xf2fdf9);
-    this.time.delayedCall(700, () => VoiceManager.speak('물고기에게 먹이를 주세요'));
 
     this.fishViews = [];
     this.completed = false;

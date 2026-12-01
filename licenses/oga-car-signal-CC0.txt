@@ -1,0 +1,7 @@
+Car signal
+Author: Yaroslav_Novikov
+Source: https://opengameart.org/content/car-signal
+License: CC0 1.0 (public domain dedication)
+Used as: train horn sound effect (car2.wav)
+File: public/assets/audio/sfx/horn.ogg
+Verified: 2026-12-01

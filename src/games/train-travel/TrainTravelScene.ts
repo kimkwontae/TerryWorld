@@ -4,7 +4,6 @@ import { AudioManager } from '../../systems/AudioManager';
 import { BaseGameScene } from '../BaseGameScene';
 import { applyViewportCamera, VIEW } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
-import { VoiceManager } from '../../systems/VoiceManager';
 import {
   PASTEL,
   drawIsoBlock,
@@ -175,7 +174,6 @@ export class TrainTravelScene extends BaseGameScene {
   create(): void {
     AudioManager.playMusic('train');
     applyViewportCamera(this);
-    this.time.delayedCall(700, () => VoiceManager.speak('손님을 기차에 태워 주세요'));
 
     this.stageSystem.reset();
     this.decorations = [];

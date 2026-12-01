@@ -9,7 +9,6 @@ import { drawToyPanel } from '../ui/toyPanel';
 import { applyViewportCamera, VIEW } from '../game/viewport';
 import { setBackdrop } from '../game/backdrop';
 import { canNavigate, lockNavigation } from '../systems/NavigationGuard';
-import { VoiceManager } from '../systems/VoiceManager';
 
 const CONFETTI_COLORS = [0xf87171, 0xfbbf24, 0x34d399, 0x60a5fa, 0xa78bfa, 0xfb7185];
 
@@ -36,7 +35,6 @@ export class ResultScene extends Phaser.Scene {
     AudioManager.playMusic('result');
     applyViewportCamera(this);
     setBackdrop(this, 0xbfe9ff, 0xfff6d8);
-    this.time.delayedCall(400, () => VoiceManager.speak('참 잘했어요!'));
     AudioManager.sfx('success');
 
     const game = findGameById(this.result.gameId);

@@ -1,0 +1,7 @@
+Happy Loop
+Author: wipics
+Source: https://opengameart.org/content/happy-loop
+License: CC0 1.0 (public domain dedication)
+Used as: background music (aquarium)
+File: public/assets/audio/music/aquarium.ogg
+Verified: 2026-12-01

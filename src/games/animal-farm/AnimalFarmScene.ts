@@ -2,7 +2,6 @@ import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
 import { applyViewportCamera, VIEW } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
-import { VoiceManager } from '../../systems/VoiceManager';
 import { AudioManager } from '../../systems/AudioManager';
 import { completeGame } from '../../systems/RewardManager';
 import { PASTEL, drawSoftShadow } from '../../ui/isometric';
@@ -48,7 +47,6 @@ export class AnimalFarmScene extends BaseGameScene {
     AudioManager.playMusic('farm');
     applyViewportCamera(this);
     setBackdrop(this, 0xa7f3d0, 0xfef9c3);
-    this.time.delayedCall(700, () => VoiceManager.speak('동물에게 먹이를 주세요'));
     this.animalViews = [];
     this.foodItems = [];
     this.fedAnimals = new Set<string>();
@@ -412,12 +410,10 @@ export class AnimalFarmScene extends BaseGameScene {
     view.sprite.setAngle(0);
 
     if (reaction === 'like') {
-      VoiceManager.speak(`${view.definition.name}! ${view.definition.voice}`);
       this.playHappyReaction(view);
       this.fedAnimals.add(view.definition.id);
       this.checkAllAnimalsMet();
     } else if (reaction === 'dislike') {
-      VoiceManager.speak('앗, 다시 해볼까요?');
       this.playDislikeReaction(view);
     } else {
       this.playNeutralReaction(view);

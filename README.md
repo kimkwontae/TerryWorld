@@ -24,7 +24,7 @@ Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
 Emoji 3D(MIT), 승객은 Kenney Toon Characters(CC0) 스프라이트 시트,
 범버카는 아이 운전자가 탑승한 프로젝트 원본 SVG 범퍼카, 수조 장식은
 Kenney Fish Pack(CC0)을 사용합니다. UI/기차 객차/아레나/수조 프레임은 프로젝트
-원본 Phaser Graphics이며, 사운드는 Web Audio 합성음입니다.
+원본 Phaser Graphics이며, 사운드는 OpenGameArt/Kenney CC0 음원입니다.
 
 설정 화면의 `라이선스` 버튼에서 주요 라이선스를 확인할 수 있습니다.
 
@@ -32,11 +32,12 @@ Kenney Fish Pack(CC0)을 사용합니다. UI/기차 객차/아레나/수조 프�
 뒤로가기 제스처 차단, 부모용 `화면 고정`(Android screen pinning)을
 지원합니다.
 
-## 음성 안내
+## 음악/효과음
 
-Android 기기의 한국어 TTS를 사용해 게임 방법과 칭찬을 읽어 줍니다.
-설정에서 켜고 끌 수 있으며, TTS가 없는 기기에서는 조용히 동작합니다.
-배경음과 효과음은 프로젝트 원본 Web Audio 합성음입니다.
+배경음과 효과음은 OpenGameArt와 Kenney의 CC0 음원을 OGG로 변환해
+사용합니다. 장면마다 다른 배경음이 재생되고, 설정에서 음악/효과음을
+끌 수 있습니다. 모든 음원의 출처와 라이선스는 `licenses/`와
+`public/licenses/`에 기록되어 있습니다.
 
 ## 화면 비율/폴더블
 
