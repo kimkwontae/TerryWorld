@@ -8,6 +8,7 @@ import { Button } from '../ui/Button';
 import { drawToyPanel } from '../ui/toyPanel';
 import { applyViewportCamera, VIEW } from '../game/viewport';
 import { setBackdrop } from '../game/backdrop';
+import { canNavigate, lockNavigation } from '../systems/NavigationGuard';
 
 const CONFETTI_COLORS = [0xf87171, 0xfbbf24, 0x34d399, 0x60a5fa, 0xa78bfa, 0xfb7185];
 
@@ -212,6 +213,10 @@ export class ResultScene extends Phaser.Scene {
   }
 
   private replay(): void {
+    if (!canNavigate()) {
+      return;
+    }
+    lockNavigation();
     AudioManager.sfx('click');
     const game = findGameById(this.result.gameId);
     if (game) {
@@ -222,6 +227,10 @@ export class ResultScene extends Phaser.Scene {
   }
 
   private goHome(): void {
+    if (!canNavigate()) {
+      return;
+    }
+    lockNavigation();
     AudioManager.sfx('click');
     this.scene.start(SCENE_KEYS.PARK);
   }

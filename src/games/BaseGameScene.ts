@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { GAME_EVENTS, SCENE_KEYS } from '../game/events';
 import { AudioManager } from '../systems/AudioManager';
 import { Hud } from '../ui/Hud';
+import { canNavigate, lockNavigation } from '../systems/NavigationGuard';
 
 export abstract class BaseGameScene extends Phaser.Scene {
   private readonly appHiddenHandler = (): void => {
@@ -51,7 +52,13 @@ export abstract class BaseGameScene extends Phaser.Scene {
   }
 
   protected goHome(): void {
+    if (!canNavigate()) {
+      return;
+    }
+    lockNavigation();
     AudioManager.sfx('click');
+    // A second finger may have opened the pause overlay at the same time.
+    this.scene.stop(SCENE_KEYS.PAUSE);
     this.scene.start(SCENE_KEYS.PARK);
   }
 }

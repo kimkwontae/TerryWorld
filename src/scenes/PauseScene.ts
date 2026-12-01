@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { GAME_EVENTS, SCENE_KEYS } from '../game/events';
 import { AudioManager } from '../systems/AudioManager';
 import { PausePanel } from '../ui/PausePanel';
+import { canNavigate, lockNavigation } from '../systems/NavigationGuard';
 import { applyViewportCamera, VIEW } from '../game/viewport';
 
 interface PauseSceneData {
@@ -12,6 +13,7 @@ interface PauseSceneData {
 export class PauseScene extends Phaser.Scene {
   private gameScene: string | null = null;
   private autoPaused = false;
+  private closing = false;
 
   constructor() {
     super(SCENE_KEYS.PAUSE);
@@ -20,6 +22,7 @@ export class PauseScene extends Phaser.Scene {
   init(data: PauseSceneData): void {
     this.gameScene = data.gameScene ?? null;
     this.autoPaused = data.autoPaused ?? false;
+    this.closing = false;
   }
 
   create(): void {
@@ -49,6 +52,10 @@ export class PauseScene extends Phaser.Scene {
   }
 
   private resumeGame(): void {
+    if (this.closing) {
+      return;
+    }
+    this.closing = true;
     AudioManager.sfx('click');
     if (this.gameScene) {
       this.scene.resume(this.gameScene);
@@ -57,6 +64,10 @@ export class PauseScene extends Phaser.Scene {
   }
 
   private openSettings(): void {
+    if (this.closing || !canNavigate()) {
+      return;
+    }
+    lockNavigation(350);
     AudioManager.sfx('click');
     this.scene.launch(SCENE_KEYS.SETTINGS, { returnScene: this.scene.key });
     this.scene.bringToTop(SCENE_KEYS.SETTINGS);
@@ -64,6 +75,11 @@ export class PauseScene extends Phaser.Scene {
   }
 
   private goHome(): void {
+    if (this.closing || !canNavigate()) {
+      return;
+    }
+    this.closing = true;
+    lockNavigation();
     AudioManager.sfx('click');
     if (this.gameScene) {
       this.scene.stop(this.gameScene);

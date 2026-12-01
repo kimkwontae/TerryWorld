@@ -92,4 +92,15 @@ export function installInputRecovery(game: Phaser.Game): void {
       scheduleReset();
     }
   });
+
+  // Rapid taps can occasionally lose a touchend on Android. Once every finger
+  // is up, clear the pointer pool so the next tap always has a free pointer.
+  const releaseWhenAllTouchesEnd = (event: Event): void => {
+    const touchEvent = event as TouchEvent;
+    if (touchEvent.touches.length === 0) {
+      window.setTimeout(() => resetGameInput(game), 0);
+    }
+  };
+  window.addEventListener('touchend', releaseWhenAllTouchesEnd, { passive: true });
+  window.addEventListener('touchcancel', releaseWhenAllTouchesEnd, { passive: true });
 }

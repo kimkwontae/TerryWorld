@@ -45,6 +45,21 @@ export class BumperCarsScene extends BaseGameScene {
   }
 
   create(): void {
+    // Phaser reuses scene instances, so reset the previous round explicitly.
+    this.started = false;
+    this.player = null;
+    this.npcs = [];
+    this.steer = null;
+    this.timerText = null;
+    this.timerEvent = null;
+    this.npcTimer = null;
+    this.modeLayer = null;
+    this.modeOverlay = null;
+    this.carShadows = [];
+    this.collisionCooldowns.clear();
+    this.mode = 'timed';
+    this.remaining = TIMED_SECONDS;
+
     AudioManager.playMusic('bumper');
     applyViewportCamera(this);
     setBackdrop(this, PASTEL.skyTop, PASTEL.skyBottom);
@@ -252,6 +267,9 @@ export class BumperCarsScene extends BaseGameScene {
   }
 
   private startGame(mode: BumperMode): void {
+    if (this.started) {
+      return;
+    }
     AudioManager.sfx('click');
     this.mode = mode;
     this.started = true;

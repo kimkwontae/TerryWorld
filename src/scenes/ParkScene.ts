@@ -4,6 +4,7 @@ import { MINI_GAMES, type MiniGameDefinition } from '../game/GameRegistry';
 import { SCENE_KEYS } from '../game/events';
 import { applyViewportCamera, VIEW } from '../game/viewport';
 import { setBackdrop } from '../game/backdrop';
+import { canNavigate, lockNavigation } from '../systems/NavigationGuard';
 import { AudioManager } from '../systems/AudioManager';
 import { FullscreenManager } from '../systems/FullscreenManager';
 import { STICKERS, getEarnedStickers } from '../systems/RewardManager';
@@ -363,6 +364,10 @@ export class ParkScene extends Phaser.Scene {
       const isTap = !dragged && moved <= tapSlop;
       resetPress();
       if (isTap) {
+        if (!canNavigate()) {
+          return;
+        }
+        lockNavigation();
         AudioManager.sfx('click');
         this.scene.start(game.sceneKey);
       }
@@ -443,6 +448,10 @@ export class ParkScene extends Phaser.Scene {
   }
 
   private openSettings(): void {
+    if (!canNavigate()) {
+      return;
+    }
+    lockNavigation(350);
     AudioManager.sfx('click');
     this.scene.launch(SCENE_KEYS.SETTINGS, { returnScene: this.scene.key });
     this.scene.bringToTop(SCENE_KEYS.SETTINGS);

@@ -11,6 +11,7 @@ interface CreditsSceneData {
 
 export class CreditsScene extends Phaser.Scene {
   private returnScene: string = SCENE_KEYS.SETTINGS;
+  private closing = false;
 
   constructor() {
     super('CreditsScene');
@@ -22,6 +23,7 @@ export class CreditsScene extends Phaser.Scene {
 
   create(): void {
     applyViewportCamera(this);
+    this.closing = false;
     const overlay = this.add.rectangle(
       640,
       360,
@@ -87,6 +89,10 @@ export class CreditsScene extends Phaser.Scene {
   }
 
   private close(): void {
+    if (this.closing) {
+      return;
+    }
+    this.closing = true;
     AudioManager.sfx('click');
     this.scene.resume(this.returnScene);
     this.scene.stop();

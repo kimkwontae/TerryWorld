@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { GAME_EVENTS, SCENE_KEYS } from '../game/events';
 import { AudioManager } from '../systems/AudioManager';
 import { SettingsPanel } from '../ui/SettingsPanel';
+import { canNavigate, lockNavigation } from '../systems/NavigationGuard';
 import { applyViewportCamera, VIEW } from '../game/viewport';
 
 interface SettingsSceneData {
@@ -10,6 +11,7 @@ interface SettingsSceneData {
 
 export class SettingsScene extends Phaser.Scene {
   private returnScene: string = SCENE_KEYS.PARK;
+  private closing = false;
 
   constructor() {
     super(SCENE_KEYS.SETTINGS);
@@ -21,6 +23,7 @@ export class SettingsScene extends Phaser.Scene {
 
   create(): void {
     applyViewportCamera(this);
+    this.closing = false;
     const overlay = this.add.rectangle(
       640,
       360,
@@ -41,12 +44,20 @@ export class SettingsScene extends Phaser.Scene {
   }
 
   private close(): void {
+    if (this.closing || !canNavigate()) {
+      return;
+    }
+    this.closing = true;
     AudioManager.sfx('click');
     this.scene.resume(this.returnScene);
     this.scene.stop();
   }
 
   private openCredits(): void {
+    if (this.closing || !canNavigate()) {
+      return;
+    }
+    lockNavigation(350);
     AudioManager.sfx('click');
     this.scene.launch('CreditsScene', { returnScene: this.scene.key });
     this.scene.bringToTop('CreditsScene');
