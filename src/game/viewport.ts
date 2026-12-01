@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { GAME_EVENTS } from './events';
 
 export const BASE_WIDTH = 1280;
 export const BASE_HEIGHT = 720;
@@ -66,4 +67,28 @@ refreshViewport();
  */
 export function applyViewportCamera(scene: Phaser.Scene): void {
   scene.cameras.main.setScroll(VIEW.left, VIEW.top);
+}
+
+/**
+ * Recomputes the game world for the current screen and updates every scene.
+ * Used when a foldable changes between inner/outer screens or the window is
+ * resized. The 1280x720 safe area stays centered and fully visible.
+ */
+export function applyViewport(game: Phaser.Game): void {
+  refreshViewport();
+
+  if (game.scale.width !== VIEW.width || game.scale.height !== VIEW.height) {
+    game.scale.setGameSize(VIEW.width, VIEW.height);
+    game.scale.refresh();
+  }
+
+  (game.input as unknown as { updateBounds?: () => void }).updateBounds?.();
+
+  game.scene.getScenes(false).forEach((scene) => {
+    if (scene.cameras?.main) {
+      scene.cameras.main.setScroll(VIEW.left, VIEW.top);
+      scene.events.emit(GAME_EVENTS.VIEWPORT_RESIZED);
+    }
+  });
+  game.events.emit(GAME_EVENTS.VIEWPORT_RESIZED);
 }

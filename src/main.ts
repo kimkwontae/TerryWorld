@@ -4,8 +4,8 @@ import { createGameConfig } from './game/createGameConfig';
 import { GAME_EVENTS } from './game/events';
 import { AudioManager } from './systems/AudioManager';
 import { SaveManager } from './systems/SaveManager';
-import { refreshViewport } from './game/viewport';
-import { installInputRecovery } from './systems/InputRecovery';
+import { applyViewport, refreshViewport } from './game/viewport';
+import { installInputRecovery, resetGameInput } from './systems/InputRecovery';
 
 // On Android the WebView can resize once the system bars are hidden. Wait for
 // two stable frames so the game world is built for the final screen size.
@@ -46,6 +46,21 @@ async function start(): Promise<void> {
 
   const game = new Phaser.Game(createGameConfig('game-container'));
   installInputRecovery(game);
+
+  // Foldables and multi-window resize the WebView without reloading the page.
+  // Rebuild the game world for the new aspect and clear any stale pointers.
+  let viewportTimer = 0;
+  const handleViewportChange = (): void => {
+    window.clearTimeout(viewportTimer);
+    viewportTimer = window.setTimeout(() => {
+      applyViewport(game);
+      resetGameInput(game);
+    }, 120);
+  };
+  window.addEventListener('resize', handleViewportChange);
+  window.addEventListener('orientationchange', handleViewportChange);
+  window.addEventListener('terri-native-resize', handleViewportChange);
+  window.visualViewport?.addEventListener('resize', handleViewportChange);
 
   if (import.meta.env.DEV) {
     (window as Window & { __terriGame?: Phaser.Game }).__terriGame = game;

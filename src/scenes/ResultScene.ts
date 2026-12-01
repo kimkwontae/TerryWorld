@@ -7,6 +7,7 @@ import type { GameResultData } from '../types';
 import { Button } from '../ui/Button';
 import { drawToyPanel } from '../ui/toyPanel';
 import { applyViewportCamera, VIEW } from '../game/viewport';
+import { setBackdrop } from '../game/backdrop';
 
 const CONFETTI_COLORS = [0xf87171, 0xfbbf24, 0x34d399, 0x60a5fa, 0xa78bfa, 0xfb7185];
 
@@ -32,6 +33,7 @@ export class ResultScene extends Phaser.Scene {
   create(): void {
     AudioManager.playMusic('result');
     applyViewportCamera(this);
+    setBackdrop(this, 0xbfe9ff, 0xfff6d8);
     AudioManager.sfx('success');
 
     const game = findGameById(this.result.gameId);
@@ -122,7 +124,7 @@ export class ResultScene extends Phaser.Scene {
   private drawBackground(accent: number): void {
     const graphics = this.add.graphics();
     graphics.fillGradientStyle(0xbfe9ff, 0xbfe9ff, 0xfff6d8, 0xfff6d8, 1);
-    graphics.fillRect(VIEW.left, VIEW.top, VIEW.width, VIEW.height);
+    graphics.fillRect(VIEW.left, 0, VIEW.width, 720);
 
     graphics.fillStyle(accent, 0.16);
     graphics.fillCircle(140, 120, 140);

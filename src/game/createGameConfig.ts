@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { AnimalFarmScene } from '../games/animal-farm/AnimalFarmScene';
+import { BackdropScene } from './backdrop';
 import { AquariumScene } from '../games/aquarium/AquariumScene';
 import { BumperCarsScene } from '../games/bumper-cars/BumperCarsScene';
 import { TrainTravelScene } from '../games/train-travel/TrainTravelScene';
@@ -41,6 +42,7 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
       roundPixels: false,
     },
     scene: [
+      BackdropScene,
       BootScene,
       PreloadScene,
       ParkScene,

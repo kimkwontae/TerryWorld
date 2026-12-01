@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
-import { SCENE_KEYS } from '../../game/events';
+import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
 import { applyViewportCamera, VIEW } from '../../game/viewport';
+import { setBackdrop } from '../../game/backdrop';
 import { AudioManager } from '../../systems/AudioManager';
 import { BaseGameScene } from '../BaseGameScene';
 import { Button } from '../../ui/Button';
@@ -30,6 +31,7 @@ export class BumperCarsScene extends BaseGameScene {
   private timerEvent: Phaser.Time.TimerEvent | null = null;
   private npcTimer: Phaser.Time.TimerEvent | null = null;
   private modeLayer: Phaser.GameObjects.Container | null = null;
+  private modeOverlay: Phaser.GameObjects.Rectangle | null = null;
   private started = false;
   private readonly collisionCooldowns = new Map<string, number>();
   private carShadows: Array<{
@@ -45,12 +47,15 @@ export class BumperCarsScene extends BaseGameScene {
   create(): void {
     AudioManager.playMusic('bumper');
     applyViewportCamera(this);
+    setBackdrop(this, PASTEL.skyTop, PASTEL.skyBottom);
     this.drawBackground();
     this.setupCommonUi('범버카');
     this.showModeSelect();
     this.events.on(Phaser.Scenes.Events.PAUSE, this.resetSteering, this);
+    this.game.events.on(GAME_EVENTS.VIEWPORT_RESIZED, this.handleViewportResize, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off(Phaser.Scenes.Events.PAUSE, this.resetSteering, this);
+      this.game.events.off(GAME_EVENTS.VIEWPORT_RESIZED, this.handleViewportResize, this);
     });
   }
 
@@ -82,6 +87,10 @@ export class BumperCarsScene extends BaseGameScene {
     this.steer?.reset();
   }
 
+  private handleViewportResize(): void {
+    this.modeOverlay?.setSize(VIEW.width, VIEW.height);
+  }
+
   private drawBackground(): void {
     this.physics.world.setBounds(80, 180, 1120, 440);
 
@@ -93,7 +102,7 @@ export class BumperCarsScene extends BaseGameScene {
       PASTEL.skyBottom,
       1,
     );
-    graphics.fillRect(VIEW.left, VIEW.top, VIEW.width, VIEW.height);
+    graphics.fillRect(VIEW.left, 0, VIEW.width, 720);
 
     graphics.fillStyle(PASTEL.skyWarm, 0.42);
     graphics.fillCircle(986, 40, 72);
@@ -184,6 +193,7 @@ export class BumperCarsScene extends BaseGameScene {
     this.modeLayer = this.add.container(0, 0).setDepth(2500);
 
     const overlay = this.add.rectangle(640, 360, VIEW.width, VIEW.height, 0x3f4c63, 0.3);
+    this.modeOverlay = overlay;
 
     const panel = this.add.graphics();
     drawToyPanel(panel, 350, 150, 580, 460, 36, PASTEL.cream);
@@ -247,6 +257,7 @@ export class BumperCarsScene extends BaseGameScene {
     this.started = true;
     this.modeLayer?.destroy(true);
     this.modeLayer = null;
+    this.modeOverlay = null;
     this.collisionCooldowns.clear();
 
     this.steer = new TouchSteerInput(this);

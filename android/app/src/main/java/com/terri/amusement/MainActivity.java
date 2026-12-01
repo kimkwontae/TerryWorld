@@ -1,5 +1,6 @@
 package com.terri.amusement;
 
+import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowManager;
@@ -51,6 +52,17 @@ public class MainActivity extends BridgeActivity {
             // power-button or app-switch resumes. Nudge the web input reset.
             getBridge().getWebView().evaluateJavascript(
                 "window.dispatchEvent(new Event('terri-native-resume'))", null);
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            // Fold/unfold and multi-window changes do not always produce a
+            // prompt WebView resize event. Nudge the web viewport handler.
+            getBridge().getWebView().evaluateJavascript(
+                "window.dispatchEvent(new Event('terri-native-resize'))", null);
         }
     }
 

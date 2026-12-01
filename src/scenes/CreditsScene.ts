@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SCENE_KEYS } from '../game/events';
+import { GAME_EVENTS, SCENE_KEYS } from '../game/events';
 import { AudioManager } from '../systems/AudioManager';
 import { Button } from '../ui/Button';
 import { drawToyPanel } from '../ui/toyPanel';
@@ -22,7 +22,21 @@ export class CreditsScene extends Phaser.Scene {
 
   create(): void {
     applyViewportCamera(this);
-    this.add.rectangle(640, 360, VIEW.width, VIEW.height, 0x0f172a, 0.55);
+    const overlay = this.add.rectangle(
+      640,
+      360,
+      VIEW.width,
+      VIEW.height,
+      0x0f172a,
+      0.55,
+    );
+    const handleResize = (): void => {
+      overlay.setSize(VIEW.width, VIEW.height);
+    };
+    this.game.events.on(GAME_EVENTS.VIEWPORT_RESIZED, handleResize);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off(GAME_EVENTS.VIEWPORT_RESIZED, handleResize);
+    });
 
     const panel = this.add.graphics();
     drawToyPanel(panel, 150, 70, 980, 580, 34);
