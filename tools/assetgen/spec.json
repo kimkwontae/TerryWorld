@@ -1,0 +1,430 @@
+{
+  "comment": "TerryWorld asset generation spec. Accuracy-first prompts: subject first, style after. width/height = generation size, out_size = final sprite size.",
+  "defaults": {
+    "width": 768,
+    "height": 768,
+    "out_size": 256,
+    "alpha": true,
+    "steps": 26,
+    "cfg": 6.0
+  },
+  "items": [
+    {
+      "key": "animal-cow",
+      "category": "animal",
+      "subject": "a single cartoon cow, white body with black spots, pink muzzle, small horns, four legs"
+    },
+    {
+      "key": "animal-pig",
+      "category": "animal",
+      "subject": "a single cartoon pig, pink body, snout, curly tail, four legs"
+    },
+    {
+      "key": "animal-sheep",
+      "category": "animal",
+      "subject": "a single cartoon sheep, fluffy white wool, cream face, four legs"
+    },
+    {
+      "key": "animal-chicken",
+      "category": "animal",
+      "subject": "a single cartoon chicken, white body, red comb, yellow beak, two legs"
+    },
+    {
+      "key": "animal-rabbit",
+      "category": "animal",
+      "subject": "a single cartoon rabbit, white body, long ears, pink nose, four legs"
+    },
+    {
+      "key": "animal-duck",
+      "category": "animal",
+      "subject": "a single cartoon duck, yellow body, orange beak, two legs"
+    },
+    {
+      "key": "animal-goat",
+      "category": "animal",
+      "subject": "a single cartoon goat, white body, small horns, beard, four legs"
+    },
+    {
+      "key": "animal-horse",
+      "category": "animal",
+      "subject": "a single cartoon horse, brown body, dark mane, long tail, four legs"
+    },
+    {
+      "key": "food-grass",
+      "category": "food",
+      "subject": "a small clump of green grass blades, no pot, no soil",
+      "negative": "flower pot, planter, soil, single blade"
+    },
+    {
+      "key": "food-carrot",
+      "category": "food",
+      "subject": "a single bright orange carrot, tapered root, green leafy stem"
+    },
+    {
+      "key": "food-apple",
+      "category": "food",
+      "subject": "a single whole red apple with a short stem and green leaf"
+    },
+    {
+      "key": "food-corn",
+      "category": "food",
+      "subject": "a single ear of yellow corn with green husk leaves"
+    },
+    {
+      "key": "food-fish",
+      "category": "food",
+      "subject": "a single whole silver-blue fish with tail fin"
+    },
+    {
+      "key": "food-hay",
+      "category": "food",
+      "subject": "a small rectangular golden hay bale"
+    },
+    {
+      "key": "food-banana",
+      "category": "food",
+      "subject": "a single yellow banana, curved"
+    },
+    {
+      "key": "food-bread",
+      "category": "food",
+      "subject": "a single loaf of bread with golden brown crust"
+    },
+    {
+      "key": "fish-blue",
+      "category": "fish",
+      "subject": "a single cartoon blue fish, orange fins, side view"
+    },
+    {
+      "key": "fish-tropical",
+      "category": "fish",
+      "subject": "a single cartoon tropical fish, yellow and blue stripes, side view"
+    },
+    {
+      "key": "fish-blowfish",
+      "category": "fish",
+      "subject": "a single cartoon round pufferfish, pale yellow, small spikes, side view"
+    },
+    {
+      "key": "fish-shark",
+      "category": "fish",
+      "subject": "a single friendly cartoon shark with a closed mouth and gentle smile, blue-gray body, white belly, side view",
+      "negative": "open mouth, sharp teeth, scary, realistic shark"
+    },
+    {
+      "key": "fish-dolphin",
+      "category": "fish",
+      "subject": "a single cartoon dolphin, blue-gray body, side view"
+    },
+    {
+      "key": "food-shrimp",
+      "category": "food",
+      "subject": "a single pink shrimp, curved body, small legs"
+    },
+    {
+      "key": "train-locomotive",
+      "category": "vehicle",
+      "subject": "a single toy locomotive engine, red and black, side view"
+    },
+    {
+      "key": "food-grapes",
+      "category": "food",
+      "subject": "a single bunch of purple grapes with a green stem"
+    },
+    {
+      "key": "food-orange",
+      "category": "food",
+      "subject": "a single whole orange fruit with a small green leaf"
+    },
+    {
+      "key": "food-watermelon",
+      "category": "food",
+      "subject": "a single triangular slice of watermelon, red flesh, green rind, black seeds"
+    },
+    {
+      "key": "food-tomato",
+      "category": "food",
+      "subject": "a single whole red tomato with a green stem"
+    },
+    {
+      "key": "animal-lion",
+      "category": "animal",
+      "subject": "a single cartoon lion, golden body, big fluffy mane, four legs"
+    },
+    {
+      "key": "animal-tiger",
+      "category": "animal",
+      "subject": "a single cartoon tiger, orange body with black stripes, four legs"
+    },
+    {
+      "key": "animal-bear",
+      "category": "animal",
+      "subject": "a single cartoon bear, brown body, round ears, four legs"
+    },
+    {
+      "key": "animal-elephant",
+      "category": "animal",
+      "subject": "a single cartoon elephant, gray body, long trunk, big ears, four legs"
+    },
+    {
+      "key": "vehicle-police",
+      "category": "vehicle",
+      "subject": "a single toy police car, white and blue, roof light bar, side view"
+    },
+    {
+      "key": "vehicle-fire",
+      "category": "vehicle",
+      "subject": "a single toy fire truck, red, ladder on top, side view"
+    },
+    {
+      "key": "vehicle-ambulance",
+      "category": "vehicle",
+      "subject": "a single toy ambulance, white with red stripe, side view"
+    },
+    {
+      "key": "vehicle-bus",
+      "category": "vehicle",
+      "subject": "a single toy city bus, yellow, side view"
+    },
+    {
+      "key": "vehicle-taxi",
+      "category": "vehicle",
+      "subject": "a single toy taxi car, yellow, side view"
+    },
+    {
+      "key": "person-dad",
+      "category": "person",
+      "subject": "a single friendly cartoon dad, adult man, short brown hair, blue shirt"
+    },
+    {
+      "key": "person-mom",
+      "category": "person",
+      "subject": "a single friendly cartoon mom, adult woman, brown hair, pink dress"
+    },
+    {
+      "key": "person-grandma",
+      "category": "person",
+      "subject": "a single kind cartoon grandmother, gray hair in a bun, glasses, purple dress"
+    },
+    {
+      "key": "person-grandpa",
+      "category": "person",
+      "subject": "a single kind cartoon grandfather, gray hair, glasses, green sweater"
+    },
+    {
+      "key": "person-doctor",
+      "category": "person",
+      "subject": "a single friendly cartoon doctor, white coat, stethoscope"
+    },
+    {
+      "key": "person-teacher",
+      "category": "person",
+      "subject": "a single friendly cartoon teacher, glasses, cardigan"
+    },
+    {
+      "key": "person-firefighter",
+      "category": "person",
+      "subject": "a single friendly cartoon firefighter, red helmet, yellow jacket"
+    },
+    {
+      "key": "person-police",
+      "category": "person",
+      "subject": "a single friendly cartoon police officer, blue uniform, cap"
+    },
+    {
+      "key": "teddy-bear",
+      "category": "prop",
+      "subject": "a single soft brown teddy bear, sitting"
+    },
+    {
+      "key": "food-strawberry",
+      "category": "food",
+      "subject": "a single red strawberry with a green leafy top"
+    },
+    {
+      "key": "food-pineapple",
+      "category": "food",
+      "subject": "a single whole pineapple, yellow-brown body, green spiky crown"
+    },
+    {
+      "key": "food-peach",
+      "category": "food",
+      "subject": "a single whole peach, pink-orange skin, green leaf"
+    },
+    {
+      "key": "food-lemon",
+      "category": "food",
+      "subject": "a single whole yellow lemon fruit with a small green leaf, bright yellow citrus",
+      "negative": "many lemons, seeds, beans, scattered objects, pile, slices, orange, lime, duplicate, pattern, multiple objects"
+    },
+    {
+      "key": "animal-panda",
+      "category": "animal",
+      "subject": "a single cartoon panda, white body with black patches, round ears, four legs"
+    },
+    {
+      "key": "animal-monkey",
+      "category": "animal",
+      "subject": "a single cartoon monkey, brown body, long tail, round ears"
+    },
+    {
+      "key": "animal-giraffe",
+      "category": "animal",
+      "subject": "a single cartoon giraffe, yellow body with brown spots, long neck, four legs"
+    },
+    {
+      "key": "animal-penguin",
+      "category": "animal",
+      "subject": "a single cartoon penguin, black and white body, orange beak, two feet"
+    },
+    {
+      "key": "vehicle-truck",
+      "category": "vehicle",
+      "subject": "a single toy truck, blue cab and cargo box, side view"
+    },
+    {
+      "key": "vehicle-airplane",
+      "category": "vehicle",
+      "subject": "a single toy airplane, white and red, side view"
+    },
+    {
+      "key": "vehicle-ship",
+      "category": "vehicle",
+      "subject": "a single toy boat, red hull, white cabin, side view"
+    },
+    {
+      "key": "vehicle-bicycle",
+      "category": "vehicle",
+      "subject": "a single toy bicycle, red frame, two wheels, side view"
+    },
+    {
+      "key": "vehicle-train",
+      "category": "vehicle",
+      "subject": "a single toy train engine, blue and red, side view"
+    },
+    {
+      "key": "person-baby",
+      "category": "person",
+      "subject": "a single cute cartoon baby, yellow onesie"
+    },
+    {
+      "key": "person-chef",
+      "category": "person",
+      "subject": "a single friendly cartoon chef, white chef hat and jacket"
+    },
+    {
+      "key": "automobile",
+      "category": "vehicle",
+      "subject": "a single cute toy car, blue, side view"
+    },
+    {
+      "key": "bg-cloud",
+      "category": "prop",
+      "subject": "a single fluffy white cloud"
+    },
+    {
+      "key": "bg-sun",
+      "category": "prop",
+      "subject": "a single smiling yellow sun with short rays"
+    },
+    {
+      "key": "bg-tree",
+      "category": "prop",
+      "subject": "a single green leafy tree with a brown trunk"
+    },
+    {
+      "key": "bg-pine",
+      "category": "prop",
+      "subject": "a single tall green pine tree, triangular conifer shape with layered branches, brown trunk",
+      "negative": "round leafy tree, deciduous tree, bush"
+    },
+    {
+      "key": "bg-house",
+      "category": "prop",
+      "subject": "a single small colorful house with a red roof"
+    },
+    {
+      "key": "bg-cactus",
+      "category": "prop",
+      "subject": "a single green cactus with two arms"
+    },
+    {
+      "key": "bg-snowman",
+      "category": "prop",
+      "subject": "a single snowman with a carrot nose and scarf"
+    },
+    {
+      "key": "bg-ferris",
+      "category": "prop",
+      "subject": "a single colorful ferris wheel"
+    },
+    {
+      "key": "bg-circus",
+      "category": "prop",
+      "subject": "a single striped circus tent, red and white"
+    },
+    {
+      "key": "bg-mushroom",
+      "category": "prop",
+      "subject": "a single red mushroom with white spots"
+    },
+    {
+      "key": "bg-balloon",
+      "category": "prop",
+      "subject": "a single colorful hot air balloon"
+    },
+    {
+      "key": "decor-rock-a",
+      "category": "prop",
+      "subject": "a single smooth gray rock"
+    },
+    {
+      "key": "decor-rock-b",
+      "category": "prop",
+      "subject": "a single small gray stone"
+    },
+    {
+      "key": "decor-seaweed-a",
+      "category": "prop",
+      "subject": "a single clump of green seaweed, wavy underwater leaves, no pot, no soil",
+      "negative": "flower pot, terracotta pot, planter, soil, ceramic pot, houseplant"
+    },
+    {
+      "key": "decor-seaweed-c",
+      "category": "prop",
+      "subject": "a single clump of green seaweed, wavy underwater leaves, no pot, no soil",
+      "negative": "flower pot, terracotta pot, planter, soil, ceramic pot, houseplant"
+    },
+    {
+      "key": "decor-seaweed-e",
+      "category": "prop",
+      "subject": "a single clump of green seaweed, wavy underwater leaves, no pot, no soil",
+      "negative": "flower pot, terracotta pot, planter, soil, ceramic pot, houseplant"
+    },
+    {
+      "key": "car-black",
+      "category": "bumpercar",
+      "subject": "a single chunky toy bumper car, black body"
+    },
+    {
+      "key": "car-blue",
+      "category": "bumpercar",
+      "subject": "a single chunky toy bumper car, blue body"
+    },
+    {
+      "key": "car-green",
+      "category": "bumpercar",
+      "subject": "a single chunky toy bumper car, green body"
+    },
+    {
+      "key": "car-red",
+      "category": "bumpercar",
+      "subject": "a single chunky toy bumper car, red body"
+    },
+    {
+      "key": "car-silver",
+      "category": "bumpercar",
+      "subject": "a single chunky toy bumper car, silver body"
+    }
+  ]
+}

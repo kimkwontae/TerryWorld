@@ -13,3 +13,10 @@ android/local.properties
 
 # OpenCode local skill/cache data
 .opencode/
+
+# AI asset generation drafts (promote reviewed files into public/assets/)
+public/assets/generated/
+public/assets/_backup/
+
+# Python caches
+__pycache__/

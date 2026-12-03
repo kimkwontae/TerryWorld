@@ -9,7 +9,10 @@
     "build": "node ./node_modules/typescript/bin/tsc --noEmit && node ./node_modules/vite/bin/vite.js build",
     "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
     "preview": "node ./node_modules/vite/bin/vite.js preview",
-    "cap:sync": "npm run build && node ./node_modules/@capacitor/cli/bin/capacitor sync android"
+    "cap:sync": "npm run build && node ./node_modules/@capacitor/cli/bin/capacitor sync android",
+    "assets:setup": "tools/assetgen/setup.sh",
+    "assets:server": "tools/assetgen/start-server.sh",
+    "assets:gen": "tools/assetgen/generate.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

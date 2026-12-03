@@ -1,0 +1,27 @@
+{
+  "checkpoint": "Juggernaut-XL_v9_RunDiffusionPhoto_v2.safetensors",
+  "license_note": "Juggernaut XL v9 (SDXL finetune) - CreativeML OpenRAIL++-M. Outputs may be used commercially subject to the OpenRAIL use restrictions. Keep this notice with the generated assets.",
+  "style_prefix": "3D cartoon toy style, soft matte plastic, bright cheerful colors, simple rounded shapes, single object, centered, isolated on a plain white background, soft even studio lighting",
+  "negative": "gray object, metal, abstract shape, blob, multiple objects, cluttered background, scenery, text, letters, watermark, logo, photorealistic, scary, sharp teeth, extra limbs, deformed, blurry, cropped, frame, shadow",
+  "categories": {
+    "animal": "full body, facing the viewer, friendly face",
+    "food": "one whole food item",
+    "fish": "side view, swimming pose",
+    "vehicle": "side view, chunky toy proportions",
+    "person": "full body, standing",
+    "prop": "one object",
+    "bumpercar": "isometric three-quarter view, thick black rubber bumper ring",
+    "background": "children's book background, soft pastel colors, simple shapes, no characters, empty center for gameplay"
+  },
+  "background": {
+    "style_prefix": "children's picture book background, soft pastel colors, simple rounded shapes, gentle lighting, no characters, no text",
+    "negative": "text, letters, watermark, logo, characters, people, animals, busy detail, photorealistic, scary, dark, frame, border",
+    "width": 1344,
+    "height": 768,
+    "out_width": 1280,
+    "out_height": 720,
+    "alpha": false,
+    "steps": 30,
+    "cfg": 6.0
+  }
+}
