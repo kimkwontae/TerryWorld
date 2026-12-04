@@ -58,13 +58,14 @@ def build_prompt(
 
     category = style["categories"].get(item["category"], "")
     rule = style["background_rule"]
-    if transparent:
-        background = "isolated on a fully transparent background"
-    else:
-        background = (
-            "isolated on a solid pure magenta #FF00FF background, "
-            "flat chroma key background, no gradient, no shadow"
-        )
+    # Use a solid key background for every sprite. Some fallback models draw a
+    # fake checkerboard when asked for "transparent"; a solid magenta key is
+    # removed reliably by the local cutout, and Seedream's transparent API
+    # parameter still works on top of it.
+    background = (
+        "isolated on a solid pure magenta #FF00FF background, "
+        "flat chroma key background, no gradient, no shadow"
+    )
     pieces = [item["subject"], style["global"], category, rule, background]
     if reference_name:
         pieces.insert(
@@ -144,6 +145,7 @@ def main() -> int:
     parser.add_argument("--limit", type=int)
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--max-cost", type=float)
+    parser.add_argument("--sleep", type=float, default=1.0)
     args = parser.parse_args()
 
     models = load_json(CONFIG_DIR / "models.json")
@@ -219,6 +221,7 @@ def main() -> int:
 
     failures: list[tuple[str, str]] = []
     total_cost = 0.0
+    import time
     for item in items:
         group_dir = review_dir if item["output"] == "review" else base_dir
         target = group_dir / f"{item['key']}.png"
@@ -284,6 +287,7 @@ def main() -> int:
         except Exception as error:
             failures.append((item["key"], str(error)))
             print(f"FAIL {item['key']}: {error}", file=sys.stderr)
+        time.sleep(max(0.0, args.sleep))
 
     manifest_path.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2),

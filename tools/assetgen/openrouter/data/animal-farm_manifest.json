@@ -1,0 +1,1090 @@
+[
+  {
+    "key": "animal-cow",
+    "category": "animal",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon cow, white body with black spots, pink muzzle, small horns, four legs, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/animal-cow.png",
+    "output": "public/assets/generated-openrouter/animal-farm/base/animal-cow.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 225,
+      "completion_tokens": 4175,
+      "total_tokens": 4400,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:25:17.478586+00:00"
+  },
+  {
+    "key": "food-carrot",
+    "category": "food",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a single bright orange carrot, tapered root, green leafy stem, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/base/food-carrot.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 167,
+      "completion_tokens": 4175,
+      "total_tokens": 4342,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:25:26.406610+00:00"
+  },
+  {
+    "key": "bg-sun",
+    "category": "prop",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a single smiling yellow sun with short rays, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one isolated prop, entire object visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/base/bg-sun.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 153,
+      "completion_tokens": 4175,
+      "total_tokens": 4328,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:25:36.262235+00:00"
+  },
+  {
+    "key": "farm-background",
+    "category": "background",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a cheerful toy farm with a barn, fence, trees, flowers and a soft pastel meadow, children's picture book farm background, cute 3D isometric toy farm diorama, soft pastel colors, simple rounded shapes, gentle ambient occlusion, consistent lighting, no characters, no text, no watermark, no logo, no border, wide 16:9 composition, empty center, no characters",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/review/farm-background.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 89,
+      "completion_tokens": 4175,
+      "total_tokens": 4264,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:25:45.235172+00:00"
+  },
+  {
+    "key": "animal-cow",
+    "category": "animal",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon cow, white body with black spots, pink muzzle, small horns, four legs, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/animal-cow.png",
+    "output": "public/assets/generated-openrouter/animal-farm/base/animal-cow.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 225,
+      "completion_tokens": 4175,
+      "total_tokens": 4400,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:26:41.799872+00:00"
+  },
+  {
+    "key": "animal-pig",
+    "category": "animal",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon pig, pink body, snout, curly tail, four legs, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/animal-pig.png",
+    "output": "public/assets/generated-openrouter/animal-farm/base/animal-pig.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 219,
+      "completion_tokens": 4175,
+      "total_tokens": 4394,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:27:48.969544+00:00"
+  },
+  {
+    "key": "animal-sheep",
+    "category": "animal",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon sheep, fluffy white wool, cream face, four legs, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/animal-sheep.png",
+    "output": "public/assets/generated-openrouter/animal-farm/base/animal-sheep.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 220,
+      "completion_tokens": 4175,
+      "total_tokens": 4395,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:28:02.558046+00:00"
+  },
+  {
+    "key": "animal-chicken",
+    "category": "animal",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon chicken, white body, red comb, yellow beak, two legs, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/animal-chicken.png",
+    "output": "public/assets/generated-openrouter/animal-farm/base/animal-chicken.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 221,
+      "completion_tokens": 4175,
+      "total_tokens": 4396,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:28:15.705572+00:00"
+  },
+  {
+    "key": "animal-rabbit",
+    "category": "animal",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon rabbit, white body, long ears, pink nose, four legs, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/animal-rabbit.png",
+    "output": "public/assets/generated-openrouter/animal-farm/base/animal-rabbit.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 221,
+      "completion_tokens": 4175,
+      "total_tokens": 4396,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:28:28.945050+00:00"
+  },
+  {
+    "key": "animal-duck",
+    "category": "animal",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon duck, yellow body, orange beak, two legs, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/animal-duck.png",
+    "output": "public/assets/generated-openrouter/animal-farm/base/animal-duck.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 218,
+      "completion_tokens": 4175,
+      "total_tokens": 4393,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:28:42.876396+00:00"
+  },
+  {
+    "key": "animal-goat",
+    "category": "animal",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon goat, white body, small horns, beard, four legs, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/animal-goat.png",
+    "output": "public/assets/generated-openrouter/animal-farm/base/animal-goat.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 220,
+      "completion_tokens": 4175,
+      "total_tokens": 4395,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:28:58.986801+00:00"
+  },
+  {
+    "key": "animal-horse",
+    "category": "animal",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon horse, brown body, dark mane, long tail, four legs, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/animal-horse.png",
+    "output": "public/assets/generated-openrouter/animal-farm/base/animal-horse.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 220,
+      "completion_tokens": 4175,
+      "total_tokens": 4395,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:29:11.965350+00:00"
+  },
+  {
+    "key": "food-grass",
+    "category": "food",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a small clump of green grass blades, no pot, no soil, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/base/food-grass.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 165,
+      "completion_tokens": 4175,
+      "total_tokens": 4340,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:29:22.092429+00:00"
+  },
+  {
+    "key": "food-apple",
+    "category": "food",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a single large whole red apple with one short green leaf on top, entire apple fully visible, close-up, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/base/food-apple.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 177,
+      "completion_tokens": 4175,
+      "total_tokens": 4352,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:29:29.496120+00:00"
+  },
+  {
+    "key": "food-corn",
+    "category": "food",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a single ear of yellow corn with green husk leaves, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/base/food-corn.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 164,
+      "completion_tokens": 4175,
+      "total_tokens": 4339,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:29:36.232619+00:00"
+  },
+  {
+    "key": "food-fish",
+    "category": "food",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a single whole silver-blue fish with tail fin, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/base/food-fish.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 163,
+      "completion_tokens": 4175,
+      "total_tokens": 4338,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:29:45.605022+00:00"
+  },
+  {
+    "key": "food-hay",
+    "category": "food",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a small rectangular golden hay bale, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/base/food-hay.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 161,
+      "completion_tokens": 4175,
+      "total_tokens": 4336,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:29:52.789948+00:00"
+  },
+  {
+    "key": "food-banana",
+    "category": "food",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a single large whole yellow banana, entire banana fully visible, close-up, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/base/food-banana.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 170,
+      "completion_tokens": 4175,
+      "total_tokens": 4345,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:30:00.322986+00:00"
+  },
+  {
+    "key": "food-bread",
+    "category": "food",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a single loaf of bread with golden brown crust, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/base/food-bread.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 163,
+      "completion_tokens": 4175,
+      "total_tokens": 4338,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:30:08.031106+00:00"
+  },
+  {
+    "key": "bg-cloud",
+    "category": "prop",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a single fluffy white cloud, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one isolated prop, entire object visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/base/bg-cloud.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 149,
+      "completion_tokens": 4175,
+      "total_tokens": 4324,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:30:15.658485+00:00"
+  },
+  {
+    "key": "bg-tree",
+    "category": "prop",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a single green leafy tree with a brown trunk, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one isolated prop, entire object visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/base/bg-tree.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 154,
+      "completion_tokens": 4175,
+      "total_tokens": 4329,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:30:22.933324+00:00"
+  },
+  {
+    "key": "bg-pine",
+    "category": "prop",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a single tall green pine tree, triangular conifer shape with layered branches, brown trunk, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one isolated prop, entire object visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/base/bg-pine.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 165,
+      "completion_tokens": 4175,
+      "total_tokens": 4340,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:30:29.984957+00:00"
+  },
+  {
+    "key": "farm-fence",
+    "category": "prop",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a short cheerful wooden farm fence section with rounded posts, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one isolated prop, entire object visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/review/farm-fence.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 158,
+      "completion_tokens": 4175,
+      "total_tokens": 4333,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:30:37.268436+00:00"
+  },
+  {
+    "key": "farm-barn",
+    "category": "prop",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a cute red toy barn with a rounded roof and open door, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one isolated prop, entire object visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/review/farm-barn.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 156,
+      "completion_tokens": 4175,
+      "total_tokens": 4331,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:30:45.014463+00:00"
+  },
+  {
+    "key": "animal-cow-happy",
+    "category": "expression",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon cow, white body with black spots, pink muzzle, small horns, four legs, happy cheerful expression, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, same character, same colors and proportions, cheerful happy facial expression, full body, three-quarter isometric view, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/generated-openrouter/animal-farm/base/animal-cow.png",
+    "output": "public/assets/generated-openrouter/animal-farm/review/animal-cow-happy.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 232,
+      "completion_tokens": 4175,
+      "total_tokens": 4407,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:31:00.157163+00:00"
+  },
+  {
+    "key": "animal-pig-happy",
+    "category": "expression",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon pig, pink body, snout, curly tail, four legs, happy cheerful expression, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, same character, same colors and proportions, cheerful happy facial expression, full body, three-quarter isometric view, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/generated-openrouter/animal-farm/base/animal-pig.png",
+    "output": "public/assets/generated-openrouter/animal-farm/review/animal-pig-happy.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 225,
+      "completion_tokens": 4175,
+      "total_tokens": 4400,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T08:31:14.535711+00:00"
+  },
+  {
+    "key": "animal-duck",
+    "category": "animal",
+    "model": "bytedance-seed/seedream-5-0-flash",
+    "prompt": "a single cute cartoon duckling, yellow body, orange beak and feet, round head, friendly face, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a fully transparent background",
+    "reference": "public/assets/fluent/animal-duck.png",
+    "output": "public/assets/generated-openrouter/animal-farm/base/animal-duck.png",
+    "cost": 0.018,
+    "usage": {
+      "prompt_tokens": 211,
+      "completion_tokens": 4096,
+      "total_tokens": 4307,
+      "cost": 0.018,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.018,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.018
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4096
+      }
+    },
+    "created_at": "2026-12-04T08:38:00.507464+00:00"
+  },
+  {
+    "key": "food-grass",
+    "category": "food",
+    "model": "google/gemini-3-pro-image",
+    "prompt": "a small tuft of fresh green grass, bright green blades, no flowers, no purple, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a fully transparent background",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/base/food-grass.png",
+    "cost": 0.138594,
+    "usage": {
+      "prompt_tokens": 129,
+      "completion_tokens": 1448,
+      "total_tokens": 1577,
+      "cost": 0.138594,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.138594,
+        "upstream_inference_prompt_cost": 0.000258,
+        "upstream_inference_completions_cost": 0.138336
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 328,
+        "image_tokens": 1120
+      }
+    },
+    "created_at": "2026-12-04T08:38:24.951276+00:00"
+  },
+  {
+    "key": "food-corn",
+    "category": "food",
+    "model": "google/gemini-3-pro-image",
+    "prompt": "a single yellow corn cob with green husk leaves, bright yellow kernels, fresh green husk, no purple, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a fully transparent background",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/base/food-corn.png",
+    "cost": 0.139102,
+    "usage": {
+      "prompt_tokens": 131,
+      "completion_tokens": 1490,
+      "total_tokens": 1621,
+      "cost": 0.139102,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.139102,
+        "upstream_inference_prompt_cost": 0.000262,
+        "upstream_inference_completions_cost": 0.13884
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 370,
+        "image_tokens": 1120
+      }
+    },
+    "created_at": "2026-12-04T08:38:46.893676+00:00"
+  },
+  {
+    "key": "food-fish",
+    "category": "food",
+    "model": "google/gemini-3-pro-image",
+    "prompt": "a small bright blue fish, side view, blue scales, friendly face, no purple, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a fully transparent background",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/base/food-fish.png",
+    "cost": 0.138172,
+    "usage": {
+      "prompt_tokens": 128,
+      "completion_tokens": 1413,
+      "total_tokens": 1541,
+      "cost": 0.138172,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.138172,
+        "upstream_inference_prompt_cost": 0.000256,
+        "upstream_inference_completions_cost": 0.137916
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 293,
+        "image_tokens": 1120
+      }
+    },
+    "created_at": "2026-12-04T08:39:06.651635+00:00"
+  },
+  {
+    "key": "food-hay",
+    "category": "food",
+    "model": "google/gemini-3-pro-image",
+    "prompt": "a rectangular golden hay bale with visible straw strands, warm yellow straw, no straps, no purple, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a fully transparent background",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/base/food-hay.png",
+    "cost": 0.138584,
+    "usage": {
+      "prompt_tokens": 130,
+      "completion_tokens": 1447,
+      "total_tokens": 1577,
+      "cost": 0.138584,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.138584,
+        "upstream_inference_prompt_cost": 0.00026,
+        "upstream_inference_completions_cost": 0.138324
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 327,
+        "image_tokens": 1120
+      }
+    },
+    "created_at": "2026-12-04T08:39:27.944147+00:00"
+  },
+  {
+    "key": "food-bread",
+    "category": "food",
+    "model": "google/gemini-3-pro-image",
+    "prompt": "a golden brown loaf of bread with a crusty top, warm brown crust, cream crumb, no pink, no purple, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a fully transparent background",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/animal-farm/base/food-bread.png",
+    "cost": 0.139578,
+    "usage": {
+      "prompt_tokens": 135,
+      "completion_tokens": 1529,
+      "total_tokens": 1664,
+      "cost": 0.139578,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.139578,
+        "upstream_inference_prompt_cost": 0.00027,
+        "upstream_inference_completions_cost": 0.139308
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 409,
+        "image_tokens": 1120
+      }
+    },
+    "created_at": "2026-12-04T08:39:49.860093+00:00"
+  },
+  {
+    "key": "bg-cloud",
+    "category": "prop",
+    "model": "bytedance-seed/seedream-5-0-flash",
+    "prompt": "a fluffy white and pale blue cartoon cloud, soft rounded shape, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one isolated prop, entire object visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a fully transparent background",
+    "reference": "public/assets/fluent/bg-cloud.png",
+    "output": "public/assets/generated-openrouter/animal-farm/base/bg-cloud.png",
+    "cost": 0.018,
+    "usage": {
+      "prompt_tokens": 190,
+      "completion_tokens": 4096,
+      "total_tokens": 4286,
+      "cost": 0.018,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.018,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.018
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4096
+      }
+    },
+    "created_at": "2026-12-04T08:40:06.421543+00:00"
+  },
+  {
+    "key": "food-corn",
+    "category": "food",
+    "model": "bytedance-seed/seedream-5-0-flash",
+    "prompt": "a single yellow corn cob with green husk leaves, bright yellow kernels, fresh green husk, no purple, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/food-corn.png",
+    "output": "public/assets/generated-openrouter/animal-farm/base/food-corn.png",
+    "cost": 0.018,
+    "usage": {
+      "prompt_tokens": 224,
+      "completion_tokens": 4096,
+      "total_tokens": 4320,
+      "cost": 0.018,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.018,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.018
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4096
+      }
+    },
+    "created_at": "2026-12-04T08:44:03.901395+00:00"
+  },
+  {
+    "key": "food-fish",
+    "category": "food",
+    "model": "bytedance-seed/seedream-5-0-flash",
+    "prompt": "a small bright blue fish, side view, blue scales, friendly face, no purple, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/food-fish.png",
+    "output": "public/assets/generated-openrouter/animal-farm/base/food-fish.png",
+    "cost": 0.018,
+    "usage": {
+      "prompt_tokens": 217,
+      "completion_tokens": 4096,
+      "total_tokens": 4313,
+      "cost": 0.018,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.018,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.018
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4096
+      }
+    },
+    "created_at": "2026-12-04T08:45:16.136809+00:00"
+  },
+  {
+    "key": "food-hay",
+    "category": "food",
+    "model": "bytedance-seed/seedream-5-0-flash",
+    "prompt": "a rectangular golden hay bale with visible straw strands, warm yellow straw, no straps, no purple, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/food-hay.png",
+    "output": "public/assets/generated-openrouter/animal-farm/base/food-hay.png",
+    "cost": 0.018,
+    "usage": {
+      "prompt_tokens": 223,
+      "completion_tokens": 4096,
+      "total_tokens": 4319,
+      "cost": 0.018,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.018,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.018
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4096
+      }
+    },
+    "created_at": "2026-12-04T08:45:36.133027+00:00"
+  },
+  {
+    "key": "food-bread",
+    "category": "food",
+    "model": "bytedance-seed/seedream-5-0-flash",
+    "prompt": "a golden brown loaf of bread with a crusty top, warm brown crust, cream crumb, no pink, no purple, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/food-bread.png",
+    "output": "public/assets/generated-openrouter/animal-farm/base/food-bread.png",
+    "cost": 0.018,
+    "usage": {
+      "prompt_tokens": 223,
+      "completion_tokens": 4096,
+      "total_tokens": 4319,
+      "cost": 0.018,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.018,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.018
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4096
+      }
+    },
+    "created_at": "2026-12-04T08:45:56.008902+00:00"
+  }
+]

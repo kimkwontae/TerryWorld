@@ -1,0 +1,25 @@
+OpenRouter image generation — model/output notice
+Generated: 2026-12-04~05
+Project: 태리 놀이동산 (TerryWorld)
+
+Models used:
+- recraft/recraft-v4.1-flash-v2 (foods/props, text-to-image)
+- black-forest-labs/flux-3-image-klein (animals, reference-guided)
+- bytedance-seed/seedream-5-0-flash (transparent sprites, reference-guided)
+- google/gemini-3-pro-image (fallback, used for a small number of food drafts)
+
+API and model terms:
+- https://openrouter.ai/terms
+- https://openrouter.ai/api/v1/images/models
+- Model output licences vary by model/provider. Verify the provider's
+  current terms before commercial distribution.
+
+Generation records:
+- tools/assetgen/openrouter/data/animal-farm_manifest.json
+  (model, prompt, reference, cost, output, timestamp for each asset)
+
+Review policy:
+- Generated images were reviewed in a contact sheet for subject accuracy,
+  child-safe content, transparency, and consistency.
+- The existing game's asset files are backed up under
+  public/assets/_backup/ when promoted.

@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+from scipy import ndimage
 
 CUT_FILL = (1, 2, 3)
 
@@ -45,6 +46,34 @@ def remove_flat_background(image: Image.Image) -> Image.Image:
     background = np.all(data == np.array(CUT_FILL, dtype=np.uint8), axis=2)
     alpha_data = np.array(alpha)
     alpha_data[background] = 0
+
+    # Keep only the main object. Isolated magenta splotches are removed here.
+    mask = alpha_data > 0
+    labels, count = ndimage.label(mask)
+    if count > 0:
+        sizes = np.bincount(labels.ravel())
+        sizes[0] = 0
+        keep = int(np.argmax(sizes))
+        alpha_data[labels != keep] = 0
+        mask = labels == keep
+
+    # Remove hot-pink key pixels only in a thin band around the silhouette.
+    # This removes a magenta outline/wireframe without punching holes in pink
+    # character skin (pig, cow muzzle), which lives in the object interior.
+    rgb_data = np.asarray(rgb)
+    red = rgb_data[:, :, 0].astype(np.int16)
+    green = rgb_data[:, :, 1].astype(np.int16)
+    blue = rgb_data[:, :, 2].astype(np.int16)
+    key_magenta = (
+        (red > 185)
+        & (blue > 140)
+        & (green < 150)
+        & ((red - blue) > -20)
+        & ((red - blue) < 140)
+    )
+    interior = ndimage.binary_erosion(mask, iterations=6)
+    alpha_data[key_magenta & ~interior] = 0
+
     image.putalpha(Image.fromarray(alpha_data))
     return image
 

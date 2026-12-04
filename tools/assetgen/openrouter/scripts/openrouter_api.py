@@ -269,6 +269,7 @@ class OpenRouterClient:
                     if response.status_code in (400, 404, 422):
                         detail = _error_text(response)
                         last_error = f"{candidate}: HTTP {response.status_code} {detail}"
+                        print(f"[model] {candidate} rejected: {last_error}")
                         break
                     if response.status_code == 429 or response.status_code >= 500:
                         detail = _error_text(response)
@@ -276,6 +277,7 @@ class OpenRouterClient:
                         if attempt < self.max_retries:
                             time.sleep(self.retry_base * attempt)
                             continue
+                        print(f"[model] {candidate} exhausted retries: {last_error}")
                         break
                     if response.status_code != 200:
                         last_error = f"{candidate}: HTTP {response.status_code} {_error_text(response)}"
