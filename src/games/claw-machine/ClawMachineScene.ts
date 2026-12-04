@@ -327,10 +327,10 @@ export class ClawMachineScene extends BaseGameScene {
     category.items.forEach((item, index) => {
       const position = PILE_POSITIONS[index];
       const container = this.add.container(position.x, position.y).setDepth(20);
-      const shadow = this.add.ellipse(0, 34, 74, 20, 0x0f172a, 0.14);
+      const shadow = this.add.ellipse(0, 38, 86, 22, 0x0f172a, 0.14);
       const image = this.add
         .image(0, 0, item.texture)
-        .setDisplaySize(78, 78)
+        .setDisplaySize(92, 92)
         .setOrigin(0.5);
 
       const angle = Phaser.Math.Between(-12, 12);
@@ -362,7 +362,7 @@ export class ClawMachineScene extends BaseGameScene {
     this.targetItem = Phaser.Utils.Array.GetRandom(this.remaining);
     const category = CATEGORIES[this.categoryIndex];
     const target = this.targetItem;
-    this.targetImage.setTexture(target.texture).setDisplaySize(90, 90);
+    this.targetImage.setTexture(target.texture).setDisplaySize(104, 104);
     this.categoryText.setText(
       `${category.icon} ${category.title} · ${this.remaining.length}/${category.items.length}`,
     );

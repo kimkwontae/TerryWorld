@@ -37,7 +37,15 @@ export class BumperCar extends Phaser.Physics.Arcade.Image {
   }
 
   faceDirection(angle: number): void {
-    this.setRotation(angle + Math.PI / 2);
+    // Bumper cars keep their upright isometric pose. Only mirror the sprite
+    // when traveling clearly toward the left/right; vertical motion keeps the
+    // current facing so the car never appears upside down.
+    const horizontal = Math.cos(angle);
+    if (horizontal < -0.15) {
+      this.setFlipX(true);
+    } else if (horizontal > 0.15) {
+      this.setFlipX(false);
+    }
   }
 
   setDrive(accelerationX: number, accelerationY: number, drag: number): void {

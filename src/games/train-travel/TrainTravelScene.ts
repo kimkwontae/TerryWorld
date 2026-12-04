@@ -14,6 +14,12 @@ import {
 } from '../../ui/isometric';
 import { StageSystem } from './systems/StageSystem';
 import { Person, type PersonDefinition } from './entities/Person';
+import {
+  TRAIN_CAR_DISPLAY,
+  TRAIN_CAR_KEYS,
+  TRAIN_CAR_LEFTS,
+  TRAIN_CAR_WINDOWS,
+} from './trainLayout';
 
 const TRAVELERS: PersonDefinition[] = [
   {
@@ -144,6 +150,8 @@ const TRAVELERS: PersonDefinition[] = [
 interface WindowSlot {
   x: number;
   y: number;
+  w: number;
+  h: number;
   occupied: boolean;
 }
 
@@ -413,34 +421,42 @@ export class TrainTravelScene extends BaseGameScene {
 
   private drawTrain(): void {
     const train = this.add.container(850, 420).setDepth(30);
+    const { width: carWidth, height: carHeight } = TRAIN_CAR_DISPLAY;
 
     const shadow = this.add.ellipse(0, 140, 1100, 42, 0x0f172a, 0.16);
     train.add(shadow);
 
-    const carKeys = [
-      'train-car-yellow',
-      'train-car-pink',
-      'train-car-green',
-      'train-car-blue',
-    ];
-    const carLefts = [-780, -580, -380, -180];
-
-    carKeys.forEach((key, carIndex) => {
-      const left = carLefts[carIndex];
+    TRAIN_CAR_KEYS.forEach((key, carIndex) => {
+      const left = TRAIN_CAR_LEFTS[carIndex];
       const carriage = this.add
-        .image(left + 90, 76, key)
-        .setDisplaySize(192, 104);
+        .image(left + carWidth / 2, 76, key)
+        .setDisplaySize(carWidth, carHeight);
       train.add(carriage);
 
-      // Keep the original seat hitboxes in the carriage window band.
-      for (let index = 0; index < 3; index += 1) {
-        const windowLeft = left + 18 + index * 54;
+      TRAIN_CAR_WINDOWS.forEach((window) => {
+        const localX = left + window.nx * carWidth;
+        const localY = 76 + (window.ny - 0.5) * carHeight;
+        const width = window.nw * carWidth;
+        const height = window.nh * carHeight;
+        const radius = Math.min(width, height) * 0.3;
+
         this.windowSlots.push({
-          x: train.x + windowLeft + 21,
-          y: train.y + 54 + 19,
+          x: train.x + localX,
+          y: train.y + localY,
+          w: width,
+          h: height,
           occupied: false,
         });
-      }
+
+        // Glass and frame sit in front of the passenger but behind the body,
+        // so they are only visible through the punched window hole.
+        const glass = this.add.graphics();
+        glass.fillStyle(0xbfe9ff, 0.26);
+        glass.fillRoundedRect(localX - width / 2, localY - height / 2, width, height, radius);
+        glass.lineStyle(3, 0x334155, 0.5);
+        glass.strokeRoundedRect(localX - width / 2, localY - height / 2, width, height, radius);
+        train.add(glass);
+      });
     });
 
     const link = this.add.graphics();
@@ -614,10 +630,17 @@ export class TrainTravelScene extends BaseGameScene {
     this.seated.add(person.definition.id);
     this.people = this.people.filter((item) => item !== person);
 
-    const portrait = this.add.container(slot.x, slot.y).setDepth(35);
+    const portraitX = slot.x - this.train.x;
+    const portraitY = slot.y - this.train.y;
+    const portrait = this.add.container(portraitX, portraitY);
+    // Insert behind the carriage body; the punched window hole reveals it.
+    this.train.addAt(portrait, 1);
+
+    const portraitHeight = slot.h * 1.05;
+    const portraitWidth = portraitHeight * 0.75;
     const portraitSprite = this.add
       .sprite(0, 0, person.definition.atlasKey, 'cheer0')
-      .setDisplaySize(30, 40)
+      .setDisplaySize(portraitWidth, portraitHeight)
       .setOrigin(0.5);
     portraitSprite.play(`${person.definition.atlasKey}-cheer`);
 
@@ -634,7 +657,7 @@ export class TrainTravelScene extends BaseGameScene {
       onComplete: () => {
         this.tweens.add({
           targets: portrait,
-          y: slot.y - 7,
+          y: portraitY - 5,
           duration: 220,
           yoyo: true,
           repeat: 1,
