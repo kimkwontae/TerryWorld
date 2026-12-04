@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Local post-processing for OpenRouter sprites.
+
+Chroma-key cutout, trim/pad, square normalization, background resizing and
+contact sheets. No paid API calls happen here.
+"""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+CUT_FILL = (1, 2, 3)
+
+
+def remove_flat_background(image: Image.Image) -> Image.Image:
+    """Remove a flat connected background (magenta/white) from an RGBA image."""
+    image = image.convert("RGBA")
+    alpha = image.getchannel("A")
+    if alpha.getextrema()[0] < 250:
+        return image
+
+    rgb = image.convert("RGB")
+    width, height = rgb.size
+    flood = rgb.copy()
+    seeds = [
+        (0, 0),
+        (width - 1, 0),
+        (0, height - 1),
+        (width - 1, height - 1),
+        (width // 2, 0),
+        (width // 2, height - 1),
+        (0, height // 2),
+        (width - 1, height // 2),
+    ]
+    for seed in seeds:
+        try:
+            ImageDraw.floodfill(flood, seed, CUT_FILL, thresh=42)
+        except Exception:
+            pass
+
+    data = np.asarray(flood)
+    background = np.all(data == np.array(CUT_FILL, dtype=np.uint8), axis=2)
+    alpha_data = np.array(alpha)
+    alpha_data[background] = 0
+    image.putalpha(Image.fromarray(alpha_data))
+    return image
+
+
+def normalize_sprite(image: Image.Image, size: int = 512) -> Image.Image:
+    image = remove_flat_background(image)
+    alpha = image.getchannel("A")
+
+    # Erode one pixel to remove the chroma-key fringe, then soften it.
+    if alpha.getextrema()[0] < 255:
+        image.putalpha(alpha.filter(ImageFilter.MinFilter(3)))
+
+    alpha = image.getchannel("A")
+    bbox = alpha.getbbox()
+    if bbox:
+        image = image.crop(bbox)
+
+    width, height = image.size
+    side = max(width, height)
+    margin = max(8, int(round(side * 0.06)))
+    canvas = Image.new("RGBA", (side + margin * 2, side + margin * 2), (0, 0, 0, 0))
+    canvas.alpha_composite(
+        image,
+        ((canvas.width - width) // 2, (canvas.height - height) // 2),
+    )
+    return canvas.resize((size, size), Image.Resampling.LANCZOS)
+
+
+def normalize_background(
+    image: Image.Image,
+    width: int,
+    height: int,
+) -> Image.Image:
+    image = image.convert("RGB")
+    source_ratio = image.width / image.height
+    target_ratio = width / height
+    if source_ratio > target_ratio:
+        new_width = int(image.height * target_ratio)
+        left = (image.width - new_width) // 2
+        image = image.crop((left, 0, left + new_width, image.height))
+    else:
+        new_height = int(image.width / target_ratio)
+        top = (image.height - new_height) // 2
+        image = image.crop((0, top, image.width, top + new_height))
+    return image.resize((width, height), Image.Resampling.LANCZOS)
+
+
+def contact_sheet(
+    paths: list[Path],
+    out_path: Path,
+    columns: int = 5,
+    tile: int = 220,
+) -> Path | None:
+    paths = [path for path in paths if path.exists()]
+    if not paths:
+        return None
+
+    rows = math.ceil(len(paths) / columns)
+    label_height = 24
+    sheet = Image.new(
+        "RGB",
+        (columns * tile, rows * (tile + label_height)),
+        (30, 41, 59),
+    )
+    draw = ImageDraw.Draw(sheet)
+
+    checker = Image.new("RGBA", (tile, tile), (255, 255, 255, 255))
+    checker_draw = ImageDraw.Draw(checker)
+    for y in range(0, tile, 20):
+        for x in range(0, tile, 20):
+            if (x // 20 + y // 20) % 2 == 0:
+                checker_draw.rectangle(
+                    (x, y, x + 19, y + 19),
+                    fill=(226, 232, 240, 255),
+                )
+
+    for index, path in enumerate(paths):
+        sprite = Image.open(path).convert("RGBA")
+        sprite.thumbnail((tile - 18, tile - 18), Image.Resampling.LANCZOS)
+        x = (index % columns) * tile
+        y = (index // columns) * (tile + label_height)
+        sheet.paste(checker, (x, y))
+        sheet.paste(
+            sprite,
+            (x + (tile - sprite.width) // 2, y + (tile - sprite.height) // 2),
+            sprite,
+        )
+        draw.text((x + 7, y + tile + 4), path.stem, fill=(226, 232, 240))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_path, format="PNG", optimize=True)
+    return out_path

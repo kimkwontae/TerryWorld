@@ -20,3 +20,10 @@ public/assets/_backup/
 
 # Python caches
 __pycache__/
+
+# OpenRouter review/generation artifacts
+public/assets/generated-openrouter/
+tools/assetgen/openrouter/data/generation_history.json
+tools/assetgen/openrouter/data/model_catalog.json
+tools/assetgen/openrouter/data/*_manifest.json
+tools/assetgen/openrouter/data/phaser-registration.*.json

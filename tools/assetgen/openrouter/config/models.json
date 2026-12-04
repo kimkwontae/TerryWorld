@@ -1,0 +1,12 @@
+{
+  "base": "recraft/recraft-v4.1-flash-v2",
+  "character": "black-forest-labs/flux-3-image-klein",
+  "fallback": [
+    "google/gemini-3-pro-image",
+    "bytedance-seed/seedream-5-0-flash"
+  ],
+  "daily_cap_usd": 3.0,
+  "max_retries": 3,
+  "retry_base_seconds": 3.0,
+  "request_sleep_seconds": 0.8
+}

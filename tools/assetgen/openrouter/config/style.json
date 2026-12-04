@@ -1,0 +1,17 @@
+{
+  "global": "Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow",
+  "negative": "text, letters, watermark, logo, frame, border, multiple objects, cluttered background, photorealism, scary, sharp teeth, extra limbs, deformed, blurry, cropped, cut off, gray metal, dark lighting",
+  "background_rule": "single object centered, entire object fully visible, generous empty margin, clean silhouette",
+  "categories": {
+    "animal": "full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions",
+    "food": "one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table",
+    "prop": "one isolated prop, entire object visible, generous empty margin",
+    "expression": "same character, same colors and proportions, cheerful happy facial expression, full body, three-quarter isometric view",
+    "background": "children's picture book farm background, isometric toy farm diorama, soft pastel colors, simple rounded shapes, gentle lighting, no characters, no text, empty center for gameplay"
+  },
+  "background": {
+    "global": "children's picture book farm background, cute 3D isometric toy farm diorama, soft pastel colors, simple rounded shapes, gentle ambient occlusion, consistent lighting, no characters, no text, no watermark, no logo, no border",
+    "width": 1536,
+    "height": 864
+  }
+}
