@@ -161,7 +161,6 @@ export class TrainTravelScene extends BaseGameScene {
   private spawnQueue: PersonDefinition[] = [];
   private windowSlots: WindowSlot[] = [];
   private seated = new Set<string>();
-  private wheels: Phaser.GameObjects.Image[] = [];
   private spawnTimer: Phaser.Time.TimerEvent | null = null;
   private decorTimer: Phaser.Time.TimerEvent | null = null;
   private smokeTimer: Phaser.Time.TimerEvent | null = null;
@@ -181,7 +180,6 @@ export class TrainTravelScene extends BaseGameScene {
     this.spawnQueue = Phaser.Utils.Array.Shuffle([...TRAVELERS]);
     this.windowSlots = [];
     this.seated = new Set<string>();
-    this.wheels = [];
     this.completed = false;
     this.spawnTimer = null;
     this.decorTimer = null;
@@ -415,101 +413,48 @@ export class TrainTravelScene extends BaseGameScene {
 
   private drawTrain(): void {
     const train = this.add.container(850, 420).setDepth(30);
-    const graphics = this.add.graphics();
 
-    graphics.fillStyle(0x0f172a, 0.16);
-    graphics.fillEllipse(0, 140, 1100, 42);
+    const shadow = this.add.ellipse(0, 140, 1100, 42, 0x0f172a, 0.16);
+    train.add(shadow);
 
-    const drawCar = (left: number, bodyColor: number, roofColor: number): void => {
-      graphics.fillStyle(0x0f172a, 0.18);
-      graphics.fillRoundedRect(left + 6, 36, 180, 98, 18);
+    const carKeys = [
+      'train-car-yellow',
+      'train-car-pink',
+      'train-car-green',
+      'train-car-blue',
+    ];
+    const carLefts = [-780, -580, -380, -180];
 
-      graphics.fillStyle(bodyColor, 1);
-      graphics.fillRoundedRect(left, 30, 180, 95, 16);
+    carKeys.forEach((key, carIndex) => {
+      const left = carLefts[carIndex];
+      const carriage = this.add
+        .image(left + 90, 76, key)
+        .setDisplaySize(192, 104);
+      train.add(carriage);
 
-      graphics.fillStyle(0xffffff, 0.26);
-      graphics.fillRoundedRect(left + 12, 37, 156, 24, 10);
-
-      graphics.fillStyle(roofColor, 1);
-      graphics.fillRoundedRect(left + 10, 20, 160, 20, 10);
-      graphics.fillStyle(0xffffff, 0.35);
-      graphics.fillRoundedRect(left + 18, 23, 144, 8, 4);
-
+      // Keep the original seat hitboxes in the carriage window band.
       for (let index = 0; index < 3; index += 1) {
         const windowLeft = left + 18 + index * 54;
-        graphics.fillStyle(0xbfe9ff, 1);
-        graphics.fillRoundedRect(windowLeft, 54, 42, 38, 8);
-        graphics.fillStyle(0xffffff, 0.42);
-        graphics.fillRoundedRect(windowLeft + 5, 58, 16, 10, 4);
         this.windowSlots.push({
           x: train.x + windowLeft + 21,
           y: train.y + 54 + 19,
           occupied: false,
         });
       }
-      graphics.fillStyle(0x1f2937, 0.9);
-      graphics.fillRect(left + 8, 112, 164, 8);
-    };
-
-    drawCar(-780, 0xf7d48b, 0xfcecc4);
-    drawCar(-580, 0xc9b8f0, 0xe6dcfb);
-    drawCar(-380, 0x9fdcbf, 0xd0efdf);
-    drawCar(-180, 0xa9cdf1, 0xd8e9fb);
-
-    graphics.fillStyle(0x374151, 0.8);
-    graphics.fillRect(-600, 80, 20, 12);
-    graphics.fillRect(-400, 80, 20, 12);
-    graphics.fillRect(-200, 80, 20, 12);
-    graphics.fillRect(-22, 80, 20, 12);
-
-    graphics.fillStyle(0x50617d, 0.16);
-    graphics.fillRoundedRect(4, 8, 280, 120, 22);
-    graphics.fillStyle(0xf2a3a3, 1);
-    graphics.fillRoundedRect(-10, 0, 280, 120, 22);
-    graphics.fillStyle(0xffffff, 0.3);
-    graphics.fillRoundedRect(2, 10, 256, 30, 14);
-    graphics.fillStyle(0xf8c4c4, 1);
-    graphics.fillRoundedRect(0, -10, 260, 22, 10);
-
-    graphics.fillStyle(0xf6d597, 1);
-    graphics.fillRoundedRect(28, -72, 112, 82, 16);
-    graphics.fillStyle(0xdcecfa, 1);
-    graphics.fillRoundedRect(44, -60, 80, 46, 10);
-
-    graphics.fillStyle(0xb47b7b, 1);
-    graphics.fillRoundedRect(178, -72, 40, 74, 8);
-    graphics.fillStyle(0xc98f8f, 1);
-    graphics.fillRoundedRect(168, -84, 60, 18, 8);
-
-    graphics.fillStyle(0xf6d597, 1);
-    graphics.fillRoundedRect(248, 62, 32, 48, 8);
-
-    graphics.fillStyle(0xf9df8f, 1);
-    graphics.fillTriangle(70, -72, 102, -72, 86, -104);
-
-    train.add(graphics);
-
-    const wheelPositions = [
-      -745, -690, -635,
-      -545, -490, -435,
-      -345, -290, -235,
-      -145, -90, -35,
-      30, 120, 210,
-    ];
-
-    this.wheels = wheelPositions.map((x) => {
-      const wheel = this.add.image(x, 130, 'train-wheel').setScale(0.9);
-      train.add(wheel);
-      return wheel;
     });
 
-    this.tweens.add({
-      targets: this.wheels,
-      angle: 360,
-      duration: 420,
-      repeat: -1,
-      ease: 'Linear',
-    });
+    const link = this.add.graphics();
+    link.fillStyle(0x374151, 0.8);
+    link.fillRect(-600, 80, 20, 12);
+    link.fillRect(-400, 80, 20, 12);
+    link.fillRect(-200, 80, 20, 12);
+    link.fillRect(-22, 80, 20, 12);
+    train.add(link);
+
+    const engine = this.add
+      .image(132, 8, 'train-locomotive')
+      .setDisplaySize(310, 232);
+    train.add(engine);
 
     this.train = train;
 
@@ -581,7 +526,7 @@ export class TrainTravelScene extends BaseGameScene {
     }
 
     const smoke = this.add
-      .image(this.train.x + 200, this.train.y - 96, 'smoke')
+      .image(this.train.x + 172, this.train.y - 112, 'smoke')
       .setDepth(25)
       .setScale(0.55)
       .setAlpha(0.7);

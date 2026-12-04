@@ -28,6 +28,10 @@ export const IMAGE_ASSETS: ImageAsset[] = [
   { key: 'fish-dolphin', path: 'assets/fluent/fish-dolphin.png' },
   { key: 'food-shrimp', path: 'assets/fluent/food-shrimp.png' },
   { key: 'train-locomotive', path: 'assets/fluent/train-locomotive.png' },
+  { key: 'train-car-yellow', path: 'assets/fluent/train-car-yellow.png' },
+  { key: 'train-car-pink', path: 'assets/fluent/train-car-pink.png' },
+  { key: 'train-car-green', path: 'assets/fluent/train-car-green.png' },
+  { key: 'train-car-blue', path: 'assets/fluent/train-car-blue.png' },
   { key: 'food-grapes', path: 'assets/fluent/food-grapes.png' },
   { key: 'food-orange', path: 'assets/fluent/food-orange.png' },
   { key: 'food-watermelon', path: 'assets/fluent/food-watermelon.png' },
@@ -118,10 +122,10 @@ export const FISH_SPRITE_KEYS = [
 
 
 
-export const CAR_SVG_ASSETS = [
-  { key: 'car-black', path: 'assets/cars/car-black.svg' },
-  { key: 'car-blue', path: 'assets/cars/car-blue.svg' },
-  { key: 'car-green', path: 'assets/cars/car-green.svg' },
-  { key: 'car-red', path: 'assets/cars/car-red.svg' },
-  { key: 'car-silver', path: 'assets/cars/car-silver.svg' },
+export const CAR_ASSETS = [
+  { key: 'car-black', path: 'assets/cars/car-black.png' },
+  { key: 'car-blue', path: 'assets/cars/car-blue.png' },
+  { key: 'car-green', path: 'assets/cars/car-green.png' },
+  { key: 'car-red', path: 'assets/cars/car-red.png' },
+  { key: 'car-silver', path: 'assets/cars/car-silver.png' },
 ] as const;

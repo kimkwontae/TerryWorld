@@ -4,7 +4,7 @@ import { applyViewportCamera, VIEW } from '../game/viewport';
 import { setBackdrop } from '../game/backdrop';
 import {
   ANIMAL_SPRITE_KEYS,
-  CAR_SVG_ASSETS,
+  CAR_ASSETS,
   FISH_SPRITE_KEYS,
   IMAGE_ASSETS,
   TOON_ATLASES,
@@ -34,8 +34,8 @@ export class PreloadScene extends Phaser.Scene {
       );
     });
 
-    CAR_SVG_ASSETS.forEach((asset) => {
-      this.load.svg(asset.key, asset.path, { width: 160, height: 160 });
+    CAR_ASSETS.forEach((asset) => {
+      this.load.image(asset.key, asset.path);
     });
   }
 
