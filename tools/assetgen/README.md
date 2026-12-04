@@ -44,9 +44,33 @@ ComfyUI + SDXL(Juggernaut XL v9)로 이미지를 만들고, `rembg`로 배경을
 
 정확도를 위해 프롬프트는 **대상 → 스타일 → 카테고리 힌트** 순서로 조합하고,
 배경은 흰색으로 생성한 뒤 알파를 제거합니다. `--candidates N`을 주면 키마다
-N장을 생성해 `openai/clip-vit-base-patch32` 코사인 유사도를 재고, **큰
-연결요소(객체)가 1개인 후보를 우선**한 뒤 유사도가 가장 높은 것을 저장합니다
-(시간 N배). 결과 폴더에 `_contact-sheet.png` 검수 시트도 생성됩니다.
+N장을 생성해 `openai/clip-vit-base-patch32` 코사인 유사도를 재고, **프레임에
+닿아 잘린 후보를 먼저 탈락**시킨 뒤 **큰 연결요소(객체)가 1개인 후보**,
+그다음 유사도가 가장 높은 것을 저장합니다(시간 N배). 알파 후처리는 희미한
+halo를 무시하고 solid 픽셀의 가장 큰 연결요소만 남겨 캔버스의 88%를 채웁니다.
+결과 폴더에 `_contact-sheet.png` 검수 시트도 생성됩니다.
+
+### 파생 에셋 (재색칠 · 창문 구멍)
+
+같은 모양에 색만 다른 차량은 색깔별로 다시 생성하지 않습니다.
+
+```bash
+# 1) 중성 회색 본체 1장 생성 (범버카)
+./tools/assetgen/generate.sh --only car-base --candidates 3
+
+# 2) 객차는 기존 노란 객차 1장을 회색 본체로 중화하고 창문 3개를 크게 뚫는다.
+#    (원본 창문이 3개가 아니어도 synthetic 모드로 고정 위치에 뚫는다)
+"$ASSETGEN_VENV/bin/python" tools/assetgen/train_windows.py \
+  --source public/assets/generated/train-car-yellow.png \
+  --mode synthetic
+
+# 3) 본체 색만 바꿔 5색 범버카 / 4색 객차 생성
+"$ASSETGEN_VENV/bin/python" tools/assetgen/recolor.py --kind car --sheet
+"$ASSETGEN_VENV/bin/python" tools/assetgen/recolor.py --kind train --sheet
+```
+
+`recolor.py`는 저채도·고명도 본체 픽셀만 타깃 색으로 곱연산하므로
+고무 범퍼, 바퀴, 유리창은 원본 그대로 유지되고 실루엣도 100% 동일합니다.
 
 주요 옵션:
 

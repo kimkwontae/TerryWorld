@@ -63,8 +63,8 @@
     {
       "key": "food-apple",
       "category": "food",
-      "subject": "a single large whole red apple with a small green leaf, close-up",
-      "negative": "many fruits, two fruits, seeds, scattered objects, pile, small object, multiple objects, text, watermark"
+      "subject": "a single large whole red apple with one short green leaf on top, entire apple fully visible, close-up",
+      "negative": "many fruits, two fruits, pile, scattered objects, small object, multiple objects, detached leaf, leaves on body, slice, cut, out of frame, cropped, cut off, text, watermark, shadow"
     },
     {
       "key": "food-corn",
@@ -84,8 +84,8 @@
     {
       "key": "food-banana",
       "category": "food",
-      "subject": "a single large yellow banana, close-up",
-      "negative": "many fruits, two fruits, seeds, scattered objects, pile, small object, multiple objects, text, watermark"
+      "subject": "a single large whole yellow banana, entire banana fully visible, close-up",
+      "negative": "many fruits, two fruits, pile, scattered objects, small object, multiple objects, detached leaf, leaves on body, slice, cut, out of frame, cropped, cut off, text, watermark, shadow"
     },
     {
       "key": "food-bread",
@@ -136,26 +136,30 @@
     {
       "key": "food-grapes",
       "category": "food",
-      "subject": "a single large bunch of purple grapes with a green stem, close-up",
-      "negative": "many fruits, two fruits, seeds, scattered objects, pile, small object, multiple objects, text, watermark"
+      "subject": "a single large bunch of purple grapes with a green stem, individual round grapes, full bunch visible, nothing cropped, close-up",
+      "negative": "many fruits, two fruits, pile, scattered objects, small object, multiple objects, detached leaf, leaves on body, slice, cut, out of frame, cropped, cut off, text, watermark, shadow",
+      "width": 1024,
+      "height": 1024
     },
     {
       "key": "food-orange",
       "category": "food",
-      "subject": "a single whole bright orange round citrus fruit, vivid orange peel, small green leaf",
-      "negative": "yellow, lemon, two fruits, slice, cut, multiple objects, text, watermark"
+      "subject": "a single large whole bright orange round citrus fruit, vivid orange peel, no leaf, no stem, entire fruit fully visible, close-up",
+      "negative": "many fruits, two fruits, pile, scattered objects, small object, multiple objects, detached leaf, leaves on body, slice, cut, out of frame, cropped, cut off, text, watermark, shadow",
+      "width": 1024,
+      "height": 1024
     },
     {
       "key": "food-watermelon",
       "category": "food",
-      "subject": "a single flat triangular slice of watermelon lying flat, wide red flesh facing the viewer, green rind, black seeds",
-      "negative": "tall, vertical, whole watermelon, multiple slices, two slices, text, watermark"
+      "subject": "a single large flat triangular slice of watermelon lying flat, wide red flesh facing the viewer, green rind, black seeds, entire slice fully visible, close-up",
+      "negative": "many fruits, two fruits, pile, scattered objects, small object, multiple objects, detached leaf, leaves on body, slice, cut, out of frame, cropped, cut off, text, watermark, shadow"
     },
     {
       "key": "food-tomato",
       "category": "food",
-      "subject": "a single large round red tomato with a short green stem, close-up",
-      "negative": "many fruits, two fruits, seeds, scattered objects, pile, small object, multiple objects, text, watermark"
+      "subject": "a single large round red tomato with a short green stem, entire tomato fully visible, close-up",
+      "negative": "many fruits, two fruits, pile, scattered objects, small object, multiple objects, detached leaf, leaves on body, slice, cut, out of frame, cropped, cut off, text, watermark, shadow"
     },
     {
       "key": "animal-lion",
@@ -250,26 +254,30 @@
     {
       "key": "food-strawberry",
       "category": "food",
-      "subject": "a single large red strawberry with a green leafy top, close-up",
-      "negative": "many fruits, two fruits, seeds, scattered objects, pile, small object, multiple objects, text, watermark"
+      "subject": "a single large red strawberry, green calyx leaves only at the top, no leaves on the body, entire strawberry fully visible, close-up",
+      "negative": "many fruits, two fruits, pile, scattered objects, small object, multiple objects, detached leaf, leaves on body, slice, cut, out of frame, cropped, cut off, text, watermark, shadow",
+      "width": 1024,
+      "height": 1024
     },
     {
       "key": "food-pineapple",
       "category": "food",
-      "subject": "a single large whole pineapple, yellow-brown body, green spiky crown, close-up",
-      "negative": "many fruits, two fruits, seeds, scattered objects, pile, small object, multiple objects, text, watermark"
+      "subject": "a single large whole pineapple, complete yellow-brown body with green spiky crown, crown tip to base fully visible, close-up",
+      "negative": "many fruits, two fruits, pile, scattered objects, small object, multiple objects, detached leaf, leaves on body, slice, cut, out of frame, cropped, cut off, text, watermark, shadow",
+      "width": 1024,
+      "height": 1024
     },
     {
       "key": "food-peach",
       "category": "food",
-      "subject": "a single large whole peach, pink-orange skin, green leaf, close-up",
-      "negative": "many fruits, two fruits, seeds, scattered objects, pile, small object, multiple objects, text, watermark"
+      "subject": "a single large whole peach, pink-orange skin, small green leaf, entire peach fully visible, close-up",
+      "negative": "many fruits, two fruits, pile, scattered objects, small object, multiple objects, detached leaf, leaves on body, slice, cut, out of frame, cropped, cut off, text, watermark, shadow"
     },
     {
       "key": "food-lemon",
       "category": "food",
-      "subject": "a single whole bright yellow lemon fruit, uncut, oval, smooth yellow peel, no leaf, no stem",
-      "negative": "leaf, green rectangle, flag, stem, slice, wedge, cut, two lemons, multiple fruits, text, watermark"
+      "subject": "a single whole bright yellow lemon fruit, uncut, oval, smooth yellow peel, no leaf, no stem, entire fruit fully visible, close-up",
+      "negative": "many fruits, two fruits, pile, scattered objects, small object, multiple objects, detached leaf, leaves on body, slice, cut, out of frame, cropped, cut off, text, watermark, shadow"
     },
     {
       "key": "animal-panda",
@@ -416,72 +424,20 @@
       "negative": "flower pot, terracotta pot, planter, soil, ceramic pot, houseplant"
     },
     {
-      "key": "car-black",
+      "key": "car-base",
       "category": "bumpercar",
-      "subject": "a single chunky toy bumper car, black body, thick black rubber bumper ring, full vehicle visible, isometric three-quarter view",
-      "negative": "multiple cars, text, watermark, background scenery, cropped, partial vehicle, wheels missing"
+      "subject": "a single toy bumper car from an amusement park ride, rounded egg-shaped body, one very thick black rubber bumper ring wrapping around the entire bottom edge, black seat and black steering wheel, no exposed wheels, no go-kart, full vehicle visible, isometric three-quarter view",
+      "negative": "go kart, kart, race car, exposed wheels, tires, multiple cars, colored body, text, watermark, background scenery, cropped, partial vehicle",
+      "width": 1024,
+      "height": 1024
     },
     {
-      "key": "car-blue",
-      "category": "bumpercar",
-      "subject": "a single chunky toy bumper car, blue body, thick black rubber bumper ring, full vehicle visible, isometric three-quarter view",
-      "negative": "multiple cars, text, watermark, background scenery, cropped, partial vehicle, wheels missing"
-    },
-    {
-      "key": "car-green",
-      "category": "bumpercar",
-      "subject": "a single chunky toy bumper car, green body, thick black rubber bumper ring, full vehicle visible, isometric three-quarter view",
-      "negative": "multiple cars, text, watermark, background scenery, cropped, partial vehicle, wheels missing"
-    },
-    {
-      "key": "car-red",
-      "category": "bumpercar",
-      "subject": "a single chunky toy bumper car, red body, thick black rubber bumper ring, full vehicle visible, isometric three-quarter view",
-      "negative": "multiple cars, text, watermark, background scenery, cropped, partial vehicle, wheels missing"
-    },
-    {
-      "key": "car-silver",
-      "category": "bumpercar",
-      "subject": "a single chunky toy bumper car, silver body, thick black rubber bumper ring, full vehicle visible, isometric three-quarter view",
-      "negative": "multiple cars, text, watermark, background scenery, cropped, partial vehicle, wheels missing"
-    },
-    {
-      "key": "train-car-yellow",
+      "key": "train-car-base",
       "category": "vehicle",
-      "subject": "a single toy passenger train carriage, yellow body, large windows, rounded, side view, full carriage visible",
-      "negative": "text, watermark, multiple carriages, background scenery, cropped, wheels missing",
-      "width": 768,
-      "height": 512,
-      "out_width": 384,
-      "out_height": 208
-    },
-    {
-      "key": "train-car-pink",
-      "category": "vehicle",
-      "subject": "a single toy passenger train carriage, pink body, large windows, rounded, side view, full carriage visible",
-      "negative": "text, watermark, multiple carriages, background scenery, cropped, wheels missing",
-      "width": 768,
-      "height": 512,
-      "out_width": 384,
-      "out_height": 208
-    },
-    {
-      "key": "train-car-green",
-      "category": "vehicle",
-      "subject": "a single toy passenger train carriage, green body, large windows, rounded, side view, full carriage visible",
-      "negative": "text, watermark, multiple carriages, background scenery, cropped, wheels missing",
-      "width": 768,
-      "height": 512,
-      "out_width": 384,
-      "out_height": 208
-    },
-    {
-      "key": "train-car-blue",
-      "category": "vehicle",
-      "subject": "a single toy passenger train carriage, blue body, large windows, rounded, side view, full carriage visible",
-      "negative": "text, watermark, multiple carriages, background scenery, cropped, wheels missing",
-      "width": 768,
-      "height": 512,
+      "subject": "a single toy passenger train carriage, plain light gray plastic body, exactly three large light blue windows in a row, rounded, black undercarriage, side view, entire carriage fully visible",
+      "negative": "text, watermark, multiple carriages, background scenery, cropped, cut off, wheels missing, people, characters",
+      "width": 1024,
+      "height": 576,
       "out_width": 384,
       "out_height": 208
     }

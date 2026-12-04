@@ -1,5 +1,5 @@
 {
-  "comment": "Special-case targets for keys whose destination differs from <to>/<key>.png. Keys in skip are runtime-generated or hand-authored; never replace them automatically.",
+  "comment": "Special-case targets for keys whose destination differs from <to>/<key>.png. Keys in skip are intermediate, runtime-generated or hand-authored; never replace them automatically.",
   "targets": {
     "decor-rock-a": "public/assets/kenney/aquarium/background_rock_a.png",
     "decor-rock-b": "public/assets/kenney/aquarium/background_rock_b.png",
@@ -12,5 +12,8 @@
     "car-red": "public/assets/cars/car-red.png",
     "car-silver": "public/assets/cars/car-silver.png"
   },
-  "skip": []
+  "skip": [
+    "car-base",
+    "train-car-base"
+  ]
 }

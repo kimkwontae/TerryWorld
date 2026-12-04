@@ -69,20 +69,47 @@ def load_clip(device: str):
     return model, processor
 
 
-def large_components(image: Image.Image, min_ratio: float = 0.05) -> int:
-    """Count big disconnected objects in an RGBA sprite (ignores tiny detached bits)."""
+SOLID_ALPHA = 96
+
+
+def solid_mask(image: Image.Image):
+    import numpy as np
+
+    return np.array(image.getchannel("A")) > SOLID_ALPHA
+
+
+def analyze_cutout(cut: Image.Image) -> tuple[int, bool]:
+    """Return (large_object_count, touches_border) for a raw alpha cutout.
+
+    Faint rembg halos are ignored so only the actually visible object counts.
+    A cutout whose solid pixels touch the frame means the subject was cropped
+    by the camera and should be ranked down.
+    """
     import numpy as np
     from scipy import ndimage
 
-    alpha = np.array(image.getchannel("A"))
-    mask = alpha > 16
+    mask = solid_mask(cut)
     if not mask.any():
-        return 0
+        return 0, False
     labels, count = ndimage.label(mask)
     if count == 0:
-        return 0
+        return 0, False
     sizes = np.bincount(labels.ravel())[1:]
-    return int((sizes > mask.sum() * min_ratio).sum())
+    main = int(sizes.max())
+    parts = int((sizes >= main * 0.2).sum())
+    touches = bool(
+        mask[0, :].any()
+        or mask[-1, :].any()
+        or mask[:, 0].any()
+        or mask[:, -1].any()
+    )
+    return parts, touches
+
+
+def large_components(image: Image.Image) -> int:
+    """Count big disconnected objects in an RGBA sprite (ignores tiny detached bits)."""
+    parts, _ = analyze_cutout(image)
+    return parts
 
 
 def clip_alignment(model, processor, image: Image.Image, subject: str, device: str) -> float:
@@ -202,26 +229,32 @@ def fetch_image(server: str, image: dict) -> bytes:
     return res.content
 
 
-def normalize_cutout(cut: Image.Image, out_size: tuple[int, int], fill: float = 0.92) -> Image.Image:
-    """Crop around the largest object and scale it to fill the canvas.
+def normalize_cutout(cut: Image.Image, out_size: tuple[int, int], fill: float = 0.88) -> Image.Image:
+    """Keep only the main object, crop it tight and scale it to fill the canvas.
 
-    Alpha masks often include detached specks (seeds, leaves, sparkles). Cropping
-    to the full alpha bbox makes the main object look tiny, so we crop to the
-    largest connected component (with a little margin) instead.
+    rembg often leaves a faint halo plus detached specks (seeds, leaves,
+    sparkles). The halo makes the alpha bbox much larger than the visible
+    object, so the sprite looks tiny. We therefore analyse the *solid* alpha
+    only, keep the largest connected component (plus a 2px anti-aliasing
+    dilation), and crop to its bounds.
     """
     import numpy as np
     from scipy import ndimage
 
     cut = cut.convert("RGBA")
-    mask = np.array(cut.getchannel("A")) > 16
-    labels, count = ndimage.label(mask)
+    alpha = np.array(cut.getchannel("A"))
+    solid = alpha > SOLID_ALPHA
+    labels, count = ndimage.label(solid)
     if count:
         sizes = np.bincount(labels.ravel())[1:]
         main = int(sizes.argmax()) + 1
+        keep = ndimage.binary_dilation(labels == main, iterations=2)
+        alpha[~keep] = 0
+        cut.putalpha(Image.fromarray(alpha))
         ys, xs = np.where(labels == main)
         x0, x1 = int(xs.min()), int(xs.max())
         y0, y1 = int(ys.min()), int(ys.max())
-        pad = int(max(x1 - x0, y1 - y0) * 0.08)
+        pad = int(max(x1 - x0, y1 - y0) * 0.04)
         cut = cut.crop(
             (
                 max(0, x0 - pad),
@@ -242,14 +275,17 @@ def normalize_cutout(cut: Image.Image, out_size: tuple[int, int], fill: float = 
     return canvas
 
 
-def postprocess(raw: bytes, alpha: bool, session, out_size: tuple[int, int]) -> Image.Image:
+def postprocess(
+    raw: bytes, alpha: bool, session, out_size: tuple[int, int]
+) -> tuple[Image.Image, int, bool]:
     img = Image.open(io.BytesIO(raw)).convert("RGB")
     if alpha:
         from rembg import remove
 
         cut = remove(img, session=session)
-        return normalize_cutout(cut, out_size)
-    return img.resize(out_size, Image.LANCZOS)
+        parts, touches = analyze_cutout(cut)
+        return normalize_cutout(cut, out_size), parts, touches
+    return img.resize(out_size, Image.LANCZOS), 1, False
 
 
 def write_manifest(path: Path, data: dict) -> None:
@@ -407,8 +443,10 @@ def main() -> int:
         try:
             best_image = None
             best_score = -1.0
-            best_rank = (10_000, 0.0)
+            best_rank = (True, 10_000, 0.0)
             best_seed = seed
+            best_parts = 0
+            best_cropped = False
             for cand in range(max(1, args.candidates)):
                 cand_seed = seed + cand * 100003
                 workflow = build_workflow(
@@ -418,23 +456,25 @@ def main() -> int:
                 prompt_id = queue_prompt(args.server, workflow)
                 image = wait_for_image(args.server, prompt_id, args.timeout)
                 raw = fetch_image(args.server, image)
-                candidate = postprocess(raw, alpha, session, out_size)
+                candidate, parts, cropped = postprocess(raw, alpha, session, out_size)
                 score = (
                     clip_alignment(clip_model, clip_proc, candidate, item["subject"], device)
                     if clip_model
                     else 0.0
                 )
-                parts = large_components(candidate) if alpha else 1
                 if args.candidates > 1:
                     print(
                         f"    candidate {cand + 1}/{args.candidates} seed={cand_seed} "
-                        f"clip={score:.3f} objects={parts}"
+                        f"clip={score:.3f} objects={parts} cropped={cropped}"
                     )
-                # Prefer a single big object; break ties by CLIP alignment.
-                rank = (parts, -score)
+                # Reject camera-cropped subjects first, then prefer a single big
+                # object, and only then break ties by CLIP alignment.
+                rank = (cropped, parts, -score)
                 if best_image is None or rank < best_rank:
                     best_image, best_score, best_seed = candidate, score, cand_seed
                     best_rank = rank
+                    best_parts = parts
+                    best_cropped = cropped
             result = best_image
             result.save(target, "PNG", optimize=True)
             elapsed = time.time() - started
@@ -448,7 +488,8 @@ def main() -> int:
                 "seed": best_seed,
                 "candidates": args.candidates,
                 "clip_alignment": round(best_score, 4) if clip_model else None,
-                "objects": best_rank[0] if alpha else None,
+                "objects": best_parts if alpha else None,
+                "cropped": best_cropped,
                 "steps": steps,
                 "cfg": cfg_scale,
                 "sampler": "dpmpp_2m/karras",
