@@ -75,8 +75,9 @@ public/assets/generated/
 2. 3세 대상이므로 **무섭거나 복잡한 결과, 텍스트/손가락 아티팩트, 상표 유사성**을 확인합니다.
 3. 채택한 파일을 아래 승격 스크립트로 `public/assets/fluent/`에 반영합니다.
    기존 파일은 `public/assets/_backup/promote-<timestamp>/`에 자동 백업됩니다.
-   `decor-*`처럼 대상 경로가 다른 키는 `map.json`이 처리하고, `car-*`는
-   런타임 생성 텍스처라 자동 교체에서 제외됩니다.
+   `decor-*`, `car-*`처럼 대상 경로가 다른 키는 `map.json`이 처리합니다.
+   `car-*`는 `public/assets/cars/car-*.png`로 승격되며, PNG가 없을 때만
+   AssetManager의 Graphics 플레이스홀더가 사용됩니다.
 4. `public/licenses/`에 모델/도구 라이선스 증빙을 보관합니다.
 
 ```bash

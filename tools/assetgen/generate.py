@@ -202,21 +202,53 @@ def fetch_image(server: str, image: dict) -> bytes:
     return res.content
 
 
+def normalize_cutout(cut: Image.Image, out_size: tuple[int, int], fill: float = 0.92) -> Image.Image:
+    """Crop around the largest object and scale it to fill the canvas.
+
+    Alpha masks often include detached specks (seeds, leaves, sparkles). Cropping
+    to the full alpha bbox makes the main object look tiny, so we crop to the
+    largest connected component (with a little margin) instead.
+    """
+    import numpy as np
+    from scipy import ndimage
+
+    cut = cut.convert("RGBA")
+    mask = np.array(cut.getchannel("A")) > 16
+    labels, count = ndimage.label(mask)
+    if count:
+        sizes = np.bincount(labels.ravel())[1:]
+        main = int(sizes.argmax()) + 1
+        ys, xs = np.where(labels == main)
+        x0, x1 = int(xs.min()), int(xs.max())
+        y0, y1 = int(ys.min()), int(ys.max())
+        pad = int(max(x1 - x0, y1 - y0) * 0.08)
+        cut = cut.crop(
+            (
+                max(0, x0 - pad),
+                max(0, y0 - pad),
+                min(cut.width, x1 + pad + 1),
+                min(cut.height, y1 + pad + 1),
+            )
+        )
+
+    target_w, target_h = out_size
+    w, h = cut.size
+    scale = min(target_w * fill / w, target_h * fill / h)
+    nw, nh = max(1, round(w * scale)), max(1, round(h * scale))
+    cut = cut.resize((nw, nh), Image.LANCZOS)
+
+    canvas = Image.new("RGBA", (target_w, target_h), (0, 0, 0, 0))
+    canvas.paste(cut, ((target_w - nw) // 2, (target_h - nh) // 2), cut)
+    return canvas
+
+
 def postprocess(raw: bytes, alpha: bool, session, out_size: tuple[int, int]) -> Image.Image:
     img = Image.open(io.BytesIO(raw)).convert("RGB")
     if alpha:
         from rembg import remove
 
-        cut = remove(img, session=session).convert("RGBA")
-        bbox = cut.split()[3].getbbox()
-        if bbox:
-            cut = cut.crop(bbox)
-        w, h = cut.size
-        side = max(w, h)
-        pad = max(4, int(side * 0.06))
-        canvas = Image.new("RGBA", (side + 2 * pad, side + 2 * pad), (0, 0, 0, 0))
-        canvas.paste(cut, ((side - w) // 2 + pad, (side - h) // 2 + pad), cut)
-        return canvas.resize(out_size, Image.LANCZOS)
+        cut = remove(img, session=session)
+        return normalize_cutout(cut, out_size)
     return img.resize(out_size, Image.LANCZOS)
 
 
@@ -344,7 +376,10 @@ def main() -> int:
         cfg_scale = float(args.cfg if args.cfg is not None else item.get("cfg", bg.get("cfg", defaults.get("cfg", 6.0))))
         if alpha:
             size = int(args.size or item.get("out_size", defaults.get("out_size", 256)))
-            out_size = (size, size)
+            out_size = (
+                int(args.size or item.get("out_width", size)),
+                int(args.size or item.get("out_height", size)),
+            )
         else:
             out_size = (
                 int(item.get("out_width", bg.get("out_width", 1280))),

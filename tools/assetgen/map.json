@@ -5,13 +5,12 @@
     "decor-rock-b": "public/assets/kenney/aquarium/background_rock_b.png",
     "decor-seaweed-a": "public/assets/kenney/aquarium/background_seaweed_a.png",
     "decor-seaweed-c": "public/assets/kenney/aquarium/background_seaweed_c.png",
-    "decor-seaweed-e": "public/assets/kenney/aquarium/background_seaweed_e.png"
+    "decor-seaweed-e": "public/assets/kenney/aquarium/background_seaweed_e.png",
+    "car-black": "public/assets/cars/car-black.png",
+    "car-blue": "public/assets/cars/car-blue.png",
+    "car-green": "public/assets/cars/car-green.png",
+    "car-red": "public/assets/cars/car-red.png",
+    "car-silver": "public/assets/cars/car-silver.png"
   },
-  "skip": [
-    "car-black",
-    "car-blue",
-    "car-green",
-    "car-red",
-    "car-silver"
-  ]
+  "skip": []
 }
