@@ -422,24 +422,6 @@
       "category": "prop",
       "subject": "a single clump of green seaweed, wavy underwater leaves, no pot, no soil",
       "negative": "flower pot, terracotta pot, planter, soil, ceramic pot, houseplant"
-    },
-    {
-      "key": "car-base",
-      "category": "bumpercar",
-      "subject": "a single toy bumper car from an amusement park ride, rounded egg-shaped body, one very thick black rubber bumper ring wrapping around the entire bottom edge, black seat and black steering wheel, no exposed wheels, no go-kart, full vehicle visible, isometric three-quarter view",
-      "negative": "go kart, kart, race car, exposed wheels, tires, multiple cars, colored body, text, watermark, background scenery, cropped, partial vehicle",
-      "width": 1024,
-      "height": 1024
-    },
-    {
-      "key": "train-car-base",
-      "category": "vehicle",
-      "subject": "a single toy passenger train carriage, plain light gray plastic body, exactly three large light blue windows in a row, rounded, black undercarriage, side view, entire carriage fully visible",
-      "negative": "text, watermark, multiple carriages, background scenery, cropped, cut off, wheels missing, people, characters",
-      "width": 1024,
-      "height": 576,
-      "out_width": 384,
-      "out_height": 208
     }
   ]
 }

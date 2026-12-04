@@ -55,17 +55,18 @@ halo를 무시하고 solid 픽셀의 가장 큰 연결요소만 남겨 캔버스
 같은 모양에 색만 다른 차량은 색깔별로 다시 생성하지 않습니다.
 
 ```bash
-# 1) 중성 회색 본체 1장 생성 (범버카)
-./tools/assetgen/generate.sh --only car-base --candidates 3
+# 범버카: 저장소의 파란 범버카 1장에서 채도 높은 본체만 5색으로 파생
+"$ASSETGEN_VENV/bin/python" tools/assetgen/recolor.py \
+  --kind car --body-mode saturated \
+  --base public/assets/cars/car-blue.png --sheet
 
-# 2) 객차는 기존 노란 객차 1장을 회색 본체로 중화하고 창문 3개를 크게 뚫는다.
-#    (원본 창문이 3개가 아니어도 synthetic 모드로 고정 위치에 뚫는다)
+# 객차: 기존 노란 객차 1장을 중성 회색 본체로 바꾸고, 큰 창문 3개를 뚫는다.
+#       (원본 창문이 3개가 아니어도 synthetic 모드로 고정 위치에 뚫는다)
 "$ASSETGEN_VENV/bin/python" tools/assetgen/train_windows.py \
-  --source public/assets/generated/train-car-yellow.png \
+  --source public/assets/fluent/train-car-yellow.png \
   --mode synthetic
 
-# 3) 본체 색만 바꿔 5색 범버카 / 4색 객차 생성
-"$ASSETGEN_VENV/bin/python" tools/assetgen/recolor.py --kind car --sheet
+# 객차 4색 파생 (trainLayout.ts도 함께 갱신됨)
 "$ASSETGEN_VENV/bin/python" tools/assetgen/recolor.py --kind train --sheet
 ```
 
