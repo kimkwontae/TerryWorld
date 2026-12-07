@@ -104,27 +104,21 @@ export class Button extends Phaser.GameObjects.Container {
   private draw(fill: number): void {
     this.background.clear();
 
+    // Two soft offset layers read as a rounded toy button without the heavy
+    // stacked-shadow look.
     this.background.fillStyle(0x50617d, 0.06);
     this.background.fillRoundedRect(
-      -this.buttonWidth / 2 - 2,
-      -this.buttonHeight / 2 + 11,
-      this.buttonWidth + 4,
-      this.buttonHeight + 2,
-      this.options.radius + 2,
-    );
-    this.background.fillStyle(0x50617d, 0.09);
-    this.background.fillRoundedRect(
-      -this.buttonWidth / 2,
-      -this.buttonHeight / 2 + 8,
+      -this.buttonWidth / 2 - 1,
+      -this.buttonHeight / 2 + 10,
       this.buttonWidth + 2,
-      this.buttonHeight + 2,
+      this.buttonHeight,
       this.options.radius + 1,
     );
-    this.background.fillStyle(0x50617d, 0.15);
+    this.background.fillStyle(0x50617d, 0.1);
     this.background.fillRoundedRect(
-      -this.buttonWidth / 2 + 2,
+      -this.buttonWidth / 2 + 1,
       -this.buttonHeight / 2 + 6,
-      this.buttonWidth,
+      this.buttonWidth - 2,
       this.buttonHeight,
       this.options.radius,
     );
@@ -138,20 +132,29 @@ export class Button extends Phaser.GameObjects.Container {
       this.options.radius,
     );
 
-    this.background.fillStyle(0xffffff, 0.32);
+    this.background.fillStyle(0xffffff, 0.34);
     this.background.fillRoundedRect(
-      -this.buttonWidth / 2 + 9,
+      -this.buttonWidth / 2 + 10,
       -this.buttonHeight / 2 + 7,
-      this.buttonWidth - 18,
+      this.buttonWidth - 20,
       Math.max(10, this.buttonHeight * 0.3),
       this.options.radius * 0.6,
+    );
+
+    this.background.fillStyle(0xffffff, 0.16);
+    this.background.fillRoundedRect(
+      -this.buttonWidth / 2 + 10,
+      this.buttonHeight / 2 - 11,
+      this.buttonWidth - 20,
+      7,
+      4,
     );
 
     if (this.options.strokeWidth > 0) {
       this.background.lineStyle(
         this.options.strokeWidth,
         this.options.strokeColor,
-        0.35,
+        0.55,
       );
       this.background.strokeRoundedRect(
         -this.buttonWidth / 2,

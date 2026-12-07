@@ -12,6 +12,7 @@ import {
   drawIsoTree,
   mixTowardWhite,
 } from '../../ui/isometric';
+import { addSkyCloud, addSkySun } from '../../ui/sky';
 import { StageSystem } from './systems/StageSystem';
 import { Person, type PersonDefinition } from './entities/Person';
 import {
@@ -302,21 +303,13 @@ export class TrainTravelScene extends BaseGameScene {
     this.paintBackground();
 
     this.add
-      .image(1052, 108, 'bg-sun')
-      .setDisplaySize(112, 112)
-      .setDepth(1);
+      .graphics()
+      .fillStyle(0xfff3cf, 0.34)
+      .fillCircle(1052, 108, 84);
+    addSkySun(this, 1052, 108, 106, { depth: 1, alpha: 0.95 });
 
-    this.add
-      .image(230, 120, 'bg-cloud')
-      .setDisplaySize(150, 96)
-      .setDepth(1)
-      .setAlpha(0.9);
-
-    this.add
-      .image(720, 90, 'bg-cloud')
-      .setDisplaySize(120, 78)
-      .setDepth(1)
-      .setAlpha(0.85);
+    addSkyCloud(this, 230, 120, 146, { depth: 1, alpha: 0.92 });
+    addSkyCloud(this, 860, 86, 104, { depth: 1, alpha: 0.88 });
   }
 
   private paintBackground(): void {

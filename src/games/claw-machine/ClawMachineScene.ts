@@ -4,6 +4,7 @@ import { AudioManager } from '../../systems/AudioManager';
 import { BaseGameScene } from '../BaseGameScene';
 import { drawSoftShadow } from '../../ui/isometric';
 import { drawToyPanel } from '../../ui/toyPanel';
+import { addSkyCloud, addSkySun } from '../../ui/sky';
 import { Button } from '../../ui/Button';
 import { applyViewportCamera, VIEW } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
@@ -198,21 +199,13 @@ export class ClawMachineScene extends BaseGameScene {
     graphics.fillCircle(1120, 130, 170);
 
     this.add
-      .image(1090, 120, 'bg-sun')
-      .setDisplaySize(116, 116)
-      .setDepth(1);
+      .graphics()
+      .fillStyle(0xfff3cf, 0.34)
+      .fillCircle(1090, 120, 88);
+    addSkySun(this, 1090, 120, 108, { depth: 1, alpha: 0.95 });
 
-    this.add
-      .image(220, 100, 'bg-cloud')
-      .setDisplaySize(150, 96)
-      .setDepth(1)
-      .setAlpha(0.9);
-
-    this.add
-      .image(820, 82, 'bg-cloud')
-      .setDisplaySize(120, 78)
-      .setDepth(1)
-      .setAlpha(0.82);
+    addSkyCloud(this, 220, 100, 146, { depth: 1, alpha: 0.92 });
+    addSkyCloud(this, 820, 82, 118, { depth: 1, alpha: 0.86 });
   }
 
   private drawMachine(): void {

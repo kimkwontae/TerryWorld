@@ -19,6 +19,7 @@ import {
   drawSoftShadow,
 } from '../ui/isometric';
 import { drawToyPanel } from '../ui/toyPanel';
+import { addSkyBalloon, addSkyCloud, addSkySun } from '../ui/sky';
 
 export class ParkScene extends Phaser.Scene {
   constructor() {
@@ -47,15 +48,12 @@ export class ParkScene extends Phaser.Scene {
     graphics.fillRect(VIEW.left, 0, VIEW.width, 720);
 
     // Warm glow behind the sun keeps the sky soft instead of flat.
-    graphics.fillStyle(PASTEL.skyWarm, 0.5);
-    graphics.fillCircle(898, 44, 72);
-    graphics.fillStyle(0xfff6d8, 0.55);
-    graphics.fillCircle(898, 44, 52);
+    graphics.fillStyle(PASTEL.skyWarm, 0.42);
+    graphics.fillCircle(1168, 152, 104);
+    graphics.fillStyle(0xfff6d8, 0.45);
+    graphics.fillCircle(1168, 152, 78);
 
-    this.add
-      .image(898, 42, 'bg-sun')
-      .setDisplaySize(70, 70)
-      .setDepth(1);
+    addSkySun(this, 1168, 152, 86, { depth: 1, alpha: 0.96 });
 
     // The hub floats on a chunky pastel isometric island.
     drawIsoGround(graphics, {
@@ -92,52 +90,23 @@ export class ParkScene extends Phaser.Scene {
     drawIsoFlower(graphics, 1010, 716, PASTEL.butter, 1.1);
     drawIsoFlower(graphics, 1196, 690, PASTEL.rose, 0.9);
 
-    this.drawCloud(250, 128, 52000);
-    this.drawCloud(740, 88, 47000);
-    this.drawCloud(1010, 196, 41000);
+    this.drawCloud(250, 148, 124);
+    this.drawCloud(900, 136, 110);
 
-    const balloonLeft = this.add
-      .image(28, 332, 'bg-balloon')
-      .setDisplaySize(58, 78)
-      .setDepth(2)
-      .setAlpha(0.95);
-    this.tweens.add({
-      targets: balloonLeft,
-      y: 286,
-      duration: 2200,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
-
-    const balloonRight = this.add
-      .image(1252, 330, 'bg-balloon')
-      .setDisplaySize(52, 70)
-      .setDepth(2)
-      .setAlpha(0.95);
-    this.tweens.add({
-      targets: balloonRight,
-      y: 284,
-      duration: 2600,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
+    addSkyBalloon(this, 196, 72, 50, 0xffb3c7, { depth: 1 });
+    addSkyBalloon(this, 1012, 76, 46, 0xa9dcff, { depth: 1 });
   }
 
-  private drawCloud(x: number, y: number, duration: number): void {
-    const cloud = this.add
-      .image(x, y, 'bg-cloud')
-      .setDisplaySize(170, 110)
-      .setAlpha(0.92);
+  private drawCloud(x: number, y: number, size: number): void {
+    const cloud = addSkyCloud(this, x, y, size, { depth: 1, alpha: 0.9 });
 
     this.tweens.add({
       targets: cloud,
-      x: 1450,
-      duration,
+      y: y - 7,
+      duration: 4200 + size * 8,
+      yoyo: true,
       repeat: -1,
-      onRepeat: () => cloud.setX(-140),
-      ease: 'Linear',
+      ease: 'Sine.easeInOut',
     });
   }
 
@@ -145,25 +114,27 @@ export class ParkScene extends Phaser.Scene {
     this.add
       .text(640, 76, '태리 놀이동산', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '58px',
+        fontSize: '56px',
         fontStyle: 'bold',
         color: '#14507a',
         stroke: '#ffffff',
-        strokeThickness: 12,
+        strokeThickness: 10,
       })
       .setOrigin(0.5)
-      .setShadow(0, 4, 'rgba(15, 23, 42, 0.2)', 6, true, true);
+      .setDepth(20)
+      .setShadow(0, 4, 'rgba(15, 23, 42, 0.16)', 6, true, true);
 
     this.add
-      .text(640, 138, '오늘은 어디로 놀러 갈까요?', {
+      .text(640, 134, '오늘은 어디로 놀러 갈까요?', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '25px',
+        fontSize: '24px',
         fontStyle: 'bold',
         color: '#2f6f95',
         stroke: '#ffffff',
         strokeThickness: 6,
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setDepth(20);
 
     const earned = getEarnedStickers();
     this.add
@@ -175,28 +146,31 @@ export class ParkScene extends Phaser.Scene {
         stroke: '#ffffff',
         strokeThickness: 7,
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setDepth(20);
 
     if (!Capacitor.isNativePlatform() && FullscreenManager.isSupported()) {
-      new Button(this, 1048, 64, 164, 58, '⛶ 전체화면', () => {
+      new Button(this, 1100, 64, 80, 78, '⛶', () => {
         AudioManager.sfx('click');
         void FullscreenManager.toggle();
       }, {
         fill: 0xffffff,
         hoverFill: 0xe0f2fe,
-        fontSize: 20,
-        strokeColor: 0x0f172a,
+        fontSize: 34,
+        strokeColor: 0xbfe3f7,
         strokeWidth: 3,
-      });
+        radius: 26,
+      }).setDepth(20);
     }
 
-    new Button(this, 1200, 64, 108, 78, '⚙️', () => this.openSettings(), {
+    new Button(this, 1200, 64, 96, 78, '⚙️', () => this.openSettings(), {
       fill: 0xffffff,
       hoverFill: 0xe0f2fe,
-      fontSize: 38,
-      strokeColor: 0x0f172a,
-      strokeWidth: 4,
-    });
+      fontSize: 36,
+      strokeColor: 0xbfe3f7,
+      strokeWidth: 3,
+      radius: 26,
+    }).setDepth(20);
   }
 
   private drawGameCards(): void {
@@ -213,7 +187,7 @@ export class ParkScene extends Phaser.Scene {
     y: number,
     index: number,
   ): void {
-    const card = this.add.container(x, y);
+    const card = this.add.container(x, y).setDepth(10);
 
     // Soft contact shadow so the card reads as a solid toy standing on the island.
     const contactShadow = this.add.graphics();
@@ -221,7 +195,7 @@ export class ParkScene extends Phaser.Scene {
 
     const background = this.add.graphics();
     drawToyPanel(background, -110, -190, 220, 380, 24, 0xffffff);
-    background.lineStyle(5, game.accent, 0.28);
+    background.lineStyle(4, game.accent, 0.36);
     background.strokeRoundedRect(-100, -179, 200, 358, 18);
 
     const iconBackground = this.add.graphics();
@@ -238,20 +212,20 @@ export class ParkScene extends Phaser.Scene {
 
     const icon = this.add
       .image(0, -96, game.iconTexture)
-      .setDisplaySize(70, 70)
+      .setDisplaySize(78, 78)
       .setOrigin(0.5);
 
     const title = this.add
-      .text(0, 8, game.title, {
+      .text(0, 10, game.title, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '27px',
+        fontSize: '28px',
         fontStyle: 'bold',
         color: '#1e293b',
       })
       .setOrigin(0.5);
 
     const description = this.add
-      .text(0, 54, game.description, {
+      .text(0, 58, game.description, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '16px',
         color: '#64748b',
@@ -261,12 +235,10 @@ export class ParkScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     const pill = this.add.graphics();
-    pill.fillStyle(0x50617d, 0.06);
-    pill.fillRoundedRect(-78, 118, 156, 50, 25);
-    pill.fillStyle(0x50617d, 0.1);
-    pill.fillRoundedRect(-76, 114, 152, 50, 25);
-    pill.fillStyle(0x50617d, 0.15);
-    pill.fillRoundedRect(-74, 111, 148, 48, 24);
+    pill.fillStyle(0x50617d, 0.08);
+    pill.fillRoundedRect(-76, 113, 152, 49, 24);
+    pill.fillStyle(0x50617d, 0.12);
+    pill.fillRoundedRect(-74, 109, 148, 48, 24);
     pill.fillStyle(game.accent, 1);
     pill.fillRoundedRect(-76, 106, 152, 48, 24);
     pill.fillStyle(0xffffff, 0.3);

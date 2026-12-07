@@ -296,19 +296,19 @@ export class AquariumScene extends BaseGameScene {
 
     const background = this.add.graphics();
     background.fillStyle(0xffffff, 0.95);
-    background.fillCircle(0, -6, 40);
+    background.fillCircle(0, -6, 36);
     background.lineStyle(4, 0xfb923c, 0.8);
-    background.strokeCircle(0, -6, 40);
+    background.strokeCircle(0, -6, 36);
 
     const image = this.add
-      .image(0, -12, 'food-shrimp')
-      .setDisplaySize(48, 48)
+      .image(0, -10, 'food-shrimp')
+      .setDisplaySize(46, 46)
       .setOrigin(0.5);
 
     const label = this.add
-      .text(0, 38, '먹이', {
+      .text(0, 48, '먹이', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '18px',
+        fontSize: '17px',
         fontStyle: 'bold',
         color: '#0c4a6e',
       })
@@ -544,11 +544,11 @@ export class AquariumScene extends BaseGameScene {
       .setOrigin(0.5);
 
     const ring = this.add
-      .circle(0, -6, 52, 0x000000, 0)
+      .circle(0, -6, 40, 0x000000, 0)
       .setStrokeStyle(4, 0xfacc15, 0.9);
 
     const hand = this.add
-      .text(62, -12, '👆', { fontSize: '42px' })
+      .text(58, -12, '👆', { fontSize: '40px' })
       .setOrigin(0.5);
 
     tutorial.add([panel, text, ring, hand]);

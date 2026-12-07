@@ -5,6 +5,7 @@ import { setBackdrop } from '../../game/backdrop';
 import { AudioManager } from '../../systems/AudioManager';
 import { completeGame } from '../../systems/RewardManager';
 import { PASTEL, drawSoftShadow } from '../../ui/isometric';
+import { addSkyCloud, addSkySun } from '../../ui/sky';
 import {
   ANIMALS,
   FOODS,
@@ -133,21 +134,13 @@ export class AnimalFarmScene extends BaseGameScene {
     graphics.fillRect(VIEW.left, 0, VIEW.width, 720);
 
     this.add
-      .image(1120, 120, 'bg-sun')
-      .setDisplaySize(140, 140)
-      .setDepth(0);
+      .graphics()
+      .fillStyle(0xfff3cf, 0.36)
+      .fillCircle(1080, 160, 100);
+    addSkySun(this, 1080, 160, 116, { depth: 1, alpha: 0.95 });
 
-    this.add
-      .image(250, 110, 'bg-cloud')
-      .setDisplaySize(160, 100)
-      .setDepth(0)
-      .setAlpha(0.92);
-
-    this.add
-      .image(820, 90, 'bg-cloud')
-      .setDisplaySize(130, 84)
-      .setDepth(0)
-      .setAlpha(0.88);
+    addSkyCloud(this, 250, 110, 146, { depth: 1, alpha: 0.94 });
+    addSkyCloud(this, 860, 100, 116, { depth: 1, alpha: 0.9 });
 
     this.add
       .image(1230, 460, 'bg-tree')

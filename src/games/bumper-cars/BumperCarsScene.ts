@@ -6,6 +6,7 @@ import { AudioManager } from '../../systems/AudioManager';
 import { BaseGameScene } from '../BaseGameScene';
 import { Button } from '../../ui/Button';
 import { drawToyPanel } from '../../ui/toyPanel';
+import { addSkyBalloon, addSkySun } from '../../ui/sky';
 import {
   PASTEL,
   drawIsoBlockCluster,
@@ -120,11 +121,8 @@ export class BumperCarsScene extends BaseGameScene {
     graphics.fillRect(VIEW.left, 0, VIEW.width, 720);
 
     graphics.fillStyle(PASTEL.skyWarm, 0.42);
-    graphics.fillCircle(986, 40, 72);
-    this.add
-      .image(986, 38, 'bg-sun')
-      .setDisplaySize(92, 92)
-      .setDepth(1);
+    graphics.fillCircle(986, 62, 76);
+    addSkySun(this, 986, 62, 90, { depth: 1, alpha: 0.95 });
 
     // Pastel isometric garden peeks out around the bumper-car platform.
     drawIsoGround(graphics, {
@@ -190,18 +188,8 @@ export class BumperCarsScene extends BaseGameScene {
     rim.lineStyle(3, 0xffffff, 0.72);
     rim.strokeRoundedRect(80, 180, 1120, 440, 24);
 
-    const decorations = [
-      { x: 128, y: 128, emoji: '🎈' },
-      { x: 1152, y: 128, emoji: '🎈' },
-    ];
-
-    decorations.forEach((decoration) => {
-      this.add
-        .text(decoration.x, decoration.y, decoration.emoji, { fontSize: '42px' })
-        .setOrigin(0.5)
-        .setAlpha(0.95)
-        .setDepth(2);
-    });
+    addSkyBalloon(this, 128, 132, 66, 0xffb3c7, { depth: 1 });
+    addSkyBalloon(this, 1152, 136, 60, 0xa9dcff, { depth: 1 });
   }
 
   private showModeSelect(): void {
@@ -244,7 +232,7 @@ export class BumperCarsScene extends BaseGameScene {
       strokeWidth: 4,
     });
 
-    const freeButton = new Button(this, 640, 486, 380, 84, '🎈 자유 놀이', () => {
+    const freeButton = new Button(this, 640, 486, 380, 84, '⭐ 자유 놀이', () => {
       this.startGame('free');
     }, {
       fill: 0xffe2a0,
@@ -303,7 +291,7 @@ export class BumperCarsScene extends BaseGameScene {
       });
     } else {
       this.add
-        .text(640, 126, '🎈 자유 놀이', {
+        .text(640, 126, '⭐ 자유 놀이', {
           fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
           fontSize: '28px',
           fontStyle: 'bold',

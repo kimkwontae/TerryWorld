@@ -76,6 +76,6 @@ export const STAGES: StageDefinition[] = [
     ground: 0xc9efd6,
     groundDark: 0xb2dfc2,
     accent: 0xb49be8,
-    decorationTextures: ['bg-ferris', 'bg-circus', 'bg-tree', 'bg-balloon'],
+    decorationTextures: ['bg-ferris', 'bg-circus', 'bg-tree', 'bg-ferris'],
   },
 ];
