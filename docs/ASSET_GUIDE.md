@@ -316,6 +316,24 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
   스티어링 휠, 헤드라이트, 전원 폴 디테일
 - 현재 런타임은 위 PNG를 사용하며, SVG는 디자인 원본/백업으로 보관한다.
 
+### 기차 PNG 차량 (OpenRouter 생성 후 재색칠)
+
+- 모델: `black-forest-labs/flux-3-image-klein`
+  (기존 `train-locomotive.png` / `train-car-yellow.png` 참조)
+- 생성일: 2026-12-07
+- 데이터/프롬프트: `tools/assetgen/openrouter/data/assets.train-travel.json`
+- 생성 기록: `tools/assetgen/openrouter/data/train-travel_manifest.json`
+- 후처리:
+  - 기관차: 360:270 비율 캔버스(512×384)로 정규화
+  - 객차: 280:152 비율 캔버스(512×278)로 정규화
+  - 노란 객차 1장을 중립 회색으로 바꾼 뒤 `recolor.py`로 4색 파생
+  - `train_windows.py`로 창 3개를 투명하게 뚫고 좌표를
+    `src/games/train-travel/trainLayout.ts`에 기록
+- 적용 위치: `public/assets/fluent/train-{locomotive,car-*}.png`
+- 배경: `train-background`는 review에만 보관하고 현재 Phaser Graphics
+  배경을 유지한다.
+- 원본 백업: `public/assets/_backup/promote-20261207T022428Z/`
+
 ### CC0 음악/효과음
 
 - 위치: `public/assets/audio/music/`, `public/assets/audio/sfx/`
@@ -340,9 +358,11 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
 - 승객: Kenney Toon Characters의 atlas XML/PNG를 `this.load.atlasXML`로
   로드하고 Phaser Animation으로 재생한다. 이름은 중립 이름 풀에서
   무작위 순서로 등장한다.
-- 범버카: `public/assets/cars/car-*.svg`의 프로젝트 원본 SVG를
-  160×160으로 로드하고 이동 방향에 맞춰 회전한다. 아이 운전자도
-  차체와 함께 회전한다.
+- 범버카: `public/assets/cars/car-*.png`를 160×160으로 로드하고 이동
+  방향에 맞춰 회전한다. 아이 운전자도 차체와 함께 회전한다.
+- 기차: `train-locomotive.png`와 `train-car-*.png`를 표시 크기로
+  늘려 그린다. 객차는 창을 투명하게 뚫어 승객 스프라이트가 창 안에서
+  보이도록 하고, 창 좌표는 `trainLayout.ts`를 사용한다.
 - 동물/물고기: Fluent Emoji 3D 원본 이미지를 부팅 시 canvas로 4프레임
   스프라이트 시트로 변환하고 Phaser Animation으로 재생한다.
   (`src/game/spriteSheets.ts`)

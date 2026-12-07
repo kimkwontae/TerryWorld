@@ -16,6 +16,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from PIL import Image
+
 from openrouter_api import (
     DailyCapExceeded,
     ModelCatalog,
@@ -24,6 +26,8 @@ from openrouter_api import (
     load_api_key,
 )
 from postprocess import contact_sheet, normalize_background, normalize_sprite
+
+MIN_REFERENCE_SIDE = 256
 
 OPENROUTER_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = Path(__file__).resolve().parents[4]
@@ -79,6 +83,22 @@ def build_prompt(
     return ", ".join(piece for piece in pieces if piece)
 
 
+def prepare_reference_image(key: str, source: Path) -> Path:
+    """Return a reference path whose shorter side meets the provider minimum."""
+    with Image.open(source) as image:
+        width, height = image.size
+    if min(width, height) >= MIN_REFERENCE_SIDE:
+        return source
+    scale = MIN_REFERENCE_SIDE / min(width, height)
+    size = (max(MIN_REFERENCE_SIDE, round(width * scale)), max(MIN_REFERENCE_SIDE, round(height * scale)))
+    REFERENCE_DIR.mkdir(parents=True, exist_ok=True)
+    destination = REFERENCE_DIR / f"{key}.png"
+    with Image.open(source) as image:
+        image.convert("RGBA").resize(size, Image.LANCZOS).save(destination, format="PNG")
+    print(f"reference {key} upscaled {width}x{height} -> {size[0]}x{size[1]}")
+    return destination
+
+
 def resolve_reference(
     item: dict,
     base_dir: Path,
@@ -89,6 +109,7 @@ def resolve_reference(
     if mode == "current":
         target = REPO_ROOT / item["target"]
         if target.exists():
+            target = prepare_reference_image(item["key"], target)
             return target, str(target.relative_to(REPO_ROOT))
         candidate = REFERENCE_DIR / f"{item['key']}.png"
         if candidate.exists():
@@ -267,6 +288,8 @@ def main() -> int:
                     image,
                     int(item.get("size", 512)),
                     global_key=bool(item.get("global_key")),
+                    key_shadow=bool(item.get("key_shadow")),
+                    aspect=item.get("aspect"),
                 )
             processed.save(target, format="PNG", optimize=True)
 

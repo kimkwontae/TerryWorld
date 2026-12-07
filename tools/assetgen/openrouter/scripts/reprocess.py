@@ -40,6 +40,8 @@ def main() -> int:
                 image,
                 int(item.get("size", 512)),
                 global_key=bool(item.get("global_key")),
+                key_shadow=bool(item.get("key_shadow")),
+                aspect=item.get("aspect"),
             )
         group = "review" if item.get("output") == "review" else "base"
         target = out / group / f"{item['key']}.png"

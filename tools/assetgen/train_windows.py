@@ -60,6 +60,12 @@ def find_blue_windows(image: Image.Image, min_ratio: float = 0.004) -> list[tupl
         if size < threshold:
             continue
         ys, xs = np.where(labels == index)
+        box_width = int(xs.max() - xs.min() + 1)
+        box_height = int(ys.max() - ys.min() + 1)
+        # Skip the blue roof band and the thin undercarriage stripe; passenger
+        # windows are tall-ish rectangles inside the body.
+        if not (30 <= box_width <= 90 and 40 <= box_height <= 110):
+            continue
         boxes.append((int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max()), int(size)))
 
     boxes.sort(key=lambda box: box[0])

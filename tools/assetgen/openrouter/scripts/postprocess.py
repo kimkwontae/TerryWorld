@@ -16,12 +16,18 @@ from scipy import ndimage
 CUT_FILL = (1, 2, 3)
 
 
-def remove_flat_background(image: Image.Image, global_key: bool = False) -> Image.Image:
+def remove_flat_background(
+    image: Image.Image,
+    global_key: bool = False,
+    key_shadow: bool = False,
+) -> Image.Image:
     """Remove a flat connected background (magenta/white) from an RGBA image.
 
     ``global_key`` also removes every magenta pixel, even when a model draws a
     magenta disc that the corner flood fill cannot reach because white corners
     enclose it. Use it only for objects that contain no magenta/pink details.
+    ``key_shadow`` removes only the dark maroon shadow the model paints on the
+    chroma field; it is safe for pink objects because it targets dark values.
     """
     image = image.convert("RGBA")
     alpha = image.getchannel("A")
@@ -56,14 +62,25 @@ def remove_flat_background(image: Image.Image, global_key: bool = False) -> Imag
     red = rgb_data[:, :, 0]
     green = rgb_data[:, :, 1]
     blue = rgb_data[:, :, 2]
+    if global_key or key_shadow:
+        # Soft chroma shadows fade to dark maroon on the magenta field. They
+        # are darker than the key colour, so remove them separately.
+        key_shadow_mask = (
+            (red > 85)
+            & (green < 60)
+            & (blue > 45)
+            & ((red - green) > 55)
+            & ((blue - green) > 20)
+        )
+        alpha_data[key_shadow_mask] = 0
     if global_key:
         # Models sometimes paint a magenta backdrop disc with white corners.
         # The corner flood fill stops at the disc, so erase magenta by colour.
         key_magenta = (
-            (red > 170)
-            & (green < 150)
-            & (blue > 120)
-            & ((red - green) > 80)
+            (red > 160)
+            & (green < 130)
+            & (blue > 90)
+            & ((red - green) > 90)
             & ((blue - green) > 40)
         )
         alpha_data[key_magenta] = 0
@@ -99,8 +116,14 @@ def remove_flat_background(image: Image.Image, global_key: bool = False) -> Imag
     return image
 
 
-def normalize_sprite(image: Image.Image, size: int = 512, global_key: bool = False) -> Image.Image:
-    image = remove_flat_background(image, global_key=global_key)
+def normalize_sprite(
+    image: Image.Image,
+    size: int = 512,
+    global_key: bool = False,
+    key_shadow: bool = False,
+    aspect: float | None = None,
+) -> Image.Image:
+    image = remove_flat_background(image, global_key=global_key, key_shadow=key_shadow)
     alpha = image.getchannel("A")
 
     # Erode one pixel to remove the chroma-key fringe, then soften it.
@@ -113,6 +136,26 @@ def normalize_sprite(image: Image.Image, size: int = 512, global_key: bool = Fal
         image = image.crop(bbox)
 
     width, height = image.size
+    if aspect:
+        # Fit the cropped object into a fixed aspect canvas so the game can
+        # scale the texture uniformly (e.g. train carriages at 280x152).
+        margin = max(8, int(round(max(width, height) * 0.06)))
+        box_w = width + margin * 2
+        box_h = height + margin * 2
+        if box_w / box_h > aspect:
+            box_h = int(round(box_w / aspect))
+        else:
+            box_w = int(round(box_h * aspect))
+        box_w = max(box_w, width)
+        box_h = max(box_h, height)
+        canvas = Image.new("RGBA", (box_w, box_h), (0, 0, 0, 0))
+        canvas.alpha_composite(
+            image,
+            ((box_w - width) // 2, (box_h - height) // 2),
+        )
+        out_height = max(1, int(round(size / aspect)))
+        return canvas.resize((size, out_height), Image.Resampling.LANCZOS)
+
     side = max(width, height)
     margin = max(8, int(round(side * 0.06)))
     canvas = Image.new("RGBA", (side + margin * 2, side + margin * 2), (0, 0, 0, 0))

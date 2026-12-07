@@ -19,6 +19,11 @@ Generation records:
   (model, prompt, reference, cost, output, timestamp for each asset)
 - tools/assetgen/openrouter/data/bumper-cars_manifest.json
   (bumper car base with child driver, later recolored into five colors)
+- tools/assetgen/openrouter/data/aquarium_manifest.json
+  (five fish and shrimp food, generated from current fish references)
+- tools/assetgen/openrouter/data/train-travel_manifest.json
+  (locomotive, yellow carriage later recolored into four colors, and a
+  review-only station background)
 
 Review policy:
 - Generated images were reviewed in a contact sheet for subject accuracy,

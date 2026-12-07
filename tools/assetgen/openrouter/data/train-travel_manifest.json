@@ -1,0 +1,90 @@
+[
+  {
+    "key": "train-locomotive",
+    "category": "train",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a cheerful red and black steam locomotive toy with a rounded boiler, tall chimney, headlamp, front cowcatcher and big red wheels, Use the attached reference image as the design guide. Keep the same steam locomotive design, side view, chimney, boiler, wheel placement, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, chunky toy train, side view, three large square passenger windows, rounded roof, classic steam-train details, entire vehicle fully visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/train-locomotive.png",
+    "output": "public/assets/generated-openrouter/train-travel/base/train-locomotive.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 269,
+      "completion_tokens": 4175,
+      "total_tokens": 4444,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:17:07.420673+00:00"
+  },
+  {
+    "key": "train-background",
+    "category": "background",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a cheerful toy train station platform beside a pastel countryside railway, soft hills, little trees and flowers, empty sky and central track area for the train, children's picture book background, cute 3D isometric toy diorama, soft pastel colors, simple rounded shapes, gentle ambient occlusion, consistent lighting, no characters, no text, no watermark, no logo, no border, wide 16:9 composition, empty center, no characters",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/train-travel/review/train-background.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 107,
+      "completion_tokens": 4175,
+      "total_tokens": 4282,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:17:52.783231+00:00"
+  },
+  {
+    "key": "train-car-yellow",
+    "category": "train",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a cute warm butter yellow passenger train carriage with three large square windows, rounded roof, black wheels and coupling pegs, Use the attached reference image as the design guide. Keep the same subject, side-view pose, three-window layout, wheel placement, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, chunky toy train, side view, three large square passenger windows, rounded roof, classic steam-train details, entire vehicle fully visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "tools/assetgen/openrouter/references/characters/train-car-yellow.png",
+    "output": "public/assets/generated-openrouter/train-travel/base/train-car-yellow.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 268,
+      "completion_tokens": 4175,
+      "total_tokens": 4443,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:18:31.361101+00:00",
+    "note": "Final yellow carriage. Neutralized to train-car-base.png with train_windows.py, windows punched, then recolored into pink/green/blue with recolor.py."
+  }
+]

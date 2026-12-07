@@ -9,8 +9,9 @@
     "expression": "same character, same colors and proportions, cheerful happy facial expression, full body, three-quarter isometric view",
     "bumpercar": "cute toy bumper car with a happy child driver sitting inside, isometric three-quarter view, thick black rubber bumper ring, steering wheel, entire vehicle and driver fully visible, generous empty margin",
     "vehicle": "chunky toy vehicle, side view, entire vehicle fully visible, generous empty margin",
-    "background": "children's picture book farm background, isometric toy farm diorama, soft pastel colors, simple rounded shapes, gentle lighting, no characters, no text, empty center for gameplay",
-    "fish": "full body fish, side view, swimming pose, friendly face, rounded toy proportions, fins clearly visible"
+    "background": "children's picture book background, isometric toy diorama, soft pastel colors, simple rounded shapes, gentle lighting, no characters, no text, empty center for gameplay",
+    "fish": "full body fish, side view, swimming pose, friendly face, rounded toy proportions, fins clearly visible",
+    "train": "chunky toy train, side view, three large square passenger windows, rounded roof, classic steam-train details, entire vehicle fully visible, generous empty margin"
   },
   "background": {
     "global": "children's picture book background, cute 3D isometric toy diorama, soft pastel colors, simple rounded shapes, gentle ambient occlusion, consistent lighting, no characters, no text, no watermark, no logo, no border",
