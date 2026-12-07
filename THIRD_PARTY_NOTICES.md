@@ -47,6 +47,7 @@ Android 의존성의 전체 라이선스는 Android Gradle 빌드 시 생성되�
 | 물보라 효과음 | OpenGameArt (rubberduck) | CC0 1.0 | `licenses/oga-water-splash-slime-CC0.txt` |
 | 금속 충돌 효과음 | OpenGameArt (BMacZero) | CC0 1.0 | `licenses/oga-metal-impact-sounds-CC0.txt` |
 | 자동차 경적 | OpenGameArt (Yaroslav_Novikov) | CC0 1.0 | `licenses/oga-car-signal-CC0.txt` |
+| 범버카 차량 (아이 운전자) | OpenRouter FLUX 3 Image Klein 생성 후 재색칠 | 모델/제공자 약관 확인 | `licenses/openrouter-image-models-2026-12.txt` |
 
 실제 이미지/폰트/사운드 에셋의 파일별 출처와 라이선스는
 `docs/ASSET_GUIDE.md`의 표에 기록한다.

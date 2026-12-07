@@ -30,7 +30,6 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 CONFIG_DIR = OPENROUTER_ROOT / "config"
 DATA_DIR = OPENROUTER_ROOT / "data"
 REFERENCE_DIR = OPENROUTER_ROOT / "references" / "characters"
-OUTPUT_ROOT = REPO_ROOT / "public" / "assets" / "generated-openrouter" / "animal-farm"
 
 
 def load_json(path: Path) -> dict:
@@ -70,9 +69,12 @@ def build_prompt(
     if reference_name:
         pieces.insert(
             1,
-            "Use the attached reference image as the design guide. Keep the same "
-            "subject, pose, colors, proportions and silhouette, but redraw it at "
-            "higher quality with cleaner rounded 3D toy detail.",
+            item.get(
+                "reference_instruction",
+                "Use the attached reference image as the design guide. Keep the same "
+                "subject, pose, colors, proportions and silhouette, but redraw it at "
+                "higher quality with cleaner rounded 3D toy detail.",
+            ),
         )
     return ", ".join(piece for piece in pieces if piece)
 
@@ -120,9 +122,9 @@ def prepare_references(items: list[dict]) -> None:
             print(f"reference {item['key']} -> {destination.relative_to(REPO_ROOT)}")
 
 
-def choose_items(items: list[dict], args: argparse.Namespace) -> list[dict]:
+def choose_items(items: list[dict], args: argparse.Namespace, assets: dict) -> list[dict]:
     if args.test:
-        wanted = {"animal-cow", "food-carrot", "bg-sun", "farm-background"}
+        wanted = set(assets.get("test") or [item["key"] for item in items[:4]])
         items = [item for item in items if item["key"] in wanted]
     if args.only:
         patterns = [part.strip() for part in args.only.split(",")]
@@ -136,7 +138,8 @@ def choose_items(items: list[dict], args: argparse.Namespace) -> list[dict]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Animal farm OpenRouter asset generation")
+    parser = argparse.ArgumentParser(description="OpenRouter game asset generation")
+    parser.add_argument("--game", default="animal-farm", help="game asset set (default: animal-farm)")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--check", action="store_true", help="check key and model catalog")
     parser.add_argument("--prepare-references", action="store_true")
@@ -150,8 +153,9 @@ def main() -> int:
 
     models = load_json(CONFIG_DIR / "models.json")
     style = load_json(CONFIG_DIR / "style.json")
-    assets = load_json(DATA_DIR / "assets.animal-farm.json")
-    items = choose_items(assets["items"], args)
+    assets = load_json(DATA_DIR / f"assets.{args.game}.json")
+    items = choose_items(assets["items"], args, assets)
+    output_root = REPO_ROOT / "public" / "assets" / "generated-openrouter" / args.game
 
     if args.check:
         key = load_api_key()
@@ -183,7 +187,7 @@ def main() -> int:
         client = OpenRouterClient(models, api_key="", max_cost=args.max_cost)
         for item in items:
             model = models[item["model"]]
-            reference, reference_name = resolve_reference(item, OUTPUT_ROOT / "base")
+            reference, reference_name = resolve_reference(item, output_root / "base")
             if not client.catalog.supports_reference(model):
                 reference, reference_name = None, None
             prompt = build_prompt(
@@ -204,7 +208,7 @@ def main() -> int:
         )
         return 2
 
-    manifest_path = DATA_DIR / "animal-farm_manifest.json"
+    manifest_path = DATA_DIR / f"{args.game}_manifest.json"
     manifest: list[dict] = []
     if manifest_path.exists():
         try:
@@ -212,9 +216,9 @@ def main() -> int:
         except Exception:
             manifest = []
 
-    base_dir = OUTPUT_ROOT / "base"
-    review_dir = OUTPUT_ROOT / "review"
-    raw_dir = OUTPUT_ROOT / "raw"
+    base_dir = output_root / "base"
+    review_dir = output_root / "review"
+    raw_dir = output_root / "raw"
     base_dir.mkdir(parents=True, exist_ok=True)
     review_dir.mkdir(parents=True, exist_ok=True)
     raw_dir.mkdir(parents=True, exist_ok=True)
@@ -259,7 +263,11 @@ def main() -> int:
                     image, int(size["width"]), int(size["height"])
                 )
             else:
-                processed = normalize_sprite(image, int(item.get("size", 512)))
+                processed = normalize_sprite(
+                    image,
+                    int(item.get("size", 512)),
+                    global_key=bool(item.get("global_key")),
+                )
             processed.save(target, format="PNG", optimize=True)
 
             entry = {
@@ -295,13 +303,13 @@ def main() -> int:
     )
     contact_sheet(
         sorted(base_dir.glob("*.png")) + sorted(review_dir.glob("*.png")),
-        OUTPUT_ROOT / "_contact-sheet.png",
+        output_root / "_contact-sheet.png",
         columns=5,
     )
     if total_cost:
         print(f"recorded cost: ${total_cost:.4f}")
     print(f"manifest: {manifest_path.relative_to(REPO_ROOT)}")
-    print(f"review: {OUTPUT_ROOT.relative_to(REPO_ROOT)}")
+    print(f"review: {output_root.relative_to(REPO_ROOT)}")
     if failures:
         print(f"failures: {len(failures)}", file=sys.stderr)
         return 1

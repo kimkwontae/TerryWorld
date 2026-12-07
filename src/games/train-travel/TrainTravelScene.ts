@@ -422,20 +422,46 @@ export class TrainTravelScene extends BaseGameScene {
   private drawTrain(): void {
     const train = this.add.container(850, 420).setDepth(30);
     const { width: carWidth, height: carHeight } = TRAIN_CAR_DISPLAY;
+    const carCenterY = 76;
+    const couplerY = 111;
 
-    const shadow = this.add.ellipse(0, 140, 1100, 42, 0x0f172a, 0.16);
+    // Couplings are measured from the carriage sprite itself: the black pegs
+    // touch when the carriages sit 196px apart at this display size.
+    const pegs = { left: 59 / 384, right: 324 / 384 };
+    const engine = { x: 185, y: 28, width: 360, height: 270 };
+    const engineLeft = engine.x - engine.width / 2 + (48 / 384) * engine.width;
+
+    const shadow = this.add.ellipse(0, 140, 1120, 46, 0x0f172a, 0.16);
     train.add(shadow);
+
+    const link = this.add.graphics();
+    const junctions: number[] = [];
+    TRAIN_CAR_LEFTS.forEach((left, carIndex) => {
+      const rightPeg = left + pegs.right * carWidth;
+      const nextLeft =
+        carIndex < TRAIN_CAR_LEFTS.length - 1
+          ? TRAIN_CAR_LEFTS[carIndex + 1] + pegs.left * carWidth
+          : engineLeft;
+      junctions.push((rightPeg + nextLeft) / 2);
+    });
+    junctions.forEach((center) => {
+      link.fillStyle(0x2f3a46, 0.95);
+      link.fillRoundedRect(center - 18, couplerY - 7, 36, 14, 6);
+      link.fillStyle(0x94a3b8, 0.55);
+      link.fillRoundedRect(center - 12, couplerY - 3, 24, 3, 1.5);
+    });
+    train.add(link);
 
     TRAIN_CAR_KEYS.forEach((key, carIndex) => {
       const left = TRAIN_CAR_LEFTS[carIndex];
       const carriage = this.add
-        .image(left + carWidth / 2, 76, key)
+        .image(left + carWidth / 2, carCenterY, key)
         .setDisplaySize(carWidth, carHeight);
       train.add(carriage);
 
       TRAIN_CAR_WINDOWS.forEach((window) => {
         const localX = left + window.nx * carWidth;
-        const localY = 76 + (window.ny - 0.5) * carHeight;
+        const localY = carCenterY + (window.ny - 0.5) * carHeight;
         const width = window.nw * carWidth;
         const height = window.nh * carHeight;
         const radius = Math.min(width, height) * 0.3;
@@ -453,24 +479,16 @@ export class TrainTravelScene extends BaseGameScene {
         const glass = this.add.graphics();
         glass.fillStyle(0xbfe9ff, 0.26);
         glass.fillRoundedRect(localX - width / 2, localY - height / 2, width, height, radius);
-        glass.lineStyle(3, 0x334155, 0.5);
+        glass.lineStyle(4, 0x334155, 0.5);
         glass.strokeRoundedRect(localX - width / 2, localY - height / 2, width, height, radius);
         train.add(glass);
       });
     });
 
-    const link = this.add.graphics();
-    link.fillStyle(0x374151, 0.8);
-    link.fillRect(-600, 80, 20, 12);
-    link.fillRect(-400, 80, 20, 12);
-    link.fillRect(-200, 80, 20, 12);
-    link.fillRect(-22, 80, 20, 12);
-    train.add(link);
-
-    const engine = this.add
-      .image(132, 8, 'train-locomotive')
-      .setDisplaySize(310, 232);
-    train.add(engine);
+    const locomotive = this.add
+      .image(engine.x, engine.y, 'train-locomotive')
+      .setDisplaySize(engine.width, engine.height);
+    train.add(locomotive);
 
     this.train = train;
 
@@ -542,7 +560,7 @@ export class TrainTravelScene extends BaseGameScene {
     }
 
     const smoke = this.add
-      .image(this.train.x + 172, this.train.y - 112, 'smoke')
+      .image(this.train.x + 258, this.train.y - 75, 'smoke')
       .setDepth(25)
       .setScale(0.55)
       .setAlpha(0.7);

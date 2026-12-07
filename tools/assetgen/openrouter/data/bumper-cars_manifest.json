@@ -1,0 +1,31 @@
+[
+  {
+    "key": "car-base",
+    "category": "bumpercar",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cute toy bumper car with a happy child driver sitting inside, both hands on the steering wheel, big friendly smile, face and arms clearly visible, plain light gray plastic body shell, thick black rubber bumper ring, dark gray seat, small black rear power pole, isometric three-quarter view, entire vehicle and driver fully visible, Use the attached image as the design guide for the bumper car's rounded shape, three-quarter camera angle, thick black rubber bumper ring, steering wheel and seat. Add a happy child driver sitting inside with both hands on the wheel, and change the body shell to plain light gray plastic so it can be recolored. Keep the composition and silhouette consistent with the reference., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, cute toy bumper car with a happy child driver sitting inside, isometric three-quarter view, thick black rubber bumper ring, steering wheel, entire vehicle and driver fully visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/cars/car-blue.png",
+    "output": "public/assets/generated-openrouter/bumper-cars/base/car-base.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 357,
+      "completion_tokens": 4175,
+      "total_tokens": 4532,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-04T12:02:53.691280+00:00"
+  }
+]

@@ -16,8 +16,13 @@ from scipy import ndimage
 CUT_FILL = (1, 2, 3)
 
 
-def remove_flat_background(image: Image.Image) -> Image.Image:
-    """Remove a flat connected background (magenta/white) from an RGBA image."""
+def remove_flat_background(image: Image.Image, global_key: bool = False) -> Image.Image:
+    """Remove a flat connected background (magenta/white) from an RGBA image.
+
+    ``global_key`` also removes every magenta pixel, even when a model draws a
+    magenta disc that the corner flood fill cannot reach because white corners
+    enclose it. Use it only for objects that contain no magenta/pink details.
+    """
     image = image.convert("RGBA")
     alpha = image.getchannel("A")
     if alpha.getextrema()[0] < 250:
@@ -46,6 +51,22 @@ def remove_flat_background(image: Image.Image) -> Image.Image:
     background = np.all(data == np.array(CUT_FILL, dtype=np.uint8), axis=2)
     alpha_data = np.array(alpha)
     alpha_data[background] = 0
+
+    rgb_data = np.asarray(rgb).astype(np.int16)
+    red = rgb_data[:, :, 0]
+    green = rgb_data[:, :, 1]
+    blue = rgb_data[:, :, 2]
+    if global_key:
+        # Models sometimes paint a magenta backdrop disc with white corners.
+        # The corner flood fill stops at the disc, so erase magenta by colour.
+        key_magenta = (
+            (red > 170)
+            & (green < 150)
+            & (blue > 120)
+            & ((red - green) > 80)
+            & ((blue - green) > 40)
+        )
+        alpha_data[key_magenta] = 0
 
     # Keep only the main object. Isolated magenta splotches are removed here.
     mask = alpha_data > 0
@@ -78,8 +99,8 @@ def remove_flat_background(image: Image.Image) -> Image.Image:
     return image
 
 
-def normalize_sprite(image: Image.Image, size: int = 512) -> Image.Image:
-    image = remove_flat_background(image)
+def normalize_sprite(image: Image.Image, size: int = 512, global_key: bool = False) -> Image.Image:
+    image = remove_flat_background(image, global_key=global_key)
     alpha = image.getchannel("A")
 
     # Erode one pixel to remove the chroma-key fringe, then soften it.

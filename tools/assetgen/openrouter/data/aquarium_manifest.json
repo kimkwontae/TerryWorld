@@ -1,0 +1,205 @@
+[
+  {
+    "key": "fish-tropical",
+    "category": "fish",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon tropical fish, yellow and blue stripes, side view, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body fish, side view, swimming pose, friendly face, rounded toy proportions, fins clearly visible, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/fish-tropical.png",
+    "output": "public/assets/generated-openrouter/aquarium/base/fish-tropical.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 216,
+      "completion_tokens": 4175,
+      "total_tokens": 4391,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:08:12.544074+00:00"
+  },
+  {
+    "key": "fish-shark",
+    "category": "fish",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single friendly cartoon shark with a closed mouth and gentle smile, blue-gray body, white belly, side view, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body fish, side view, swimming pose, friendly face, rounded toy proportions, fins clearly visible, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/fish-shark.png",
+    "output": "public/assets/generated-openrouter/aquarium/base/fish-shark.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 226,
+      "completion_tokens": 4175,
+      "total_tokens": 4401,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:08:30.031672+00:00"
+  },
+  {
+    "key": "food-shrimp",
+    "category": "food",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a single pink shrimp, curved body, small legs, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/aquarium/base/food-shrimp.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 163,
+      "completion_tokens": 4175,
+      "total_tokens": 4338,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:08:42.649953+00:00"
+  },
+  {
+    "key": "aquarium-background",
+    "category": "background",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a cute 3D toy aquarium room with a large glass tank, soft pastel underwater colors, bubbles, coral and seaweed, empty center for fish, children's picture book background, cute 3D isometric toy diorama, soft pastel colors, simple rounded shapes, gentle ambient occlusion, consistent lighting, no characters, no text, no watermark, no logo, no border, wide 16:9 composition, empty center, no characters",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/aquarium/review/aquarium-background.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 100,
+      "completion_tokens": 4175,
+      "total_tokens": 4275,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:09:01.002498+00:00"
+  },
+  {
+    "key": "fish-blue",
+    "category": "fish",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon blue fish, orange fins, side view, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body fish, side view, swimming pose, friendly face, rounded toy proportions, fins clearly visible, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/fish-blue.png",
+    "output": "public/assets/generated-openrouter/aquarium/base/fish-blue.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 212,
+      "completion_tokens": 4175,
+      "total_tokens": 4387,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:10:04.887545+00:00"
+  },
+  {
+    "key": "fish-blowfish",
+    "category": "fish",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon round pufferfish, pale yellow, small spikes, side view, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body fish, side view, swimming pose, friendly face, rounded toy proportions, fins clearly visible, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/fish-blowfish.png",
+    "output": "public/assets/generated-openrouter/aquarium/base/fish-blowfish.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 217,
+      "completion_tokens": 4175,
+      "total_tokens": 4392,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:10:21.857261+00:00"
+  },
+  {
+    "key": "fish-dolphin",
+    "category": "fish",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon dolphin, blue-gray body, side view, Use the attached reference image as the design guide. Keep the same subject, pose, colors, proportions and silhouette, but redraw it at higher quality with cleaner rounded 3D toy detail., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body fish, side view, swimming pose, friendly face, rounded toy proportions, fins clearly visible, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/fish-dolphin.png",
+    "output": "public/assets/generated-openrouter/aquarium/base/fish-dolphin.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 212,
+      "completion_tokens": 4175,
+      "total_tokens": 4387,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:10:37.353584+00:00"
+  }
+]

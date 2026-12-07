@@ -328,5 +328,11 @@
       "target": "review/farm-background.png",
       "promote": false
     }
+  ],
+  "test": [
+    "animal-cow",
+    "food-carrot",
+    "bg-sun",
+    "farm-background"
   ]
 }

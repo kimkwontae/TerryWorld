@@ -41,9 +41,11 @@ export class BumperCar extends Phaser.Physics.Arcade.Image {
     // when traveling clearly toward the left/right; vertical motion keeps the
     // current facing so the car never appears upside down.
     const horizontal = Math.cos(angle);
-    if (horizontal < -0.15) {
+    // The sprite's nose points to the lower-left, so moving right needs the
+    // mirrored sprite and moving left keeps the original orientation.
+    if (horizontal > 0.15) {
       this.setFlipX(true);
-    } else if (horizontal > 0.15) {
+    } else if (horizontal < -0.15) {
       this.setFlipX(false);
     }
   }

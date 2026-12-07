@@ -297,13 +297,24 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
 - 적용 위치: `public/assets/kenney/aquarium/`
 - 적용 대상: 해초, 돌 장식
 
-### 프로젝트 원본 SVG 차량
+### 범버카 PNG 차량 (OpenRouter 생성 후 재색칠)
+
+- 모델: `black-forest-labs/flux-3-image-klein` (기존 `car-blue.png` 참조)
+- 생성일: 2026-12-04
+- 데이터/프롬프트: `tools/assetgen/openrouter/data/assets.bumper-cars.json`
+- 생성 기록: `tools/assetgen/openrouter/data/bumper-cars_manifest.json`
+- 후처리: 마젠타 전역 컷아웃 → 512×512 정규화 → `recolor.py` 5색 파생
+- 적용 위치: `public/assets/cars/car-{black,blue,green,red,silver}.png`
+- 아이 운전자(얼굴·팔·손), 고무 범퍼 링, 스티어링 휠, 전원 폴 포함
+- 원본 백업: `public/assets/_backup/promote-20261204T120409Z/`
+
+### 프로젝트 원본 SVG 차량 (디자인 소스)
 
 - 위치: `public/assets/cars/car-*.svg`
 - 검정/파랑/초록/빨강/실버 5종
 - 3D 토이 느낌의 그라데이션, 고무 범퍼 링, 아이 운전자,
   스티어링 휠, 헤드라이트, 전원 폴 디테일
-- SVG 원본이므로 고해상도 렌더링이 가능하다.
+- 현재 런타임은 위 PNG를 사용하며, SVG는 디자인 원본/백업으로 보관한다.
 
 ### CC0 음악/효과음
 
@@ -338,6 +349,7 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
 
 ### 아직 임시/원본 도형인 부분
 
-- UI 버튼, 패널, 배경, 기차 객차, 범퍼 아레나, 수조 프레임
+- UI 버튼, 패널, 배경, 범퍼 아레나, 수조 프레임
 - 이 부분은 프로젝트 원본 Phaser Graphics이므로 라이선스 문제는 없다.
-- 추후 실제 일러스트로 교체할 수 있다.
+- 기차 기관차/객차와 범버카 차량은 위 PNG 에셋을 사용한다.
+- 추후 배경/아레나/수조 프레임도 실제 일러스트로 교체할 수 있다.

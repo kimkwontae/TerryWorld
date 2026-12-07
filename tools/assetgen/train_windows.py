@@ -215,8 +215,8 @@ export interface TrainCarWindow {{
   nh: number;
 }}
 
-export const TRAIN_CAR_DISPLAY = {{ width: 192, height: 104 }} as const;
-export const TRAIN_CAR_LEFTS = [-780, -580, -380, -180] as const;
+export const TRAIN_CAR_DISPLAY = {{ width: 280, height: 152 }} as const;
+export const TRAIN_CAR_LEFTS = [-780, -584, -388, -192] as const;
 export const TRAIN_CAR_KEYS = [
   'train-car-yellow',
   'train-car-pink',

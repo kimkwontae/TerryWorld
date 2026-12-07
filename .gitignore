@@ -28,3 +28,5 @@ tools/assetgen/openrouter/data/model_catalog.json
 tools/assetgen/openrouter/data/*_manifest.json
 tools/assetgen/openrouter/data/phaser-registration.*.json
 !tools/assetgen/openrouter/data/animal-farm_manifest.json
+!tools/assetgen/openrouter/data/bumper-cars_manifest.json
+!tools/assetgen/openrouter/data/aquarium_manifest.json

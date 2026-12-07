@@ -1,0 +1,104 @@
+{
+  "game": "aquarium",
+  "description": "Aquarium validation set: five fish, shrimp food, and a review background.",
+  "test": [
+    "fish-tropical",
+    "fish-shark",
+    "food-shrimp",
+    "aquarium-background"
+  ],
+  "items": [
+    {
+      "key": "fish-blue",
+      "category": "fish",
+      "subject": "a single cartoon blue fish, orange fins, side view",
+      "model": "character",
+      "reference": "current",
+      "size": 512,
+      "alpha": true,
+      "aspect_ratio": "1:1",
+      "output": "base",
+      "target": "public/assets/fluent/fish-blue.png",
+      "promote": true
+    },
+    {
+      "key": "fish-tropical",
+      "category": "fish",
+      "subject": "a single cartoon tropical fish, yellow and blue stripes, side view",
+      "model": "character",
+      "reference": "current",
+      "size": 512,
+      "alpha": true,
+      "aspect_ratio": "1:1",
+      "output": "base",
+      "target": "public/assets/fluent/fish-tropical.png",
+      "promote": true
+    },
+    {
+      "key": "fish-blowfish",
+      "category": "fish",
+      "subject": "a single cartoon round pufferfish, pale yellow, small spikes, side view",
+      "model": "character",
+      "reference": "current",
+      "size": 512,
+      "alpha": true,
+      "aspect_ratio": "1:1",
+      "output": "base",
+      "target": "public/assets/fluent/fish-blowfish.png",
+      "promote": true
+    },
+    {
+      "key": "fish-shark",
+      "category": "fish",
+      "subject": "a single friendly cartoon shark with a closed mouth and gentle smile, blue-gray body, white belly, side view",
+      "model": "character",
+      "reference": "current",
+      "size": 512,
+      "alpha": true,
+      "aspect_ratio": "1:1",
+      "output": "base",
+      "target": "public/assets/fluent/fish-shark.png",
+      "promote": true
+    },
+    {
+      "key": "fish-dolphin",
+      "category": "fish",
+      "subject": "a single cartoon dolphin, blue-gray body, side view",
+      "model": "character",
+      "reference": "current",
+      "size": 512,
+      "alpha": true,
+      "aspect_ratio": "1:1",
+      "output": "base",
+      "target": "public/assets/fluent/fish-dolphin.png",
+      "promote": true
+    },
+    {
+      "key": "food-shrimp",
+      "category": "food",
+      "subject": "a single pink shrimp, curved body, small legs",
+      "model": "base",
+      "reference": null,
+      "size": 512,
+      "alpha": true,
+      "aspect_ratio": "1:1",
+      "output": "base",
+      "target": "public/assets/fluent/food-shrimp.png",
+      "promote": true
+    },
+    {
+      "key": "aquarium-background",
+      "category": "background",
+      "subject": "a cute 3D toy aquarium room with a large glass tank, soft pastel underwater colors, bubbles, coral and seaweed, empty center for fish",
+      "model": "base",
+      "reference": null,
+      "width": 1536,
+      "height": 864,
+      "alpha": false,
+      "aspect_ratio": "16:9",
+      "output": "review",
+      "target": "review/aquarium-background.png",
+      "promote": false
+    }
+  ]
+}

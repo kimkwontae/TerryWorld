@@ -7,10 +7,13 @@
     "food": "one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table",
     "prop": "one isolated prop, entire object visible, generous empty margin",
     "expression": "same character, same colors and proportions, cheerful happy facial expression, full body, three-quarter isometric view",
-    "background": "children's picture book farm background, isometric toy farm diorama, soft pastel colors, simple rounded shapes, gentle lighting, no characters, no text, empty center for gameplay"
+    "bumpercar": "cute toy bumper car with a happy child driver sitting inside, isometric three-quarter view, thick black rubber bumper ring, steering wheel, entire vehicle and driver fully visible, generous empty margin",
+    "vehicle": "chunky toy vehicle, side view, entire vehicle fully visible, generous empty margin",
+    "background": "children's picture book farm background, isometric toy farm diorama, soft pastel colors, simple rounded shapes, gentle lighting, no characters, no text, empty center for gameplay",
+    "fish": "full body fish, side view, swimming pose, friendly face, rounded toy proportions, fins clearly visible"
   },
   "background": {
-    "global": "children's picture book farm background, cute 3D isometric toy farm diorama, soft pastel colors, simple rounded shapes, gentle ambient occlusion, consistent lighting, no characters, no text, no watermark, no logo, no border",
+    "global": "children's picture book background, cute 3D isometric toy diorama, soft pastel colors, simple rounded shapes, gentle ambient occlusion, consistent lighting, no characters, no text, no watermark, no logo, no border",
     "width": 1536,
     "height": 864
   }

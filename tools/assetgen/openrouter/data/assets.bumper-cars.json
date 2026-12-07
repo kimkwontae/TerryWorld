@@ -1,0 +1,20 @@
+{
+  "game": "bumper-cars",
+  "description": "Bumper car base with a child driver. One neutral-gray base is recolored into the five gameplay colors.",
+  "items": [
+    {
+      "key": "car-base",
+      "category": "bumpercar",
+      "subject": "a single cute toy bumper car with a happy child driver sitting inside, both hands on the steering wheel, big friendly smile, face and arms clearly visible, plain light gray plastic body shell, thick black rubber bumper ring, dark gray seat, small black rear power pole, isometric three-quarter view, entire vehicle and driver fully visible",
+      "model": "character",
+      "reference": "current",
+      "reference_instruction": "Use the attached image as the design guide for the bumper car's rounded shape, three-quarter camera angle, thick black rubber bumper ring, steering wheel and seat. Add a happy child driver sitting inside with both hands on the wheel, and change the body shell to plain light gray plastic so it can be recolored. Keep the composition and silhouette consistent with the reference.",
+      "target": "public/assets/cars/car-blue.png",
+      "size": 512,
+      "alpha": true,
+      "global_key": true,
+      "aspect_ratio": "1:1",
+      "output": "base"
+    }
+  ]
+}

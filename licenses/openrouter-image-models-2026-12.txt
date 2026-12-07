@@ -17,6 +17,8 @@ API and model terms:
 Generation records:
 - tools/assetgen/openrouter/data/animal-farm_manifest.json
   (model, prompt, reference, cost, output, timestamp for each asset)
+- tools/assetgen/openrouter/data/bumper-cars_manifest.json
+  (bumper car base with child driver, later recolored into five colors)
 
 Review policy:
 - Generated images were reviewed in a contact sheet for subject accuracy,
