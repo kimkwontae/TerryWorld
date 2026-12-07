@@ -31,6 +31,7 @@ tools/assetgen/openrouter/data/phaser-registration.*.json
 !tools/assetgen/openrouter/data/bumper-cars_manifest.json
 !tools/assetgen/openrouter/data/aquarium_manifest.json
 !tools/assetgen/openrouter/data/train-travel_manifest.json
+!tools/assetgen/openrouter/data/claw-machine_manifest.json
 
 # Upscaled reference cache (regenerated on demand)
 tools/assetgen/openrouter/references/characters/*.png

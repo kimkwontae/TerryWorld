@@ -24,6 +24,9 @@ Generation records:
 - tools/assetgen/openrouter/data/train-travel_manifest.json
   (locomotive, yellow carriage later recolored into four colors, and a
   review-only station background)
+- tools/assetgen/openrouter/data/claw-machine_manifest.json
+  (claw-machine prize sprites redrawn from the current Fluent references,
+  plus review-only machine and arcade background)
 
 Review policy:
 - Generated images were reviewed in a contact sheet for subject accuracy,

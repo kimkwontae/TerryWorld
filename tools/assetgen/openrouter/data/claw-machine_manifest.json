@@ -1,0 +1,1168 @@
+[
+  {
+    "key": "food-grapes",
+    "category": "food",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single large bunch of purple grapes with a green stem, individual round grapes, full bunch visible, nothing cropped, close-up, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/food-grapes.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/food-grapes.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 240,
+      "completion_tokens": 4175,
+      "total_tokens": 4415,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:27:24.449848+00:00"
+  },
+  {
+    "key": "animal-lion",
+    "category": "animal",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon lion, golden body, big fluffy mane, four legs, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/animal-lion.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/animal-lion.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 228,
+      "completion_tokens": 4175,
+      "total_tokens": 4403,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:27:39.947316+00:00"
+  },
+  {
+    "key": "person-mom",
+    "category": "person",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single friendly cartoon mom, adult woman, brown hair, pink dress, Use the attached reference image as the design guide. Keep the same character, clothing colors, pose and proportions, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/person-mom.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/person-mom.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 196,
+      "completion_tokens": 4175,
+      "total_tokens": 4371,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:27:57.786148+00:00"
+  },
+  {
+    "key": "teddy-bear",
+    "category": "prop",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single soft brown teddy bear, sitting, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one isolated prop, entire object visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/teddy-bear.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/teddy-bear.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 209,
+      "completion_tokens": 4175,
+      "total_tokens": 4384,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:28:12.435864+00:00"
+  },
+  {
+    "key": "claw-machine",
+    "category": "prop",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a cute toy claw machine with a rounded pastel body, glass display case, red joystick, big claw and prize chute, Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one isolated prop, entire object visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/claw-machine/review/claw-machine.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 170,
+      "completion_tokens": 4175,
+      "total_tokens": 4345,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:28:32.369092+00:00"
+  },
+  {
+    "key": "claw-background",
+    "category": "background",
+    "model": "recraft/recraft-v4.1-flash-v2",
+    "prompt": "a cheerful pastel toy arcade room with a soft carpet, little shelves of plush prizes, and an empty central area for a claw machine, children's picture book background, cute 3D isometric toy diorama, soft pastel colors, simple rounded shapes, gentle ambient occlusion, consistent lighting, no characters, no text, no watermark, no logo, no border, wide 16:9 composition, empty center, no characters",
+    "reference": null,
+    "output": "public/assets/generated-openrouter/claw-machine/review/claw-background.png",
+    "cost": 0.007,
+    "usage": {
+      "prompt_tokens": 100,
+      "completion_tokens": 4175,
+      "total_tokens": 4275,
+      "cost": 0.007,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.007
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:28:41.496545+00:00"
+  },
+  {
+    "key": "food-orange",
+    "category": "food",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single large whole bright orange round citrus fruit, vivid orange peel, no leaf, no stem, entire fruit fully visible, close-up, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/food-orange.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/food-orange.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 240,
+      "completion_tokens": 4175,
+      "total_tokens": 4415,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:29:12.496595+00:00"
+  },
+  {
+    "key": "food-watermelon",
+    "category": "food",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single large flat triangular slice of watermelon lying flat, wide red flesh facing the viewer, green rind, black seeds, entire slice fully visible, close-up, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/food-watermelon.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/food-watermelon.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 248,
+      "completion_tokens": 4175,
+      "total_tokens": 4423,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:29:28.032275+00:00"
+  },
+  {
+    "key": "food-tomato",
+    "category": "food",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single large round red tomato with a short green stem, entire tomato fully visible, close-up, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/food-tomato.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/food-tomato.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 232,
+      "completion_tokens": 4175,
+      "total_tokens": 4407,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:29:43.584513+00:00"
+  },
+  {
+    "key": "food-strawberry",
+    "category": "food",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single large red strawberry, green calyx leaves only at the top, no leaves on the body, entire strawberry fully visible, close-up, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/food-strawberry.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/food-strawberry.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 241,
+      "completion_tokens": 4175,
+      "total_tokens": 4416,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:30:00.932051+00:00"
+  },
+  {
+    "key": "food-pineapple",
+    "category": "food",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single large whole pineapple, complete yellow-brown body with green spiky crown, crown tip to base fully visible, close-up, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/food-pineapple.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/food-pineapple.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 239,
+      "completion_tokens": 4175,
+      "total_tokens": 4414,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:30:21.227881+00:00"
+  },
+  {
+    "key": "food-peach",
+    "category": "food",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single large whole peach, pink-orange skin, small green leaf, entire peach fully visible, close-up, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/food-peach.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/food-peach.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 233,
+      "completion_tokens": 4175,
+      "total_tokens": 4408,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:30:38.289875+00:00"
+  },
+  {
+    "key": "food-lemon",
+    "category": "food",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single whole bright yellow lemon fruit, uncut, oval, smooth yellow peel, no leaf, no stem, entire fruit fully visible, close-up, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/food-lemon.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/food-lemon.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 240,
+      "completion_tokens": 4175,
+      "total_tokens": 4415,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:30:53.358753+00:00"
+  },
+  {
+    "key": "animal-tiger",
+    "category": "animal",
+    "model": "google/gemini-3-pro-image",
+    "prompt": "a single cartoon tiger, orange body with black stripes, four legs, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/animal-tiger.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/animal-tiger.png",
+    "cost": 0.13928,
+    "usage": {
+      "prompt_tokens": 748,
+      "completion_tokens": 1402,
+      "total_tokens": 2150,
+      "cost": 0.13928,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.13928,
+        "upstream_inference_prompt_cost": 0.001496,
+        "upstream_inference_completions_cost": 0.137784
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 282,
+        "image_tokens": 1120
+      }
+    },
+    "created_at": "2026-12-07T02:31:24.396811+00:00"
+  },
+  {
+    "key": "animal-bear",
+    "category": "animal",
+    "model": "google/gemini-3-pro-image",
+    "prompt": "a single cartoon bear, brown body, round ears, four legs, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/animal-bear.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/animal-bear.png",
+    "cost": 0.139364,
+    "usage": {
+      "prompt_tokens": 748,
+      "completion_tokens": 1409,
+      "total_tokens": 2157,
+      "cost": 0.139364,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.139364,
+        "upstream_inference_prompt_cost": 0.001496,
+        "upstream_inference_completions_cost": 0.137868
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 289,
+        "image_tokens": 1120
+      }
+    },
+    "created_at": "2026-12-07T02:31:55.725284+00:00"
+  },
+  {
+    "key": "animal-elephant",
+    "category": "animal",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon elephant, gray body, long trunk, big ears, four legs, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/animal-elephant.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/animal-elephant.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 230,
+      "completion_tokens": 4175,
+      "total_tokens": 4405,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:32:09.983595+00:00"
+  },
+  {
+    "key": "animal-panda",
+    "category": "animal",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon panda, white body with black patches, round ears, four legs, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/animal-panda.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/animal-panda.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 232,
+      "completion_tokens": 4175,
+      "total_tokens": 4407,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:32:27.358737+00:00"
+  },
+  {
+    "key": "animal-monkey",
+    "category": "animal",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon monkey, brown body, long tail, round ears, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/animal-monkey.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/animal-monkey.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 227,
+      "completion_tokens": 4175,
+      "total_tokens": 4402,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:32:43.280841+00:00"
+  },
+  {
+    "key": "animal-giraffe",
+    "category": "animal",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon giraffe, yellow body with brown spots, long neck, four legs, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/animal-giraffe.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/animal-giraffe.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 232,
+      "completion_tokens": 4175,
+      "total_tokens": 4407,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:32:57.511595+00:00"
+  },
+  {
+    "key": "animal-penguin",
+    "category": "animal",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cartoon penguin, black and white body, orange beak, two feet, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, full body animal, three-quarter isometric view, facing the viewer, friendly face, standing pose, chunky toy proportions, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/animal-penguin.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/animal-penguin.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 230,
+      "completion_tokens": 4175,
+      "total_tokens": 4405,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:33:13.145955+00:00"
+  },
+  {
+    "key": "food-grapes",
+    "category": "food",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single large bunch of purple grapes with a green stem and green leaves, individual round grapes, full bunch visible, nothing cropped, close-up, no pink, no magenta, Use the attached reference image as the design guide. Keep the same purple grape bunch, green leaves and brown-green stem, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, one whole food item, entire item fully visible, generous empty margin, no shadow, no plate, no table, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/food-grapes.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/food-grapes.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 248,
+      "completion_tokens": 4175,
+      "total_tokens": 4423,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:39:20.024133+00:00"
+  },
+  {
+    "key": "vehicle-police",
+    "category": "vehicle",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single toy police car, white and blue, roof light bar, side view, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, chunky toy vehicle, side view, entire vehicle fully visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/vehicle-police.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/vehicle-police.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 220,
+      "completion_tokens": 4175,
+      "total_tokens": 4395,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:43:55.325805+00:00"
+  },
+  {
+    "key": "vehicle-fire",
+    "category": "vehicle",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single toy fire truck, red, ladder on top, side view, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, chunky toy vehicle, side view, entire vehicle fully visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/vehicle-fire.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/vehicle-fire.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 217,
+      "completion_tokens": 4175,
+      "total_tokens": 4392,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:44:10.770392+00:00"
+  },
+  {
+    "key": "vehicle-ambulance",
+    "category": "vehicle",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single toy ambulance, white with red stripe, side view, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, chunky toy vehicle, side view, entire vehicle fully visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/vehicle-ambulance.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/vehicle-ambulance.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 218,
+      "completion_tokens": 4175,
+      "total_tokens": 4393,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:44:25.666237+00:00"
+  },
+  {
+    "key": "vehicle-bus",
+    "category": "vehicle",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single toy city bus, yellow, side view, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, chunky toy vehicle, side view, entire vehicle fully visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/vehicle-bus.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/vehicle-bus.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 214,
+      "completion_tokens": 4175,
+      "total_tokens": 4389,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:44:41.888098+00:00"
+  },
+  {
+    "key": "vehicle-taxi",
+    "category": "vehicle",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single toy taxi car, yellow, side view, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, chunky toy vehicle, side view, entire vehicle fully visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/vehicle-taxi.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/vehicle-taxi.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 214,
+      "completion_tokens": 4175,
+      "total_tokens": 4389,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:44:59.731309+00:00"
+  },
+  {
+    "key": "vehicle-truck",
+    "category": "vehicle",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single toy truck, blue cab and cargo box, side view, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, chunky toy vehicle, side view, entire vehicle fully visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/vehicle-truck.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/vehicle-truck.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 217,
+      "completion_tokens": 4175,
+      "total_tokens": 4392,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:45:14.918229+00:00"
+  },
+  {
+    "key": "vehicle-airplane",
+    "category": "vehicle",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single toy airplane, white and red, side view, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, chunky toy vehicle, side view, entire vehicle fully visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/vehicle-airplane.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/vehicle-airplane.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 215,
+      "completion_tokens": 4175,
+      "total_tokens": 4390,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:45:30.567964+00:00"
+  },
+  {
+    "key": "vehicle-ship",
+    "category": "vehicle",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single toy boat, red hull, white cabin, side view, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, chunky toy vehicle, side view, entire vehicle fully visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/vehicle-ship.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/vehicle-ship.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 216,
+      "completion_tokens": 4175,
+      "total_tokens": 4391,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:45:46.592698+00:00"
+  },
+  {
+    "key": "vehicle-bicycle",
+    "category": "vehicle",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single toy bicycle, red frame, two wheels, side view, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, chunky toy vehicle, side view, entire vehicle fully visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/vehicle-bicycle.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/vehicle-bicycle.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 217,
+      "completion_tokens": 4175,
+      "total_tokens": 4392,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:46:02.552666+00:00"
+  },
+  {
+    "key": "vehicle-train",
+    "category": "vehicle",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single toy train engine, blue and red, side view, Use the attached reference image as the design guide. Keep the same subject, shape, colors, pose and silhouette, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background with no scenery., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, chunky toy vehicle, side view, entire vehicle fully visible, generous empty margin, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/vehicle-train.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/vehicle-train.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 216,
+      "completion_tokens": 4175,
+      "total_tokens": 4391,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:46:18.718762+00:00"
+  },
+  {
+    "key": "person-dad",
+    "category": "person",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single friendly cartoon dad, adult man, short brown hair, blue shirt, Use the attached reference image as the design guide. Keep the same character, clothing colors, pose and proportions, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/person-dad.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/person-dad.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 197,
+      "completion_tokens": 4175,
+      "total_tokens": 4372,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:46:39.694019+00:00"
+  },
+  {
+    "key": "person-grandma",
+    "category": "person",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single kind cartoon grandmother, gray hair in a bun, glasses, purple dress, Use the attached reference image as the design guide. Keep the same character, clothing colors, pose and proportions, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/person-grandma.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/person-grandma.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 199,
+      "completion_tokens": 4175,
+      "total_tokens": 4374,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:46:54.793773+00:00"
+  },
+  {
+    "key": "person-grandpa",
+    "category": "person",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single kind cartoon grandfather, gray hair, glasses, green sweater, Use the attached reference image as the design guide. Keep the same character, clothing colors, pose and proportions, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/person-grandpa.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/person-grandpa.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 197,
+      "completion_tokens": 4175,
+      "total_tokens": 4372,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:47:10.845661+00:00"
+  },
+  {
+    "key": "person-doctor",
+    "category": "person",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single friendly cartoon doctor, white coat, stethoscope, Use the attached reference image as the design guide. Keep the same character, clothing colors, pose and proportions, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/person-doctor.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/person-doctor.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 194,
+      "completion_tokens": 4175,
+      "total_tokens": 4369,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:47:26.926411+00:00"
+  },
+  {
+    "key": "person-teacher",
+    "category": "person",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single friendly cartoon teacher, glasses, cardigan, Use the attached reference image as the design guide. Keep the same character, clothing colors, pose and proportions, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/person-teacher.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/person-teacher.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 193,
+      "completion_tokens": 4175,
+      "total_tokens": 4368,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:47:42.862585+00:00"
+  },
+  {
+    "key": "person-firefighter",
+    "category": "person",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single friendly cartoon firefighter, red helmet, yellow jacket, Use the attached reference image as the design guide. Keep the same character, clothing colors, pose and proportions, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/person-firefighter.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/person-firefighter.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 196,
+      "completion_tokens": 4175,
+      "total_tokens": 4371,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:47:59.593581+00:00"
+  },
+  {
+    "key": "person-police",
+    "category": "person",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single friendly cartoon police officer, blue uniform, cap, Use the attached reference image as the design guide. Keep the same character, clothing colors, pose and proportions, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/person-police.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/person-police.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 195,
+      "completion_tokens": 4175,
+      "total_tokens": 4370,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:48:14.835754+00:00"
+  },
+  {
+    "key": "person-baby",
+    "category": "person",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single cute cartoon baby, yellow onesie, Use the attached reference image as the design guide. Keep the same character, clothing colors, pose and proportions, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/person-baby.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/person-baby.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 190,
+      "completion_tokens": 4175,
+      "total_tokens": 4365,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:48:31.409545+00:00"
+  },
+  {
+    "key": "person-chef",
+    "category": "person",
+    "model": "black-forest-labs/flux-3-image-klein",
+    "prompt": "a single friendly cartoon chef, white chef hat and jacket, Use the attached reference image as the design guide. Keep the same character, clothing colors, pose and proportions, but redraw at higher quality with cleaner rounded 3D toy detail. Keep a plain flat background., Cute 3D isometric game asset, low poly rounded geometry, soft ambient occlusion, bright pastel color palette, colorful mobile game art, consistent soft studio lighting, clean simple shapes, no text, no letters, no watermark, no logo, no frame, no border, no multiple objects, no scenery, no harsh shadow, single object centered, entire object fully visible, generous empty margin, clean silhouette, isolated on a solid pure magenta #FF00FF background, flat chroma key background, no gradient, no shadow",
+    "reference": "public/assets/fluent/person-chef.png",
+    "output": "public/assets/generated-openrouter/claw-machine/base/person-chef.png",
+    "cost": 0.009,
+    "usage": {
+      "prompt_tokens": 194,
+      "completion_tokens": 4175,
+      "total_tokens": 4369,
+      "cost": 0.009,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.009,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0.009
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 4175
+      }
+    },
+    "created_at": "2026-12-07T02:48:47.351434+00:00"
+  }
+]

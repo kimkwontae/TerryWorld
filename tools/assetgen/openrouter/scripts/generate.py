@@ -289,6 +289,7 @@ def main() -> int:
                     int(item.get("size", 512)),
                     global_key=bool(item.get("global_key")),
                     key_shadow=bool(item.get("key_shadow")),
+                    top_key=float(item.get("top_key") or 0.0),
                     aspect=item.get("aspect"),
                 )
             processed.save(target, format="PNG", optimize=True)

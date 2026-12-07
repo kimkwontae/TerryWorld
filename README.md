@@ -20,8 +20,9 @@ Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
 
 전체 화면을 3D 토이 스타일로 구성했습니다. 동물농장은 평면 농장
 배경에서 동물이 배회하고, 범버카는 쿼터뷰 아이소메트릭 아레나와
-16방향 차량을 사용합니다. 동물/물고기/음식/배경 소품은 Fluent
-Emoji 3D(MIT), 승객은 Kenney Toon Characters(CC0) 스프라이트 시트,
+16방향 차량을 사용합니다. 동물/물고기/음식/탈것/사람/배경 소품은
+OpenRouter 이미지 모델로 재생성한 3D 토이 스프라이트(원본 Fluent
+Emoji 3D, MIT), 승객은 Kenney Toon Characters(CC0) 스프라이트 시트,
 범버카는 아이 운전자가 탑승한 3D 토이 범퍼카 PNG, 기차는 기관차와
 객차 이미지, 수조 장식은 Kenney Fish Pack(CC0)을 사용합니다.
 UI/아레나/수조 프레임은 프로젝트 원본 Phaser Graphics이며, 사운드는

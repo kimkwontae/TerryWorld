@@ -334,6 +334,24 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
   배경을 유지한다.
 - 원본 백업: `public/assets/_backup/promote-20261207T022428Z/`
 
+### 인형뽑기 상품 (OpenRouter 재생성)
+
+- 모델: `black-forest-labs/flux-3-image-klein`
+  (기존 Fluent Emoji 상품 이미지를 참조)
+- 생성일: 2026-12-07
+- 데이터/프롬프트: `tools/assetgen/openrouter/data/assets.claw-machine.json`
+- 생성 기록: `tools/assetgen/openrouter/data/claw-machine_manifest.json`
+- 후처리:
+  - 512×512 투명 PNG 정규화
+  - 다리·바퀴·꼬리 안쪽에 남는 마젠타는 `global_key`(호랑이/원숭이/
+    기린/자전거)와 `top_key`(소방차 사다리/포도 줄기)로 제거
+  - 사과/바나나/토끼/소 4개는 농장에서 이미 승격한 512px 에셋을 재사용
+- 적용 위치: `public/assets/fluent/{food,animal,vehicle,person}-*.png`,
+  `teddy-bear.png`
+- 기계/배경은 review에만 보관하며, 기계 이미지는 유리 색 번짐 때문에
+  승격하지 않는다.
+- 원본 백업: `public/assets/_backup/promote-20261207T025603Z/`
+
 ### CC0 음악/효과음
 
 - 위치: `public/assets/audio/music/`, `public/assets/audio/sfx/`

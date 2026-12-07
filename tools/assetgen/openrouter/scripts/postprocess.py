@@ -20,6 +20,7 @@ def remove_flat_background(
     image: Image.Image,
     global_key: bool = False,
     key_shadow: bool = False,
+    top_key: float = 0.0,
 ) -> Image.Image:
     """Remove a flat connected background (magenta/white) from an RGBA image.
 
@@ -28,6 +29,8 @@ def remove_flat_background(
     enclose it. Use it only for objects that contain no magenta/pink details.
     ``key_shadow`` removes only the dark maroon shadow the model paints on the
     chroma field; it is safe for pink objects because it targets dark values.
+    ``top_key`` applies the broad magenta key only to the top fraction of the
+    image (for chroma stains trapped in a stem or leaf cluster).
     """
     image = image.convert("RGBA")
     alpha = image.getchannel("A")
@@ -85,6 +88,30 @@ def remove_flat_background(
         )
         alpha_data[key_magenta] = 0
 
+    if top_key:
+        # Remove saturated magenta only in the upper region, so a stem stain
+        # can be cleared without touching purple fruit lower down.
+        limit = max(1, int(alpha_data.shape[0] * top_key))
+        top_red = red[:limit]
+        top_green = green[:limit]
+        top_blue = blue[:limit]
+        broad = (
+            (top_red > 140)
+            & (top_green < 110)
+            & (top_blue > 110)
+            & ((top_red - top_green) > 80)
+            & ((top_blue - top_green) > 50)
+        )
+        region = alpha_data[:limit]
+        region[broad] = 0
+
+    # Enclosed gaps (inside a curled tail, between legs) keep pure chroma even
+    # though the border flood fill cannot reach them. The default key stays
+    # near-pure so pink dresses and purple fruit survive; items with warm fur
+    # can opt into the broader global key above.
+    pure_key = (red > 230) & (green < 50) & (blue > 230)
+    alpha_data[pure_key] = 0
+
     # Keep only the main object. Isolated magenta splotches are removed here.
     mask = alpha_data > 0
     labels, count = ndimage.label(mask)
@@ -121,9 +148,15 @@ def normalize_sprite(
     size: int = 512,
     global_key: bool = False,
     key_shadow: bool = False,
+    top_key: float = 0.0,
     aspect: float | None = None,
 ) -> Image.Image:
-    image = remove_flat_background(image, global_key=global_key, key_shadow=key_shadow)
+    image = remove_flat_background(
+        image,
+        global_key=global_key,
+        key_shadow=key_shadow,
+        top_key=top_key,
+    )
     alpha = image.getchannel("A")
 
     # Erode one pixel to remove the chroma-key fringe, then soften it.
