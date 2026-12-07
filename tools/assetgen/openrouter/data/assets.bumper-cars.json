@@ -15,6 +15,77 @@
       "global_key": true,
       "aspect_ratio": "1:1",
       "output": "base"
+    },
+    {
+      "key": "bumper-arena",
+      "category": "background",
+      "subject": "a cheerful toy bumper-car arena at a pastel amusement park, rounded painted walls, soft overhead lights, empty central floor",
+      "model": "base",
+      "reference": null,
+      "width": 1536,
+      "height": 864,
+      "alpha": false,
+      "aspect_ratio": "16:9",
+      "output": "review",
+      "target": "review/bumper-arena.png",
+      "promote": false
+    },
+    {
+      "key": "obstacle-cone",
+      "category": "prop",
+      "subject": "a single orange traffic cone with a white reflective stripe, rounded toy style",
+      "model": "base",
+      "reference": null,
+      "size": 512,
+      "alpha": true,
+      "aspect_ratio": "1:1",
+      "output": "review",
+      "target": "review/obstacle-cone.png",
+      "promote": false
+    },
+    {
+      "key": "obstacle-bumper",
+      "category": "prop",
+      "subject": "a single round inflatable bumper pad, red and white striped ring, toy style",
+      "model": "base",
+      "reference": null,
+      "size": 512,
+      "alpha": true,
+      "aspect_ratio": "1:1",
+      "output": "review",
+      "target": "review/obstacle-bumper.png",
+      "promote": false
+    },
+    {
+      "key": "effect-star",
+      "category": "prop",
+      "subject": "a cluster of three bright yellow cartoon sparkle stars, bouncy impact effect",
+      "model": "base",
+      "reference": null,
+      "size": 512,
+      "alpha": true,
+      "aspect_ratio": "1:1",
+      "output": "review",
+      "target": "review/effect-star.png",
+      "promote": false
+    },
+    {
+      "key": "effect-dust",
+      "category": "prop",
+      "subject": "a small puff of white cartoon dust with soft round edges, bouncy impact effect",
+      "model": "base",
+      "reference": null,
+      "size": 512,
+      "alpha": true,
+      "aspect_ratio": "1:1",
+      "output": "review",
+      "target": "review/effect-dust.png",
+      "promote": false
     }
+  ],
+  "test": [
+    "bumper-arena",
+    "effect-star",
+    "obstacle-cone"
   ]
 }

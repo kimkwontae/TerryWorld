@@ -1,0 +1,23 @@
+{
+  "game": "hub",
+  "description": "Hub card icons: refresh the remaining 256px car icon to match the 512px set.",
+  "test": [
+    "automobile"
+  ],
+  "items": [
+    {
+      "key": "automobile",
+      "category": "vehicle",
+      "subject": "a cute toy car, sky blue body, rounded shape, side view, friendly and simple",
+      "model": "character",
+      "reference": "current",
+      "size": 512,
+      "alpha": true,
+      "aspect_ratio": "1:1",
+      "output": "base",
+      "target": "public/assets/fluent/automobile.png",
+      "promote": true,
+      "global_key": true
+    }
+  ]
+}
