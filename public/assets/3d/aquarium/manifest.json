@@ -1,0 +1,141 @@
+{
+  "game": "aquarium",
+  "generator": "tools/assetgen3d/make_aquarium_glbs.mjs",
+  "generatedAt": "2026-12-09",
+  "license": "Project original (generated with Three.js)",
+  "upAxis": "Y",
+  "models": {
+    "fish-blue": {
+      "file": "fish-blue.glb",
+      "scale": 1,
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "upAxis": "Y",
+      "animationNodes": [
+        "tail",
+        "finL",
+        "finR"
+      ],
+      "triangles": 402,
+      "bytes": 25264,
+      "license": "Project original (generated with Three.js)"
+    },
+    "fish-tropical": {
+      "file": "fish-tropical.glb",
+      "scale": 1,
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "upAxis": "Y",
+      "animationNodes": [
+        "tail",
+        "finL",
+        "finR"
+      ],
+      "triangles": 402,
+      "bytes": 25272,
+      "license": "Project original (generated with Three.js)"
+    },
+    "fish-blowfish": {
+      "file": "fish-blowfish.glb",
+      "scale": 1,
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "upAxis": "Y",
+      "animationNodes": [
+        "tail",
+        "finL",
+        "finR"
+      ],
+      "triangles": 534,
+      "bytes": 51388,
+      "license": "Project original (generated with Three.js)"
+    },
+    "fish-shark": {
+      "file": "fish-shark.glb",
+      "scale": 1,
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "upAxis": "Y",
+      "animationNodes": [
+        "tail",
+        "finL",
+        "finR"
+      ],
+      "triangles": 538,
+      "bytes": 32072,
+      "license": "Project original (generated with Three.js)"
+    },
+    "fish-dolphin": {
+      "file": "fish-dolphin.glb",
+      "scale": 1,
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "upAxis": "Y",
+      "animationNodes": [
+        "tail",
+        "finL",
+        "finR"
+      ],
+      "triangles": 512,
+      "bytes": 31576,
+      "license": "Project original (generated with Three.js)"
+    },
+    "decor-rock": {
+      "file": "decor-rock.glb",
+      "scale": 1,
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "upAxis": "Y",
+      "animationNodes": [],
+      "triangles": 60,
+      "bytes": 9636,
+      "license": "Project original (generated with Three.js)"
+    },
+    "decor-seaweed": {
+      "file": "decor-seaweed.glb",
+      "scale": 1,
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "upAxis": "Y",
+      "animationNodes": [],
+      "triangles": 60,
+      "bytes": 7740,
+      "license": "Project original (generated with Three.js)"
+    },
+    "decor-coral": {
+      "file": "decor-coral.glb",
+      "scale": 1,
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "upAxis": "Y",
+      "animationNodes": [],
+      "triangles": 80,
+      "bytes": 10216,
+      "license": "Project original (generated with Three.js)"
+    }
+  }
+}

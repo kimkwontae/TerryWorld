@@ -793,3 +793,30 @@
 - 이유: 3세 아이가 화면 요소를 또렷하게 구분하고, 같은 장난감
   세계처럼 느껴야 하기 때문이다.
 - 후속: 실제 기기에서 하늘 장식과 먹이 드래그 판정을 확인한다.
+
+## D-043. Three.js 3D 확장: 투명 Phaser UI + 공유 Three 레이어
+
+- 날짜: 2026-12-09
+- 상태: 채택 (feature/threejs-3d 브랜치)
+- 배경: 기존 Phaser 2D 게임과 저장/보상/Scene 구조를 유지하면서 일부 게임을
+  3D로 전환한다. Android WebView에서 WebGL 컨텍스트와 GPU 메모리 부담을
+  최소화해야 한다.
+- 결정:
+  - Three.js는 Phaser canvas 뒤의 투명 레이어 하나로 두고, Phaser는
+    HUD/텍스트/먹이/버튼/입력의 단일 진실로 유지한다.
+  - 3D Scene에서는 Phaser canvas를 투명하게 만들고 `BackdropScene`을
+    숨긴 뒤, Three가 방/수조/물고기까지 그린다. 2D Scene은 기존 배경을
+    그대로 그리므로 시각 변화가 없다.
+  - 앱 전체에서 `ThreeRendererManager` 하나만 사용하고, Scene 전환 시
+    root Object3D만 교체한다. WebGL 컨텍스트는 Phaser + Three 2개로 제한.
+  - `ThreeSceneBase`가 Phaser의 POST_UPDATE/SHUTDOWN/VIEWPORT_RESIZED에
+    연결하고, Scene 종료 시 geometry/material/texture/animation을 해제한다.
+  - GLB는 `public/assets/3d/`에 두고 `ThreeAssetManager`가 로드/캐시/clone한다.
+    기존 2D PNG는 3D 모델로 교체하기 전까지 보존한다.
+  - 아쿠아리움을 첫 검증 게임으로 하고, `?3d=0`으로 2D fallback,
+    WebGL 미지원 시 자동 2D fallback한다.
+- 이유: 기존 게임 로직과 UI를 거의 유지하면서 게임별로 점진 전환하고,
+  3D 실패 시 기존 2D로 즉시 돌아갈 수 있어야 하기 때문이다.
+- 후속: 실제 Android WebView에서 WebGL/FPS/GPU 메모리/터치를 확인한 뒤
+  `THREE_FLAGS`의 다음 게임을 켠다. 이 Termux의 headless Firefox는
+  WebGL을 제공하지 않아 3D 화면 검증은 실기기에서 해야 한다.

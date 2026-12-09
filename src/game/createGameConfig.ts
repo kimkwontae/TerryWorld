@@ -20,7 +20,8 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
     parent,
     width: VIEW.width,
     height: VIEW.height,
-    backgroundColor: '#8ed6ff',
+    transparent: true,
+    backgroundColor: 'rgba(0,0,0,0)',
     scale: {
       mode: Phaser.Scale.ENVELOP,
       autoCenter: Phaser.Scale.CENTER_BOTH,

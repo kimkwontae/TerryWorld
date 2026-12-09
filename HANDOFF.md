@@ -25,6 +25,19 @@
   - GitHub Actions Android Debug APK 성공 (run `47782297622`, 2026-12-07)
   - 실제 Android 기기의 손가락 터치/오디오/FPS는 아직 미검증
 
+### 3D 확장 브랜치 (진행 중)
+
+- 브랜치: `feature/threejs-3d`
+- 설계/계획: `docs/THREEJS_3D_PLAN.md`
+- 구현: `src/three/*`, `public/assets/3d/aquarium/*.glb`,
+  `tools/assetgen3d/*`
+- 아쿠아리움 3D는 `THREE_FLAGS.aquarium`으로 켜져 있고, `?3d=0`이면 기존 2D,
+  WebGL 미지원이면 자동으로 2D fallback합니다.
+- `?debug3d=1`로 FPS/draw calls/geometry/texture 수를 볼 수 있습니다.
+- 이 Termux의 headless Firefox는 WebGL을 제공하지 않아 **3D 화면/FPS는
+  실제 Android WebView에서 검증해야 합니다.** 2D fallback은 확인했습니다.
+- 아직 범퍼카/기차/동물농장/인형뽑기/허브는 3D 플래그가 꺼져 있습니다.
+
 ---
 
 ## 2. 실행/빌드

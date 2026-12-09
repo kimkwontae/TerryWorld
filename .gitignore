@@ -35,3 +35,7 @@ tools/assetgen/openrouter/data/phaser-registration.*.json
 
 # Upscaled reference cache (regenerated on demand)
 tools/assetgen/openrouter/references/characters/*.png
+
+# 3D asset pipeline drafts/backups
+tools/assetgen3d/out/
+public/assets/3d/_backup/

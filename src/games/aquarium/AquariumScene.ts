@@ -9,6 +9,8 @@ import {
 import { BaseGameScene } from '../BaseGameScene';
 import { applyViewportCamera, VIEW } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
+import { isThreeEnabled } from '../../three/config';
+import { Aquarium3DScene, type AquariumFishState } from '../../three/aquarium/Aquarium3DScene';
 
 interface FishDefinition {
   id: string;
@@ -46,6 +48,10 @@ export class AquariumScene extends BaseGameScene {
   private food!: Phaser.GameObjects.Container;
   private tutorial: Phaser.GameObjects.Container | null = null;
   private completed = false;
+  private use3d = false;
+  private aquarium3d: Aquarium3DScene | null = null;
+  private threeReady = false;
+  private ambientScheduled = false;
 
   constructor() {
     super('AquariumScene');
@@ -54,12 +60,31 @@ export class AquariumScene extends BaseGameScene {
   create(): void {
     AudioManager.playMusic('aquarium');
     applyViewportCamera(this);
-    setBackdrop(this, 0xd6efff, 0xf2fdf9);
 
     this.fishViews = [];
     this.completed = false;
+    this.threeReady = false;
+    this.ambientScheduled = false;
 
-    this.drawTank();
+    this.use3d = isThreeEnabled('aquarium');
+    if (this.use3d) {
+      this.aquarium3d = new Aquarium3DScene(this);
+      if (!this.aquarium3d.start()) {
+        this.aquarium3d.dispose();
+        this.aquarium3d = null;
+        this.use3d = false;
+      }
+    }
+
+    if (this.use3d) {
+      // Phaser becomes a transparent UI layer; Three draws the room and tank.
+      this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
+      this.scene.setVisible(false, 'BackdropScene');
+    } else {
+      setBackdrop(this, 0xd6efff, 0xf2fdf9);
+      this.drawTank();
+    }
+
     this.setupCommonUi('아쿠아리움');
 
     this.add
@@ -77,26 +102,17 @@ export class AquariumScene extends BaseGameScene {
     this.createFood();
     this.showFeedingTutorial();
 
-    this.time.addEvent({
-      delay: 650,
-      loop: true,
-      callback: this.spawnBubble,
-      callbackScope: this,
-    });
-
-    this.time.addEvent({
-      delay: 900,
-      loop: true,
-      callback: this.spawnCaustic,
-      callbackScope: this,
-    });
-
-    this.time.addEvent({
-      delay: 1100,
-      loop: true,
-      callback: this.spawnFishBubbles,
-      callbackScope: this,
-    });
+    if (this.use3d && this.aquarium3d) {
+      void this.aquarium3d
+        .load()
+        .then(() => {
+          this.threeReady = true;
+          this.sync3D();
+        })
+        .catch(() => this.disable3D());
+    } else {
+      this.scheduleAmbientEffects();
+    }
 
     this.input.on('dragstart', this.handleDragStart, this);
     this.input.on('drag', this.handleDrag, this);
@@ -104,15 +120,26 @@ export class AquariumScene extends BaseGameScene {
     this.events.on(Phaser.Scenes.Events.PAUSE, this.resetFoodInput, this);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.aquarium3d?.dispose();
+      this.aquarium3d = null;
+      this.scene.setVisible(true, 'BackdropScene');
       this.input.off('dragstart', this.handleDragStart, this);
       this.input.off('drag', this.handleDrag, this);
+
       this.input.off('dragend', this.handleDragEnd, this);
       this.events.off(Phaser.Scenes.Events.PAUSE, this.resetFoodInput, this);
     });
   }
 
   update(time: number, delta: number): void {
+    if (this.use3d) {
+      this.aquarium3d?.update(delta);
+    }
+
     if (this.completed) {
+      if (this.use3d) {
+        this.sync3D();
+      }
       return;
     }
 
@@ -146,6 +173,70 @@ export class AquariumScene extends BaseGameScene {
         fish.sprite.setFlipX(true);
       }
     }
+
+    if (this.use3d) {
+      this.sync3D();
+    }
+  }
+
+  private scheduleAmbientEffects(): void {
+    if (this.ambientScheduled) {
+      return;
+    }
+    this.ambientScheduled = true;
+
+    this.time.addEvent({
+      delay: 650,
+      loop: true,
+      callback: this.spawnBubble,
+      callbackScope: this,
+    });
+
+    this.time.addEvent({
+      delay: 900,
+      loop: true,
+      callback: this.spawnCaustic,
+      callbackScope: this,
+    });
+
+    this.time.addEvent({
+      delay: 1100,
+      loop: true,
+      callback: this.spawnFishBubbles,
+      callbackScope: this,
+    });
+  }
+
+  private sync3D(): void {
+    if (!this.use3d || !this.aquarium3d || !this.threeReady) {
+      return;
+    }
+    const states: AquariumFishState[] = this.fishViews.map((fish) => ({
+      id: fish.definition.id,
+      key: fish.definition.texture,
+      x: fish.container.x,
+      y: fish.container.y,
+      scale: fish.container.scaleX,
+      direction: fish.direction,
+      angle: fish.container.angle,
+      phase: fish.phase,
+    }));
+    this.aquarium3d.syncFish(states);
+  }
+
+  private disable3D(): void {
+    if (!this.use3d) {
+      return;
+    }
+    this.use3d = false;
+    this.threeReady = false;
+    this.aquarium3d?.dispose();
+    this.aquarium3d = null;
+    this.scene.setVisible(true, 'BackdropScene');
+    this.cameras.main.setBackgroundColor('#d6efff');
+    this.drawTank();
+    this.fishViews.forEach((fish) => fish.sprite.setVisible(true));
+    this.scheduleAmbientEffects();
   }
 
   private drawTank(): void {
@@ -273,6 +364,9 @@ export class AquariumScene extends BaseGameScene {
         .setOrigin(0.5);
       sprite.play(`${definition.texture}-swim`);
       sprite.setFlipX(index % 2 === 0 ? false : true);
+      if (this.use3d) {
+        sprite.setVisible(false);
+      }
 
       container.add([sprite]);
       container.setScale(position.size);
@@ -289,6 +383,21 @@ export class AquariumScene extends BaseGameScene {
         eating: false,
       };
     });
+
+    if (this.use3d && this.aquarium3d) {
+      for (const fish of this.fishViews) {
+        this.aquarium3d.addFish({
+          id: fish.definition.id,
+          key: fish.definition.texture,
+          x: fish.container.x,
+          y: fish.container.y,
+          scale: fish.container.scaleX,
+          direction: fish.direction,
+          angle: fish.container.angle,
+          phase: fish.phase,
+        });
+      }
+    }
   }
 
   private createFood(): void {
