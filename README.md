@@ -114,6 +114,7 @@ cd android
 
 ## 문서
 
+- `HANDOFF.md` --- 최종 구현 인수인계서 (다른 에이전트/개발자용)
 - `DEVELOPMENT_PLAN.md` --- 제품 요구사항 및 구현 순서 (SSOT)
 - `docs/ENVIRONMENT.md` --- Termux/Android 개발 환경 기록
 - `docs/DECISIONS.md` --- 주요 기술 결정 기록

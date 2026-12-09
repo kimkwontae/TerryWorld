@@ -1,0 +1,584 @@
+# 태리 놀이동산 — 최종 구현 인수인계서
+
+> 기준 시점: 2026-12-09  
+> 저장소: `https://github.com/kimkwontae/TerryWorld.git`  
+> 현재 브랜치/커밋: `main` @ `2f44c85`  
+> 작업 경로: `/data/data/com.termux/files/home/terri-amusement` (Termux, Android)
+
+만 3세 어린이를 위한 **오프라인 미니게임 모음**입니다. Phaser 3 + TypeScript + Vite로
+구현했고 Capacitor로 Android APK를 만듭니다. 이 문서는 다음 담당 에이전트가 바로
+이어받을 수 있도록 현재 구현, 실행 방법, 에셋 파이프라인, 검증 상태, 주의사항을
+정리한 것입니다.
+
+---
+
+## 1. 한눈에 보기
+
+- 미니게임 5개: 동물농장, 범퍼카, 기차여행, 아쿠아리움, 인형뽑기
+- 공통: 놀이동산 허브, 설정, 일시정지, 결과, 스티커 보상, 저장
+- 비주얼: 파스텔 3D 토이 + 아이소메트릭, 벡터 하늘 장식, 둥근 UI
+- 에셋: OpenRouter 이미지 생성 → 로컬 후처리/검수 → `promote.py`로 반영
+- 현재 상태:
+  - `npm run typecheck` 통과
+  - `npm run build` 통과
+  - OpenRouter 파이프라인 `selftest.py` 통과
+  - GitHub Actions Android Debug APK 성공 (run `47782297622`, 2026-12-07)
+  - 실제 Android 기기의 손가락 터치/오디오/FPS는 아직 미검증
+
+---
+
+## 2. 실행/빌드
+
+이 Termux 환경에는 `/usr/bin/env`가 없어서 `npm run` 스크립트가 Node 경로를 직접
+지정합니다. 아래 명령을 그대로 사용하세요.
+
+```bash
+npm install
+npm run typecheck
+npm run build
+npm run dev -- --host 0.0.0.0
+```
+
+### APK
+
+로컬 Termux에는 Java/Android SDK가 없어서 `./gradlew`를 직접 실행할 수 없습니다.
+`npx cap sync android`까지는 가능하고, APK는 GitHub Actions가 빌드합니다.
+
+```bash
+npm run build
+node ./node_modules/@capacitor/cli/bin/capacitor sync android
+git push origin main
+gh run list --limit 1
+gh run watch <run-id> --exit-status
+```
+
+- 워크플로: `.github/workflows/android-debug.yml`
+- 산출물: `terri-amusement-debug-apk` artifact (`app-debug.apk`)
+- `versionCode` = GitHub run number, `versionName` = `1.0.<run-number>`
+  (`android/app/build.gradle`이 `VERSION_CODE`/`VERSION_NAME` 환경변수를 읽음)
+- 고정 디버그 서명 키를 사용합니다. Play Store 업로드용 키가 아닙니다.
+
+---
+
+## 3. 프로젝트 구조
+
+```text
+src/
+├─ main.ts
+├─ data/games.ts                 # 5개 게임 정의(제목/설명/아이콘/색)
+├─ game/
+│  ├─ GameRegistry.ts
+│  ├─ assets.ts                  # Phaser 에셋 key/path 목록
+│  ├─ createGameConfig.ts        # Scene 등록
+│  ├─ events.ts                  # SCENE_KEYS, GAME_EVENTS
+│  ├─ viewport.ts                # 1280×720 안전 영역 + 여백 확장
+│  ├─ backdrop.ts                # 카메라 배경
+│  └─ spriteSheets.ts            # 동물/물고기 4프레임 시트 생성
+├─ scenes/
+│  ├─ BootScene.ts
+│  ├─ PreloadScene.ts
+│  ├─ ParkScene.ts               # 허브
+│  ├─ PauseScene.ts
+│  ├─ ResultScene.ts
+│  ├─ SettingsScene.ts
+│  └─ CreditsScene.ts
+├─ games/
+│  ├─ BaseGameScene.ts           # 공통 HUD/홈/일시정지/앱 숨김 처리
+│  ├─ animal-farm/
+│  │  ├─ AnimalFarmScene.ts
+│  │  └─ data/animals.ts         # 동물 8 + 먹이 8
+│  ├─ bumper-cars/
+│  │  ├─ BumperCarsScene.ts
+│  │  ├─ entities/BumperCar.ts
+│  │  └─ systems/TouchSteerInput.ts
+│  ├─ train-travel/
+│  │  ├─ TrainTravelScene.ts
+│  │  ├─ trainLayout.ts          # 창 좌표(자동 생성)
+│  │  ├─ data/stages.ts          # 5개 스테이지
+│  │  └─ entities/Person.ts
+│  ├─ aquarium/
+│  │  └─ AquariumScene.ts
+│  └─ claw-machine/
+│     └─ ClawMachineScene.ts
+├─ systems/
+│  ├─ AudioManager.ts
+│  ├─ FullscreenManager.ts
+│  ├─ InputRecovery.ts
+│  ├─ KioskMode.ts
+│  ├─ NavigationGuard.ts
+│  ├─ RewardManager.ts
+│  └─ SaveManager.ts
+└─ ui/
+   ├─ Button.ts
+   ├─ HomeButton.ts
+   ├─ Hud.ts
+   ├─ PausePanel.ts
+   ├─ SettingsPanel.ts
+   ├─ isometric.ts
+   ├─ sky.ts                    # 벡터 태양/구름/풍선
+   └─ toyPanel.ts
+```
+
+에셋:
+
+```text
+public/assets/
+├─ fluent/                       # 게임에서 실제 사용하는 512px 스프라이트
+├─ cars/                         # 범퍼카 PNG 5색 + SVG 원본
+├─ kenney/                       # 수조 장식, 승객 스프라이트
+├─ audio/                        # CC0 음악/효과음
+└─ generated-openrouter/         # 생성/검수용 (gitignore)
+tools/assetgen/
+├─ openrouter/                   # OpenRouter 파이프라인
+├─ promote.py                    # 검수된 에셋 승격 + 백업
+├─ recolor.py                    # 차량/객차 색 파생
+├─ train_windows.py              # 객차 창 뚫기 + trainLayout.ts 생성
+└─ map.json                      # 특수 승격 경로
+```
+
+---
+
+## 4. 게임별 구현
+
+| 게임 | Scene key | 조작 | 승리/종료 | 주요 에셋 |
+| --- | --- | --- | --- | --- |
+| 동물농장 | `AnimalFarmScene` | 먹이를 동물에게 드래그 | 8마리 모두 알맞은 먹이를 먹이면 완료 | `animal-*`, `food-*`, `bg-*` |
+| 범퍼카 | `BumperCarsScene` | 터치/마우스로 차량 조종 | 60초 타이머 종료 또는 자유 놀이 | `car-*.png`, `star` |
+| 기차여행 | `TrainTravelScene` | 지나가는 사람을 객차로 드래그 | 12명 모두 태우면 완료 | `train-locomotive`, `train-car-*` |
+| 아쿠아리움 | `AquariumScene` | 새우 먹이를 물고기에게 드래그 | 한 물고기가 `WIN_SIZE(3.0)`까지 성장 | `fish-*`, `food-shrimp` |
+| 인형뽑기 | `ClawMachineScene` | 그림에 맞는 단어 버튼 선택 | 4개 카테고리(과일/동물/탈것/사람) 완료 | `food-*`, `animal-*`, `vehicle-*`, `person-*`, `teddy-bear` |
+
+### 4.1 동물농장
+
+- 동물 8: 소, 돼지, 양, 닭, 토끼, 오리, 염소, 말
+- 먹이 8: 풀, 당근, 사과, 옥수수, 물고기, 건초, 바나나, 빵
+- 동물마다 선호 먹이가 있고, 틀린 먹이는 거절 반응만 하고 벌점은 없음
+- 하단 먹이 트레이에서 드래그, 동물 위에 놓으면 먹기 반응
+- 8마리 모두 먹이면 `completeGame('animal-farm')` → 결과/스티커
+
+### 4.2 범퍼카
+
+- 시작 시 모드 선택: `60초 놀이` / `자유 놀이`
+- 플레이어 차량 1대 + NPC 차량 4대, Arcade Physics 충돌
+- `TouchSteerInput`으로 차량을 끌어 조종, 충돌 시 별/카메라 흔들림/사운드
+- 차량 스프라이트는 아이 운전자가 탑승한 3D 토이 PNG 5색
+  (`car-black/blue/green/red/silver.png`)
+- 60초 모드 종료 시 결과 화면, 자유 놀이는 계속
+
+### 4.3 기차여행
+
+- 기관차 1 + 객차 4 (노랑/분홍/초록/파랑)
+- 객차마다 큰 창 3개, 승객 12명
+- 화면 아래를 지나가는 사람을 드래그해 창 위에 놓으면 좌석에 앉음
+- 5개 스테이지: 초록 숲, 작은 마을, 사막, 눈밭, 종점
+  (각 10초, 종점 8초)
+- 12명 모두 태우면 완료
+- `trainLayout.ts`의 창 좌표는 `train_windows.py`가 생성하며 직접 수정 금지
+
+### 4.4 아쿠아리움
+
+- 물고기 5: blue, tropical, blowfish, shark, dolphin
+- 먹이(새우)를 물고기 위에 놓으면 먹고 성장
+- 성장 단계는 `GROW_STEP(0.33)`, 한 물고기가 `3.0`이 되면 완료 연출
+- 수조 프레임/모래/해초/돌은 Phaser Graphics + Kenney Fish Pack(CC0)
+
+### 4.5 인형뽑기
+
+- 4개 카테고리 × 10개 상품 = 40개
+- 화면 상단에 목표 그림, 하단에 단어 버튼 3개(정답 1 + 오답 2)
+- 정답을 고르면 집게가 내려가 상품을 집어 올림
+- 카테고리 10개를 모두 맞히면 다음 카테고리, 4개를 모두 끝내면 완료
+- 텍스처는 `public/assets/fluent/`의 512px 스프라이트 사용
+
+---
+
+## 5. UI/비주얼 시스템
+
+### 5.1 팔레트와 배경
+
+- `src/ui/isometric.ts`의 `PASTEL` 팔레트 사용
+- 허브/게임 배경은 파스텔 그라데이션 + 아이소메트릭 보드
+- 1280×720 안전 영역을 유지하면서 기기 비율에 맞춰 월드를 확장
+  (`src/game/viewport.ts`, `VIEW.left/top/width/height`)
+- 화면 비율 변경/폴더블/멀티윈도우 시 `VIEWPORT_RESIZED`로 재계산
+
+### 5.2 하늘 장식 (`src/ui/sky.ts`)
+
+기존 Fluent Emoji 비트맵 태양/구름/풍선이 배경과 이질적이어서 **벡터 장식**으로
+교체했습니다.
+
+- `addSkySun(scene, x, y, size, { depth, alpha })`
+- `addSkyCloud(scene, x, y, size, { depth, alpha })`
+- `addSkyBalloon(scene, x, y, size, color, { depth, alpha })`
+
+사용처:
+
+- 허브 `ParkScene`: 태양 1, 구름 2, 풍선 2
+- 동물농장, 기차여행, 범퍼카, 인형뽑기: 태양/구름
+- 범퍼카: 풍선 2 (기존 🎈 이모지 제거)
+
+하늘 장식은 `depth: 1`, 카드/헤더는 더 높은 depth로 올려 UI 뒤에 위치합니다.
+
+### 5.3 공통 UI
+
+- `Button.ts`: 2겹 그림자 + 파스텔 테두리 + 상단 하이라이트/하단 림.
+  어두운 외곽선은 사용하지 않음.
+- `HomeButton.ts`: 벡터 집 아이콘 (이모지 아님)
+- `Hud.ts`: 벡터 일시정지 아이콘, 공통 제목
+- `toyPanel.ts`: 둥근 카드/패널 + 부드러운 그림자
+- `PausePanel.ts`, `SettingsPanel.ts`: 동일한 토이 패널 스타일
+- `ParkScene` 카드: 아이콘 78px, 파스텔 테두리, `놀러가기` 필 버튼
+
+### 5.4 아쿠아리움 먹이 라벨
+
+- 먹이 흰 원: 반지름 36, 중심 `(0, -6)`
+- 새우 이미지: 46×46
+- `먹이` 라벨: `y = 48` (원 아래)
+- 튜토리얼 링: 반지름 40
+- 목적: 원/링과 한글 라벨이 겹치지 않게 분리
+
+---
+
+## 6. 에셋 생성 파이프라인 (OpenRouter)
+
+### 6.1 구조
+
+```text
+tools/assetgen/openrouter/
+├─ config/models.json           # 모델/fallback/일일 상한/재시도
+├─ config/style.json            # 공통 스타일/카테고리/배경 크기
+├─ data/assets.<game>.json      # 게임별 생성 정의
+├─ data/<game>_manifest.json    # 커밋되는 provenance (모델/프롬프트/비용)
+├─ scripts/generate.py          # 생성 CLI
+├─ scripts/openrouter_api.py    # API/카탈로그/fallback/비용 기록
+├─ scripts/postprocess.py       # 마젠타 컷아웃/정규화/컨택트 시트
+├─ scripts/reprocess.py         # 원본에서 재후처리(무과금)
+├─ scripts/sprite_sheet.py      # 스프라이트 시트
+├─ scripts/phaser_register.py   # Phaser 등록 보고서
+└─ scripts/selftest.py          # 로컬 자체 테스트
+```
+
+### 6.2 모델
+
+`config/models.json`:
+
+| 역할 | 모델 |
+| --- | --- |
+| base | `recraft/recraft-v4.1-flash-v2` |
+| character | `black-forest-labs/flux-3-image-klein` |
+| fallback 1 | `bytedance-seed/seedream-5-0-flash` |
+| fallback 2 | `google/gemini-3-pro-image` |
+| transparent | `bytedance-seed/seedream-5-0-flash` |
+
+- OpenRouter 이미지 모델 목록은 `/api/v1/images/models` (일반 `/models` 아님)
+- 일일 상한: **$3.00**, 요청별 `usage.cost`를 `generation_history.json`에 기록
+- FLUX는 참조 이미지 최소 256px를 요구 → `generate.py`가 자동 업스케일
+- FLUX 콘텐츠 차단/오류 시 Seedream → Gemini 순으로 fallback
+- Gemini는 비싸고 투명 배경 품질이 불안정하므로 가능하면 Seedream 우선
+
+### 6.3 주요 CLI
+
+```bash
+S=tools/assetgen/openrouter/scripts
+GAME=animal-farm   # animal-farm | aquarium | bumper-cars | train-travel | claw-machine | hub
+
+# API 키/모델 확인 (무과금)
+python $S/generate.py --check
+
+# 프롬프트/모델/참조 확인 (무과금)
+python $S/generate.py --game $GAME --dry-run
+
+# 대표 4개 테스트
+python $S/generate.py --game $GAME --test --sleep 3
+
+# 특정 키만
+python $S/generate.py --game $GAME --only animal-cow,food-carrot --sleep 2
+
+# 강제 재생성
+python $S/generate.py --game $GAME --only food-grapes --force
+
+# 원본에서 재후처리 (무과금)
+python $S/reprocess.py --game $GAME
+
+# 로컬 자체 테스트 (무과금)
+cd $S && python selftest.py && cd -
+```
+
+결과는 `public/assets/generated-openrouter/<game>/`에 저장됩니다.
+`public/assets/generated-openrouter/`는 gitignore 대상입니다.
+
+### 6.4 후처리 옵션
+
+`data/assets.<game>.json` 항목에서 지정:
+
+| 옵션 | 의미 |
+| --- | --- |
+| `global_key` | 넓은 마젠타 제거. 분홍/보라가 없는 털/빨간 차체에만 사용 |
+| `key_shadow` | 어두운 마젠타 그림자만 제거. 분홍 드레스 안전 |
+| `top_key` | 상단 일부 영역에만 넓은 마젠타 제거 (포도 줄기/소방차 사다리) |
+| `aspect` | 정사각형 대신 고정 비율 캔버스 (기차 객차 280:152, 기관차 360:270) |
+| `size` | 출력 크기(기본 512) |
+| `alpha` | 투명 스프라이트 여부 |
+| `output` | `base`(승격 후보) / `review`(검수용) |
+
+컷아웃은 다음 순서입니다.
+
+1. 코너 flood-fill로 단색 배경 제거
+2. `key_shadow`/`global_key`/`top_key` 색상 보정
+3. 가장 큰 연결 요소만 유지
+4. 1px erosion으로 색 번짐 제거
+5. 내용 bbox 크롭 + 6% 여백
+6. 512 정사각형 또는 `aspect` 캔버스로 리사이즈
+
+### 6.5 기차 전용 파이프라인
+
+기차는 4색을 각각 생성하면 비율/창 모양이 달라져서 **한 장을 재색칠**합니다.
+
+1. 노란 객차 1장 생성 (`train-car-yellow`)
+2. `tools/assetgen/train_windows.py --source <yellow>`:
+   - 노란 차체를 중립 회색으로 변환
+   - 큰 창 3개를 투명하게 뚫음
+   - `src/games/train-travel/trainLayout.ts`에 정규화 좌표 기록
+3. `tools/assetgen/recolor.py --kind train --base <neutral>`:
+   - 노랑/분홍/초록/파랑 4색 파생
+4. `promote.py`로 `public/assets/fluent/train-car-*.png`에 반영
+
+`TRAIN_CAR_DISPLAY`는 280×152, 스프라이트 캔버스는 512×278입니다.
+창 좌표는 반드시 `trainLayout.ts`를 사용하고 손으로 고치지 마세요.
+
+### 6.6 승격
+
+```bash
+python tools/assetgen/promote.py \
+  --from public/assets/generated-openrouter/<game>/base \
+  --dry-run
+
+python tools/assetgen/promote.py \
+  --from public/assets/generated-openrouter/<game>/base
+```
+
+- 기본 대상: `public/assets/fluent/`
+- 특수 경로: `tools/assetgen/map.json`
+- 기존 파일은 `public/assets/_backup/promote-<timestamp>/`에 백업
+- `--allow-new` 없이는 기존 대상이 있는 파일만 승격
+- `car-base`, `train-car-base`는 `map.json`의 `skip`으로 보호
+
+Phaser 등록 확인:
+
+```bash
+python tools/assetgen/openrouter/scripts/phaser_register.py \
+  --assets tools/assetgen/openrouter/data/assets.<game>.json \
+  --generated-root public/assets/generated-openrouter/<game> \
+  --out tools/assetgen/openrouter/data/phaser-registration.<game>.json
+```
+
+이 스크립트는 `src/game/assets.ts`를 자동 수정하지 않고, 추가해야 할 키만
+보고합니다.
+
+---
+
+## 7. 에셋 현황
+
+### 7.1 게임 반영 완료
+
+| 게임 | 반영 수 | 내용 |
+| --- | ---: | --- |
+| 동물농장 | 20 | 동물 8, 먹이 8, 소품 4 |
+| 범퍼카 | 5 | `car-{black,blue,green,red,silver}.png` |
+| 아쿠아리움 | 6 | 물고기 5, 새우 먹이 1 |
+| 기차여행 | 5 | 기관차 1, 객차 4 |
+| 인형뽑기 | 37 (+4 재사용) | 상품 37개 재생성, 사과/바나나/토끼/소는 농장 에셋 재사용 |
+| 허브 | 기존 유지 | 소/기차/열대어/곰인형은 512px, `automobile`은 256px 유지 |
+
+### 7.2 review로 남긴 에셋 (게임 미반영)
+
+- 동물농장: `animal-cow-happy`, `animal-pig-happy`, `farm-background`,
+  `farm-barn`, `farm-fence`
+- 아쿠아리움: `aquarium-background`
+- 기차여행: `train-background`
+- 범퍼카: `bumper-arena`, `obstacle-cone`, `obstacle-bumper`,
+  `effect-star`, `effect-dust`, 차량 recolor 시트
+- 인형뽑기: `claw-machine`, `claw-background`
+- 허브: `automobile` 512px 재생성본
+
+review 에셋은 `public/assets/generated-openrouter/<game>/review/`에 있습니다.
+코드에 연결하려면 별도 승인 후 장면 수정이 필요합니다.
+
+### 7.3 알려진 에셋 이슈
+
+- `effect-dust`는 마젠타 잔여색이 남아 있어 그대로 쓰면 안 됩니다.
+- `claw-machine`은 유리 부분이 마젠타로 번져 review에만 둡니다.
+- `automobile` 512px는 창문이 뚫려 보여 기존 256px를 유지합니다.
+- `bg-sun`, `bg-cloud`, `bg-balloon` PNG는 벡터 하늘로 교체되어
+  현재 사용되지 않습니다(에셋 목록에는 남아 있음).
+
+---
+
+## 8. 검증/테스트
+
+### 8.1 정적 검사/빌드
+
+```bash
+npm run typecheck
+npm run build
+```
+
+둘 다 통과합니다.
+
+### 8.2 파이프라인
+
+```bash
+cd tools/assetgen/openrouter/scripts
+python selftest.py
+```
+
+통과 항목:
+
+- `postprocess`: 512×512 RGBA, 투명 코너, 불투명 중앙
+- `sprite_sheet`: 2프레임 + 메타데이터
+
+### 8.3 화면 검증
+
+Termux에서 Vite 개발 서버를 띄우고, 같은 Android 기기의 headless Firefox로
+1280×720 스크린샷을 캡처해 확인했습니다.
+
+확인한 화면:
+
+- 허브 5개 카드, 벡터 태양/구름/풍선, 스티커 선반
+- 동물농장 동물/먹이/하늘
+- 범퍼카 모드 선택/차량/아레나/벡터 풍선
+- 기차여행 기관차+객차 연결, 창문 승객 표시
+- 아쿠아리움 물고기/먹이 라벨 분리
+- 인형뽑기 상품/단어 버튼
+- 공통 HUD의 벡터 홈/일시정지 아이콘
+
+### 8.4 아직 검증하지 않은 것
+
+- 실제 Android Chrome/WebView 손가락 터치/멀티터치
+- 실제 기기 오디오 출력
+- FPS/메모리
+- 앱 백그라운드 전환/복귀의 실기기 동작
+- 16:9 이외 비율의 실기기 레이아웃
+- Play Store용 AAB/릴리스 서명
+
+---
+
+## 9. 주요 결정 (요약)
+
+`docs/DECISIONS.md`의 최근 항목:
+
+| ID | 내용 |
+| --- | --- |
+| D-038 | OpenRouter 이미지 API 에셋 시스템 도입, AI 생성물 provenance/review 정책 |
+| D-039 | 범퍼카 아이 운전자 복원/좌우 반전, 기차 객차 확대/연결 |
+| D-040 | 기차 기관차/객차 재생성, 창 좌표 갱신, 참조 업스케일 |
+| D-041 | 인형뽑기 상품 재생성, 닫힌 마젠타 구멍 보정, fallback 순서 |
+| D-042 | 공통 하늘 장식 벡터화, 버튼/아이콘 정리, 아쿠아리움 먹이 라벨 |
+
+핵심 원칙:
+
+- 게임 코드는 자동으로 수정하지 않고, 에셋은 검수 후 `promote.py`로만 반영
+- 새 배경/기계/이펙트는 review에 두고 별도 승인 후 통합
+- AI 생성물은 모델/프롬프트/비용을 manifest에 기록
+- 3세 대상: 무서운 요소/텍스트/워터마크/복잡한 손가락 개수 검수
+
+---
+
+## 10. 알려진 문서 부채
+
+다음 문서는 **현재 구현보다 오래되었습니다**. 작업 전에 내용을 신뢰하지 말고
+이 문서와 `tools/assetgen/openrouter/PLAN.md`를 기준으로 하세요.
+
+- `docs/TESTING.md`
+  - 좀비 트레인, 90초 놀이, 게임 카드 3개 등 과거 내용이 남아 있음
+  - 현재는 5개 게임, `TrainTravelScene`, 60초 놀이
+- `tools/assetgen/openrouter/README.md`
+  - 동물농장 1차 검증 기준 설명
+  - 범퍼카/기차(좀비열차) 표현이 남아 있음
+  - 현재는 `--game`으로 6개 세트를 처리
+- `README.md`의 Phase 목록
+  - Phase 8 이후 에셋 재생성/UI 정리 작업이 반영되지 않음
+
+시간이 되면 위 문서들을 현재 상태로 갱신하는 것이 좋습니다.
+
+---
+
+## 11. 다음 작업 제안
+
+우선순위 순:
+
+1. **실기기 검증**
+   - Android Chrome/WebView에서 드래그(먹이/승객/새우), 멀티터치, 오디오,
+     전체화면, 앱 숨김/복귀, FPS 확인
+2. **문서 최신화**
+   - `docs/TESTING.md`, `tools/assetgen/openrouter/README.md`, README Phase 목록
+3. **review 에셋 통합 여부 결정**
+   - 농장/수조/기차/범퍼 배경을 실제 코드에 연결할지
+   - `effect-dust` 프롬프트 재조정 후 범퍼 이펙트 연결
+4. **에셋 정리**
+   - 사용하지 않는 `bg-sun`/`bg-cloud`/`bg-balloon` 로드 제거 검토
+   - `automobile` 512px 창문 보정 또는 256px 유지 확정
+5. **선택적 UI 확장**
+   - 설정/일시정지 패널까지 벡터 아이콘 통일
+   - 허브 카드 색/문구 톤 추가 조정
+
+---
+
+## 12. 인수인계 체크리스트
+
+### 절대 하지 말 것
+
+- `.env` 커밋/출력 금지 (`OPENROUTER_API_KEY` 포함)
+- 좀비열차 추가 금지. 기차 게임은 `TrainTravelScene` 하나뿐
+- `src/game/assets.ts`의 키를 임의로 바꾸지 말 것
+- `trainLayout.ts`를 손으로 수정하지 말 것 (`train_windows.py` 사용)
+- review 에셋을 검수 없이 `public/assets/fluent/`에 복사하지 말 것
+- `public/assets/generated-openrouter/`를 커밋하지 말 것 (gitignore)
+- `generation_history.json`, `model_catalog.json`을 커밋하지 말 것 (gitignore)
+- `public/assets/_backup/`을 커밋하지 말 것 (gitignore)
+
+### 작업 시작 시
+
+```bash
+git status -sb
+npm run typecheck
+npm run build
+```
+
+### 에셋 작업 시
+
+```bash
+python tools/assetgen/openrouter/scripts/generate.py --check
+python tools/assetgen/openrouter/scripts/generate.py --game <game> --test --sleep 3
+# 컨택트 시트 검수
+python tools/assetgen/promote.py --from public/assets/generated-openrouter/<game>/base --dry-run
+python tools/assetgen/promote.py --from public/assets/generated-openrouter/<game>/base
+npm run typecheck && npm run build
+```
+
+### 배포 시
+
+```bash
+git add -A
+git commit -m "..."
+git push origin main
+gh run list --limit 1
+gh run watch <run-id> --exit-status
+```
+
+---
+
+## 13. 참고 파일
+
+- 제품/에셋 계획: `tools/assetgen/openrouter/PLAN.md`
+- 에셋 출처/라이선스: `docs/ASSET_GUIDE.md`, `THIRD_PARTY_NOTICES.md`,
+  `licenses/`
+- 주요 결정: `docs/DECISIONS.md`
+- 검증 기록(일부 오래됨): `docs/TESTING.md`
+- OpenRouter 파이프라인: `tools/assetgen/openrouter/README.md`
+- CI: `.github/workflows/android-debug.yml`
+
+---
+
+문의/인수인계 시 이 문서의 기준 커밋(`2f44c85`)과 실제 `git log`를 먼저
+대조하세요.
