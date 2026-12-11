@@ -6,6 +6,7 @@ import { AudioManager } from './systems/AudioManager';
 import { SaveManager } from './systems/SaveManager';
 import { applyViewport, refreshViewport } from './game/viewport';
 import { installInputRecovery, resetGameInput } from './systems/InputRecovery';
+import { WebAudioBus } from './systems/WebAudioBus';
 
 // On Android the WebView can resize once the system bars are hidden. Wait for
 // two stable frames so the game world is built for the final screen size.
@@ -67,6 +68,7 @@ async function start(): Promise<void> {
   }
 
   const unlockAudio = (): void => {
+    WebAudioBus.unlock();
     void AudioManager.unlock();
   };
 

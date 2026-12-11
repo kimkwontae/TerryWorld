@@ -4,6 +4,8 @@ import { SCENE_KEYS } from '../../game/events';
 import { applyViewportCamera, VIEW } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
 import { AudioManager } from '../../systems/AudioManager';
+import { SaveManager } from '../../systems/SaveManager';
+import { WebAudioBus } from '../../systems/WebAudioBus';
 import { drawSoftShadow } from '../../ui/isometric';
 import { Button } from '../../ui/Button';
 import { MusicSynth } from './MusicSynth';
@@ -77,6 +79,8 @@ export class MusicScene extends BaseGameScene {
     this.createSideInstruments();
     this.createProgress();
     this.createFollowButton();
+    WebAudioBus.resume();
+    this.showSoundHintIfMuted();
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.synth.close();
@@ -290,6 +294,27 @@ export class MusicScene extends BaseGameScene {
         .setDepth(40);
       this.progress.push(star);
     }
+  }
+
+  private showSoundHintIfMuted(): void {
+    if (SaveManager.getSettings().sfx) {
+      return;
+    }
+    const hint = new Button(this, 1100, 222, 210, 56, '🔇 소리 켜기', () => {
+      SaveManager.setSettings({ sfx: true });
+      AudioManager.setSfxMuted(false);
+      WebAudioBus.unlock();
+      WebAudioBus.note(3);
+      hint.destroy();
+    }, {
+      fill: 0xfff0c8,
+      hoverFill: 0xfff8de,
+      textColor: '#7c4a03',
+      fontSize: 20,
+      strokeColor: 0xf0c56a,
+      strokeWidth: 2,
+      radius: 18,
+    }).setDepth(120);
   }
 
   private createFollowButton(): void {

@@ -103,6 +103,7 @@ src/
 │     └─ ClawMachineScene.ts
 ├─ systems/
 │  ├─ AudioManager.ts
+│  ├─ WebAudioBus.ts            # 첫 터치에서 잠금 해제하는 공용 Web Audio
 │  ├─ FullscreenManager.ts
 │  ├─ InputRecovery.ts
 │  ├─ KioskMode.ts
@@ -148,8 +149,8 @@ tools/assetgen/
 | 기차여행 | `TrainTravelScene` | 지나가는 사람을 객차로 드래그 | 12명 모두 태우면 완료 | `train-locomotive`, `train-car-*` |
 | 아쿠아리움 | `AquariumScene` | 새우 먹이를 물고기에게 드래그 | 한 물고기가 `WIN_SIZE(3.0)`까지 성장 | `fish-*`, `food-shrimp` |
 | 인형뽑기 | `ClawMachineScene` | 그림에 맞는 단어 버튼 선택 | 4개 카테고리(과일/동물/탈것/사람) 완료 | `food-*`, `animal-*`, `vehicle-*`, `person-*`, `teddy-bear` |
-| 요리 놀이 | `CookingScene` | 재료를 냄비에 드래그 후 불 켜기 | 3개 레시피 성공 | `food-*`, `icon-cooking` |
-| 블럭 쌓기 | `BlockStackScene` | 블럭을 드래그해 낙하 | 탑이 토끼/별 높이에 닿으면 완료 | `icon-blocks`, `animal-rabbit`, `star` |
+| 요리 놀이 | `CookingScene` | 재료를 냄비에 드래그 후 불 켜기 | 10개 레시피 성공 | `food-*`, `icon-cooking` |
+| 블럭 쌓기 | `BlockStackScene` | 블럭을 드래그해 낙하 | 5단계 목표를 차례로 달성 | `icon-blocks`, `animal-rabbit`, `star` |
 | 그림 놀이 | `DrawingScene` | 손가락/마우스로 드로잉 | `완성!` 버튼 | `icon-drawing` |
 | 음악 놀이 | `MusicScene` | 실로폰/드럼/탬버린 탭 | 3음 따라하기 3라운드 | `icon-music`, `animal-*` |
 
@@ -189,6 +190,12 @@ tools/assetgen/
 
 ### 4.5 인형뽑기
 
+- 4개 카테고리 × 10개 상품 = 40개
+- 화면 상단에 목표 그림, 하단에 단어 버튼 3개(정답 1 + 오답 2)
+- 정답을 고르면 집게가 내려가 상품을 집어 올림
+- 카테고리 10개를 모두 맞히면 다음 카테고리, 4개를 모두 끝내면 완료
+- 텍스처는 `public/assets/fluent/`의 512px 스프라이트 사용
+
 ### 4.6 요리 놀이
 
 - 그림 레시피 10종(수프·샐러드·샌드위치·피자·토스트·꼬치·구이·조림·주스 등)
@@ -201,7 +208,9 @@ tools/assetgen/
 
 - Phaser 내장 Matter.js 사용 (Arcade 기본값 유지, 이 Scene만 Matter)
 - 트레이에서 블럭을 직접 화면으로 드래그해 놓음
-- 쉬움/보통/도전 3단계로 별의 높이와 좌우 위치가 바뀜
+- 난이도 버튼 없이 5단계가 자동으로 이어지고, 단계마다 별의 높이와
+  좌우 위치가 바뀜 (1단계 380px → 5단계 172px)
+- 블럭 크기를 약 20% 줄여 한 번에 너무 빨리 쌓이지 않게 함
 - 무너져도 게임 오버 없이 `다시`로 재시도
 - 성공 시 `sticker-blocks`
 
@@ -210,21 +219,17 @@ tools/assetgen/
 - `CanvasTexture` 1040×450에 직접 드로잉
 - 8색 팔레트, 고정 굵기 크레용, 지우개, 별/하트/물고기 스탬프(하단 노출)
 - Undo 6단계, 지우기 확인 패널, `완성!` → 결과/스티커
-- 음악 놀이에서는 배경음악을 끄고 악기 소리에 집중
 - 색칠 템플릿/갤러리는 후속 확장
 
 ### 4.9 음악 놀이
 
 - Web Audio 신디사이저: 펜타토닉 실로폰 8건반 + 드럼/탬버린
+- 앱 공용 `WebAudioBus`를 첫 터치에서 잠금 해제해 Android WebView에서도
+  악기 소리가 나도록 함. 배경음악은 음악 놀이 진입 시 끄고, 허브에서 복원
 - 동물 친구 3종이 연주에 반응
 - 자유 연주 + 3음 따라하기 3라운드
 - 성공 시 `sticker-music`
 
-- 4개 카테고리 × 10개 상품 = 40개
-- 화면 상단에 목표 그림, 하단에 단어 버튼 3개(정답 1 + 오답 2)
-- 정답을 고르면 집게가 내려가 상품을 집어 올림
-- 카테고리 10개를 모두 맞히면 다음 카테고리, 4개를 모두 끝내면 완료
-- 텍스처는 `public/assets/fluent/`의 512px 스프라이트 사용
 
 ---
 

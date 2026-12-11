@@ -22,12 +22,12 @@ interface BlockType {
 }
 
 const BLOCK_TYPES: BlockType[] = [
-  { key: 'wide', label: '긴 네모', color: 0xe86a58, light: 0xffa497, width: 142, height: 62 },
-  { key: 'square', label: '네모', color: 0x489bdf, light: 0xa2dafa, width: 92, height: 92 },
-  { key: 'triangle', label: '세모', color: 0xf5bf45, light: 0xffe38e, width: 112, height: 92, shape: 'roof' },
-  { key: 'circle', label: '동그라미', color: 0x65be87, light: 0xa7e7be, width: 84, height: 84, shape: 'circle' },
-  { key: 'roof', label: '지붕', color: 0x9475e9, light: 0xcfbdff, width: 122, height: 72, shape: 'roof', topWidth: 64 },
-  { key: 'tall', label: '키 큰 네모', color: 0xec82ae, light: 0xffb9d8, width: 76, height: 120 },
+  { key: 'wide', label: '긴 네모', color: 0xe86a58, light: 0xffa497, width: 112, height: 50 },
+  { key: 'square', label: '네모', color: 0x489bdf, light: 0xa2dafa, width: 74, height: 74 },
+  { key: 'triangle', label: '세모', color: 0xf5bf45, light: 0xffe38e, width: 92, height: 74, shape: 'roof' },
+  { key: 'circle', label: '동그라미', color: 0x65be87, light: 0xa7e7be, width: 68, height: 68, shape: 'circle' },
+  { key: 'roof', label: '지붕', color: 0x9475e9, light: 0xcfbdff, width: 100, height: 60, shape: 'roof', topWidth: 52 },
+  { key: 'tall', label: '키 큰 네모', color: 0xec82ae, light: 0xffb9d8, width: 62, height: 98 },
 ];
 
 const PLATFORM_TOP = 545;
@@ -35,9 +35,11 @@ const TRAY_Y = 644;
 const STAR_RADIUS = 28;
 const BUILD_AREA = new Phaser.Geom.Rectangle(150, 132, 888, PLATFORM_TOP - 132);
 const STACK_GOALS = [
-  { label: '쉬움', x: 640, y: 350, reach: 46, color: 0xcaf0d4 },
-  { label: '보통', x: 534, y: 270, reach: 34, color: 0xcde9ff },
-  { label: '도전', x: 748, y: 225, reach: 24, color: 0xe6dafe, rabbitOffset: 72 },
+  { x: 640, y: 380, reach: 48, rabbitOffset: 0 },
+  { x: 552, y: 322, reach: 42, rabbitOffset: 0 },
+  { x: 728, y: 268, reach: 36, rabbitOffset: 0 },
+  { x: 552, y: 216, reach: 30, rabbitOffset: 62 },
+  { x: 736, y: 172, reach: 26, rabbitOffset: 72 },
 ];
 
 function roofVertices({ width, height, topWidth = 0 }: BlockType): Phaser.Types.Math.Vector2Like[] {
@@ -54,8 +56,10 @@ export class BlockStackScene extends BaseGameScene {
   private targetStar!: Phaser.GameObjects.Image;
   private targetGroup!: Phaser.GameObjects.Container;
   private targetMarker!: Phaser.GameObjects.Ellipse;
-  private difficultyButtons: Button[] = [];
-  private difficulty = 0;
+  private stage = 0;
+  private transitioning = false;
+  private stageText!: Phaser.GameObjects.Text;
+  private stageStars: Phaser.GameObjects.Image[] = [];
   private settledMs = 0;
   private completed = false;
   private lastBumpAt = 0;
@@ -82,8 +86,10 @@ export class BlockStackScene extends BaseGameScene {
     this.gesture = new ScenePointerGesture(this);
     this.settledMs = 0;
     this.completed = false;
+    this.transitioning = false;
+    this.stage = 0;
+    this.stageStars = [];
     this.lastBumpAt = 0;
-    this.difficultyButtons = [];
 
     this.drawScene();
     this.setupCommonUi('블럭 쌓기');
@@ -131,8 +137,8 @@ export class BlockStackScene extends BaseGameScene {
     this.createPlatform();
     this.createBlockTextures();
     this.createTray();
-    this.createDifficultyButtons();
-    this.setDifficulty(0);
+    this.createStageIndicator();
+    this.setStage(0);
 
     const world = this.matter.world;
     world.on('collisionstart', this.onCollision, this);
@@ -155,7 +161,7 @@ export class BlockStackScene extends BaseGameScene {
   }
 
   update(_time: number, delta: number): void {
-    if (this.completed) {
+    if (this.completed || this.transitioning) {
       return;
     }
 
@@ -172,7 +178,7 @@ export class BlockStackScene extends BaseGameScene {
       return;
     }
 
-    const goal = STACK_GOALS[this.difficulty];
+    const goal = STACK_GOALS[this.stage];
     const reachedStar = this.blocks.some((block) => {
       const { min, max } = (block.body as MatterJS.BodyType).bounds;
       return min.y <= goal.y + STAR_RADIUS && max.y >= goal.y - STAR_RADIUS &&
@@ -186,7 +192,7 @@ export class BlockStackScene extends BaseGameScene {
     if (reachedStar && calm && !this.gesture.active) {
       this.settledMs += Math.min(delta, 50);
       if (this.settledMs > 700) {
-        this.finish();
+        this.advanceStage();
       }
     } else {
       this.settledMs = 0;
@@ -223,39 +229,83 @@ export class BlockStackScene extends BaseGameScene {
     g.fillRoundedRect(766, PLATFORM_TOP + 70, 28, 52, 10);
   }
 
-  private createDifficultyButtons(): void {
-    this.add.text(1116, 244, '별 높이', {
+  private createStageIndicator(): void {
+    this.stageText = this.add.text(1118, 238, '', {
       fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-      fontSize: '20px',
+      fontSize: '22px',
       fontStyle: 'bold',
       color: '#14507a',
-    }).setOrigin(0.5);
-
-    this.difficultyButtons = STACK_GOALS.map((goal, index) => new Button(
-      this, 1116, 288 + index * 68, 144, 54, goal.label,
-      () => {
-        if (!this.completed && this.difficulty !== index) {
-          AudioManager.sfx('click');
-          this.setDifficulty(index);
-        }
-      },
-      { hoverFill: 0xf0f7ff, textColor: '#14507a', fontSize: 22, radius: 19 },
-    ).setDepth(50));
+    }).setOrigin(0.5).setDepth(50);
+    for (let index = 0; index < STACK_GOALS.length; index += 1) {
+      this.stageStars.push(
+        this.add.image(1050 + index * 34, 286, 'star')
+          .setDisplaySize(24, 24)
+          .setTintFill(0xcbd5e1)
+          .setAlpha(0.38)
+          .setDepth(50),
+      );
+    }
   }
 
-  private setDifficulty(index: number): void {
+  private setStage(index: number): void {
     this.gesture.cancel();
-    this.difficulty = index;
+    this.stage = index;
     this.settledMs = 0;
     const goal = STACK_GOALS[index];
     this.targetGroup.setPosition(goal.x, goal.y);
-    this.rabbit.setX(goal.rabbitOffset ?? 0);
+    this.rabbit.setX(goal.rabbitOffset);
     this.targetMarker.setX(goal.x)
       .setDisplaySize(goal.reach * 2, 14)
-      .setFillStyle(goal.color)
-      .setStrokeStyle(2, 0x50617d, 0.38);
-    this.difficultyButtons.forEach((button, choice) => {
-      button.setFill(choice === index ? goal.color : 0xffffff);
+      .setFillStyle(0xfff2c9)
+      .setStrokeStyle(2, 0x50617d, 0.35);
+    this.stageText.setText(`${index + 1}단계 / ${STACK_GOALS.length}`);
+    this.stageStars.forEach((star, starIndex) => {
+      const done = starIndex < index;
+      const current = starIndex === index;
+      star.setTintFill(done ? 0xfacc15 : current ? 0xffffff : 0xcbd5e1);
+      star.setAlpha(done || current ? 1 : 0.38);
+      star.setDisplaySize(current ? 28 : 24, current ? 28 : 24);
+    });
+  }
+
+  private advanceStage(): void {
+    if (this.transitioning || this.completed) {
+      return;
+    }
+    this.transitioning = true;
+    AudioManager.sfx('success');
+    this.showStageBanner(this.stage + 1);
+    this.time.delayedCall(1150, () => {
+      if (this.stage >= STACK_GOALS.length - 1) {
+        this.finish();
+        return;
+      }
+      this.resetTower();
+      this.setStage(this.stage + 1);
+      this.transitioning = false;
+    });
+  }
+
+  private showStageBanner(stage: number): void {
+    const banner = this.add.container(640, 350).setDepth(3200);
+    const g = this.add.graphics();
+    drawToyPanel(g, -250, -52, 500, 104, 28, PASTEL.cream);
+    g.lineStyle(4, 0xfacc15, 0.65);
+    g.strokeRoundedRect(-240, -42, 480, 84, 22);
+    const label = this.add.text(0, 0, `${stage}단계 성공!`, {
+      fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+      fontSize: '30px',
+      fontStyle: 'bold',
+      color: '#14507a',
+    }).setOrigin(0.5);
+    banner.add([g, label]);
+    this.tweens.add({
+      targets: banner,
+      alpha: 0,
+      y: 330,
+      delay: 700,
+      duration: 300,
+      onComplete: () => banner.destroy(),
     });
   }
 
@@ -454,7 +504,7 @@ export class BlockStackScene extends BaseGameScene {
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'blocks',
         title: '블럭 쌓기',
-        message: '블럭을 높이 쌓아 토끼를 만났어요!',
+        message: '5단계를 모두 성공했어요!',
         emoji: '🧱',
         accent: 0x8b5cf6,
       });
