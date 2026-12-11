@@ -22,8 +22,8 @@ Generation records:
 - tools/assetgen/openrouter/data/aquarium_manifest.json
   (five fish and shrimp food, generated from current fish references)
 - tools/assetgen/openrouter/data/train-travel_manifest.json
-  (locomotive, yellow carriage later recolored into four colors, and a
-  review-only station background)
+  (historical: the generated locomotive/carriage prototypes were replaced by
+  project-original SVG-rendered side-view art on 2026-12-11)
 - tools/assetgen/openrouter/data/claw-machine_manifest.json
   (claw-machine prize sprites redrawn from the current Fluent references,
   plus review-only machine and arcade background)

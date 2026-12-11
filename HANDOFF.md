@@ -330,21 +330,23 @@ cd $S && python selftest.py && cd -
 5. 내용 bbox 크롭 + 6% 여백
 6. 512 정사각형 또는 `aspect` 캔버스로 리사이즈
 
-### 6.5 기차 전용 파이프라인
+### 6.5 기차 아트
 
-기차는 4색을 각각 생성하면 비율/창 모양이 달라져서 **한 장을 재색칠**합니다.
+기차는 **정측면 벡터 아트**를 사용합니다. 3/4 원근이 없어 차체가 평행하고
+창문 3개가 모두 같은 크기입니다.
 
-1. 노란 객차 1장 생성 (`train-car-yellow`)
-2. `tools/assetgen/train_windows.py --source <yellow>`:
-   - 노란 차체를 중립 회색으로 변환
-   - 큰 창 3개를 투명하게 뚫음
-   - `src/games/train-travel/trainLayout.ts`에 정규화 좌표 기록
-3. `tools/assetgen/recolor.py --kind train --base <neutral>`:
-   - 노랑/분홍/초록/파랑 4색 파생
-4. `promote.py`로 `public/assets/fluent/train-car-*.png`에 반영
+1. `python tools/assetgen/train_side_art.py`
+2. `public/assets/fluent/train-car-{yellow,pink,green,blue}.png` (512×278)
+   와 `train-locomotive.png` (512×384)를 생성
+3. 같은 스크립트가 `src/games/train-travel/trainLayout.ts`를 생성
+   - 창문 크기: `nw=0.1094`, `nh=0.2590` (3개 동일)
+   - 객차 간격: `[-780, -562, -344, -126]` (218px 간격)
+4. `TRAIN_CAR_DISPLAY`는 280×152, 기관차 표시는 360×270입니다.
 
-`TRAIN_CAR_DISPLAY`는 280×152, 스프라이트 캔버스는 512×278입니다.
-창 좌표는 반드시 `trainLayout.ts`를 사용하고 손으로 고치지 마세요.
+이전 OpenRouter 생성/재색칠 기차 파이프라인(`train_windows.py`,
+`recolor.py`)은 히스토리로만 남아 있습니다. 최종 런타임 에셋을 다시
+생성할 때는 `train_side_art.py`를 사용하세요. 창 좌표를 손으로 고치지
+마세요.
 
 ### 6.6 승격
 

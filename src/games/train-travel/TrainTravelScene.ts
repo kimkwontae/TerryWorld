@@ -413,18 +413,17 @@ export class TrainTravelScene extends BaseGameScene {
   }
 
   private drawTrain(): void {
-    const train = this.add.container(850, 420).setDepth(30);
+    const train = this.add.container(780, 420).setDepth(30);
     const { width: carWidth, height: carHeight } = TRAIN_CAR_DISPLAY;
     const carCenterY = 76;
-    const couplerY = 111;
+    const couplerY = 118;
 
-    // Couplings are measured from the carriage sprite itself: the black pegs
-    // touch when the carriages sit 196px apart at this display size.
-    const pegs = { left: 59 / 384, right: 324 / 384 };
-    const engine = { x: 185, y: 28, width: 360, height: 270 };
-    const engineLeft = engine.x - engine.width / 2 + (48 / 384) * engine.width;
+    // The flat side-view carriage draws its black pegs at x=43 and x=471.
+    const pegs = { left: 43 / 512, right: 471 / 512 };
+    const engine = { x: 296, y: 8, width: 360, height: 270 };
+    const engineLeft = engine.x - engine.width / 2 + (38 / 512) * engine.width;
 
-    const shadow = this.add.ellipse(0, 140, 1120, 46, 0x0f172a, 0.16);
+    const shadow = this.add.ellipse(-130, 140, 1320, 46, 0x0f172a, 0.16);
     train.add(shadow);
 
     const link = this.add.graphics();
@@ -553,7 +552,7 @@ export class TrainTravelScene extends BaseGameScene {
     }
 
     const smoke = this.add
-      .image(this.train.x + 258, this.train.y - 75, 'smoke')
+      .image(this.train.x + 404, this.train.y - 86, 'smoke')
       .setDepth(25)
       .setScale(0.55)
       .setAlpha(0.7);

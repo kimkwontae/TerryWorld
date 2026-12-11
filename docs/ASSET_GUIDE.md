@@ -316,23 +316,23 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
   스티어링 휠, 헤드라이트, 전원 폴 디테일
 - 현재 런타임은 위 PNG를 사용하며, SVG는 디자인 원본/백업으로 보관한다.
 
-### 기차 PNG 차량 (OpenRouter 생성 후 재색칠)
+### 기차 PNG 차량 (프로젝트 원본 SVG 렌더링)
 
-- 모델: `black-forest-labs/flux-3-image-klein`
-  (기존 `train-locomotive.png` / `train-car-yellow.png` 참조)
-- 생성일: 2026-12-07
-- 데이터/프롬프트: `tools/assetgen/openrouter/data/assets.train-travel.json`
-- 생성 기록: `tools/assetgen/openrouter/data/train-travel_manifest.json`
-- 후처리:
-  - 기관차: 360:270 비율 캔버스(512×384)로 정규화
-  - 객차: 280:152 비율 캔버스(512×278)로 정규화
-  - 노란 객차 1장을 중립 회색으로 바꾼 뒤 `recolor.py`로 4색 파생
-  - `train_windows.py`로 창 3개를 투명하게 뚫고 좌표를
-    `src/games/train-travel/trainLayout.ts`에 기록
+- 소스/생성기: `tools/assetgen/train_side_art.py`
+- 생성일: 2026-12-11
+- 스타일: **정측면(flat side view)**. 3/4 원근 없이 차체가 수평으로
+  놓이고, 객차 창문 3개가 모두 같은 크기/간격이다.
 - 적용 위치: `public/assets/fluent/train-{locomotive,car-*}.png`
+- 규격:
+  - 기관차: 512×384 (게임 표시 360×270)
+  - 객차: 512×278 (게임 표시 280×152)
+- 창문 좌표: `train_side_art.py`가 `src/games/train-travel/trainLayout.ts`를
+  함께 생성한다. 창문 크기는 `nw=0.1094`, `nh=0.2590`로 모두 동일하다.
 - 배경: `train-background`는 review에만 보관하고 현재 Phaser Graphics
   배경을 유지한다.
-- 원본 백업: `public/assets/_backup/promote-20261207T022428Z/`
+- 이전 OpenRouter 생성 기차 이미지는 git 히스토리와
+  `public/assets/_backup/`에 남아 있으며, 최종 런타임 에셋은 위 SVG
+  렌더링본이다.
 
 ### 인형뽑기 상품 (OpenRouter 재생성)
 
