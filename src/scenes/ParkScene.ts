@@ -137,6 +137,11 @@ export class ParkScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(20);
 
+    this.add
+      .image(420, 76, 'icon-park')
+      .setDisplaySize(92, 92)
+      .setDepth(20);
+
     const earned = getEarnedStickers();
     new Button(this, 86, 64, 120, 78, `🏅 ${earned.length}`, () => {
       this.openStickerPanel();
@@ -229,21 +234,21 @@ export class ParkScene extends Phaser.Scene {
 
     const iconBackground = this.add.graphics();
     iconBackground.fillStyle(0x50617d, 0.06);
-    iconBackground.fillCircle(-140, 2, 58);
+    iconBackground.fillCircle(-128, 2, 52);
     iconBackground.fillStyle(game.color, 1);
-    iconBackground.fillCircle(-140, 0, 50);
+    iconBackground.fillCircle(-128, 0, 46);
     iconBackground.fillStyle(0xffffff, 0.25);
-    iconBackground.fillEllipse(-140, -20, 74, 26);
+    iconBackground.fillEllipse(-128, -18, 66, 24);
     iconBackground.lineStyle(4, 0xffffff, 0.85);
-    iconBackground.strokeCircle(-140, 0, 50);
+    iconBackground.strokeCircle(-128, 0, 46);
 
     const icon = this.add
-      .image(-140, -2, game.iconTexture)
-      .setDisplaySize(68, 68)
+      .image(-128, -2, game.iconTexture)
+      .setDisplaySize(62, 62)
       .setOrigin(0.5);
 
     const title = this.add
-      .text(-72, -20, game.title, {
+      .text(-64, -20, game.title, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '30px',
         fontStyle: 'bold',
@@ -252,16 +257,16 @@ export class ParkScene extends Phaser.Scene {
       .setOrigin(0, 0.5);
 
     const description = this.add
-      .text(-72, 24, game.description, {
+      .text(-64, 24, game.description, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '16px',
         color: '#64748b',
-        wordWrap: { width: 232 },
+        wordWrap: { width: 222 },
       })
       .setOrigin(0, 0.5);
 
     const chevron = this.add
-      .text(166, 0, '›', {
+      .text(170, 0, '›', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '38px',
         fontStyle: 'bold',

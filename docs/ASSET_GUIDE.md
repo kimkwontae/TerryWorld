@@ -367,6 +367,15 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
   `animal-*` 재사용
 - 모두 프로젝트 원본이므로 외부 라이선스가 없다.
 
+### 태리 놀이동산 로고/런처 아이콘
+
+- 소스/생성기: `tools/assetgen/park_icon.py`
+- 허브 로고: `public/assets/fluent/icon-park.png` (512px, 투명)
+- Android 런처: 같은 스크립트가 `android/app/src/main/res/mipmap-*`의
+  `ic_launcher*.png`와 `ic_launcher_foreground.png`를 생성한다.
+- 배경색: `values/ic_launcher_background.xml`의 `#CBE9FF`
+- 소재: 관람차·서커스 텐트·태양·나무를 담은 프로젝트 원본 벡터.
+
 ### CC0 음악/효과음
 
 - 위치: `public/assets/audio/music/`, `public/assets/audio/sfx/`

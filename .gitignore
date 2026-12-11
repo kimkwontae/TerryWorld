@@ -39,3 +39,4 @@ tools/assetgen/openrouter/references/characters/*.png
 # Intermediate SVG renders (PNG output is committed)
 public/assets/_train_svg/
 public/assets/_icon_svg/
+public/assets/_park_svg/

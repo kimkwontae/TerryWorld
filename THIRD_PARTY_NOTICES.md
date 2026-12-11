@@ -50,6 +50,7 @@ Android 의존성의 전체 라이선스는 Android Gradle 빌드 시 생성되�
 | 범버카 차량 (아이 운전자) | OpenRouter FLUX 3 Image Klein 생성 후 재색칠 | 모델/제공자 약관 확인 | `licenses/openrouter-image-models-2026-12.txt` |
 | 기차 기관차/객차 | 프로젝트 원본 SVG 렌더링 (`tools/assetgen/train_side_art.py`) | 프로젝트 소유 | - |
 | 추가 게임 아이콘/런타임 벡터 아트 | 프로젝트 원본 SVG/Phaser Graphics | 프로젝트 소유 | - |
+| 태리 놀이동산 로고/런처 아이콘 | 프로젝트 원본 SVG 렌더링 (`tools/assetgen/park_icon.py`) | 프로젝트 소유 | - |
 | 인형뽑기 상품 | OpenRouter FLUX 3 Image Klein 재생성 | 모델/제공자 약관 확인 | `licenses/openrouter-image-models-2026-12.txt` |
 
 실제 이미지/폰트/사운드 에셋의 파일별 출처와 라이선스는

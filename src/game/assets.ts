@@ -71,6 +71,7 @@ export const IMAGE_ASSETS: ImageAsset[] = [
   { key: 'person-chef', path: 'assets/fluent/person-chef.png' },
 
 
+  { key: 'icon-park', path: 'assets/fluent/icon-park.png' },
   { key: 'icon-cooking', path: 'assets/fluent/icon-cooking.png' },
   { key: 'icon-blocks', path: 'assets/fluent/icon-blocks.png' },
   { key: 'icon-drawing', path: 'assets/fluent/icon-drawing.png' },

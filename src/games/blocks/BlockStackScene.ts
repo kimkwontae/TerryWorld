@@ -12,21 +12,21 @@ import { Button } from '../../ui/Button';
 interface TrayBlock {
   key: string;
   texture: string;
+  width: number;
+  height: number;
   container: Phaser.GameObjects.Container;
 }
 
-const BLOCK_COLORS = [
-  { key: 'red', color: 0xef6a5b, light: 0xff9a8f, dark: 0xc93f35 },
-  { key: 'blue', color: 0x58a9e8, light: 0x8fcdf7, dark: 0x3a83c2 },
-  { key: 'yellow', color: 0xf5c242, light: 0xffdc72, dark: 0xd99a26 },
-  { key: 'green', color: 0x6fcf8b, light: 0xa3e6b5, dark: 0x4aa96a },
-  { key: 'purple', color: 0xa78bfa, light: 0xc9b8ff, dark: 0x7c5ce0 },
+const BLOCK_TYPES = [
+  { key: 'red', color: 0xef6a5b, light: 0xff9a8f, dark: 0xc93f35, width: 120, height: 60 },
+  { key: 'blue', color: 0x58a9e8, light: 0x8fcdf7, dark: 0x3a83c2, width: 90, height: 90 },
+  { key: 'yellow', color: 0xf5c242, light: 0xffdc72, dark: 0xd99a26, width: 70, height: 130 },
+  { key: 'green', color: 0x6fcf8b, light: 0xa3e6b5, dark: 0x4aa96a, width: 140, height: 50 },
+  { key: 'purple', color: 0xa78bfa, light: 0xc9b8ff, dark: 0x7c5ce0, width: 100, height: 100 },
+  { key: 'pink', color: 0xf472b6, light: 0xffa6d1, dark: 0xc94f8a, width: 80, height: 110 },
 ];
 
-const BLOCK_W = 120;
-const BLOCK_H = 60;
 const PLATFORM_TOP = 545;
-const SPAWN_Y = 140;
 const TARGET_Y = 300;
 const TRAY_Y = 660;
 
@@ -34,8 +34,6 @@ export class BlockStackScene extends BaseGameScene {
   private blocks: Phaser.Physics.Matter.Image[] = [];
   private trayBlocks: TrayBlock[] = [];
   private ghost: Phaser.GameObjects.Image | null = null;
-  private guide: Phaser.GameObjects.Graphics | null = null;
-  private draggingKey: string | null = null;
   private rabbit!: Phaser.GameObjects.Image;
   private targetStar!: Phaser.GameObjects.Image;
   private settledMs = 0;
@@ -63,8 +61,6 @@ export class BlockStackScene extends BaseGameScene {
     this.blocks = [];
     this.trayBlocks = [];
     this.ghost = null;
-    this.guide = null;
-    this.draggingKey = null;
     this.settledMs = 0;
     this.completed = false;
 
@@ -221,21 +217,22 @@ export class BlockStackScene extends BaseGameScene {
   }
 
   private createBlockTextures(): void {
-    BLOCK_COLORS.forEach(({ key, color, light, dark }) => {
+    BLOCK_TYPES.forEach(({ key, color, light, dark, width, height }) => {
       const texture = `block-${key}`;
       if (this.textures.exists(texture)) {
         return;
       }
       const g = this.make.graphics({ x: 0, y: 0 }, false);
       g.fillStyle(dark, 1);
-      g.fillRoundedRect(2, 6, BLOCK_W - 4, BLOCK_H - 6, 14);
+      g.fillRoundedRect(2, 6, width - 4, height - 6, 14);
       g.fillStyle(color, 1);
-      g.fillRoundedRect(0, 0, BLOCK_W, BLOCK_H - 6, 14);
+      g.fillRoundedRect(0, 0, width, height - 6, 14);
+      const highlight = Math.min(18, height * 0.28);
       g.fillStyle(light, 0.9);
-      g.fillRoundedRect(8, 7, BLOCK_W - 16, 16, 8);
+      g.fillRoundedRect(8, 7, width - 16, highlight, 8);
       g.fillStyle(0xffffff, 0.28);
-      g.fillRoundedRect(14, 10, BLOCK_W - 28, 7, 3);
-      g.generateTexture(texture, BLOCK_W, BLOCK_H);
+      g.fillRoundedRect(14, 10, width - 28, Math.max(4, highlight * 0.35), 3);
+      g.generateTexture(texture, width, height);
       g.destroy();
     });
   }
@@ -243,35 +240,27 @@ export class BlockStackScene extends BaseGameScene {
   private createTray(): void {
     const tray = this.add.graphics().setDepth(50);
     drawToyPanel(tray, 250, TRAY_Y - 48, 720, 96, 26, PASTEL.cream);
-    const title = this.add
-      .text(286, TRAY_Y - 30, '블럭', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '16px',
-        fontStyle: 'bold',
-        color: '#14507a',
-      })
-      .setOrigin(0, 0.5)
-      .setDepth(51);
-    title.setAlpha(0.8);
-
-    BLOCK_COLORS.forEach(({ key }, index) => {
+    BLOCK_TYPES.forEach(({ key, width, height }, index) => {
       const texture = `block-${key}`;
-      const x = 390 + index * 112;
+      const x = 330 + index * 110;
       const container = this.add.container(x, TRAY_Y).setDepth(60);
       const halo = this.add.graphics();
       halo.fillStyle(0xffffff, 0.9);
-      halo.fillRoundedRect(-54, -32, 108, 64, 18);
+      halo.fillRoundedRect(-52, -32, 104, 64, 18);
       halo.lineStyle(3, 0xffffff, 0.8);
-      halo.strokeRoundedRect(-54, -32, 108, 64, 18);
-      const block = this.add.image(0, 0, texture).setDisplaySize(86, 43);
+      halo.strokeRoundedRect(-52, -32, 104, 64, 18);
+      const fit = Math.min(72 / width, 48 / height);
+      const block = this.add
+        .image(0, 0, texture)
+        .setDisplaySize(width * fit, height * fit);
       container.add([halo, block]);
-      container.setSize(108, 64);
+      container.setSize(104, 64);
       container.setInteractive(
-        new Phaser.Geom.Rectangle(-54, -32, 108, 64),
+        new Phaser.Geom.Rectangle(-52, -32, 104, 64),
         Phaser.Geom.Rectangle.Contains,
       );
       this.input.setDraggable(container);
-      this.trayBlocks.push({ key, texture, container });
+      this.trayBlocks.push({ key, texture, width, height, container });
     });
   }
 
@@ -286,72 +275,59 @@ export class BlockStackScene extends BaseGameScene {
     if (!tray) {
       return;
     }
-    this.draggingKey = tray.texture;
-    tray.container.setScale(1.06);
+    const maxY = PLATFORM_TOP - tray.height / 2 - 8;
     this.ghost = this.add
-      .image(Phaser.Math.Clamp(pointer.worldX, 300, 980), SPAWN_Y, tray.texture)
-      .setDisplaySize(BLOCK_W, BLOCK_H)
+      .image(
+        Phaser.Math.Clamp(pointer.worldX, 280, 1000),
+        Phaser.Math.Clamp(pointer.worldY, 120, maxY),
+        tray.texture,
+      )
+      .setDisplaySize(tray.width, tray.height)
       .setDepth(45)
-      .setAlpha(0.5);
-    this.guide = this.add.graphics().setDepth(44);
-    this.drawGuide();
+      .setAlpha(0.62);
+    tray.container.setScale(1.06);
   }
 
   private handleDrag(
     pointer: Phaser.Input.Pointer,
     gameObject: Phaser.GameObjects.GameObject,
   ): void {
-    if (!this.draggingKey || !this.ghost) {
-      return;
-    }
     const tray = this.trayBlocks.find((entry) => entry.container === gameObject);
-    if (!tray) {
+    if (!tray || !this.ghost) {
       return;
     }
-    this.ghost.x = Phaser.Math.Clamp(pointer.worldX, 300, 980);
-    this.drawGuide();
+    const maxY = PLATFORM_TOP - tray.height / 2 - 8;
+    this.ghost.x = Phaser.Math.Clamp(pointer.worldX, 280, 1000);
+    this.ghost.y = Phaser.Math.Clamp(pointer.worldY, 120, maxY);
   }
 
   private handleDragEnd(
-    _pointer: Phaser.Input.Pointer,
+    pointer: Phaser.Input.Pointer,
     gameObject: Phaser.GameObjects.GameObject,
   ): void {
     const tray = this.trayBlocks.find((entry) => entry.container === gameObject);
     if (!tray || !this.ghost) {
       return;
     }
-    const x = Phaser.Math.Clamp(this.ghost.x, 300, 980);
-    const texture = this.draggingKey ?? tray.texture;
     tray.container.setScale(1);
+    const x = this.ghost.x;
+    const y = this.ghost.y;
+    const inside =
+      pointer.worldX >= 280 &&
+      pointer.worldX <= 1000 &&
+      pointer.worldY < PLATFORM_TOP - 12;
     this.ghost.destroy();
     this.ghost = null;
-    this.guide?.destroy();
-    this.guide = null;
-    this.draggingKey = null;
-    this.spawnBlock(x, texture);
-  }
-
-  private drawGuide(): void {
-    if (!this.guide || !this.ghost) {
+    if (!inside) {
+      AudioManager.sfx('neutral');
       return;
     }
-    const x = this.ghost.x;
-    this.guide.clear();
-    this.guide.lineStyle(3, 0xffffff, 0.72);
-    for (let y = SPAWN_Y + 34; y < PLATFORM_TOP; y += 28) {
-      this.guide.lineBetween(x, y, x, y + 13);
-    }
-    this.guide.fillStyle(0xffffff, 0.4);
-    this.guide.fillEllipse(x, PLATFORM_TOP, 54, 12);
+    this.spawnBlock(x, y, tray.texture);
   }
 
-  private spawnBlock(x: number, texture: string): void {
+  private spawnBlock(x: number, y: number, texture: string): void {
     AudioManager.sfx('whoosh');
-    const block = this.matter.add.image(
-      Phaser.Math.Clamp(x, 300, 980),
-      SPAWN_Y,
-      texture,
-    );
+    const block = this.matter.add.image(x, y, texture);
     block.setDepth(30);
     block.setFixedRotation();
     block.setFriction(0.95);

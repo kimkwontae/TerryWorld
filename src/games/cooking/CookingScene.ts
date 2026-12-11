@@ -124,7 +124,7 @@ export class CookingScene extends BaseGameScene {
 
     this.createPot();
     this.chef = new ChefKid(this, 1090, 392).setDepth(80);
-    this.stoveButton = new Button(this, 930, 520, 216, 64, '🔥 불 켜기', () => {
+    this.stoveButton = new Button(this, 930, 496, 216, 64, '🔥 불 켜기', () => {
       this.cook();
     }, {
       fill: 0xffb36b,
@@ -392,13 +392,13 @@ export class CookingScene extends BaseGameScene {
     ).slice(0, 3);
     const keys = Phaser.Utils.Array.Shuffle([...recipe.ingredients, ...distractors]);
 
-    const tray = this.add.container(640, 640).setDepth(55);
+    const tray = this.add.container(640, 612).setDepth(55);
     const g = this.add.graphics();
     drawToyPanel(g, -524, -64, 1048, 128, 28, PASTEL.cream);
     tray.add(g);
 
     keys.forEach((key, index) => {
-      const item = this.add.container(640 + TRAY_SLOTS[index], 640).setDepth(70);
+      const item = this.add.container(640 + TRAY_SLOTS[index], 612).setDepth(70);
       const halo = this.add.graphics();
       halo.fillStyle(0xffffff, 0.9);
       halo.fillCircle(0, -14, 38);
@@ -416,7 +416,7 @@ export class CookingScene extends BaseGameScene {
       item.add([halo, image, label]);
       item.setSize(100, 110);
       item.setInteractive(
-        new Phaser.Geom.Rectangle(-50, -55, 100, 110),
+        new Phaser.Geom.Rectangle(-60, -65, 120, 130),
         Phaser.Geom.Rectangle.Contains,
       );
       this.input.setDraggable(item);
@@ -621,22 +621,20 @@ export class CookingScene extends BaseGameScene {
       .setOrigin(0.5);
     panel.add(title);
 
-    const plate = this.add.graphics();
-    plate.fillStyle(0xffffff, 1);
-    plate.fillEllipse(0, 20, 300, 104);
-    plate.fillStyle(0xe2edf7, 1);
-    plate.fillEllipse(0, 14, 260, 76);
-    panel.add(plate);
-
     if (success) {
       const recipe = RECIPES[this.recipeIndex];
-      recipe.ingredients.forEach((key, index) => {
-        const icon = this.add
-          .image(-80 + index * 80, 2, key)
-          .setDisplaySize(62, 62)
-          .setAngle(-8 + index * 8);
-        panel.add(icon);
-      });
+      const dish = this.add.container(0, 8);
+      this.drawDish(dish, recipe.id);
+      panel.add(dish);
+      const name = this.add
+        .text(0, 112, recipe.label, {
+          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+          fontSize: '20px',
+          fontStyle: 'bold',
+          color: '#7c2d12',
+        })
+        .setOrigin(0.5);
+      panel.add(name);
       for (let index = 0; index < 3; index += 1) {
         const puff = this.add
           .ellipse(-50 + index * 50, -58, 26, 16, 0xffffff, 0.6)
@@ -654,6 +652,12 @@ export class CookingScene extends BaseGameScene {
       }
       this.spawnStars(640, 350, 10);
     } else {
+      const plate = this.add.graphics();
+      plate.fillStyle(0xffffff, 1);
+      plate.fillEllipse(0, 26, 300, 104);
+      plate.fillStyle(0xe2edf7, 1);
+      plate.fillEllipse(0, 20, 260, 76);
+      panel.add(plate);
       const blob = this.add.graphics();
       blob.fillStyle(0xa855f7, 1);
       blob.fillCircle(0, 0, 68);
@@ -776,6 +780,104 @@ export class CookingScene extends BaseGameScene {
         onComplete: () => drop.destroy(),
       });
     }
+  }
+
+  private drawDish(container: Phaser.GameObjects.Container, id: string): void {
+    const g = this.add.graphics();
+
+    // Plate.
+    g.fillStyle(0xffffff, 1);
+    g.fillEllipse(0, 46, 326, 112);
+    g.fillStyle(0xe2edf7, 1);
+    g.fillEllipse(0, 42, 286, 88);
+    g.fillStyle(0xffffff, 0.55);
+    g.fillEllipse(0, 36, 250, 64);
+
+    if (id === 'soup') {
+      g.fillStyle(0xdbeafe, 1);
+      g.fillEllipse(0, 14, 238, 106);
+      g.fillStyle(0xffffff, 1);
+      g.fillEllipse(0, 8, 246, 96);
+      g.fillStyle(0xef4444, 1);
+      g.fillEllipse(0, 8, 214, 72);
+      g.fillStyle(0xf97316, 1);
+      g.fillEllipse(0, 4, 192, 54);
+      g.lineStyle(5, 0xfff1d6, 0.9);
+      g.beginPath();
+      g.arc(0, 4, 64, Math.PI + 0.4, 2 * Math.PI - 0.5);
+      g.strokePath();
+      g.fillStyle(0x22c55e, 1);
+      g.fillEllipse(-54, -18, 30, 16);
+      g.fillEllipse(42, 18, 26, 14);
+      g.fillStyle(0xffd166, 1);
+      g.fillRoundedRect(-16, 22, 16, 16, 4);
+      g.fillRoundedRect(24, 26, 14, 14, 4);
+      g.fillStyle(0xffffff, 0.75);
+      g.fillEllipse(-66, -4, 40, 12);
+      // Spoon.
+      g.lineStyle(9, 0xcbd5e1, 1);
+      g.lineBetween(128, -14, 104, 78);
+      g.fillStyle(0xcbd5e1, 1);
+      g.fillEllipse(132, -22, 34, 24);
+    } else if (id === 'salad') {
+      g.fillStyle(0xffffff, 1);
+      g.fillEllipse(0, 16, 242, 108);
+      g.fillStyle(0x6fcf8b, 1);
+      g.fillEllipse(0, 2, 210, 70);
+      g.fillStyle(0x4ade80, 1);
+      for (let index = 0; index < 7; index += 1) {
+        const x = -78 + index * 26;
+        g.fillEllipse(x, -18 + (index % 2) * 12, 32, 20);
+      }
+      const fruit: Array<[number, number, number]> = [
+        [-56, -6, 0xef4444],
+        [-18, -24, 0xfacc15],
+        [22, -8, 0xa855f7],
+        [58, -18, 0xfb923c],
+        [-6, 16, 0xef4444],
+        [48, 22, 0xf472b6],
+      ];
+      fruit.forEach(([x, y, color]) => {
+        g.fillStyle(color, 1);
+        g.fillCircle(x, y, 15);
+        g.fillStyle(0xffffff, 0.35);
+        g.fillCircle(x - 4, y - 5, 5);
+      });
+      // Fork.
+      g.lineStyle(8, 0x94a3b8, 1);
+      g.lineBetween(-132, -44, -132, 84);
+      g.lineBetween(-142, -58, -142, -20);
+      g.lineBetween(-132, -58, -132, -20);
+      g.lineBetween(-122, -58, -122, -20);
+    } else {
+      // Fish sandwich: bread, lettuce, tomato and fish layers.
+      g.fillStyle(0xe0a52e, 1);
+      g.fillRoundedRect(-112, 12, 224, 34, 14);
+      g.fillStyle(0xf5c242, 1);
+      g.fillRoundedRect(-118, -26, 236, 38, 16);
+      g.fillStyle(0x6fcf8b, 1);
+      g.fillRoundedRect(-104, 4, 208, 14, 7);
+      g.fillStyle(0xef4444, 1);
+      g.fillCircle(-58, 14, 16);
+      g.fillCircle(0, 10, 16);
+      g.fillCircle(58, 14, 16);
+      g.fillStyle(0xffd166, 1);
+      g.fillRoundedRect(-92, 18, 184, 12, 6);
+      g.fillStyle(0x8fb8d8, 1);
+      g.fillRoundedRect(-82, -4, 164, 18, 9);
+      g.fillStyle(0xffffff, 0.45);
+      g.fillRoundedRect(-100, -20, 196, 8, 4);
+      g.lineStyle(5, 0x7c3f2c, 1);
+      g.lineBetween(0, -26, 0, -76);
+      g.fillStyle(0xef6a5b, 1);
+      g.fillTriangle(0, -76, 38, -64, 0, -52);
+    }
+
+    // Herbs and sparkle.
+    g.fillStyle(0x22c55e, 0.9);
+    g.fillEllipse(78, -34, 22, 10);
+    g.fillEllipse(-86, -34, 18, 9);
+    container.add(g);
   }
 
   private spawnStars(x: number, y: number, count: number): void {

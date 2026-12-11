@@ -11,8 +11,9 @@ import { Button } from '../../ui/Button';
 const DRAW_X = 120;
 const DRAW_Y = 140;
 const DRAW_W = 1040;
-const DRAW_H = 450;
-const TOOLBAR_Y = 663;
+const DRAW_H = 430;
+const TOOLBAR_ROW1 = 622;
+const TOOLBAR_ROW2 = 676;
 
 const COLORS = [
   0xef4444, 0xfb923c, 0xfacc15, 0x4ade80,
@@ -128,22 +129,41 @@ export class DrawingScene extends BaseGameScene {
 
   private createToolbar(): void {
     const panel = this.add.graphics().setDepth(50);
-    drawToyPanel(panel, 80, 620, 1120, 86, 24, PASTEL.cream);
+    drawToyPanel(panel, 60, 590, 1160, 118, 30, PASTEL.cream);
+
+    this.add
+      .text(92, TOOLBAR_ROW1, '색', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '15px',
+        fontStyle: 'bold',
+        color: '#94a3b8',
+      })
+      .setOrigin(0.5)
+      .setDepth(52);
+    this.add
+      .text(92, TOOLBAR_ROW2, '도구', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '15px',
+        fontStyle: 'bold',
+        color: '#94a3b8',
+      })
+      .setOrigin(0.5)
+      .setDepth(52);
 
     COLORS.forEach((color, index) => {
-      const x = 150 + index * 52;
+      const x = 130 + index * 64;
       const ring = this.add.graphics().setDepth(54);
-      ring.lineStyle(4, 0xffffff, 0.95);
-      ring.strokeCircle(x, TOOLBAR_Y, 24);
+      ring.lineStyle(5, 0xffffff, 0.95);
+      ring.strokeCircle(x, TOOLBAR_ROW1, 29);
       ring.setVisible(index === 0);
       this.colorRings.push(ring);
 
       this.add
-        .circle(x, TOOLBAR_Y, 20, color, 1)
+        .circle(x, TOOLBAR_ROW1, 22, color, 1)
         .setDepth(55)
         .setStrokeStyle(3, 0xffffff, 0.75);
       const hit = this.add
-        .rectangle(x, TOOLBAR_Y, 48, 48, 0xffffff, 0)
+        .rectangle(x, TOOLBAR_ROW1, 56, 56, 0xffffff, 0)
         .setDepth(56)
         .setInteractive();
       hit.on('pointerdown', () => {
@@ -155,18 +175,18 @@ export class DrawingScene extends BaseGameScene {
     });
 
     BRUSHES.forEach((size, index) => {
-      const x = 600 + index * 40;
+      const x = 140 + index * 50;
       const ring = this.add.graphics().setDepth(54);
-      ring.lineStyle(4, 0xffffff, 0.95);
-      ring.strokeCircle(x, TOOLBAR_Y, 22);
+      ring.lineStyle(5, 0xffffff, 0.95);
+      ring.strokeCircle(x, TOOLBAR_ROW2, 27);
       ring.setVisible(index === 1);
       this.brushRings.push(ring);
 
       this.add
-        .circle(x, TOOLBAR_Y, 4 + size * 0.36, 0x64748b, 1)
+        .circle(x, TOOLBAR_ROW2, 5 + size * 0.46, 0x64748b, 1)
         .setDepth(55);
       const hit = this.add
-        .rectangle(x, TOOLBAR_Y, 44, 44, 0xffffff, 0)
+        .rectangle(x, TOOLBAR_ROW2, 50, 50, 0xffffff, 0)
         .setDepth(56)
         .setInteractive();
       hit.on('pointerdown', () => {
@@ -177,17 +197,17 @@ export class DrawingScene extends BaseGameScene {
       });
     });
 
-    this.eraserButton = new Button(this, 740, TOOLBAR_Y, 54, 50, '⌫', () => {
+    this.eraserButton = new Button(this, 310, TOOLBAR_ROW2, 60, 60, '⌫', () => {
       this.tool = 'erase';
       this.updateSelection();
       AudioManager.sfx('click');
     }, {
       fill: 0xffffff,
       hoverFill: 0xe0f2fe,
-      fontSize: 22,
+      fontSize: 26,
       strokeColor: 0xbfe3f7,
-      strokeWidth: 2,
-      radius: 16,
+      strokeWidth: 3,
+      radius: 20,
     }).setDepth(60);
 
     const stamps: Array<{ key: string; label: string }> = [
@@ -196,57 +216,72 @@ export class DrawingScene extends BaseGameScene {
       { key: 'fish-tropical', label: '🐠' },
     ];
     stamps.forEach((stamp, index) => {
-      const button = new Button(this, 800 + index * 50, TOOLBAR_Y, 50, 50, stamp.label, () => {
-        this.tool = 'stamp';
-        this.stampKey = stamp.key;
-        this.updateSelection();
-        AudioManager.sfx('click');
-      }, {
-        fill: 0xffffff,
-        hoverFill: 0xfff2ce,
-        fontSize: 22,
-        strokeColor: 0xbfe3f7,
-        strokeWidth: 2,
-        radius: 16,
-      }).setDepth(60);
+      const button = new Button(
+        this,
+        380 + index * 60,
+        TOOLBAR_ROW2,
+        60,
+        60,
+        stamp.label,
+        () => {
+          this.tool = 'stamp';
+          this.stampKey = stamp.key;
+          this.updateSelection();
+          AudioManager.sfx('click');
+        },
+        {
+          fill: 0xffffff,
+          hoverFill: 0xfff2ce,
+          fontSize: 26,
+          strokeColor: 0xbfe3f7,
+          strokeWidth: 3,
+          radius: 20,
+        },
+      ).setDepth(60);
       this.stampButtons.push(button);
     });
 
-    new Button(this, 970, TOOLBAR_Y, 68, 50, '↩', () => {
+    new Button(this, 580, TOOLBAR_ROW2, 60, 60, '↩', () => {
       this.undo();
     }, {
       fill: 0xdbeafe,
       hoverFill: 0xeaf4ff,
       textColor: '#1e3a8a',
-      fontSize: 22,
+      fontSize: 26,
       strokeColor: 0x93c5fd,
-      strokeWidth: 2,
-      radius: 16,
+      strokeWidth: 3,
+      radius: 20,
     }).setDepth(60);
 
-    new Button(this, 1045, TOOLBAR_Y, 74, 50, '지우기', () => {
+    new Button(this, 660, TOOLBAR_ROW2, 80, 60, '지우기', () => {
       this.askClear();
     }, {
       fill: 0xffe4e6,
       hoverFill: 0xfff0f1,
       textColor: '#9f1239',
-      fontSize: 17,
+      fontSize: 19,
       strokeColor: 0xfda4af,
-      strokeWidth: 2,
-      radius: 16,
+      strokeWidth: 3,
+      radius: 20,
     }).setDepth(60);
 
-    new Button(this, 1150, TOOLBAR_Y, 96, 54, '완성!', () => {
+    new Button(this, 1080, TOOLBAR_ROW1, 190, 62, '완성!', () => {
       this.finish();
     }, {
       fill: 0xa9e3bd,
       hoverFill: 0xcdf2d8,
       textColor: '#14532d',
-      fontSize: 21,
+      fontSize: 27,
       strokeColor: 0x6fae86,
-      strokeWidth: 3,
-      radius: 20,
+      strokeWidth: 4,
+      radius: 24,
     }).setDepth(60);
+
+    this.add
+      .image(1070, TOOLBAR_ROW2, 'icon-drawing')
+      .setDisplaySize(66, 66)
+      .setAlpha(0.95)
+      .setDepth(52);
   }
 
   private updateSelection(): void {

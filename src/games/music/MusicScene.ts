@@ -192,51 +192,91 @@ export class MusicScene extends BaseGameScene {
   }
 
   private createSideInstruments(): void {
-    // Drum.
+    // Big, obvious drum on the left.
     const drum = this.add.graphics().setDepth(22);
-    drawSoftShadow(drum, 150, 566, 150, 22, 0.15);
+    drawSoftShadow(drum, 150, 582, 172, 24, 0.16);
+    drum.fillStyle(0xb93a1f, 1);
+    drum.fillRoundedRect(86, 500, 128, 70, 26);
     drum.fillStyle(0xef6a5b, 1);
-    drum.fillEllipse(150, 512, 142, 96);
+    drum.fillRoundedRect(82, 492, 136, 68, 26);
     drum.fillStyle(0xfff1d6, 1);
-    drum.fillEllipse(150, 504, 142, 86);
-    drum.lineStyle(6, 0xc93f35, 0.8);
-    drum.strokeEllipse(150, 504, 142, 86);
-    drum.fillStyle(0xffffff, 0.3);
-    drum.fillEllipse(132, 488, 58, 22);
+    drum.fillEllipse(150, 492, 136, 42);
+    drum.lineStyle(6, 0xc93f35, 0.7);
+    drum.strokeEllipse(150, 492, 136, 42);
+    drum.lineStyle(4, 0xf5c242, 0.75);
+    for (let index = 0; index < 5; index += 1) {
+      drum.lineBetween(90 + index * 30, 516, 100 + index * 26, 558);
+    }
+    drum.fillStyle(0xffffff, 0.32);
+    drum.fillEllipse(128, 480, 48, 14);
+    drum.lineStyle(8, 0xc79b72, 1);
+    drum.lineBetween(104, 450, 142, 486);
+    drum.lineBetween(196, 450, 158, 486);
+    drum.fillStyle(0xffd166, 1);
+    drum.fillCircle(104, 450, 9);
+    drum.fillCircle(196, 450, 9);
+    this.add
+      .text(150, 600, '북', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '20px',
+        fontStyle: 'bold',
+        color: '#7c2d12',
+        stroke: '#ffffff',
+        strokeThickness: 5,
+      })
+      .setOrigin(0.5)
+      .setDepth(24);
+
     const drumHit = this.add
-      .circle(150, 510, 78, 0xffffff, 0)
+      .rectangle(150, 505, 180, 180, 0xffffff, 0)
       .setDepth(31)
-      .setInteractive(new Phaser.Geom.Circle(0, 0, 78), Phaser.Geom.Circle.Contains);
+      .setInteractive();
     drumHit.on('pointerdown', () => {
       this.synth.drum();
       this.danceAnimals();
-      this.popNote(150, 470, 0xef4444, '🥁');
+      this.popNote(150, 440, 0xef4444, '🥁');
     });
 
-    // Tambourine.
+    // Big tambourine with a handle so it reads as an instrument.
     const tambourine = this.add.graphics().setDepth(22);
-    drawSoftShadow(tambourine, 1130, 566, 136, 20, 0.15);
-    tambourine.lineStyle(18, 0xf5c242, 1);
-    tambourine.strokeCircle(1130, 510, 62);
-    tambourine.lineStyle(6, 0xffffff, 0.7);
-    tambourine.strokeCircle(1130, 510, 62);
+    drawSoftShadow(tambourine, 1090, 596, 160, 22, 0.16);
+    tambourine.fillStyle(0xc79b72, 1);
+    tambourine.fillRoundedRect(1068, 556, 44, 66, 16);
+    tambourine.fillStyle(0xb93a1f, 1);
+    tambourine.fillRoundedRect(1072, 560, 36, 50, 14);
+    tambourine.lineStyle(22, 0xf5c242, 1);
+    tambourine.strokeCircle(1090, 500, 72);
+    tambourine.lineStyle(7, 0xffffff, 0.7);
+    tambourine.strokeCircle(1090, 500, 72);
     for (let index = 0; index < 8; index += 1) {
       const angle = (index / 8) * Math.PI * 2;
+      const jx = 1090 + Math.cos(angle) * 72;
+      const jy = 500 + Math.sin(angle) * 72;
       tambourine.fillStyle(0xe2c9a8, 1);
-      tambourine.fillCircle(
-        1130 + Math.cos(angle) * 62,
-        510 + Math.sin(angle) * 62,
-        7,
-      );
+      tambourine.fillCircle(jx, jy, 9);
+      tambourine.fillStyle(0xffffff, 0.6);
+      tambourine.fillCircle(jx - 2, jy - 2, 3);
     }
+    this.add
+      .text(1090, 618, '탬버린', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '18px',
+        fontStyle: 'bold',
+        color: '#7c2d12',
+        stroke: '#ffffff',
+        strokeThickness: 5,
+      })
+      .setOrigin(0.5)
+      .setDepth(24);
+
     const tambourineHit = this.add
-      .circle(1130, 510, 72, 0xffffff, 0)
+      .rectangle(1090, 510, 180, 190, 0xffffff, 0)
       .setDepth(31)
-      .setInteractive(new Phaser.Geom.Circle(0, 0, 72), Phaser.Geom.Circle.Contains);
+      .setInteractive();
     tambourineHit.on('pointerdown', () => {
       this.synth.tambourine();
       this.danceAnimals();
-      this.popNote(1130, 470, 0xf5c242, '✨');
+      this.popNote(1090, 420, 0xf5c242, '✨');
     });
   }
 
@@ -246,6 +286,7 @@ export class MusicScene extends BaseGameScene {
         .image(604 + index * 36, 650, 'star')
         .setDisplaySize(28, 28)
         .setTintFill(0xcbd5e1)
+        .setAlpha(0.4)
         .setDepth(40);
       this.progress.push(star);
     }
@@ -368,7 +409,10 @@ export class MusicScene extends BaseGameScene {
     this.followShowing = true;
     AudioManager.sfx('happy');
     this.prompt.setText('잘했어요!');
-    this.progress.forEach((star) => star.setTintFill(0xfacc15));
+    this.progress.forEach((star) => {
+      star.setTintFill(0xfacc15);
+      star.setAlpha(1);
+    });
     if (this.followRound >= 3) {
       this.completed = true;
       this.time.delayedCall(900, () => this.finish());
@@ -383,6 +427,7 @@ export class MusicScene extends BaseGameScene {
     this.progress.forEach((star, index) => {
       const active = this.followMode && index < this.followIndex;
       star.setTintFill(active ? 0xfacc15 : 0xcbd5e1);
+      star.setAlpha(active ? 1 : 0.4);
       star.setScale(active ? 1.08 : 1);
     });
   }
