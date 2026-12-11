@@ -408,7 +408,7 @@ export class ParkScene extends Phaser.Scene {
 
     const earned = new Set(getEarnedStickers().map((sticker) => sticker.id));
     const columns = 3;
-    const cell = 150;
+    const cell = 156;
     const startX = -((columns - 1) * cell) / 2;
     card.add([background, title]);
 
@@ -416,28 +416,31 @@ export class ParkScene extends Phaser.Scene {
       const column = index % columns;
       const row = Math.floor(index / columns);
       const x = startX + column * cell;
-      const y = -108 + row * 106;
+      const y = -112 + row * 110;
+      const isEarned = earned.has(sticker.id);
       const slot = this.add.graphics();
       slot.fillStyle(0x50617d, 0.08);
-      slot.fillRoundedRect(x - 47, y - 43, 94, 86, 24);
-      slot.fillStyle(0xffffff, earned.has(sticker.id) ? 0.96 : 0.5);
-      slot.fillRoundedRect(x - 50, y - 47, 94, 86, 24);
-      slot.lineStyle(4, sticker.color, earned.has(sticker.id) ? 0.85 : 0.22);
-      slot.strokeRoundedRect(x - 50, y - 47, 94, 86, 24);
+      slot.fillRoundedRect(x - 66, y - 40, 132, 90, 22);
+      slot.fillStyle(0xffffff, isEarned ? 0.96 : 0.55);
+      slot.fillRoundedRect(x - 66, y - 44, 132, 90, 22);
+      slot.lineStyle(3, sticker.color, isEarned ? 0.85 : 0.28);
+      slot.strokeRoundedRect(x - 66, y - 44, 132, 90, 22);
 
       const label = this.add
-        .text(x, y + 58, sticker.label, {
+        .text(x, y + 25, sticker.label, {
           fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-          fontSize: '14px',
+          fontSize: '16px',
           fontStyle: 'bold',
-          color: '#64748b',
+          color: '#475569',
+          align: 'center',
+          wordWrap: { width: 116 },
         })
         .setOrigin(0.5);
 
-      const content = earned.has(sticker.id)
-        ? this.add.image(x, y - 2, sticker.texture).setDisplaySize(52, 52)
+      const content = isEarned
+        ? this.add.image(x, y - 15, sticker.texture).setDisplaySize(48, 48)
         : this.add
-            .text(x, y - 2, '?', {
+            .text(x, y - 15, '?', {
               fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
               fontSize: '34px',
               fontStyle: 'bold',

@@ -43,7 +43,7 @@ export class MusicScene extends BaseGameScene {
   }
 
   create(): void {
-    AudioManager.playMusic('park');
+    AudioManager.stopMusic();
     applyViewportCamera(this);
     setBackdrop(this, 0xd9fbe7, 0xfff8ee);
 
@@ -164,7 +164,7 @@ export class MusicScene extends BaseGameScene {
     base.fillRoundedRect(208, 550, 864, 12, 6);
 
     BAR_HEIGHTS.forEach((height, index) => {
-      const x = 270 + index * 100;
+      const x = 278 + index * 97;
       const color = BAR_COLORS[index];
       const graphics = this.add.graphics().setDepth(20);
       graphics.fillStyle(color, 1);
@@ -228,7 +228,7 @@ export class MusicScene extends BaseGameScene {
       .setDepth(24);
 
     const drumHit = this.add
-      .rectangle(150, 505, 180, 180, 0xffffff, 0)
+      .rectangle(150, 521, 170, 180, 0xffffff, 0)
       .setDepth(31)
       .setInteractive();
     drumHit.on('pointerdown', () => {
@@ -270,7 +270,7 @@ export class MusicScene extends BaseGameScene {
       .setDepth(24);
 
     const tambourineHit = this.add
-      .rectangle(1090, 510, 180, 190, 0xffffff, 0)
+      .rectangle(1090, 520, 180, 216, 0xffffff, 0)
       .setDepth(31)
       .setInteractive();
     tambourineHit.on('pointerdown', () => {
@@ -293,7 +293,7 @@ export class MusicScene extends BaseGameScene {
   }
 
   private createFollowButton(): void {
-    this.followButton = new Button(this, 1120, 118, 210, 58, '🎵 따라하기', () => {
+    this.followButton = new Button(this, 1100, 144, 210, 58, '🎵 따라하기', () => {
       this.startFollow();
     }, {
       fill: 0xffffff,
@@ -351,7 +351,7 @@ export class MusicScene extends BaseGameScene {
   }
 
   private startFollow(): void {
-    if (this.completed) {
+    if (this.completed || this.followMode) {
       return;
     }
     this.followMode = true;
@@ -428,7 +428,8 @@ export class MusicScene extends BaseGameScene {
       const active = this.followMode && index < this.followIndex;
       star.setTintFill(active ? 0xfacc15 : 0xcbd5e1);
       star.setAlpha(active ? 1 : 0.4);
-      star.setScale(active ? 1.08 : 1);
+      const size = active ? 32 : 28;
+      star.setDisplaySize(size, size);
     });
   }
 

@@ -4,80 +4,30 @@ import { SCENE_KEYS } from '../../game/events';
 import { applyViewportCamera, VIEW } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
 import { AudioManager } from '../../systems/AudioManager';
+import { ScenePointerGesture } from '../../systems/ScenePointerGesture';
 import { PASTEL, drawSoftShadow } from '../../ui/isometric';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { Button } from '../../ui/Button';
+import { drawDish } from './dishArt';
 import { ChefKid } from './entities/ChefKid';
+import { FOOD_LABELS, RECIPES, type Ingredient } from './recipes';
 
-interface Recipe {
-  id: string;
-  label: string;
-  ingredients: string[];
-  emoji: string;
-  accent: number;
-}
-
-interface TrayItem {
-  key: string;
-  container: Phaser.GameObjects.Container;
-  homeX: number;
-  homeY: number;
-  used: boolean;
-}
-
-const RECIPES: Recipe[] = [
-  {
-    id: 'soup',
-    label: '토마토 수프',
-    ingredients: ['food-tomato', 'food-corn', 'food-carrot'],
-    emoji: '🍲',
-    accent: 0xfb923c,
-  },
-  {
-    id: 'salad',
-    label: '과일 샐러드',
-    ingredients: ['food-apple', 'food-banana', 'food-strawberry'],
-    emoji: '🥗',
-    accent: 0xf472b6,
-  },
-  {
-    id: 'sandwich',
-    label: '생선 샌드위치',
-    ingredients: ['food-fish', 'food-lemon', 'food-bread'],
-    emoji: '🥪',
-    accent: 0x60a5fa,
-  },
-];
-
-const FOOD_LABELS: Record<string, string> = {
-  'food-grass': '풀',
-  'food-carrot': '당근',
-  'food-apple': '사과',
-  'food-corn': '옥수수',
-  'food-fish': '생선',
-  'food-hay': '건초',
-  'food-banana': '바나나',
-  'food-bread': '빵',
-  'food-grapes': '포도',
-  'food-orange': '오렌지',
-  'food-watermelon': '수박',
-  'food-tomato': '토마토',
-  'food-strawberry': '딸기',
-  'food-pineapple': '파인애플',
-  'food-peach': '복숭아',
-  'food-lemon': '레몬',
-  'food-shrimp': '새우',
-};
-
-const FOOD_POOL = Object.keys(FOOD_LABELS);
-const TRAY_SLOTS = [-420, -252, -84, 84, 252, 420];
-const POT_DROP = new Phaser.Geom.Rectangle(548, 292, 304, 260);
+const FOOD_POOL = Object.keys(FOOD_LABELS) as Ingredient[];
+const FIRST_INGREDIENT_X = -110;
+const INGREDIENT_SPACING = 104;
+const TRAY_Y = 604;
+const POT_X = 700;
+const POT_Y = 420;
+const POT_DROP = new Phaser.Geom.Rectangle(548, 300, 304, 234);
+const TAP_SLOP = 18;
+const POT_SLOTS = [[-62, -66], [0, -66], [62, -66], [-32, -28], [32, -28], [0, 8]];
 
 export class CookingScene extends BaseGameScene {
   private recipeIndex = 0;
-  private pot: string[] = [];
-  private trayItems: TrayItem[] = [];
-  private potIcons: Phaser.GameObjects.Image[] = [];
+  private pot: Ingredient[] = [];
+  private gesture!: ScenePointerGesture;
+  private trayLayer: Phaser.GameObjects.Container | null = null;
+  private potHighlight!: Phaser.GameObjects.Ellipse;
   private recipeLayer: Phaser.GameObjects.Container | null = null;
   private recipeChecks: Phaser.GameObjects.Graphics[] = [];
   private potContents!: Phaser.GameObjects.Container;
@@ -86,9 +36,7 @@ export class CookingScene extends BaseGameScene {
   private fire!: Phaser.GameObjects.Graphics;
   private steam!: Phaser.GameObjects.Container;
   private resultLayer: Phaser.GameObjects.Container | null = null;
-  private cooking = false;
-  private completed = false;
-  private resultOpen = false;
+  private phase: 'ingredients' | 'cooking' | 'result' | 'complete' = 'ingredients';
 
   constructor() {
     super('CookingScene');
@@ -99,19 +47,16 @@ export class CookingScene extends BaseGameScene {
     applyViewportCamera(this);
     setBackdrop(this, 0xffe9d8, 0xfff8ee);
 
-    this.pot = [];
-    this.trayItems = [];
-    this.potIcons = [];
-    this.recipeChecks = [];
-    this.cooking = false;
-    this.completed = false;
-    this.resultOpen = false;
+    this.trayLayer = null;
+    this.recipeLayer = null;
+    this.resultLayer = null;
+    this.gesture = new ScenePointerGesture(this);
 
     this.drawKitchen();
     this.setupCommonUi('요리 놀이');
 
     this.add
-      .text(640, 112, '레시피를 보고 재료를 냄비에 넣어요', {
+      .text(640, 112, '재료를 톡 누르거나 냄비로 끌어다 놓아요', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '22px',
         fontStyle: 'bold',
@@ -120,7 +65,7 @@ export class CookingScene extends BaseGameScene {
         strokeThickness: 6,
       })
       .setOrigin(0.5)
-      .setDepth(1000);
+      .setDepth(150);
 
     this.createPot();
     this.chef = new ChefKid(this, 1090, 392).setDepth(80);
@@ -135,15 +80,6 @@ export class CookingScene extends BaseGameScene {
       strokeWidth: 3,
       radius: 22,
     }).setDepth(120);
-
-    this.input.on('dragstart', this.handleDragStart, this);
-    this.input.on('drag', this.handleDrag, this);
-    this.input.on('dragend', this.handleDragEnd, this);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.input.off('dragstart', this.handleDragStart, this);
-      this.input.off('drag', this.handleDrag, this);
-      this.input.off('dragend', this.handleDragEnd, this);
-    });
 
     this.startRecipe(0);
   }
@@ -252,7 +188,7 @@ export class CookingScene extends BaseGameScene {
   }
 
   private createPot(): void {
-    const pot = this.add.container(700, 420).setDepth(90);
+    const pot = this.add.container(POT_X, POT_Y).setDepth(90);
     const g = this.add.graphics();
     drawSoftShadow(g, 0, 110, 244, 26, 0.16);
 
@@ -299,19 +235,19 @@ export class CookingScene extends BaseGameScene {
     }
     this.steam.setAlpha(0);
 
-    pot.add([g, this.fire, this.potContents, this.steam]);
+    this.potHighlight = this.add.ellipse(0, -45, 231, 47)
+      .setStrokeStyle(5, 0xffde83)
+      .setVisible(false);
+    pot.add([g, this.fire, this.potContents, this.potHighlight, this.steam]);
   }
 
   private startRecipe(index: number): void {
     this.recipeIndex = index;
     this.pot = [];
-    this.potIcons.forEach((icon) => icon.destroy());
-    this.potIcons = [];
     this.potContents.removeAll(true);
     this.resultLayer?.destroy(true);
     this.resultLayer = null;
-    this.resultOpen = false;
-    this.cooking = false;
+    this.phase = 'ingredients';
     this.chef.setMood('idle');
     this.chef.setDepth(80);
     this.chef.resetPose();
@@ -322,7 +258,6 @@ export class CookingScene extends BaseGameScene {
 
     this.buildRecipeCard();
     this.buildTray();
-    this.updateRecipeChecks();
   }
 
   private buildRecipeCard(): void {
@@ -335,19 +270,28 @@ export class CookingScene extends BaseGameScene {
     g.lineStyle(4, recipe.accent, 0.5);
     g.strokeRoundedRect(-310, -40, 620, 80, 18);
 
-    const label = this.add
-      .text(-286, -24, '레시피', {
+    const progress = this.add
+      .text(-286, -25, `레시피 ${this.recipeIndex + 1}/${RECIPES.length}`, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '17px',
         fontStyle: 'bold',
         color: '#14507a',
       })
       .setOrigin(0, 0.5);
+    const name = this.add
+      .text(-286, 14, recipe.label, {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '17px',
+        fontStyle: 'bold',
+        color: '#7c2d12',
+        wordWrap: { width: 138 },
+      })
+      .setOrigin(0, 0.5);
 
-    card.add([g, label]);
+    card.add([g, progress, name]);
 
     recipe.ingredients.forEach((key, index) => {
-      const x = -128 + index * 102;
+      const x = FIRST_INGREDIENT_X + index * INGREDIENT_SPACING;
       const halo = this.add.graphics();
       halo.fillStyle(0xffffff, 0.9);
       halo.fillCircle(x, 0, 28);
@@ -370,21 +314,21 @@ export class CookingScene extends BaseGameScene {
     });
 
     const arrow = this.add
-      .text(214, -2, '→', {
+      .text(201, -2, '→', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '26px',
         fontStyle: 'bold',
         color: '#94a3b8',
       })
       .setOrigin(0.5);
-    const dish = this.add.text(270, -4, recipe.emoji, { fontSize: '42px' }).setOrigin(0.5);
+    const dish = this.add.graphics().setPosition(265, -4).setScale(0.23);
+    drawDish(dish, recipe.id);
     card.add([arrow, dish]);
     this.recipeLayer = card;
   }
 
   private buildTray(): void {
-    this.trayItems.forEach((item) => item.container.destroy());
-    this.trayItems = [];
+    this.trayLayer?.destroy(true);
 
     const recipe = RECIPES[this.recipeIndex];
     const distractors = Phaser.Utils.Array.Shuffle(
@@ -392,126 +336,106 @@ export class CookingScene extends BaseGameScene {
     ).slice(0, 3);
     const keys = Phaser.Utils.Array.Shuffle([...recipe.ingredients, ...distractors]);
 
-    const tray = this.add.container(640, 612).setDepth(55);
+    const tray = this.add.container(640, TRAY_Y).setDepth(55);
     const g = this.add.graphics();
     drawToyPanel(g, -524, -64, 1048, 128, 28, PASTEL.cream);
     tray.add(g);
 
     keys.forEach((key, index) => {
-      const item = this.add.container(640 + TRAY_SLOTS[index], 612).setDepth(70);
-      const halo = this.add.graphics();
-      halo.fillStyle(0xffffff, 0.9);
-      halo.fillCircle(0, -14, 38);
-      halo.lineStyle(3, RECIPES[this.recipeIndex].accent, 0.35);
-      halo.strokeCircle(0, -14, 38);
-      const image = this.add.image(0, -18, key).setDisplaySize(56, 56);
+      const x = (index - (keys.length - 1) / 2) * 168;
+      const card = this.add.graphics();
+      card.fillStyle(0xffffff, 0.9);
+      card.fillRoundedRect(x - 72, -54, 144, 108, 22);
+      card.lineStyle(2, recipe.accent, 0.24);
+      card.strokeRoundedRect(x - 72, -54, 144, 108, 22);
+      const tile = this.add.rectangle(x, 0, 144, 108, 0xffffff, 0).setInteractive();
+      const image = this.add.image(x, -10, key).setDisplaySize(72, 72);
       const label = this.add
-        .text(0, 34, FOOD_LABELS[key] ?? '', {
+        .text(x, 36, FOOD_LABELS[key], {
           fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-          fontSize: '14px',
+          fontSize: '18px',
           fontStyle: 'bold',
           color: '#475569',
         })
         .setOrigin(0.5);
-      item.add([halo, image, label]);
-      item.setSize(100, 110);
-      item.setInteractive(
-        new Phaser.Geom.Rectangle(-60, -65, 120, 130),
-        Phaser.Geom.Rectangle.Contains,
-      );
-      this.input.setDraggable(item);
-      this.trayItems.push({
-        key,
-        container: item,
-        homeX: item.x,
-        homeY: item.y,
-        used: false,
+      tray.add([card, tile, image, label]);
+      tile.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+        this.pickIngredient(pointer, key, tile, image, label);
       });
     });
+    this.trayLayer = tray;
   }
 
-  private handleDragStart(
-    _pointer: Phaser.Input.Pointer,
-    gameObject: Phaser.GameObjects.GameObject,
+  private pickIngredient(
+    pointer: Phaser.Input.Pointer,
+    key: Ingredient,
+    tile: Phaser.GameObjects.Rectangle,
+    image: Phaser.GameObjects.Image,
+    label: Phaser.GameObjects.Text,
   ): void {
-    const item = this.trayItems.find((entry) => entry.container === gameObject);
-    if (!item || item.used || this.cooking || this.resultOpen) {
-      return;
-    }
-    AudioManager.sfx('pop');
-    item.container.setDepth(200);
-    item.container.setScale(1.08);
-  }
-
-  private handleDrag(
-    _pointer: Phaser.Input.Pointer,
-    gameObject: Phaser.GameObjects.GameObject,
-    dragX: number,
-    dragY: number,
-  ): void {
-    const item = this.trayItems.find((entry) => entry.container === gameObject);
-    if (!item || item.used || this.cooking || this.resultOpen) {
-      return;
-    }
-    item.container.setPosition(dragX, dragY);
-  }
-
-  private handleDragEnd(
-    _pointer: Phaser.Input.Pointer,
-    gameObject: Phaser.GameObjects.GameObject,
-  ): void {
-    const item = this.trayItems.find((entry) => entry.container === gameObject);
-    if (!item || item.used || this.cooking || this.resultOpen) {
+    if (this.phase !== 'ingredients' || this.gesture.active) {
       return;
     }
 
-    if (POT_DROP.contains(item.container.x, item.container.y) && this.pot.length < 6) {
-      this.addToPot(item);
-      return;
-    }
-
-    this.tweens.add({
-      targets: item.container,
-      x: item.homeX,
-      y: item.homeY,
-      scaleX: 1,
-      scaleY: 1,
-      duration: 220,
-      ease: 'Back.easeOut',
-      onComplete: () => item.container.setDepth(70),
+    const start = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    const preview = this.add.image(640 + image.x, TRAY_Y + image.y, key)
+      .setDisplaySize(76, 76)
+      .setDepth(200);
+    let dragged = false;
+    const cancel = (): void => {
+      preview.destroy();
+      image.setVisible(true);
+      this.potHighlight.setVisible(false);
+    };
+    const began = this.gesture.begin(pointer, {
+      move: (point) => {
+        if (!dragged && Phaser.Math.Distance.BetweenPoints(start, point) <= TAP_SLOP) {
+          return;
+        }
+        dragged = true;
+        preview.setPosition(point.x, point.y);
+        this.potHighlight.setVisible(POT_DROP.contains(point.x, point.y));
+      },
+      release: (point) => {
+        this.potHighlight.setVisible(false);
+        const tapped = !dragged && Phaser.Math.Distance.BetweenPoints(start, point) <= TAP_SLOP;
+        if (!tapped && !POT_DROP.contains(point.x, point.y)) {
+          cancel();
+          return;
+        }
+        tile.disableInteractive();
+        label.setAlpha(0.42);
+        this.addToPot(key, preview);
+      },
+      cancel,
     });
+    if (began) {
+      image.setVisible(false);
+      AudioManager.sfx('pop');
+    } else {
+      preview.destroy();
+    }
   }
 
-  private addToPot(item: TrayItem): void {
-    item.used = true;
-    this.pot.push(item.key);
-    AudioManager.sfx('pop');
+  private addToPot(key: Ingredient, preview: Phaser.GameObjects.Image): void {
+    this.pot.push(key);
+    const [x, y] = POT_SLOTS[this.pot.length - 1];
+    const icon = this.add.image(x, y, key).setDisplaySize(40, 40).setAlpha(0);
+    this.potContents.add(icon);
+    this.updateRecipeChecks();
     this.tweens.add({
-      targets: item.container,
-      x: 700,
-      y: 420,
-      scaleX: 0.4,
-      scaleY: 0.4,
-      alpha: 0.35,
+      targets: preview,
+      x: POT_X + x,
+      y: POT_Y + y,
+      scale: preview.scale * 0.55,
       duration: 180,
       ease: 'Quad.easeIn',
-      onComplete: () => item.container.setVisible(false),
+      onComplete: () => {
+        preview.destroy();
+        icon.setAlpha(1);
+        this.showSplash(POT_X + x, POT_Y + y);
+      },
     });
-
-    const positions = [
-      [-62, -66],
-      [0, -66],
-      [62, -66],
-      [-32, -28],
-      [32, -28],
-      [0, 8],
-    ];
-    const [x, y] = positions[this.pot.length - 1];
-    const icon = this.add.image(x, y, item.key).setDisplaySize(40, 40);
-    this.potContents.add(icon);
-    this.potIcons.push(icon);
-    this.updateRecipeChecks();
-    this.showSplash(700 + x, 420 + y);
   }
 
   private updateRecipeChecks(): void {
@@ -521,16 +445,17 @@ export class CookingScene extends BaseGameScene {
       if (!this.pot.includes(recipe.ingredients[index])) {
         return;
       }
+      const x = FIRST_INGREDIENT_X + index * INGREDIENT_SPACING + 18;
       check.fillStyle(0x22c55e, 1);
-      check.fillCircle(-128 + index * 102 + 18, 18, 9);
+      check.fillCircle(x, 18, 9);
       check.lineStyle(3, 0xffffff, 1);
-      check.lineBetween(-133 + index * 102 + 18, 18, -130 + index * 102 + 18, 21);
-      check.lineBetween(-130 + index * 102 + 18, 21, -124 + index * 102 + 18, 14);
+      check.lineBetween(x - 5, 18, x - 2, 21);
+      check.lineBetween(x - 2, 21, x + 4, 14);
     });
   }
 
   private cook(): void {
-    if (this.cooking || this.resultOpen || this.completed) {
+    if (this.phase !== 'ingredients' || this.gesture.active) {
       return;
     }
     if (this.pot.length === 0) {
@@ -539,14 +464,9 @@ export class CookingScene extends BaseGameScene {
       return;
     }
 
-    this.cooking = true;
+    this.phase = 'cooking';
     this.stoveButton.setEnabled(false);
     this.stoveButton.setLabel('요리 중...');
-    this.trayItems.forEach((item) => {
-      if (!item.used) {
-        item.container.disableInteractive();
-      }
-    });
     AudioManager.sfx('whoosh');
     this.fire.setAlpha(1);
     this.steam.setAlpha(0.9);
@@ -575,19 +495,20 @@ export class CookingScene extends BaseGameScene {
     });
 
     this.time.delayedCall(900, () => {
-      const recipe = RECIPES[this.recipeIndex];
-      const wanted = [...recipe.ingredients].sort().join('|');
-      const actual = [...this.pot].sort().join('|');
-      this.showResult(wanted === actual);
+      const { ingredients } = RECIPES[this.recipeIndex];
+      const matchesRecipe = this.pot.length === ingredients.length &&
+        ingredients.every((key) => this.pot.includes(key));
+      this.showResult(matchesRecipe);
     });
   }
 
   private showResult(success: boolean): void {
-    this.cooking = false;
-    this.resultOpen = true;
+    this.phase = 'result';
+    this.tweens.killTweensOf([this.fire, this.steam, this.potContents]);
     this.fire.setAlpha(0.25);
-    this.steam.setAlpha(0);
-    this.chef.setDepth(3100);
+    this.steam.setAlpha(0).setY(-76);
+    this.potContents.setAngle(0);
+    this.chef.setDepth(950);
     this.chef.setMood(success ? 'happy' : 'sad');
 
     if (success) {
@@ -598,7 +519,7 @@ export class CookingScene extends BaseGameScene {
       this.chef.slump();
     }
 
-    const layer = this.add.container(0, 0).setDepth(3000);
+    const layer = this.add.container(0, 0).setDepth(900);
     const overlay = this.add
       .rectangle(640, 360, VIEW.width, VIEW.height, 0x3f4c63, 0.2)
       .setInteractive();
@@ -623,8 +544,8 @@ export class CookingScene extends BaseGameScene {
 
     if (success) {
       const recipe = RECIPES[this.recipeIndex];
-      const dish = this.add.container(0, 8);
-      this.drawDish(dish, recipe.id);
+      const dish = this.add.graphics().setY(8);
+      drawDish(dish, recipe.id);
       panel.add(dish);
       const name = this.add
         .text(0, 112, recipe.label, {
@@ -635,20 +556,8 @@ export class CookingScene extends BaseGameScene {
         })
         .setOrigin(0.5);
       panel.add(name);
-      for (let index = 0; index < 3; index += 1) {
-        const puff = this.add
-          .ellipse(-50 + index * 50, -58, 26, 16, 0xffffff, 0.6)
-          .setBlendMode(Phaser.BlendModes.ADD);
-        panel.add(puff);
-        this.tweens.add({
-          targets: puff,
-          y: -88,
-          alpha: 0,
-          duration: 900,
-          delay: index * 140,
-          repeat: -1,
-          ease: 'Sine.easeOut',
-        });
+      if (!recipe.cold) {
+        this.addDishSteam(panel);
       }
       this.spawnStars(640, 350, 10);
     } else {
@@ -688,11 +597,12 @@ export class CookingScene extends BaseGameScene {
       panel.add(wobble);
     }
 
-    const button = new Button(this, 640, 500, 220, 62, success ? '다음' : '다시 해볼까?', () => {
+    const successLabel = this.recipeIndex === RECIPES.length - 1 ? '완성!' : '다음 요리';
+    const button = new Button(this, 640, 500, 220, 62, success ? successLabel : '다시 해볼까?', () => {
       if (success) {
         this.nextRecipe();
       } else {
-        this.restartRecipe();
+        this.startRecipe(this.recipeIndex);
       }
     }, {
       fill: success ? 0xa9e3bd : 0xffd6a5,
@@ -711,24 +621,17 @@ export class CookingScene extends BaseGameScene {
   private nextRecipe(): void {
     const next = this.recipeIndex + 1;
     if (next >= RECIPES.length) {
-      this.completed = true;
+      this.phase = 'complete';
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'cooking',
         title: '요리 놀이',
-        message: '세 가지 요리를 모두 만들었어요!',
+        message: `${RECIPES.length}가지 요리를 모두 만들었어요!`,
         emoji: '🍳',
         accent: 0xf97316,
       });
       return;
     }
     this.startRecipe(next);
-  }
-
-  private restartRecipe(): void {
-    this.resultLayer?.destroy(true);
-    this.resultLayer = null;
-    this.resultOpen = false;
-    this.startRecipe(this.recipeIndex);
   }
 
   private showHint(text: string): void {
@@ -782,102 +685,21 @@ export class CookingScene extends BaseGameScene {
     }
   }
 
-  private drawDish(container: Phaser.GameObjects.Container, id: string): void {
-    const g = this.add.graphics();
-
-    // Plate.
-    g.fillStyle(0xffffff, 1);
-    g.fillEllipse(0, 46, 326, 112);
-    g.fillStyle(0xe2edf7, 1);
-    g.fillEllipse(0, 42, 286, 88);
-    g.fillStyle(0xffffff, 0.55);
-    g.fillEllipse(0, 36, 250, 64);
-
-    if (id === 'soup') {
-      g.fillStyle(0xdbeafe, 1);
-      g.fillEllipse(0, 14, 238, 106);
-      g.fillStyle(0xffffff, 1);
-      g.fillEllipse(0, 8, 246, 96);
-      g.fillStyle(0xef4444, 1);
-      g.fillEllipse(0, 8, 214, 72);
-      g.fillStyle(0xf97316, 1);
-      g.fillEllipse(0, 4, 192, 54);
-      g.lineStyle(5, 0xfff1d6, 0.9);
-      g.beginPath();
-      g.arc(0, 4, 64, Math.PI + 0.4, 2 * Math.PI - 0.5);
-      g.strokePath();
-      g.fillStyle(0x22c55e, 1);
-      g.fillEllipse(-54, -18, 30, 16);
-      g.fillEllipse(42, 18, 26, 14);
-      g.fillStyle(0xffd166, 1);
-      g.fillRoundedRect(-16, 22, 16, 16, 4);
-      g.fillRoundedRect(24, 26, 14, 14, 4);
-      g.fillStyle(0xffffff, 0.75);
-      g.fillEllipse(-66, -4, 40, 12);
-      // Spoon.
-      g.lineStyle(9, 0xcbd5e1, 1);
-      g.lineBetween(128, -14, 104, 78);
-      g.fillStyle(0xcbd5e1, 1);
-      g.fillEllipse(132, -22, 34, 24);
-    } else if (id === 'salad') {
-      g.fillStyle(0xffffff, 1);
-      g.fillEllipse(0, 16, 242, 108);
-      g.fillStyle(0x6fcf8b, 1);
-      g.fillEllipse(0, 2, 210, 70);
-      g.fillStyle(0x4ade80, 1);
-      for (let index = 0; index < 7; index += 1) {
-        const x = -78 + index * 26;
-        g.fillEllipse(x, -18 + (index % 2) * 12, 32, 20);
-      }
-      const fruit: Array<[number, number, number]> = [
-        [-56, -6, 0xef4444],
-        [-18, -24, 0xfacc15],
-        [22, -8, 0xa855f7],
-        [58, -18, 0xfb923c],
-        [-6, 16, 0xef4444],
-        [48, 22, 0xf472b6],
-      ];
-      fruit.forEach(([x, y, color]) => {
-        g.fillStyle(color, 1);
-        g.fillCircle(x, y, 15);
-        g.fillStyle(0xffffff, 0.35);
-        g.fillCircle(x - 4, y - 5, 5);
+  private addDishSteam(panel: Phaser.GameObjects.Container): void {
+    for (let index = 0; index < 3; index += 1) {
+      const puff = this.add.ellipse(-50 + index * 50, -52, 26, 16, 0xffffff).setAlpha(0);
+      panel.add(puff);
+      const tween = this.tweens.add({
+        targets: puff,
+        y: { from: -52, to: -94 },
+        alpha: { from: 0.75, to: 0 },
+        duration: 1000,
+        delay: index * 140,
+        repeat: 1,
+        ease: 'Sine.easeOut',
       });
-      // Fork.
-      g.lineStyle(8, 0x94a3b8, 1);
-      g.lineBetween(-132, -44, -132, 84);
-      g.lineBetween(-142, -58, -142, -20);
-      g.lineBetween(-132, -58, -132, -20);
-      g.lineBetween(-122, -58, -122, -20);
-    } else {
-      // Fish sandwich: bread, lettuce, tomato and fish layers.
-      g.fillStyle(0xe0a52e, 1);
-      g.fillRoundedRect(-112, 12, 224, 34, 14);
-      g.fillStyle(0xf5c242, 1);
-      g.fillRoundedRect(-118, -26, 236, 38, 16);
-      g.fillStyle(0x6fcf8b, 1);
-      g.fillRoundedRect(-104, 4, 208, 14, 7);
-      g.fillStyle(0xef4444, 1);
-      g.fillCircle(-58, 14, 16);
-      g.fillCircle(0, 10, 16);
-      g.fillCircle(58, 14, 16);
-      g.fillStyle(0xffd166, 1);
-      g.fillRoundedRect(-92, 18, 184, 12, 6);
-      g.fillStyle(0x8fb8d8, 1);
-      g.fillRoundedRect(-82, -4, 164, 18, 9);
-      g.fillStyle(0xffffff, 0.45);
-      g.fillRoundedRect(-100, -20, 196, 8, 4);
-      g.lineStyle(5, 0x7c3f2c, 1);
-      g.lineBetween(0, -26, 0, -76);
-      g.fillStyle(0xef6a5b, 1);
-      g.fillTriangle(0, -76, 38, -64, 0, -52);
+      puff.once(Phaser.GameObjects.Events.DESTROY, () => tween.stop());
     }
-
-    // Herbs and sparkle.
-    g.fillStyle(0x22c55e, 0.9);
-    g.fillEllipse(78, -34, 22, 10);
-    g.fillEllipse(-86, -34, 18, 9);
-    container.add(g);
   }
 
   private spawnStars(x: number, y: number, count: number): void {

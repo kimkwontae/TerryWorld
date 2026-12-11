@@ -5,10 +5,11 @@ export type ChefMood = 'idle' | 'happy' | 'sad';
 /** A small vector chef child used by the cooking game. */
 export class ChefKid extends Phaser.GameObjects.Container {
   private readonly face: Phaser.GameObjects.Graphics;
-  private idleTween: Phaser.Tweens.Tween | null = null;
+  private readonly counterY: number;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y);
+    this.counterY = y;
 
     const shadow = scene.add.graphics();
     shadow.fillStyle(0x50617d, 0.12);
@@ -61,15 +62,6 @@ export class ChefKid extends Phaser.GameObjects.Container {
     this.setMood('idle');
     this.setSize(200, 250);
     scene.add.existing(this);
-
-    this.idleTween = scene.tweens.add({
-      targets: this,
-      y: y - 4,
-      duration: 1800,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
   }
 
   setMood(mood: ChefMood): void {
@@ -119,9 +111,11 @@ export class ChefKid extends Phaser.GameObjects.Container {
   }
 
   cheer(): void {
+    this.scene.tweens.killTweensOf(this);
+    this.setY(this.counterY);
     this.scene.tweens.add({
       targets: this,
-      y: this.y - 26,
+      y: this.counterY - 26,
       scaleX: 1.06,
       scaleY: 1.06,
       duration: 220,
@@ -132,6 +126,8 @@ export class ChefKid extends Phaser.GameObjects.Container {
   }
 
   slump(): void {
+    this.scene.tweens.killTweensOf(this);
+    this.setY(this.counterY);
     this.scene.tweens.add({
       targets: this,
       angle: -5,
@@ -143,8 +139,15 @@ export class ChefKid extends Phaser.GameObjects.Container {
   }
 
   resetPose(): void {
-    this.setAngle(0);
-    this.setScale(1);
-    this.idleTween?.restart();
+    this.scene.tweens.killTweensOf(this);
+    this.setAngle(0).setScale(1).setY(this.counterY);
+    this.scene.tweens.add({
+      targets: this,
+      y: this.counterY - 4,
+      duration: 1800,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 }

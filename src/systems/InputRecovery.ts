@@ -36,6 +36,7 @@ function resetSceneInput(scene: Phaser.Scene): void {
       input.dragStartCamera = null;
     }
   });
+  scene.events.emit(GAME_EVENTS.INPUT_RESET);
 }
 
 /**
@@ -63,12 +64,28 @@ export function resetGameInput(game: Phaser.Game): void {
 
 export function installInputRecovery(game: Phaser.Game): void {
   let timers: number[] = [];
+  let pressSequence = 0;
+
+  const recordPress = (): void => {
+    pressSequence += 1;
+  };
+  window.addEventListener('touchstart', recordPress, { capture: true, passive: true });
+  window.addEventListener('mousedown', recordPress, { capture: true, passive: true });
+
+  const resetIfNoNewPress = (delay: number): number => {
+    const scheduledAfterPress = pressSequence;
+    return window.setTimeout(() => {
+      // A delayed recovery from a previous release or focus event must not
+      // clear the pointer for a gesture the child has since started.
+      if (scheduledAfterPress === pressSequence) {
+        resetGameInput(game);
+      }
+    }, delay);
+  };
 
   const scheduleReset = (): void => {
     timers.forEach((timer) => window.clearTimeout(timer));
-    timers = RESET_DELAYS_MS.map((delay) =>
-      window.setTimeout(() => resetGameInput(game), delay),
-    );
+    timers = RESET_DELAYS_MS.map(resetIfNoNewPress);
   };
 
   game.events.on(GAME_EVENTS.APP_HIDDEN, () => resetGameInput(game));
@@ -98,7 +115,7 @@ export function installInputRecovery(game: Phaser.Game): void {
   const releaseWhenAllTouchesEnd = (event: Event): void => {
     const touchEvent = event as TouchEvent;
     if (touchEvent.touches.length === 0) {
-      window.setTimeout(() => resetGameInput(game), 0);
+      resetIfNoNewPress(0);
     }
   };
   window.addEventListener('touchend', releaseWhenAllTouchesEnd, { passive: true });

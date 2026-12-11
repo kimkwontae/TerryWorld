@@ -1,6 +1,7 @@
 export const GAME_EVENTS = {
   APP_HIDDEN: 'app-hidden',
   APP_VISIBLE: 'app-visible',
+  INPUT_RESET: 'input-reset',
   VIEWPORT_RESIZED: 'viewport-resized',
 } as const;
 

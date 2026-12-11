@@ -1,41 +1,61 @@
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
 import { SCENE_KEYS } from '../../game/events';
-import { applyViewportCamera, VIEW } from '../../game/viewport';
+import { applyViewportCamera } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
 import { AudioManager } from '../../systems/AudioManager';
+import { ScenePointerGesture } from '../../systems/ScenePointerGesture';
 import { PASTEL, drawSoftShadow } from '../../ui/isometric';
 import { addSkyCloud, addSkySun } from '../../ui/sky';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { Button } from '../../ui/Button';
 
-interface TrayBlock {
+interface BlockType {
   key: string;
-  texture: string;
+  label: string;
+  color: number;
+  light: number;
   width: number;
   height: number;
-  container: Phaser.GameObjects.Container;
+  shape?: 'circle' | 'roof';
+  topWidth?: number;
 }
 
-const BLOCK_TYPES = [
-  { key: 'red', color: 0xef6a5b, light: 0xff9a8f, dark: 0xc93f35, width: 120, height: 60 },
-  { key: 'blue', color: 0x58a9e8, light: 0x8fcdf7, dark: 0x3a83c2, width: 90, height: 90 },
-  { key: 'yellow', color: 0xf5c242, light: 0xffdc72, dark: 0xd99a26, width: 70, height: 130 },
-  { key: 'green', color: 0x6fcf8b, light: 0xa3e6b5, dark: 0x4aa96a, width: 140, height: 50 },
-  { key: 'purple', color: 0xa78bfa, light: 0xc9b8ff, dark: 0x7c5ce0, width: 100, height: 100 },
-  { key: 'pink', color: 0xf472b6, light: 0xffa6d1, dark: 0xc94f8a, width: 80, height: 110 },
+const BLOCK_TYPES: BlockType[] = [
+  { key: 'wide', label: '긴 네모', color: 0xe86a58, light: 0xffa497, width: 142, height: 62 },
+  { key: 'square', label: '네모', color: 0x489bdf, light: 0xa2dafa, width: 92, height: 92 },
+  { key: 'triangle', label: '세모', color: 0xf5bf45, light: 0xffe38e, width: 112, height: 92, shape: 'roof' },
+  { key: 'circle', label: '동그라미', color: 0x65be87, light: 0xa7e7be, width: 84, height: 84, shape: 'circle' },
+  { key: 'roof', label: '지붕', color: 0x9475e9, light: 0xcfbdff, width: 122, height: 72, shape: 'roof', topWidth: 64 },
+  { key: 'tall', label: '키 큰 네모', color: 0xec82ae, light: 0xffb9d8, width: 76, height: 120 },
 ];
 
 const PLATFORM_TOP = 545;
-const TARGET_Y = 300;
-const TRAY_Y = 660;
+const TRAY_Y = 644;
+const STAR_RADIUS = 28;
+const BUILD_AREA = new Phaser.Geom.Rectangle(150, 132, 888, PLATFORM_TOP - 132);
+const STACK_GOALS = [
+  { label: '쉬움', x: 640, y: 350, reach: 46, color: 0xcaf0d4 },
+  { label: '보통', x: 534, y: 270, reach: 34, color: 0xcde9ff },
+  { label: '도전', x: 748, y: 225, reach: 24, color: 0xe6dafe, rabbitOffset: 72 },
+];
+
+function roofVertices({ width, height, topWidth = 0 }: BlockType): Phaser.Types.Math.Vector2Like[] {
+  const inset = (width - topWidth) / 2;
+  return topWidth
+    ? [{ x: inset, y: 0 }, { x: width - inset, y: 0 }, { x: width, y: height }, { x: 0, y: height }]
+    : [{ x: width / 2, y: 0 }, { x: width, y: height }, { x: 0, y: height }];
+}
 
 export class BlockStackScene extends BaseGameScene {
   private blocks: Phaser.Physics.Matter.Image[] = [];
-  private trayBlocks: TrayBlock[] = [];
-  private ghost: Phaser.GameObjects.Image | null = null;
+  private gesture!: ScenePointerGesture;
   private rabbit!: Phaser.GameObjects.Image;
   private targetStar!: Phaser.GameObjects.Image;
+  private targetGroup!: Phaser.GameObjects.Container;
+  private targetMarker!: Phaser.GameObjects.Ellipse;
+  private difficultyButtons: Button[] = [];
+  private difficulty = 0;
   private settledMs = 0;
   private completed = false;
   private lastBumpAt = 0;
@@ -59,16 +79,17 @@ export class BlockStackScene extends BaseGameScene {
     setBackdrop(this, 0xcbe9ff, 0xfff2e6);
 
     this.blocks = [];
-    this.trayBlocks = [];
-    this.ghost = null;
+    this.gesture = new ScenePointerGesture(this);
     this.settledMs = 0;
     this.completed = false;
+    this.lastBumpAt = 0;
+    this.difficultyButtons = [];
 
     this.drawScene();
     this.setupCommonUi('블럭 쌓기');
 
     this.add
-      .text(640, 112, '블럭을 높이 쌓아 토끼를 만나요!', {
+      .text(640, 112, '아래 블럭을 끌어 별까지 쌓아요!', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '22px',
         fontStyle: 'bold',
@@ -80,12 +101,11 @@ export class BlockStackScene extends BaseGameScene {
       .setDepth(1000);
 
     this.rabbit = this.add
-      .image(640, 198, 'animal-rabbit')
-      .setDisplaySize(108, 108)
-      .setDepth(40);
+      .image(0, -72, 'animal-rabbit')
+      .setDisplaySize(108, 108);
     this.tweens.add({
       targets: this.rabbit,
-      y: 190,
+      y: -80,
       duration: 1600,
       yoyo: true,
       repeat: -1,
@@ -93,11 +113,13 @@ export class BlockStackScene extends BaseGameScene {
     });
 
     this.targetStar = this.add
-      .image(640, 270, 'star')
+      .image(0, 0, 'star')
       .setTint(0xffd166)
-      .setDisplaySize(56, 56)
-      .setDepth(35)
+      .setDisplaySize(STAR_RADIUS * 2, STAR_RADIUS * 2)
       .setAlpha(0.9);
+    this.targetGroup = this.add.container(0, 0, [this.targetStar, this.rabbit]).setDepth(40);
+    this.targetMarker = this.add.ellipse(0, PLATFORM_TOP + 5, 92, 14, 0xffffff, 0.45)
+      .setDepth(4);
     this.tweens.add({
       targets: this.targetStar,
       angle: 360,
@@ -109,12 +131,11 @@ export class BlockStackScene extends BaseGameScene {
     this.createPlatform();
     this.createBlockTextures();
     this.createTray();
+    this.createDifficultyButtons();
+    this.setDifficulty(0);
 
-    this.matter.world.setBounds(0, 0, VIEW.width, 760, 40, false, false, false, true);
-    this.matter.world.on('collisionstart', this.onCollision, this);
-    this.input.on('dragstart', this.handleDragStart, this);
-    this.input.on('drag', this.handleDrag, this);
-    this.input.on('dragend', this.handleDragEnd, this);
+    const world = this.matter.world;
+    world.on('collisionstart', this.onCollision, this);
 
     new Button(this, 1130, TRAY_Y, 140, 60, '다시', () => {
       this.resetTower();
@@ -129,10 +150,7 @@ export class BlockStackScene extends BaseGameScene {
     }).setDepth(120);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.matter?.world?.off('collisionstart', this.onCollision, this);
-      this.input.off('dragstart', this.handleDragStart, this);
-      this.input.off('drag', this.handleDrag, this);
-      this.input.off('dragend', this.handleDragEnd, this);
+      world.off('collisionstart', this.onCollision, this);
     });
   }
 
@@ -154,17 +172,19 @@ export class BlockStackScene extends BaseGameScene {
       return;
     }
 
-    const highest = this.blocks.reduce(
-      (top, block) => Math.min(top, block.y),
-      Number.POSITIVE_INFINITY,
-    );
+    const goal = STACK_GOALS[this.difficulty];
+    const reachedStar = this.blocks.some((block) => {
+      const { min, max } = (block.body as MatterJS.BodyType).bounds;
+      return min.y <= goal.y + STAR_RADIUS && max.y >= goal.y - STAR_RADIUS &&
+        min.x <= goal.x + goal.reach && max.x >= goal.x - goal.reach;
+    });
     const calm = this.blocks.every((block) => {
-      const body = block.body as unknown as { velocity: { x: number; y: number } };
-      return Math.abs(body.velocity.y) < 1.2 && Math.abs(body.velocity.x) < 1.2;
+      const { x, y } = block.getVelocity();
+      return Math.abs(x) < 1.2 && Math.abs(y) < 1.2 && Math.abs(block.getAngularVelocity()) < 0.04;
     });
 
-    if (highest < TARGET_Y && calm) {
-      this.settledMs += delta;
+    if (reachedStar && calm && !this.gesture.active) {
+      this.settledMs += Math.min(delta, 50);
       if (this.settledMs > 700) {
         this.finish();
       }
@@ -201,12 +221,42 @@ export class BlockStackScene extends BaseGameScene {
     g.fillStyle(0xa97c56, 1);
     g.fillRoundedRect(486, PLATFORM_TOP + 70, 28, 52, 10);
     g.fillRoundedRect(766, PLATFORM_TOP + 70, 28, 52, 10);
+  }
 
-    // Target marker.
-    g.lineStyle(3, 0xffffff, 0.6);
-    g.strokeCircle(640, PLATFORM_TOP + 4, 46);
-    g.fillStyle(0xffffff, 0.25);
-    g.fillEllipse(640, PLATFORM_TOP + 4, 86, 16);
+  private createDifficultyButtons(): void {
+    this.add.text(1116, 244, '별 높이', {
+      fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+      fontSize: '20px',
+      fontStyle: 'bold',
+      color: '#14507a',
+    }).setOrigin(0.5);
+
+    this.difficultyButtons = STACK_GOALS.map((goal, index) => new Button(
+      this, 1116, 288 + index * 68, 144, 54, goal.label,
+      () => {
+        if (!this.completed && this.difficulty !== index) {
+          AudioManager.sfx('click');
+          this.setDifficulty(index);
+        }
+      },
+      { hoverFill: 0xf0f7ff, textColor: '#14507a', fontSize: 22, radius: 19 },
+    ).setDepth(50));
+  }
+
+  private setDifficulty(index: number): void {
+    this.gesture.cancel();
+    this.difficulty = index;
+    this.settledMs = 0;
+    const goal = STACK_GOALS[index];
+    this.targetGroup.setPosition(goal.x, goal.y);
+    this.rabbit.setX(goal.rabbitOffset ?? 0);
+    this.targetMarker.setX(goal.x)
+      .setDisplaySize(goal.reach * 2, 14)
+      .setFillStyle(goal.color)
+      .setStrokeStyle(2, 0x50617d, 0.38);
+    this.difficultyButtons.forEach((button, choice) => {
+      button.setFill(choice === index ? goal.color : 0xffffff);
+    });
   }
 
   private createPlatform(): void {
@@ -217,21 +267,24 @@ export class BlockStackScene extends BaseGameScene {
   }
 
   private createBlockTextures(): void {
-    BLOCK_TYPES.forEach(({ key, color, light, dark, width, height }) => {
-      const texture = `block-${key}`;
+    BLOCK_TYPES.forEach((type) => {
+      const { key, color, light, width, height } = type;
+      const texture = `stack-block-${key}`;
       if (this.textures.exists(texture)) {
         return;
       }
       const g = this.make.graphics({ x: 0, y: 0 }, false);
-      g.fillStyle(dark, 1);
-      g.fillRoundedRect(2, 6, width - 4, height - 6, 14);
       g.fillStyle(color, 1);
-      g.fillRoundedRect(0, 0, width, height - 6, 14);
-      const highlight = Math.min(18, height * 0.28);
-      g.fillStyle(light, 0.9);
-      g.fillRoundedRect(8, 7, width - 16, highlight, 8);
-      g.fillStyle(0xffffff, 0.28);
-      g.fillRoundedRect(14, 10, width - 28, Math.max(4, highlight * 0.35), 3);
+      if (type.shape === 'circle') {
+        g.fillCircle(width / 2, height / 2, width / 2);
+      } else if (type.shape === 'roof') {
+        g.fillPoints(roofVertices(type), true);
+      } else {
+        g.fillRoundedRect(0, 0, width, height, 14);
+      }
+      g.fillStyle(light, 0.85);
+      const highlightY = type.shape === 'roof' && !type.topWidth ? height * 0.57 : height * 0.25;
+      g.fillEllipse(width / 2, highlightY, width * (type.shape ? 0.37 : 0.73), 12);
       g.generateTexture(texture, width, height);
       g.destroy();
     });
@@ -239,103 +292,97 @@ export class BlockStackScene extends BaseGameScene {
 
   private createTray(): void {
     const tray = this.add.graphics().setDepth(50);
-    drawToyPanel(tray, 250, TRAY_Y - 48, 720, 96, 26, PASTEL.cream);
-    BLOCK_TYPES.forEach(({ key, width, height }, index) => {
-      const texture = `block-${key}`;
-      const x = 330 + index * 110;
+    drawToyPanel(tray, 184, TRAY_Y - 48, 768, 96, 26, PASTEL.cream);
+    BLOCK_TYPES.forEach((type, index) => {
+      const { key, width, height, label } = type;
+      const texture = `stack-block-${key}`;
+      const x = 248 + index * 128;
       const container = this.add.container(x, TRAY_Y).setDepth(60);
       const halo = this.add.graphics();
       halo.fillStyle(0xffffff, 0.9);
-      halo.fillRoundedRect(-52, -32, 104, 64, 18);
-      halo.lineStyle(3, 0xffffff, 0.8);
-      halo.strokeRoundedRect(-52, -32, 104, 64, 18);
-      const fit = Math.min(72 / width, 48 / height);
+      halo.fillRoundedRect(-57, -38, 114, 76, 18);
+      const fit = Math.min(80 / width, 45 / height);
       const block = this.add
-        .image(0, 0, texture)
+        .image(0, -10, texture)
         .setDisplaySize(width * fit, height * fit);
-      container.add([halo, block]);
-      container.setSize(104, 64);
-      container.setInteractive(
-        new Phaser.Geom.Rectangle(-52, -32, 104, 64),
+      const name = this.add.text(0, 24, label, {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '14px',
+        color: '#475569',
+      }).setOrigin(0.5);
+      container.add([halo, block, name]);
+      container.setSize(114, 76).setInteractive(
+        new Phaser.Geom.Rectangle(0, 0, 114, 76),
         Phaser.Geom.Rectangle.Contains,
       );
-      this.input.setDraggable(container);
-      this.trayBlocks.push({ key, texture, width, height, container });
+      container.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+        this.pickBlock(pointer, type, texture);
+      });
     });
   }
 
-  private handleDragStart(
+  private pickBlock(
     pointer: Phaser.Input.Pointer,
-    gameObject: Phaser.GameObjects.GameObject,
+    type: BlockType,
+    texture: string,
   ): void {
-    if (this.completed) {
+    if (this.completed || this.gesture.active) {
       return;
     }
-    const tray = this.trayBlocks.find((entry) => entry.container === gameObject);
-    if (!tray) {
-      return;
+    const point = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    const preview = this.add.image(point.x, point.y, texture).setDepth(110).setAlpha(0.6);
+    const began = this.gesture.begin(pointer, {
+      move: ({ x, y }) => {
+        const inside = BUILD_AREA.contains(x, y);
+        preview.setPosition(x, inside ? this.placementY(type, x, y) : y);
+        preview.setAlpha(inside ? 0.9 : 0.6);
+      },
+      release: ({ x, y }) => {
+        preview.destroy();
+        if (BUILD_AREA.contains(x, y)) {
+          this.placeBlock(type, texture, x, this.placementY(type, x, y));
+        }
+      },
+      cancel: () => preview.destroy(),
+    });
+    if (!began) {
+      preview.destroy();
     }
-    const maxY = PLATFORM_TOP - tray.height / 2 - 8;
-    this.ghost = this.add
-      .image(
-        Phaser.Math.Clamp(pointer.worldX, 280, 1000),
-        Phaser.Math.Clamp(pointer.worldY, 120, maxY),
-        tray.texture,
-      )
-      .setDisplaySize(tray.width, tray.height)
-      .setDepth(45)
-      .setAlpha(0.62);
-    tray.container.setScale(1.06);
   }
 
-  private handleDrag(
-    pointer: Phaser.Input.Pointer,
-    gameObject: Phaser.GameObjects.GameObject,
-  ): void {
-    const tray = this.trayBlocks.find((entry) => entry.container === gameObject);
-    if (!tray || !this.ghost) {
-      return;
+  private placementY({ width, height }: BlockType, x: number, y: number): number {
+    const halfHeight = height / 2;
+    const halfWidth = width / 2;
+    let centerY = Math.min(y, PLATFORM_TOP - halfHeight - 1);
+    // Lift an overlapping drop onto the stack instead of spawning a body
+    // inside another one, which can send both pieces flying apart.
+    const obstacles = this.blocks.map((block) => (block.body as MatterJS.BodyType).bounds)
+      .sort((a, b) => b.min.y - a.min.y);
+    for (const { min, max } of obstacles) {
+      if (x + halfWidth > min.x && x - halfWidth < max.x &&
+          centerY + halfHeight > min.y && centerY - halfHeight < max.y) {
+        centerY = min.y - halfHeight - 1;
+      }
     }
-    const maxY = PLATFORM_TOP - tray.height / 2 - 8;
-    this.ghost.x = Phaser.Math.Clamp(pointer.worldX, 280, 1000);
-    this.ghost.y = Phaser.Math.Clamp(pointer.worldY, 120, maxY);
+    return centerY;
   }
 
-  private handleDragEnd(
-    pointer: Phaser.Input.Pointer,
-    gameObject: Phaser.GameObjects.GameObject,
-  ): void {
-    const tray = this.trayBlocks.find((entry) => entry.container === gameObject);
-    if (!tray || !this.ghost) {
-      return;
+  private placeBlock(type: BlockType, texture: string, x: number, y: number): void {
+    let shape: Phaser.Types.Physics.Matter.MatterSetBodyConfig | undefined;
+    if (type.shape === 'circle') {
+      shape = { type: 'circle', radius: type.width / 2 };
+    } else if (type.shape === 'roof') {
+      shape = { type: 'fromVertices', verts: [roofVertices(type)] };
     }
-    tray.container.setScale(1);
-    const x = this.ghost.x;
-    const y = this.ghost.y;
-    const inside =
-      pointer.worldX >= 280 &&
-      pointer.worldX <= 1000 &&
-      pointer.worldY < PLATFORM_TOP - 12;
-    this.ghost.destroy();
-    this.ghost = null;
-    if (!inside) {
-      AudioManager.sfx('neutral');
-      return;
-    }
-    this.spawnBlock(x, y, tray.texture);
-  }
-
-  private spawnBlock(x: number, y: number, texture: string): void {
+    const block = this.matter.add.image(x, y, texture, undefined, {
+      shape,
+      friction: 0.88,
+      frictionStatic: 1,
+      restitution: 0.02,
+    }).setDepth(30);
+    // The preview is centered on the texture; Matter positions the center of mass.
+    block.setPosition(x + (block.originX - 0.5) * type.width, y + (block.originY - 0.5) * type.height);
     AudioManager.sfx('whoosh');
-    const block = this.matter.add.image(x, y, texture);
-    block.setDepth(30);
-    block.setFixedRotation();
-    block.setFriction(0.95);
-    block.setFrictionStatic(1.2);
-    block.setBounce(0.02);
-    block.setDensity(0.002);
-    block.setVelocity(0, 0);
-    block.setAngularVelocity(0);
     this.blocks.push(block);
   }
 
@@ -353,6 +400,7 @@ export class BlockStackScene extends BaseGameScene {
       return;
     }
     AudioManager.sfx('click');
+    this.gesture.cancel();
     this.blocks.forEach((block) => block.destroy());
     this.blocks = [];
     this.settledMs = 0;
@@ -364,7 +412,6 @@ export class BlockStackScene extends BaseGameScene {
     }
     this.completed = true;
     AudioManager.sfx('success');
-    this.trayBlocks.forEach((tray) => tray.container.disableInteractive());
     const rabbitScale = this.rabbit.scaleX;
     this.tweens.add({
       targets: this.rabbit,
