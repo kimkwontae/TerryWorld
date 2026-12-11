@@ -6,6 +6,10 @@ import { BumperCarsScene } from '../games/bumper-cars/BumperCarsScene';
 import { TrainTravelScene } from '../games/train-travel/TrainTravelScene';
 import { BootScene } from '../scenes/BootScene';
 import { ClawMachineScene } from '../games/claw-machine/ClawMachineScene';
+import { CookingScene } from '../games/cooking/CookingScene';
+import { BlockStackScene } from '../games/blocks/BlockStackScene';
+import { DrawingScene } from '../games/drawing/DrawingScene';
+import { MusicScene } from '../games/music/MusicScene';
 import { CreditsScene } from '../scenes/CreditsScene';
 import { ParkScene } from '../scenes/ParkScene';
 import { PauseScene } from '../scenes/PauseScene';
@@ -33,6 +37,11 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
         gravity: { x: 0, y: 0 },
         debug: false,
       },
+      matter: {
+        gravity: { x: 0, y: 1 },
+        debug: false,
+        enableSleeping: true,
+      },
     },
     input: {
       activePointers: 2,
@@ -51,6 +60,10 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
       BumperCarsScene,
       TrainTravelScene,
       ClawMachineScene,
+      CookingScene,
+      BlockStackScene,
+      DrawingScene,
+      MusicScene,
       ResultScene,
       PauseScene,
       SettingsScene,

@@ -14,7 +14,8 @@
 
 ## 1. 한눈에 보기
 
-- 미니게임 5개: 동물농장, 범퍼카, 기차여행, 아쿠아리움, 인형뽑기
+- 미니게임 9개: 동물농장, 범퍼카, 기차여행, 아쿠아리움, 인형뽑기,
+  요리 놀이, 블럭 쌓기, 그림 놀이, 음악 놀이
 - 공통: 놀이동산 허브, 설정, 일시정지, 결과, 스티커 보상, 저장
 - 비주얼: 파스텔 3D 토이 + 아이소메트릭, 벡터 하늘 장식, 둥근 UI
 - 에셋: OpenRouter 이미지 생성 → 로컬 후처리/검수 → `promote.py`로 반영
@@ -22,7 +23,7 @@
   - `npm run typecheck` 통과
   - `npm run build` 통과
   - OpenRouter 파이프라인 `selftest.py` 통과
-  - GitHub Actions Android Debug APK 성공 (run `47782297622`, 2026-12-07)
+  - GitHub Actions Android Debug APK 성공 (최신 run은 저장소 Actions 탭 참고)
   - 실제 Android 기기의 손가락 터치/오디오/FPS는 아직 미검증
 
 ---
@@ -147,6 +148,10 @@ tools/assetgen/
 | 기차여행 | `TrainTravelScene` | 지나가는 사람을 객차로 드래그 | 12명 모두 태우면 완료 | `train-locomotive`, `train-car-*` |
 | 아쿠아리움 | `AquariumScene` | 새우 먹이를 물고기에게 드래그 | 한 물고기가 `WIN_SIZE(3.0)`까지 성장 | `fish-*`, `food-shrimp` |
 | 인형뽑기 | `ClawMachineScene` | 그림에 맞는 단어 버튼 선택 | 4개 카테고리(과일/동물/탈것/사람) 완료 | `food-*`, `animal-*`, `vehicle-*`, `person-*`, `teddy-bear` |
+| 요리 놀이 | `CookingScene` | 재료를 냄비에 드래그 후 불 켜기 | 3개 레시피 성공 | `food-*`, `icon-cooking` |
+| 블럭 쌓기 | `BlockStackScene` | 블럭을 드래그해 낙하 | 탑이 토끼/별 높이에 닿으면 완료 | `icon-blocks`, `animal-rabbit`, `star` |
+| 그림 놀이 | `DrawingScene` | 손가락/마우스로 드로잉 | `완성!` 버튼 | `icon-drawing` |
+| 음악 놀이 | `MusicScene` | 실로폰/드럼/탬버린 탭 | 3음 따라하기 3라운드 | `icon-music`, `animal-*` |
 
 ### 4.1 동물농장
 
@@ -173,7 +178,7 @@ tools/assetgen/
 - 5개 스테이지: 초록 숲, 작은 마을, 사막, 눈밭, 종점
   (각 10초, 종점 8초)
 - 12명 모두 태우면 완료
-- `trainLayout.ts`의 창 좌표는 `train_windows.py`가 생성하며 직접 수정 금지
+- `trainLayout.ts`의 창 좌표는 `tools/assetgen/train_side_art.py`가 생성하며 직접 수정 금지
 
 ### 4.4 아쿠아리움
 
@@ -183,6 +188,36 @@ tools/assetgen/
 - 수조 프레임/모래/해초/돌은 Phaser Graphics + Kenney Fish Pack(CC0)
 
 ### 4.5 인형뽑기
+
+### 4.6 요리 놀이
+
+- 그림 레시피 3종(토마토 수프/과일 샐러드/생선 샌드위치)
+- 재료 트레이에서 냄비로 드래그, `🔥 불 켜기`로 조리
+- 성공: 음식/요리사 아이 행복/스티커. 실패: 귀여운 이상한 음식/시무룩한
+  요리사 아이/즉시 재시도
+- 3개 레시피를 성공하면 `ResultScene` → `sticker-cooking`
+
+### 4.7 블럭 쌓기
+
+- Phaser 내장 Matter.js 사용 (Arcade 기본값 유지, 이 Scene만 Matter)
+- 트레이에서 블럭을 드래그하면 낙하 가이드가 표시되고 손을 떼면 낙하
+- 블럭은 fixed rotation + 높은 마찰, 5개 높이에서 토끼/별 도달
+- 무너져도 게임 오버 없이 `다시`로 재시도
+- 성공 시 `sticker-blocks`
+
+### 4.8 그림 놀이
+
+- `CanvasTexture` 1040×450에 직접 드로잉
+- 8색 팔레트, 3가지 붓, 지우개, 별/하트/물고기 스탬프
+- Undo 6단계, 지우기 확인 패널, `완성!` → 결과/스티커
+- 색칠 템플릿/갤러리는 후속 확장
+
+### 4.9 음악 놀이
+
+- Web Audio 신디사이저: 펜타토닉 실로폰 8건반 + 드럼/탬버린
+- 동물 친구 3종이 연주에 반응
+- 자유 연주 + 3음 따라하기 3라운드
+- 성공 시 `sticker-music`
 
 - 4개 카테고리 × 10개 상품 = 40개
 - 화면 상단에 목표 그림, 하단에 단어 버튼 3개(정답 1 + 오답 2)
@@ -391,6 +426,10 @@ python tools/assetgen/openrouter/scripts/phaser_register.py \
 | 기차여행 | 5 | 기관차 1, 객차 4 |
 | 인형뽑기 | 37 (+4 재사용) | 상품 37개 재생성, 사과/바나나/토끼/소는 농장 에셋 재사용 |
 | 허브 | 기존 유지 | 소/기차/열대어/곰인형은 512px, `automobile`은 256px 유지 |
+| 요리 놀이 | +1 icon | 런타임 벡터 주방/냄비/요리사, 기존 `food-*` 재사용 |
+| 블럭 쌓기 | +1 icon | 런타임 블럭 텍스처/Matter.js, `animal-rabbit` 재사용 |
+| 그림 놀이 | +1 icon | CanvasTexture 드로잉, `icon-drawing` |
+| 음악 놀이 | +1 icon | Web Audio 신디사이저, 기존 `animal-*` 재사용 |
 
 ### 7.2 review로 남긴 에셋 (게임 미반영)
 
@@ -452,6 +491,8 @@ Termux에서 Vite 개발 서버를 띄우고, 같은 Android 기기의 headless 
 - 기차여행 기관차+객차 연결, 창문 승객 표시
 - 아쿠아리움 물고기/먹이 라벨 분리
 - 인형뽑기 상품/단어 버튼
+- 요리 성공/실패, 블럭 물리/성공, 그림 드로잉/스탬프/완성,
+  음악 연주/따라하기, 3×3 허브/스티커 패널
 - 공통 HUD의 벡터 홈/일시정지 아이콘
 
 ### 8.4 아직 검증하지 않은 것

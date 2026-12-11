@@ -42,6 +42,38 @@ export const STICKERS: StickerDefinition[] = [
     texture: 'teddy-bear',
     color: 0xf59e0b,
   },
+  {
+    id: 'sticker-cooking',
+    gameId: 'cooking',
+    label: '요리사',
+    emoji: '🍳',
+    texture: 'icon-cooking',
+    color: 0xf97316,
+  },
+  {
+    id: 'sticker-blocks',
+    gameId: 'blocks',
+    label: '블럭 달인',
+    emoji: '🧱',
+    texture: 'icon-blocks',
+    color: 0x8b5cf6,
+  },
+  {
+    id: 'sticker-drawing',
+    gameId: 'drawing',
+    label: '그림 작가',
+    emoji: '🎨',
+    texture: 'icon-drawing',
+    color: 0xec4899,
+  },
+  {
+    id: 'sticker-music',
+    gameId: 'music',
+    label: '음악 친구',
+    emoji: '🎵',
+    texture: 'icon-music',
+    color: 0x10b981,
+  },
 ];
 
 export function getStickerForGame(gameId: string): StickerDefinition | undefined {

@@ -22,6 +22,8 @@ import { drawToyPanel } from '../ui/toyPanel';
 import { addSkyBalloon, addSkyCloud, addSkySun } from '../ui/sky';
 
 export class ParkScene extends Phaser.Scene {
+  private stickerPanel: Phaser.GameObjects.Container | null = null;
+
   constructor() {
     super(SCENE_KEYS.PARK);
   }
@@ -33,7 +35,6 @@ export class ParkScene extends Phaser.Scene {
     this.drawBackground();
     this.drawHeader();
     this.drawGameCards();
-    this.drawStickerShelf();
   }
 
   private drawBackground(): void {
@@ -137,17 +138,16 @@ export class ParkScene extends Phaser.Scene {
       .setDepth(20);
 
     const earned = getEarnedStickers();
-    this.add
-      .text(86, 64, `🏅 ${earned.length}`, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '30px',
-        fontStyle: 'bold',
-        color: '#14507a',
-        stroke: '#ffffff',
-        strokeThickness: 7,
-      })
-      .setOrigin(0.5)
-      .setDepth(20);
+    new Button(this, 86, 64, 120, 78, `🏅 ${earned.length}`, () => {
+      this.openStickerPanel();
+    }, {
+      fill: 0xffffff,
+      hoverFill: 0xe0f2fe,
+      fontSize: 26,
+      strokeColor: 0xbfe3f7,
+      strokeWidth: 3,
+      radius: 26,
+    }).setDepth(20);
 
     if (!Capacitor.isNativePlatform() && FullscreenManager.isSupported()) {
       new Button(this, 1100, 64, 80, 78, '⛶', () => {
@@ -174,10 +174,24 @@ export class ParkScene extends Phaser.Scene {
   }
 
   private drawGameCards(): void {
-    const positions = [140, 390, 640, 890, 1140];
+    const columns = 3;
+    const tileWidth = 380;
+    const tileHeight = 150;
+    const gapX = 24;
+    const gapY = 16;
+    const totalWidth = columns * tileWidth + (columns - 1) * gapX;
+    const startX = (1280 - totalWidth) / 2 + tileWidth / 2;
+    const startY = 196 + tileHeight / 2;
 
     MINI_GAMES.forEach((game, index) => {
-      this.createGameCard(game, positions[index], 372, index);
+      const column = index % columns;
+      const row = Math.floor(index / columns);
+      this.createGameCard(
+        game,
+        startX + column * (tileWidth + gapX),
+        startY + row * (tileHeight + gapY),
+        row * columns + column,
+      );
     });
   }
 
@@ -187,87 +201,89 @@ export class ParkScene extends Phaser.Scene {
     y: number,
     index: number,
   ): void {
+    const tileWidth = 380;
+    const tileHeight = 150;
     const card = this.add.container(x, y).setDepth(10);
 
-    // Soft contact shadow so the card reads as a solid toy standing on the island.
-    const contactShadow = this.add.graphics();
-    drawSoftShadow(contactShadow, 0, 196, 196, 34, 0.2);
+    const shadow = this.add.graphics();
+    drawSoftShadow(shadow, 0, tileHeight * 0.46, tileWidth * 0.92, 30, 0.15);
 
     const background = this.add.graphics();
-    drawToyPanel(background, -110, -190, 220, 380, 24, 0xffffff);
-    background.lineStyle(4, game.accent, 0.36);
-    background.strokeRoundedRect(-100, -179, 200, 358, 18);
+    drawToyPanel(
+      background,
+      -tileWidth / 2,
+      -tileHeight / 2,
+      tileWidth,
+      tileHeight,
+      28,
+      0xffffff,
+    );
+    background.lineStyle(4, game.accent, 0.32);
+    background.strokeRoundedRect(
+      -tileWidth / 2 + 8,
+      -tileHeight / 2 + 8,
+      tileWidth - 16,
+      tileHeight - 16,
+      22,
+    );
 
     const iconBackground = this.add.graphics();
     iconBackground.fillStyle(0x50617d, 0.06);
-    iconBackground.fillCircle(0, -85, 62);
-    iconBackground.fillStyle(0x50617d, 0.1);
-    iconBackground.fillCircle(1, -89, 58);
+    iconBackground.fillCircle(-140, 2, 58);
     iconBackground.fillStyle(game.color, 1);
-    iconBackground.fillCircle(0, -94, 54);
-    iconBackground.fillStyle(0xffffff, 0.28);
-    iconBackground.fillEllipse(0, -114, 80, 30);
-    iconBackground.lineStyle(5, 0xffffff, 0.85);
-    iconBackground.strokeCircle(0, -94, 54);
+    iconBackground.fillCircle(-140, 0, 50);
+    iconBackground.fillStyle(0xffffff, 0.25);
+    iconBackground.fillEllipse(-140, -20, 74, 26);
+    iconBackground.lineStyle(4, 0xffffff, 0.85);
+    iconBackground.strokeCircle(-140, 0, 50);
 
     const icon = this.add
-      .image(0, -96, game.iconTexture)
-      .setDisplaySize(78, 78)
+      .image(-140, -2, game.iconTexture)
+      .setDisplaySize(68, 68)
       .setOrigin(0.5);
 
     const title = this.add
-      .text(0, 10, game.title, {
+      .text(-72, -20, game.title, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '28px',
+        fontSize: '30px',
         fontStyle: 'bold',
         color: '#1e293b',
       })
-      .setOrigin(0.5);
+      .setOrigin(0, 0.5);
 
     const description = this.add
-      .text(0, 58, game.description, {
+      .text(-72, 24, game.description, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '16px',
         color: '#64748b',
-        align: 'center',
-        wordWrap: { width: 190 },
+        wordWrap: { width: 232 },
       })
-      .setOrigin(0.5);
+      .setOrigin(0, 0.5);
 
-    const pill = this.add.graphics();
-    pill.fillStyle(0x50617d, 0.08);
-    pill.fillRoundedRect(-76, 113, 152, 49, 24);
-    pill.fillStyle(0x50617d, 0.12);
-    pill.fillRoundedRect(-74, 109, 148, 48, 24);
-    pill.fillStyle(game.accent, 1);
-    pill.fillRoundedRect(-76, 106, 152, 48, 24);
-    pill.fillStyle(0xffffff, 0.3);
-    pill.fillRoundedRect(-68, 112, 136, 16, 8);
-
-    const pillText = this.add
-      .text(0, 130, '놀러가기', {
+    const chevron = this.add
+      .text(166, 0, '›', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '20px',
+        fontSize: '38px',
         fontStyle: 'bold',
-        color: '#ffffff',
+        color: '#94a3b8',
       })
       .setOrigin(0.5);
+
+    const hit = this.add
+      .rectangle(0, 0, tileWidth, tileHeight, 0xffffff, 0)
+      .setInteractive();
 
     card.add([
-      contactShadow,
+      shadow,
       background,
       iconBackground,
       icon,
       title,
       description,
-      pill,
-      pillText,
+      chevron,
+      hit,
     ]);
-    card.setSize(220, 380);
-    card.setInteractive(
-      new Phaser.Geom.Rectangle(0, 0, 220, 380),
-      Phaser.Geom.Rectangle.Contains,
-    );
+    card.setSize(tileWidth, tileHeight);
 
     let pressId: number | null = null;
     let pressX = 0;
@@ -280,16 +296,16 @@ export class ParkScene extends Phaser.Scene {
       dragged = false;
     };
 
-    card.on('pointerover', () => {
+    hit.on('pointerover', () => {
       this.tweens.add({
         targets: card,
-        scaleX: 1.035,
-        scaleY: 1.035,
+        scaleX: 1.02,
+        scaleY: 1.02,
         duration: 120,
         ease: 'Quad.easeOut',
       });
     });
-    card.on('pointerout', () => {
+    hit.on('pointerout', () => {
       resetPress();
       this.tweens.add({
         targets: card,
@@ -299,7 +315,7 @@ export class ParkScene extends Phaser.Scene {
         ease: 'Quad.easeOut',
       });
     });
-    card.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+    hit.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (pressId !== null) {
         return;
       }
@@ -308,22 +324,18 @@ export class ParkScene extends Phaser.Scene {
       pressY = pointer.worldY;
       dragged = false;
     });
-    card.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+    hit.on('pointermove', (pointer: Phaser.Input.Pointer) => {
       if (pressId !== pointer.id || dragged) {
         return;
       }
       if (
-        Phaser.Math.Distance.Between(
-          pressX,
-          pressY,
-          pointer.worldX,
-          pointer.worldY,
-        ) > tapSlop
+        Phaser.Math.Distance.Between(pressX, pressY, pointer.worldX, pointer.worldY) >
+        tapSlop
       ) {
         dragged = true;
       }
     });
-    card.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+    hit.on('pointerup', (pointer: Phaser.Input.Pointer) => {
       if (pressId !== pointer.id) {
         return;
       }
@@ -335,88 +347,122 @@ export class ParkScene extends Phaser.Scene {
       );
       const isTap = !dragged && moved <= tapSlop;
       resetPress();
-      if (isTap) {
-        if (!canNavigate()) {
-          return;
-        }
-        lockNavigation();
-        AudioManager.sfx('click');
-        this.scene.start(game.sceneKey);
+      if (!isTap) {
+        return;
       }
+      if (!canNavigate()) {
+        return;
+      }
+      lockNavigation();
+      AudioManager.sfx('click');
+      this.scene.start(game.sceneKey);
     });
-    card.on('pointerupoutside', (pointer: Phaser.Input.Pointer) => {
+    hit.on('pointerupoutside', (pointer: Phaser.Input.Pointer) => {
       if (pressId === pointer.id) {
         resetPress();
       }
     });
 
+    // A tiny tilt-in keeps the grid lively without the old floating cards.
+    card.setAlpha(0);
+    card.setScale(0.96);
     this.tweens.add({
       targets: card,
-      y: y - 9,
-      duration: 1700 + index * 220,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
+      alpha: 1,
+      scaleX: 1,
+      scaleY: 1,
+      duration: 220 + index * 35,
+      ease: 'Back.easeOut',
     });
   }
 
-  private drawStickerShelf(): void {
-    const tray = this.add.graphics();
-    drawSoftShadow(tray, 640, 704, 560, 108, 0.14);
-    tray.fillStyle(PASTEL.creamDeep, 0.95);
-    tray.fillRoundedRect(338, 588, 604, 128, 34);
-    tray.fillStyle(PASTEL.cream, 0.92);
-    tray.fillRoundedRect(338, 582, 604, 128, 34);
-    tray.fillStyle(0xffffff, 0.36);
-    tray.fillRoundedRect(348, 590, 584, 42, 22);
-    tray.lineStyle(4, 0xffffff, 0.8);
-    tray.strokeRoundedRect(338, 582, 604, 128, 34);
+  private openStickerPanel(): void {
+    if (this.stickerPanel) {
+      return;
+    }
+    AudioManager.sfx('click');
 
-    this.add
-      .text(640, 604, '내 스티커', {
+    const panel = this.add.container(0, 0).setDepth(2000);
+    const overlay = this.add
+      .rectangle(640, 360, VIEW.width, VIEW.height, 0x0f172a, 0.35)
+      .setInteractive();
+    overlay.on('pointerdown', () => this.closeStickerPanel());
+
+    const card = this.add.container(640, 360);
+    const background = this.add.graphics();
+    drawToyPanel(background, -330, -250, 660, 500, 36, PASTEL.cream);
+
+    const title = this.add
+      .text(0, -205, '내 스티커', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '20px',
+        fontSize: '34px',
         fontStyle: 'bold',
         color: '#14507a',
-        stroke: '#ffffff',
-        strokeThickness: 5,
       })
       .setOrigin(0.5);
 
     const earned = new Set(getEarnedStickers().map((sticker) => sticker.id));
-
-    const spacing = 92;
-    const startX = 640 - ((STICKERS.length - 1) * spacing) / 2;
+    const columns = 3;
+    const cell = 150;
+    const startX = -((columns - 1) * cell) / 2;
+    card.add([background, title]);
 
     STICKERS.forEach((sticker, index) => {
-      const x = startX + index * spacing;
+      const column = index % columns;
+      const row = Math.floor(index / columns);
+      const x = startX + column * cell;
+      const y = -108 + row * 106;
       const slot = this.add.graphics();
-      slot.fillStyle(PASTEL.shadow, 0.14);
-      slot.fillRoundedRect(x - 33, 632, 72, 72, 22);
-      slot.fillStyle(0xffffff, earned.has(sticker.id) ? 0.95 : 0.55);
-      slot.fillRoundedRect(x - 36, 626, 72, 72, 22);
-      slot.fillStyle(0xffffff, 0.3);
-      slot.fillRoundedRect(x - 28, 632, 56, 20, 10);
-      slot.lineStyle(4, sticker.color, earned.has(sticker.id) ? 0.8 : 0.25);
-      slot.strokeRoundedRect(x - 36, 626, 72, 72, 22);
+      slot.fillStyle(0x50617d, 0.08);
+      slot.fillRoundedRect(x - 47, y - 43, 94, 86, 24);
+      slot.fillStyle(0xffffff, earned.has(sticker.id) ? 0.96 : 0.5);
+      slot.fillRoundedRect(x - 50, y - 47, 94, 86, 24);
+      slot.lineStyle(4, sticker.color, earned.has(sticker.id) ? 0.85 : 0.22);
+      slot.strokeRoundedRect(x - 50, y - 47, 94, 86, 24);
 
-      if (earned.has(sticker.id)) {
-        this.add
-          .image(x, 662, sticker.texture)
-          .setDisplaySize(42, 42)
-          .setOrigin(0.5);
-      } else {
-        this.add
-          .text(x, 662, '?', {
-            fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-            fontSize: '38px',
-            fontStyle: 'bold',
-            color: '#94a3b8',
-          })
-          .setOrigin(0.5)
-          .setAlpha(0.55);
-      }
+      const label = this.add
+        .text(x, y + 58, sticker.label, {
+          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+          fontSize: '14px',
+          fontStyle: 'bold',
+          color: '#64748b',
+        })
+        .setOrigin(0.5);
+
+      const content = earned.has(sticker.id)
+        ? this.add.image(x, y - 2, sticker.texture).setDisplaySize(52, 52)
+        : this.add
+            .text(x, y - 2, '?', {
+              fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+              fontSize: '34px',
+              fontStyle: 'bold',
+              color: '#94a3b8',
+            })
+            .setOrigin(0.5)
+            .setAlpha(0.55);
+
+      card.add([slot, content, label]);
     });
+
+    const close = new Button(this, 0, 208, 190, 60, '닫기', () => {
+      this.closeStickerPanel();
+    }, {
+      fill: 0xb9daf8,
+      hoverFill: 0xd9ecfc,
+      textColor: '#1e3a8a',
+      fontSize: 24,
+      strokeColor: 0x7da8cf,
+      strokeWidth: 3,
+      radius: 22,
+    });
+    card.add(close);
+    panel.add([overlay, card]);
+    this.stickerPanel = panel;
+  }
+
+  private closeStickerPanel(): void {
+    this.stickerPanel?.destroy(true);
+    this.stickerPanel = null;
   }
 
   private openSettings(): void {

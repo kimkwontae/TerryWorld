@@ -36,5 +36,6 @@ tools/assetgen/openrouter/data/phaser-registration.*.json
 # Upscaled reference cache (regenerated on demand)
 tools/assetgen/openrouter/references/characters/*.png
 
-# Intermediate train SVG renders (PNG output is committed)
+# Intermediate SVG renders (PNG output is committed)
 public/assets/_train_svg/
+public/assets/_icon_svg/

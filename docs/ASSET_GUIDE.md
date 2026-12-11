@@ -352,6 +352,21 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
   승격하지 않는다.
 - 원본 백업: `public/assets/_backup/promote-20261207T025603Z/`
 
+### 추가 게임 아이콘/런타임 벡터 아트
+
+- 아이콘 4종: `icon-cooking`, `icon-blocks`, `icon-drawing`, `icon-music`
+  - 생성기: `tools/assetgen/game_icons.py` (SVG → 512px PNG)
+  - 위치: `public/assets/fluent/icon-*.png`
+  - 허브 카드와 스티커 카드에 사용
+- 요리 놀이: 주방/냄비/요리사 아이는 Phaser Graphics 벡터
+  (`src/games/cooking/entities/ChefKid.ts`)
+- 블럭 쌓기: 블럭 텍스처는 런타임 `generateTexture`, 물리는 Matter.js,
+  토끼는 기존 `animal-rabbit` 재사용
+- 그림 놀이: `CanvasTexture` 드로잉, 별/하트/물고기 스탬프
+- 음악 놀이: Web Audio 신디사이저(외부 음원 없음), 동물은 기존
+  `animal-*` 재사용
+- 모두 프로젝트 원본이므로 외부 라이선스가 없다.
+
 ### CC0 음악/효과음
 
 - 위치: `public/assets/audio/music/`, `public/assets/audio/sfx/`
