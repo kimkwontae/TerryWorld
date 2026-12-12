@@ -1,6 +1,7 @@
 import { SaveManager } from './SaveManager';
 
-const FREQUENCIES = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
+// 도레미파솔라시도 (C4–C5) so each bar maps to one scale step.
+const FREQUENCIES = [261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25];
 
 /**
  * One app-level Web Audio context, unlocked by the same first gesture as the

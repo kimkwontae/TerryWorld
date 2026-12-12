@@ -25,11 +25,15 @@ const BAR_COLORS = [
   0x38bdf8, 0x60a5fa, 0xa78bfa, 0xf472b6,
 ];
 const BAR_HEIGHTS = [250, 234, 218, 202, 186, 170, 154, 138];
+const NOTE_LABELS = ['도', '레', '미', '파', '솔', '라', '시', '도'];
+const ANIMAL_SIZE = 92;
+const ANIMAL_DANCE_SCALE = 1.07;
 
 export class MusicScene extends BaseGameScene {
   private readonly synth = new MusicSynth();
   private bars: Bar[] = [];
   private animals: Phaser.GameObjects.Image[] = [];
+  private danceTweens = new Map<Phaser.GameObjects.Image, Phaser.Tweens.Tween>();
   private progress: Phaser.GameObjects.Image[] = [];
   private prompt!: Phaser.GameObjects.Text;
   private followButton!: Button;
@@ -51,6 +55,7 @@ export class MusicScene extends BaseGameScene {
 
     this.bars = [];
     this.animals = [];
+    this.danceTweens.clear();
     this.progress = [];
     this.followMode = false;
     this.followShowing = false;
@@ -143,8 +148,12 @@ export class MusicScene extends BaseGameScene {
     keys.forEach((key, index) => {
       const animal = this.add
         .image(xs[index], 238, key)
-        .setDisplaySize(92, 92)
+        .setDisplaySize(ANIMAL_SIZE, ANIMAL_SIZE)
         .setDepth(15);
+      // Remember the resting scale. Dance pulses must always return here so
+      // rapid taps cannot ratchet the animals larger and larger.
+      animal.setData('restScaleX', animal.scaleX);
+      animal.setData('restScaleY', animal.scaleY);
       this.animals.push(animal);
       this.tweens.add({
         targets: animal,
@@ -190,6 +199,18 @@ export class MusicScene extends BaseGameScene {
         .setDepth(30)
         .setInteractive();
       hit.on('pointerdown', () => this.playBar(index));
+
+      this.add
+        .text(x, 536, NOTE_LABELS[index], {
+          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+          fontSize: '20px',
+          fontStyle: 'bold',
+          color: '#ffffff',
+          stroke: '#14507a',
+          strokeThickness: 4,
+        })
+        .setOrigin(0.5)
+        .setDepth(40);
 
       this.bars.push({ index, x, height, color, graphics, glow, hit });
     });
@@ -460,16 +481,30 @@ export class MusicScene extends BaseGameScene {
 
   private danceAnimals(): void {
     this.animals.forEach((animal, index) => {
-      this.tweens.add({
+      const restScaleX = animal.getData('restScaleX') as number;
+      const restScaleY = animal.getData('restScaleY') as number;
+      const previous = this.danceTweens.get(animal);
+      if (previous) {
+        previous.stop();
+        this.danceTweens.delete(animal);
+      }
+      animal.setScale(restScaleX, restScaleY);
+      const tween = this.tweens.add({
         targets: animal,
-        y: animal.y - 12,
-        scaleX: animal.scaleX * 1.04,
-        scaleY: animal.scaleY * 1.04,
+        scaleX: restScaleX * ANIMAL_DANCE_SCALE,
+        scaleY: restScaleY * ANIMAL_DANCE_SCALE,
         duration: 120,
         yoyo: true,
         delay: index * 30,
         ease: 'Quad.easeOut',
+        onComplete: () => {
+          if (this.danceTweens.get(animal) === tween) {
+            animal.setScale(restScaleX, restScaleY);
+            this.danceTweens.delete(animal);
+          }
+        },
       });
+      this.danceTweens.set(animal, tween);
     });
   }
 
