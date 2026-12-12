@@ -52,25 +52,36 @@ class WebAudioBusImpl {
     if (!context || !this.master) {
       return;
     }
+    const now = context.currentTime;
+    const frequency = FREQUENCIES[index % FREQUENCIES.length];
     const oscillator = context.createOscillator();
     const harmonic = context.createOscillator();
+    const shimmer = context.createOscillator();
     const gain = context.createGain();
     const harmonicGain = context.createGain();
+    const shimmerGain = context.createGain();
     oscillator.type = 'triangle';
-    oscillator.frequency.value = FREQUENCIES[index % FREQUENCIES.length];
+    oscillator.frequency.value = frequency;
     harmonic.type = 'sine';
-    harmonic.frequency.value = FREQUENCIES[index % FREQUENCIES.length] * 2;
-    harmonicGain.gain.value = 0.18;
-    gain.gain.setValueAtTime(0.0001, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.22, context.currentTime + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.55);
+    harmonic.frequency.value = frequency * 2;
+    harmonicGain.gain.value = 0.11;
+    shimmer.type = 'sine';
+    shimmer.frequency.value = frequency * 3;
+    shimmerGain.gain.value = 0.045;
+    // A short, bright attack keeps the xylophone clear over phone speakers.
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.3, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
     oscillator.connect(gain);
     harmonic.connect(harmonicGain).connect(gain);
+    shimmer.connect(shimmerGain).connect(gain);
     gain.connect(this.master);
-    oscillator.start();
-    harmonic.start();
-    oscillator.stop(context.currentTime + 0.6);
-    harmonic.stop(context.currentTime + 0.6);
+    oscillator.start(now);
+    harmonic.start(now);
+    shimmer.start(now);
+    oscillator.stop(now + 0.5);
+    harmonic.stop(now + 0.5);
+    shimmer.stop(now + 0.5);
   }
 
   drum(): void {
@@ -78,19 +89,51 @@ class WebAudioBusImpl {
       return;
     }
     const context = this.ensureContext();
-    if (!context || !this.master) {
+    if (!context || !this.master || !this.noise) {
       return;
     }
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(112, context.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(58, context.currentTime + 0.13);
-    gain.gain.setValueAtTime(0.34, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.24);
-    oscillator.connect(gain).connect(this.master);
-    oscillator.start();
-    oscillator.stop(context.currentTime + 0.26);
+    const now = context.currentTime;
+
+    // Low body: the part you feel on a larger speaker.
+    const body = context.createOscillator();
+    const bodyGain = context.createGain();
+    body.type = 'sine';
+    body.frequency.setValueAtTime(175, now);
+    body.frequency.exponentialRampToValueAtTime(82, now + 0.12);
+    bodyGain.gain.setValueAtTime(0.0001, now);
+    bodyGain.gain.exponentialRampToValueAtTime(0.5, now + 0.005);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+    body.connect(bodyGain).connect(this.master);
+    body.start(now);
+    body.stop(now + 0.28);
+
+    // Mid snap: makes the drum audible even on a tiny phone speaker.
+    const snap = context.createOscillator();
+    const snapGain = context.createGain();
+    snap.type = 'triangle';
+    snap.frequency.setValueAtTime(320, now);
+    snap.frequency.exponentialRampToValueAtTime(180, now + 0.055);
+    snapGain.gain.setValueAtTime(0.0001, now);
+    snapGain.gain.exponentialRampToValueAtTime(0.17, now + 0.003);
+    snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+    snap.connect(snapGain).connect(this.master);
+    snap.start(now);
+    snap.stop(now + 0.11);
+
+    // Skin/click transient: gives the attack a crisp edge.
+    const click = context.createBufferSource();
+    click.buffer = this.noise;
+    const clickFilter = context.createBiquadFilter();
+    clickFilter.type = 'bandpass';
+    clickFilter.frequency.value = 1400;
+    clickFilter.Q.value = 0.8;
+    const clickGain = context.createGain();
+    clickGain.gain.setValueAtTime(0.0001, now);
+    clickGain.gain.exponentialRampToValueAtTime(0.24, now + 0.002);
+    clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+    click.connect(clickFilter).connect(clickGain).connect(this.master);
+    click.start(now);
+    click.stop(now + 0.07);
   }
 
   tambourine(): void {
@@ -101,17 +144,33 @@ class WebAudioBusImpl {
     if (!context || !this.master) {
       return;
     }
+    const now = context.currentTime;
     const source = context.createBufferSource();
     source.buffer = this.noise;
-    const filter = context.createBiquadFilter();
-    filter.type = 'highpass';
-    filter.frequency.value = 2800;
-    const gain = context.createGain();
-    gain.gain.setValueAtTime(0.2, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.2);
-    source.connect(filter).connect(gain).connect(this.master);
-    source.start();
-    source.stop(context.currentTime + 0.22);
+
+    // Body of the jingles plus a high shimmer layer for clarity.
+    const bodyFilter = context.createBiquadFilter();
+    bodyFilter.type = 'highpass';
+    bodyFilter.frequency.value = 3200;
+    bodyFilter.Q.value = 0.7;
+    const bodyGain = context.createGain();
+    bodyGain.gain.setValueAtTime(0.0001, now);
+    bodyGain.gain.exponentialRampToValueAtTime(0.26, now + 0.004);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+
+    const shimmerFilter = context.createBiquadFilter();
+    shimmerFilter.type = 'bandpass';
+    shimmerFilter.frequency.value = 6800;
+    shimmerFilter.Q.value = 1.1;
+    const shimmerGain = context.createGain();
+    shimmerGain.gain.setValueAtTime(0.0001, now);
+    shimmerGain.gain.exponentialRampToValueAtTime(0.14, now + 0.002);
+    shimmerGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+
+    source.connect(bodyFilter).connect(bodyGain).connect(this.master);
+    source.connect(shimmerFilter).connect(shimmerGain).connect(this.master);
+    source.start(now);
+    source.stop(now + 0.23);
   }
 
   private ensureContext(): AudioContext | null {
@@ -124,8 +183,22 @@ class WebAudioBusImpl {
       try {
         this.context = new Ctor();
         this.master = this.context.createGain();
-        this.master.gain.value = 0.65;
+        this.master.gain.value = 0.8;
+        // Keep a direct path first, then insert the compressor when available.
+        // Old WebViews that lack DynamicsCompressor still get sound.
         this.master.connect(this.context.destination);
+        try {
+          const compressor = this.context.createDynamicsCompressor();
+          compressor.threshold.value = -16;
+          compressor.knee.value = 20;
+          compressor.ratio.value = 4;
+          compressor.attack.value = 0.003;
+          compressor.release.value = 0.18;
+          compressor.connect(this.context.destination);
+          this.master.connect(compressor);
+          this.master.disconnect(this.context.destination);
+        } catch {
+        }
         this.noise = this.createNoise(this.context);
       } catch {
         return null;
