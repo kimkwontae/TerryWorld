@@ -8,7 +8,7 @@ export interface TrainCarWindow {
 }
 
 export const TRAIN_CAR_DISPLAY = { width: 280, height: 152 } as const;
-export const TRAIN_CAR_LEFTS = [-780, -562, -344, -126] as const;
+export const TRAIN_CAR_LEFTS = [-780, -550, -320, -90] as const;
 export const TRAIN_CAR_KEYS = [
   'train-car-yellow',
   'train-car-pink',
@@ -17,7 +17,7 @@ export const TRAIN_CAR_KEYS = [
 ] as const;
 
 export const TRAIN_CAR_WINDOWS: TrainCarWindow[] = [
-  { nx: 0.3867, ny: 0.4532, nw: 0.1094, nh: 0.2590 },
-  { nx: 0.5820, ny: 0.4532, nw: 0.1094, nh: 0.2590 },
-  { nx: 0.7773, ny: 0.4532, nw: 0.1094, nh: 0.2590 },
+  { nx: 0.4023, ny: 0.4532, nw: 0.1406, nh: 0.3165 },
+  { nx: 0.5977, ny: 0.4532, nw: 0.1406, nh: 0.3165 },
+  { nx: 0.7930, ny: 0.4532, nw: 0.1406, nh: 0.3165 },
 ];

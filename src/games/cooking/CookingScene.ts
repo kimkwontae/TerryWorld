@@ -14,12 +14,12 @@ import { FOOD_LABELS, RECIPES, type Ingredient } from './recipes';
 
 const FOOD_POOL = Object.keys(FOOD_LABELS) as Ingredient[];
 const FIRST_INGREDIENT_X = -110;
-const INGREDIENT_SPACING = 104;
+const INGREDIENT_SPACING = 120;
 const TRAY_Y = 604;
 const POT_X = 700;
 const POT_Y = 420;
 const POT_DROP = new Phaser.Geom.Rectangle(548, 300, 304, 234);
-const TAP_SLOP = 18;
+const TAP_SLOP = 48;
 const POT_SLOTS = [[-62, -66], [0, -66], [62, -66], [-32, -28], [32, -28], [0, 8]];
 
 export class CookingScene extends BaseGameScene {
@@ -264,27 +264,27 @@ export class CookingScene extends BaseGameScene {
     this.recipeLayer?.destroy(true);
     this.recipeChecks = [];
     const recipe = RECIPES[this.recipeIndex];
-    const card = this.add.container(640, 186).setDepth(60);
+    const card = this.add.container(640, 202).setDepth(60);
     const g = this.add.graphics();
-    drawToyPanel(g, -320, -50, 640, 100, 24, PASTEL.cream);
+    drawToyPanel(g, -380, -66, 760, 132, 26, PASTEL.cream);
     g.lineStyle(4, recipe.accent, 0.5);
-    g.strokeRoundedRect(-310, -40, 620, 80, 18);
+    g.strokeRoundedRect(-370, -56, 740, 112, 20);
 
     const progress = this.add
-      .text(-286, -25, `레시피 ${this.recipeIndex + 1}/${RECIPES.length}`, {
+      .text(-346, -42, `레시피 ${this.recipeIndex + 1}/${RECIPES.length}`, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '17px',
+        fontSize: '18px',
         fontStyle: 'bold',
         color: '#14507a',
       })
       .setOrigin(0, 0.5);
     const name = this.add
-      .text(-286, 14, recipe.label, {
+      .text(-346, 8, recipe.label, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '17px',
+        fontSize: '20px',
         fontStyle: 'bold',
         color: '#7c2d12',
-        wordWrap: { width: 138 },
+        wordWrap: { width: 170 },
       })
       .setOrigin(0, 0.5);
 
@@ -294,17 +294,17 @@ export class CookingScene extends BaseGameScene {
       const x = FIRST_INGREDIENT_X + index * INGREDIENT_SPACING;
       const halo = this.add.graphics();
       halo.fillStyle(0xffffff, 0.9);
-      halo.fillCircle(x, 0, 28);
-      const icon = this.add.image(x, -2, key).setDisplaySize(50, 50);
+      halo.fillCircle(x, 0, 36);
+      const icon = this.add.image(x, -2, key).setDisplaySize(66, 66);
       const check = this.add.graphics();
       card.add([halo, icon, check]);
       this.recipeChecks.push(check);
 
       if (index < recipe.ingredients.length - 1) {
         const plus = this.add
-          .text(x + 50, -2, '+', {
+          .text(x + 60, -2, '+', {
             fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-            fontSize: '24px',
+            fontSize: '26px',
             fontStyle: 'bold',
             color: '#94a3b8',
           })
@@ -314,14 +314,14 @@ export class CookingScene extends BaseGameScene {
     });
 
     const arrow = this.add
-      .text(201, -2, '→', {
+      .text(228, -2, '→', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '26px',
+        fontSize: '28px',
         fontStyle: 'bold',
         color: '#94a3b8',
       })
       .setOrigin(0.5);
-    const dish = this.add.graphics().setPosition(265, -4).setScale(0.23);
+    const dish = this.add.graphics().setPosition(310, -2).setScale(0.36);
     drawDish(dish, recipe.id);
     card.add([arrow, dish]);
     this.recipeLayer = card;
@@ -445,12 +445,12 @@ export class CookingScene extends BaseGameScene {
       if (!this.pot.includes(recipe.ingredients[index])) {
         return;
       }
-      const x = FIRST_INGREDIENT_X + index * INGREDIENT_SPACING + 18;
+      const x = FIRST_INGREDIENT_X + index * INGREDIENT_SPACING + 24;
       check.fillStyle(0x22c55e, 1);
-      check.fillCircle(x, 18, 9);
+      check.fillCircle(x, 24, 10);
       check.lineStyle(3, 0xffffff, 1);
-      check.lineBetween(x - 5, 18, x - 2, 21);
-      check.lineBetween(x - 2, 21, x + 4, 14);
+      check.lineBetween(x - 6, 24, x - 2, 28);
+      check.lineBetween(x - 2, 28, x + 5, 20);
     });
   }
 

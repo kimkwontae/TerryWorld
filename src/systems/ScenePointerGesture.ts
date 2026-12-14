@@ -34,8 +34,13 @@ export class ScenePointerGesture {
   }
 
   begin(pointer: Phaser.Input.Pointer, handlers: GestureHandlers): boolean {
-    if (this.current || !pointer.primaryDown) {
-      return false;
+    if (this.current) {
+      // If a previous pointerup was lost, the stale gesture would otherwise
+      // block every later tap. Only recover when that pointer is really up.
+      if (this.current.pointer.isDown) {
+        return false;
+      }
+      this.cancel();
     }
     this.current = { pointer, handlers };
     return true;
@@ -60,9 +65,6 @@ export class ScenePointerGesture {
     }
     if (pointer.wasCanceled) {
       this.cancel();
-      return;
-    }
-    if (pointer.primaryDown) {
       return;
     }
     this.current = null;

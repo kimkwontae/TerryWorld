@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
+import { NumberVoice } from '../../systems/NumberVoice';
 import { BaseGameScene } from '../BaseGameScene';
 import { applyViewportCamera, VIEW } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
@@ -154,9 +155,18 @@ interface WindowSlot {
   w: number;
   h: number;
   occupied: boolean;
+  carIndex: number;
+  definition?: PersonDefinition;
+  portrait?: Phaser.GameObjects.Container;
 }
 
 const WALK_Y = 610;
+const TRAIN_X = 770;
+const TRAIN_Y = 420;
+const NUMBER_WORDS = [
+  '영', '하나', '둘', '셋', '넷', '다섯', '여섯',
+  '일곱', '여덟', '아홉', '열', '열하나', '열둘',
+];
 
 export class TrainTravelScene extends BaseGameScene {
   private readonly stageSystem = new StageSystem();
@@ -173,6 +183,7 @@ export class TrainTravelScene extends BaseGameScene {
   private spawnTimer: Phaser.Time.TimerEvent | null = null;
   private decorTimer: Phaser.Time.TimerEvent | null = null;
   private smokeTimer: Phaser.Time.TimerEvent | null = null;
+  private countBadge: Phaser.GameObjects.Container | null = null;
   private completed = false;
 
   constructor() {
@@ -193,6 +204,7 @@ export class TrainTravelScene extends BaseGameScene {
     this.spawnTimer = null;
     this.decorTimer = null;
     this.smokeTimer = null;
+    this.countBadge = null;
 
     this.drawBackground();
     this.drawProgress();
@@ -200,7 +212,7 @@ export class TrainTravelScene extends BaseGameScene {
     this.setupCommonUi('기차여행');
 
     this.add
-      .text(640, 198, '지나가는 사람을 드래그해 기차에 태워요!', {
+      .text(640, 198, '사람을 원하는 칸에 태우고, 창문을 눌러 내려요!', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '23px',
         fontStyle: 'bold',
@@ -413,14 +425,14 @@ export class TrainTravelScene extends BaseGameScene {
   }
 
   private drawTrain(): void {
-    const train = this.add.container(780, 420).setDepth(30);
+    const train = this.add.container(TRAIN_X, TRAIN_Y).setDepth(30);
     const { width: carWidth, height: carHeight } = TRAIN_CAR_DISPLAY;
     const carCenterY = 76;
     const couplerY = 118;
 
     // The flat side-view carriage draws its black pegs at x=43 and x=471.
     const pegs = { left: 43 / 512, right: 471 / 512 };
-    const engine = { x: 296, y: 8, width: 360, height: 270 };
+    const engine = { x: 308, y: 8, width: 360, height: 270 };
     const engineLeft = engine.x - engine.width / 2 + (38 / 512) * engine.width;
 
     const shadow = this.add.ellipse(-130, 140, 1320, 46, 0x0f172a, 0.16);
@@ -464,6 +476,7 @@ export class TrainTravelScene extends BaseGameScene {
           w: width,
           h: height,
           occupied: false,
+          carIndex,
         });
 
         // Glass and frame sit in front of the passenger but behind the body,
@@ -475,6 +488,18 @@ export class TrainTravelScene extends BaseGameScene {
         glass.strokeRoundedRect(localX - width / 2, localY - height / 2, width, height, radius);
         train.add(glass);
       });
+
+      const carNumber = this.add
+        .text(left + carWidth / 2, -12, `${carIndex + 1}`, {
+          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+          fontSize: '22px',
+          fontStyle: 'bold',
+          color: '#14507a',
+          stroke: '#ffffff',
+          strokeThickness: 6,
+        })
+        .setOrigin(0.5);
+      train.add(carNumber);
     });
 
     const locomotive = this.add
@@ -552,7 +577,7 @@ export class TrainTravelScene extends BaseGameScene {
     }
 
     const smoke = this.add
-      .image(this.train.x + 404, this.train.y - 86, 'smoke')
+      .image(this.train.x + 418, this.train.y - 86, 'smoke')
       .setDepth(25)
       .setScale(0.55)
       .setAlpha(0.7);
@@ -616,37 +641,65 @@ export class TrainTravelScene extends BaseGameScene {
     }
 
     const person = gameObject;
+    const carWidth = TRAIN_CAR_DISPLAY.width;
+    const carBodyLeft = (58 / 512) * carWidth;
+    const carBodyRight = (454 / 512) * carWidth;
+    const firstCar = TRAIN_CAR_LEFTS[0] + carBodyLeft - 10;
+    const lastCar = TRAIN_CAR_LEFTS[TRAIN_CAR_LEFTS.length - 1] + carBodyRight + 10;
+    const localX = person.x - this.train.x;
     const overTrain =
-      person.x > 90 &&
-      person.x < 1180 &&
       person.y > 320 &&
-      person.y < 570;
+      person.y < 570 &&
+      localX >= firstCar &&
+      localX <= lastCar;
 
-    if (overTrain && this.seatPerson(person)) {
-      return;
+    if (overTrain) {
+      const carIndex = this.carIndexAt(localX);
+      if (this.seatPerson(person, carIndex)) {
+        return;
+      }
     }
 
     this.returnPersonToWalkway(person);
   }
 
-  private seatPerson(person: Person): boolean {
-    const slot = this.windowSlots.find((windowSlot) => !windowSlot.occupied);
+  private carIndexAt(localX: number): number {
+    let bestIndex = 0;
+    let bestDistance = Number.POSITIVE_INFINITY;
+    TRAIN_CAR_LEFTS.forEach((left, index) => {
+      const center = left + TRAIN_CAR_DISPLAY.width / 2;
+      const distance = Math.abs(localX - center);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestIndex = index;
+      }
+    });
+    return bestIndex;
+  }
+
+  private seatPerson(person: Person, carIndex: number): boolean {
+    const slot = this.windowSlots.find(
+      (windowSlot) => windowSlot.carIndex === carIndex && !windowSlot.occupied,
+    );
 
     if (!slot) {
+      this.showToast('이 칸은 자리가 없어요');
+      AudioManager.sfx('neutral');
       return false;
     }
 
     slot.occupied = true;
+    slot.definition = person.definition;
     this.seated.add(person.definition.id);
     this.people = this.people.filter((item) => item !== person);
 
-    const portraitX = slot.x - this.train.x;
-    const portraitY = slot.y - this.train.y;
+    const portraitX = slot.x - TRAIN_X;
+    const portraitY = slot.y - TRAIN_Y;
     const portrait = this.add.container(portraitX, portraitY);
     // Insert behind the carriage body; the punched window hole reveals it.
     this.train.addAt(portrait, 1);
 
-    const portraitHeight = slot.h * 1.05;
+    const portraitHeight = slot.h * 1.15;
     const portraitWidth = portraitHeight * 0.75;
     const portraitSprite = this.add
       .sprite(0, 0, person.definition.atlasKey, 'cheer0')
@@ -655,6 +708,12 @@ export class TrainTravelScene extends BaseGameScene {
     portraitSprite.play(`${person.definition.atlasKey}-cheer`);
 
     portrait.add([portraitSprite]);
+    portrait.setSize(slot.w, slot.h).setInteractive(
+      new Phaser.Geom.Rectangle(0, 0, slot.w, slot.h),
+      Phaser.Geom.Rectangle.Contains,
+    );
+    portrait.on('pointerdown', () => this.alightPerson(slot));
+    slot.portrait = portrait;
     portrait.setScale(0.2).setAlpha(0);
 
     this.tweens.add({
@@ -677,8 +736,6 @@ export class TrainTravelScene extends BaseGameScene {
     });
 
     person.destroy();
-    AudioManager.sfx('horn');
-    this.time.delayedCall(160, () => AudioManager.sfx('happy'));
     this.spawnSparkles(slot.x, slot.y);
     this.spawnCheerParticles(slot.x, slot.y, person.definition.cheerEmoji);
     this.showCheerBubble(
@@ -688,14 +745,6 @@ export class TrainTravelScene extends BaseGameScene {
       person.definition.shirtColor,
     );
     this.tweens.add({
-      targets: this.countText,
-      scaleX: 1.25,
-      scaleY: 1.25,
-      duration: 140,
-      yoyo: true,
-      ease: 'Quad.easeOut',
-    });
-    this.tweens.add({
       targets: this.train,
       y: 416,
       duration: 120,
@@ -703,13 +752,180 @@ export class TrainTravelScene extends BaseGameScene {
       repeat: 1,
       ease: 'Quad.easeOut',
     });
-    this.countText.setText(`승객 ${this.seated.size}/${TRAVELERS.length}`);
+    this.announceCount(this.seated.size, 1);
 
     if (this.seated.size >= TRAVELERS.length) {
-      this.time.delayedCall(900, () => this.finishGame());
+      this.time.delayedCall(900, () => {
+        if (this.seated.size >= TRAVELERS.length) {
+          this.finishGame();
+        }
+      });
     }
 
     return true;
+  }
+
+  private alightPerson(slot: WindowSlot): void {
+    if (this.completed || !slot.occupied || !slot.definition) {
+      return;
+    }
+
+    const definition = slot.definition;
+    const portrait = slot.portrait;
+    slot.occupied = false;
+    slot.definition = undefined;
+    slot.portrait = undefined;
+    this.seated.delete(definition.id);
+
+    if (portrait) {
+      this.tweens.killTweensOf(portrait);
+      this.tweens.add({
+        targets: portrait,
+        scaleX: 0.2,
+        scaleY: 0.2,
+        alpha: 0,
+        duration: 180,
+        ease: 'Quad.easeIn',
+        onComplete: () => portrait.destroy(true),
+      });
+    }
+
+    AudioManager.sfx('pop');
+    this.spawnSparkles(slot.x, slot.y);
+    this.announceCount(this.seated.size, -1);
+
+    const person = new Person(this, definition, slot.x, slot.y);
+    person.setAlpha(0).setScale(0.4).setDepth(3000);
+    this.tweens.add({
+      targets: person,
+      y: WALK_Y,
+      alpha: 1,
+      scaleX: definition.scale ?? 0.9,
+      scaleY: definition.scale ?? 0.9,
+      duration: 320,
+      ease: 'Quad.easeOut',
+      onComplete: () => {
+        if (!person.active) {
+          return;
+        }
+        person.setDepth(WALK_Y);
+        person.setData('speed', Phaser.Math.Between(52, 74));
+        this.input.setDraggable(person);
+        this.people.push(person);
+      },
+    });
+  }
+
+  private announceCount(count: number, delta: number): void {
+    this.countText.setText(`승객 ${count}/${TRAVELERS.length}`);
+    this.tweens.killTweensOf(this.countText);
+    this.countText.setScale(1);
+    this.tweens.add({
+      targets: this.countText,
+      scaleX: 1.18,
+      scaleY: 1.18,
+      duration: 140,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+    });
+    this.showCountBadge(count, delta);
+    this.speakNumber(count);
+  }
+
+  private showCountBadge(count: number, delta: number): void {
+    if (this.countBadge) {
+      this.tweens.killTweensOf(this.countBadge);
+      this.countBadge.destroy(true);
+      this.countBadge = null;
+    }
+
+    const accent = delta > 0 ? 0x3b82f6 : 0xf59e0b;
+    const badge = this.add.container(640, 310).setDepth(1800);
+    const panel = this.add.graphics();
+    panel.fillStyle(0xffffff, 0.96);
+    panel.fillRoundedRect(-88, -62, 176, 124, 28);
+    panel.lineStyle(5, accent, 0.7);
+    panel.strokeRoundedRect(-82, -56, 164, 112, 24);
+    const number = this.add
+      .text(0, -12, `${count}`, {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '58px',
+        fontStyle: 'bold',
+        color: delta > 0 ? '#1d4ed8' : '#b45309',
+      })
+      .setOrigin(0.5);
+    const word = this.add
+      .text(0, 38, NUMBER_WORDS[count] ?? `${count}`, {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '24px',
+        fontStyle: 'bold',
+        color: '#14507a',
+      })
+      .setOrigin(0.5);
+    badge.add([panel, number, word]);
+    badge.setScale(0.55).setAlpha(0);
+    this.countBadge = badge;
+
+    this.tweens.add({
+      targets: badge,
+      scaleX: 1,
+      scaleY: 1,
+      alpha: 1,
+      duration: 180,
+      ease: 'Back.easeOut',
+    });
+    this.tweens.add({
+      targets: badge,
+      y: 290,
+      alpha: 0,
+      delay: 760,
+      duration: 300,
+      ease: 'Quad.easeIn',
+      onComplete: () => {
+        badge.destroy(true);
+        if (this.countBadge === badge) {
+          this.countBadge = null;
+        }
+      },
+    });
+  }
+
+  private speakNumber(count: number): void {
+    NumberVoice.speak(NUMBER_WORDS[count] ?? `${count}`);
+  }
+
+  private showToast(message: string): void {
+    const toast = this.add
+      .text(640, 300, message, {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '24px',
+        fontStyle: 'bold',
+        color: '#7c2d12',
+        stroke: '#ffffff',
+        strokeThickness: 7,
+      })
+      .setOrigin(0.5)
+      .setDepth(1900)
+      .setScale(0.8)
+      .setAlpha(0);
+
+    this.tweens.add({
+      targets: toast,
+      scaleX: 1,
+      scaleY: 1,
+      alpha: 1,
+      duration: 160,
+      ease: 'Back.easeOut',
+    });
+    this.tweens.add({
+      targets: toast,
+      y: 278,
+      alpha: 0,
+      delay: 780,
+      duration: 300,
+      ease: 'Quad.easeIn',
+      onComplete: () => toast.destroy(),
+    });
   }
 
   private showCheerBubble(

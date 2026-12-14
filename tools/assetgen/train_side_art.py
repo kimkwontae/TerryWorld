@@ -20,12 +20,13 @@ TMP = REPO_ROOT / "public" / "assets" / "_train_svg"
 CAR_W, CAR_H = 512, 278
 ENGINE_W, ENGINE_H = 512, 384
 
-# All three passenger windows share this geometry.
+# All three passenger windows share this geometry. The windows are deliberately
+# large so a seated passenger's face is easy to see.
 WIN_X = (170, 270, 370)
-WIN_Y = 90
-WIN_W = 56
-WIN_H = 72
-WIN_R = 11
+WIN_Y = 82
+WIN_W = 72
+WIN_H = 88
+WIN_R = 14
 
 CARS = {
     "yellow": {
@@ -264,7 +265,7 @@ export interface TrainCarWindow {{
 }}
 
 export const TRAIN_CAR_DISPLAY = {{ width: 280, height: 152 }} as const;
-export const TRAIN_CAR_LEFTS = [-780, -562, -344, -126] as const;
+export const TRAIN_CAR_LEFTS = [-780, -550, -320, -90] as const;
 export const TRAIN_CAR_KEYS = [
   'train-car-yellow',
   'train-car-pink',
