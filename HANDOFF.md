@@ -1,9 +1,10 @@
 # 태리 놀이동산 — 최종 구현 인수인계서
 
-> 기준 시점: 2026-12-09  
+> 기준 시점: 2026-12-14  
 > 저장소: `https://github.com/kimkwontae/TerryWorld.git`  
-> 현재 브랜치/커밋: `main` @ `2f44c85`  
-> 작업 경로: `/data/data/com.termux/files/home/terri-amusement` (Termux, Android)
+> 현재 브랜치/커밋: `main` @ `82abf0e` (54개 커밋)  
+> 작업 경로: `/data/data/com.termux/files/home/terri-amusement` (Termux, Android)  
+> 재검증 경로: `/public/TerryWorld` (Acode Terminal, Alpine 3.21)
 
 만 3세 어린이를 위한 **오프라인 미니게임 모음**입니다. Phaser 3 + TypeScript + Vite로
 구현했고 Capacitor로 Android APK를 만듭니다. 이 문서는 다음 담당 에이전트가 바로
@@ -19,10 +20,12 @@
 - 공통: 놀이동산 허브, 설정, 일시정지, 결과, 스티커 보상, 저장
 - 비주얼: 파스텔 3D 토이 + 아이소메트릭, 벡터 하늘 장식, 둥근 UI
 - 에셋: OpenRouter 이미지 생성 → 로컬 후처리/검수 → `promote.py`로 반영
-- 현재 상태:
-  - `npm run typecheck` 통과
-  - `npm run build` 통과
-  - OpenRouter 파이프라인 `selftest.py` 통과
+- 현재 상태 (2026-12-14 재검증):
+  - `npm run typecheck` 통과 (TypeScript 5.9.3, strict)
+  - `npm run build` 통과 — `index-*.js` 1,666.30 kB / gzip 391.19 kB
+  - OpenRouter 파이프라인 `selftest.py` 통과 (`requests`/`pillow`/`numpy`/**`scipy`** 필요)
+  - `npx cap sync android` 통과 (Java 불필요)
+  - Vite 개발 서버 기동 확인 (HTTP 200)
   - GitHub Actions Android Debug APK 성공 (최신 run은 저장소 Actions 탭 참고)
   - 실제 Android 기기의 손가락 터치/오디오/FPS는 아직 미검증
 
@@ -66,7 +69,7 @@ gh run watch <run-id> --exit-status
 ```text
 src/
 ├─ main.ts
-├─ data/games.ts                 # 5개 게임 정의(제목/설명/아이콘/색)
+├─ data/games.ts                 # 9개 게임 정의(제목/설명/아이콘/색)
 ├─ game/
 │  ├─ GameRegistry.ts
 │  ├─ assets.ts                  # Phaser 에셋 key/path 목록
@@ -475,6 +478,17 @@ npm run build
 
 둘 다 통과합니다.
 
+2026-12-14 재검증(Alpine 3.21 + Node 22.23.5 + npm 10.9.1):
+
+| 명령 | 결과 | 산출물 |
+| --- | --- | --- |
+| `npm install` | 통과 | 114 packages |
+| `npm run typecheck` | 통과 | - |
+| `npm run build` | 통과 (4.54s) | JS 1,666.30 kB / gzip 391.19 kB, CSS 1.26 kB, HTML 1.05 kB |
+| `npx cap sync android` | 통과 (0.17s) | `android/app/src/main/assets/public` (gitignored) |
+| `python3 .../selftest.py` | 통과 | postprocess 512×512 RGBA, sprite_sheet 2프레임 |
+| Vite dev server | HTTP 200 | `/` 1,008 B, `/src/main.ts` 9,135 B |
+
 ### 8.2 파이프라인
 
 ```bash
@@ -492,9 +506,10 @@ python selftest.py
 Termux에서 Vite 개발 서버를 띄우고, 같은 Android 기기의 headless Firefox로
 1280×720 스크린샷을 캡처해 확인했습니다.
 
-확인한 화면:
+확인한 화면(2026-11~12 headless Firefox 기록. 아래 5개 카드는 당시 기록이며
+현재 허브는 3×3 9개 카드입니다):
 
-- 허브 5개 카드, 벡터 태양/구름/풍선, 스티커 선반
+- 허브 카드(당시 5개) → **현재 9개 = 3×3**, 벡터 태양/구름/풍선, 스티커 선반
 - 동물농장 동물/먹이/하늘
 - 범퍼카 모드 선택/차량/아레나/벡터 풍선
 - 기차여행 기관차+객차 연결, 창문 승객 표시
@@ -536,22 +551,25 @@ Termux에서 Vite 개발 서버를 띄우고, 같은 Android 기기의 headless 
 
 ---
 
-## 10. 알려진 문서 부채
+## 10. 문서 상태
 
-다음 문서는 **현재 구현보다 오래되었습니다**. 작업 전에 내용을 신뢰하지 말고
-이 문서와 `tools/assetgen/openrouter/PLAN.md`를 기준으로 하세요.
+2026-12-14에 아래 문서를 현재 구현에 맞춰 갱신했습니다.
 
-- `docs/TESTING.md`
-  - 좀비 트레인, 90초 놀이, 게임 카드 3개 등 과거 내용이 남아 있음
-  - 현재는 5개 게임, `TrainTravelScene`, 60초 놀이
-- `tools/assetgen/openrouter/README.md`
-  - 동물농장 1차 검증 기준 설명
-  - 범퍼카/기차(좀비열차) 표현이 남아 있음
-  - 현재는 `--game`으로 6개 세트를 처리
-- `README.md`의 Phase 목록
-  - Phase 8 이후 에셋 재생성/UI 정리 작업이 반영되지 않음
+| 문서 | 상태 | 비고 |
+| --- | --- | --- |
+| `README.md` | 갱신 | Phase 10 추가, 검증 수치/산출물 크기 갱신, 미병합 브랜치 명시 |
+| `docs/TESTING.md` | 갱신 | 머리말에 "시간순 기록" 명시, §26에 2026-12-14 재검증 추가 |
+| `tools/assetgen/openrouter/README.md` | 갱신 | 6개 세트/항목 수, `scipy` 의존성, 기차여행 명칭 |
+| `HANDOFF.md` | 갱신 | 기준 커밋/시점, 빌드 수치, 허브 카드 수 |
 
-시간이 되면 위 문서들을 현재 상태로 갱신하는 것이 좋습니다.
+남은 부채:
+
+- `DEVELOPMENT_PLAN.md`는 **SSOT(요구사항/티켓)** 문서라 과거 계획이 그대로
+  남아 있습니다. 구현 현황은 이 문서 §4와 `docs/TESTING.md`를 기준으로 보세요.
+- `package-lock.json`의 루트 버전/`phaser` 범위가 `package.json`과 불일치합니다
+  (lock `1.0.0` + `^3.90.0` vs package `0.1.0` + `3.90.0`). `npm ci`는 통과하지만
+  `npm install`을 실행하면 lock이 재작성되어 diff가 생깁니다.
+- 「§8.3 화면 검증」의 스크린샷 목록은 2026-11~12 시점 기록입니다.
 
 ---
 
@@ -562,13 +580,19 @@ Termux에서 Vite 개발 서버를 띄우고, 같은 Android 기기의 headless 
 1. **실기기 검증**
    - Android Chrome/WebView에서 드래그(먹이/승객/새우), 멀티터치, 오디오,
      전체화면, 앱 숨김/복귀, FPS 확인
-2. **문서 최신화**
-   - `docs/TESTING.md`, `tools/assetgen/openrouter/README.md`, README Phase 목록
+2. **문서 최신화 — 2026-12-14 완료**
+   - `README.md`, `docs/TESTING.md`, `tools/assetgen/openrouter/README.md`,
+     `HANDOFF.md` 갱신 (§10 참고)
+   - 남은 것: `package-lock.json` ↔ `package.json` 동기화, `DEVELOPMENT_PLAN.md`
+     현황 표 추가
 3. **review 에셋 통합 여부 결정**
    - 농장/수조/기차/범퍼 배경을 실제 코드에 연결할지
    - `effect-dust` 프롬프트 재조정 후 범퍼 이펙트 연결
-4. **에셋 정리**
-   - 사용하지 않는 `bg-sun`/`bg-cloud`/`bg-balloon` 로드 제거 검토
+4. **에셋 정리/용량 최적화** (미해결, 우선순위 상향 권장)
+   - 사용하지 않는 `bg-sun`/`bg-cloud`/`bg-balloon` 로드 제거
+   - `PreloadScene`이 81개 PNG(10.3MB)를 일괄 선행 로드 → 아틀라스화/
+     Scene별 지연 로딩 검토 (`food-hay` 346KB 등 단일 파일 과대)
+   - `pngquant`/`optipng`로 파일 크기 축소 여부 실험
    - `automobile` 512px 창문 보정 또는 256px 유지 확정
 5. **선택적 UI 확장**
    - 설정/일시정지 패널까지 벡터 아이콘 통일
@@ -632,5 +656,5 @@ gh run watch <run-id> --exit-status
 
 ---
 
-문의/인수인계 시 이 문서의 기준 커밋(`2f44c85`)과 실제 `git log`를 먼저
+문의/인수인계 시 이 문서의 기준 커밋(`82abf0e`)과 실제 `git log`를 먼저
 대조하세요.

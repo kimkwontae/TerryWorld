@@ -18,6 +18,10 @@ Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
 - Phase 7: 실제 에셋 교체 완료 (Fluent Emoji 3D, Kenney Toon/Isometric/Fish)
 - Phase 8: Capacitor Android 프로젝트/디버그 APK 워크플로 완료
 - Phase 9: 교육 게임 4종(요리/블럭/그림/음악)과 3×3 허브 확장 완료
+- Phase 10: 에셋 재생성, 공통 하늘/아이콘 벡터화, 입력·리사이즈 안정화 완료
+  (`docs/DECISIONS.md` D-037~D-042)
+
+최종 검증: 2026-12-14, `main` @ `82abf0e` (커밋 54개)
 
 전체 화면을 3D 토이 스타일로 구성했습니다. 동물농장은 평면 농장
 배경에서 동물이 배회하고, 범버카는 쿼터뷰 아이소메트릭 아레나와
@@ -61,7 +65,8 @@ APK는 저장소에 포함된 고정 디버그 서명 키로 빌드되고, 워�
 ## 개발 명령
 
 이 Termux 환경에는 `/usr/bin/env`가 없어서 `npm run` 스크립트가
-Node 경로를 직접 지정합니다.
+Node 경로를 직접 지정합니다. 일반 Linux/Alpine(Acode Terminal 등)에서도
+Node가 PATH에 있으면 그대로 동작합니다.
 
 ```bash
 npm install
@@ -69,6 +74,9 @@ npm run typecheck
 npm run build
 npm run dev -- --host 0.0.0.0
 ```
+
+검증한 도구 버전: Node 22.23.5, npm 10.9.1, TypeScript 5.9.3,
+Vite 6.4.6, Phaser 3.90.0, Python 3.12.16.
 
 ## 전체화면
 
@@ -101,20 +109,37 @@ cd android
 
 ## 검증
 
-- `npm run typecheck` 통과
-- `npm run build` 통과
-- Android 17 기기의 headless Firefox 160.0.1에서 1280×720 스모크
-  테스트 수행: 9개 게임 타일 허브, 동물농장 8종 동물/8종 먹이,
-  범버카 검정 플레이어/자유·60초 모드, 기차여행 승객 12명/객차 4칸,
-  아쿠아리움 먹이 반응/광원/물고기 성장/결과, 요리 성공/실패,
-  블럭 물리/성공, 그림 드로잉/스탬프, 음악 연주/따라하기, 일시정지/재개,
-  홈 복귀, 설정, 스티커 저장 및 새로고침 후 유지. 파스텔 아이소메트릭
-  배경과 부드러운 그림자는 허브·동물농장·범버카·기차여행·아쿠아리움·
-  설정·일시정지 화면 스크린샷으로 확인
+정적 검사·빌드 (2026-12-14, Alpine 3.21 + Node 22.23.5에서 재실행):
 
-자세한 내용은 `docs/TESTING.md`를 참고하세요. Chrome WebView,
+```text
+npm run typecheck                통과
+npm run build                    통과 (4.54s)
+dist/index.html                  1.05 kB │ gzip:   0.55 kB
+dist/assets/index-*.css          1.26 kB │ gzip:   0.67 kB
+dist/assets/index-*.js       1,666.30 kB │ gzip: 391.19 kB
+npx cap sync android             통과 (Java 불필요)
+python3 .../openrouter/selftest.py   통과
+vite dev server                  HTTP 200
+```
+
+기능 스모크 테스트(2026-11~12, Android 17 기기의 headless Firefox 160.0.1,
+1280×720): 9개 게임 타일 허브, 동물농장 8종 동물/8종 먹이,
+범버카 검정 플레이어/자유·60초 모드, 기차여행 승객 12명/객차 4칸,
+아쿠아리움 먹이 반응/광원/물고기 성장/결과, 요리 성공/실패,
+블럭 물리/성공, 그림 드로잉/스탬프, 음악 연주/따라하기, 일시정지/재개,
+홈 복귀, 설정, 스티커 저장 및 새로고침 후 유지. 파스텔 아이소메트릭
+배경과 부드러운 그림자는 허브·동물농장·범버카·기차여행·아쿠아리움·
+설정·일시정지 화면 스크린샷으로 확인했습니다.
+
+자세한 기록은 `docs/TESTING.md`를 참고하세요. Chrome WebView,
 실제 손가락 터치, 오디오 출력, FPS, Android AAB 빌드는 아직
 검증하지 않았습니다.
+
+## 브랜치
+
+- `main` — 현재 배포 기준
+- `feature/threejs-3d` — Phaser UI 뒤에 투명 Three.js 렌더러를 두고
+  아쿠아리움을 3D로 전환한 실험 브랜치 (미병합, 실기기 WebGL 검증 대기)
 
 ## 문서
 

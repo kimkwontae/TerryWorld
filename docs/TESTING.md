@@ -3,6 +3,10 @@
 이 문서는 실제로 실행한 검증만 기록한다. 실행하지 않은 테스트는
 통과로 쓰지 않는다.
 
+> 이 문서는 **시간순 기록**입니다. §2~§25는 각 시점의 상태(예: 게임 카드 3개,
+> 90초 놀이, 좀비 트레인)를 그대로 남긴 이력이고, **현재 구현 상태**는
+> `HANDOFF.md` §4와 이 문서 **§26**을 기준으로 보세요.
+
 ## 1. 정적 검사 및 빌드
 
 | 명령 | 결과 | 비고 |
@@ -18,7 +22,19 @@ dist/assets/index-*.css             1.28 kB │ gzip:  0.68 kB
 dist/assets/index-*.js          약 1.55 MB │ gzip: 약 356 kB
 ```
 
-## 2. Android 기기 브라우저 스모크 테스트 (1차)
+빌드 산출물(2026-12-14 재실행, `main` @ `82abf0e`):
+
+```text
+dist/index.html                     1.05 kB │ gzip:   0.55 kB
+dist/assets/index-CRTvMzCi.css      1.26 kB │ gzip:   0.67 kB
+dist/assets/index-CwowNT1o.js   1,666.30 kB │ gzip: 391.19 kB
+```
+
+- 환경: Alpine 3.21(acode-terminal), Node 22.23.5, npm 10.9.1
+- JS 번들이 2026-11-27(1.55 MB)보다 커진 이유는 이후 추가된
+  요리/블럭/그림/음악 게임과 공통 UI 코드 때문이다.
+
+## 2. Android 기기 브라우저 스모크 테스트 (1차, 과거 기록)
 
 Termux에서 Vite 개발 서버를 실행하고, 같은 Android 17 기기의
 Firefox 160.0.1 headless 엔진으로 1280×720 스크린샷을 캡처해 확인했다.
@@ -341,7 +357,7 @@ Chrome WebView/실제 손가락 터치 테스트는 아니다.
   확인함.
 - 실제 기기 스피커에서 음량과 루프 이음새를 확인해야 함.
 
-## 25. 테스트 중 발견해 수정한 문제
+## 25. (과거) 테스트 중 발견해 수정한 문제
 
 - Phaser `Container`의 커스텀 hit area는 `displayOrigin` 때문에
   `-width/2, -height/2`가 아니라 `0, 0, width, height` 기준이어야
@@ -349,3 +365,64 @@ Chrome WebView/실제 손가락 터치 테스트는 아니다.
 - `Phaser.Physics.Arcade.Group`에 이미 물리 Body가 있는 객체를
   추가하면 그룹 기본값이 velocity를 0으로 덮어썼다. 좀비와 비치볼은
   일반 `GameObject.Group`으로 바꿔 속도를 유지하게 했다.
+
+## 26. 2026-12-14 재검증 (현재 기준)
+
+검증 환경: `/public/TerryWorld` (Acode Terminal, Alpine Linux 3.21,
+`main` @ `82abf0e`, 커밋 54개). Android 기기 브라우저가 아닌
+**CI 불가 항목의 대체 검증**입니다.
+
+### 26.1 실행한 명령과 결과
+
+| 명령 | 결과 | 출력 |
+| --- | --- | --- |
+| `npm install` | 통과 | 114 packages, 10s |
+| `npm run typecheck` | 통과 | 오류 0 |
+| `npm run build` | 통과 | 4.54s, 63 modules |
+| `npx cap sync android` | 통과 | copy 97ms / update 34ms |
+| `python3 tools/assetgen/openrouter/scripts/selftest.py` | 통과 | postprocess, sprite_sheet |
+| `node ./node_modules/vite/bin/vite.js --host 127.0.0.1` | 기동 | `GET /` 200 (1,008 B), `GET /src/main.ts` 200 (9,135 B) |
+| `git push --dry-run origin main` | 인증 통과 | Everything up-to-date |
+
+- 자산 파이프라인 `selftest.py`는 `scipy`가 없으면
+  `ModuleNotFoundError`로 실패합니다. `requests pillow numpy scipy`를
+  설치해야 합니다(README 갱신됨).
+- `cap sync` 결과물(`android/app/src/main/assets/public`,
+  `capacitor.config.json`)은 `android/.gitignore` 대상입니다.
+
+### 26.2 코드 기준 확인 (실행 화면 검증 아님)
+
+| 항목 | 값 | 근거 |
+| --- | --- | --- |
+| 미니게임 | 9개 | `src/data/games.ts` |
+| 허브 배치 | 3열 × 3행 | `ParkScene.drawGameCards` |
+| 동물농장 | 동물 8, 먹이 8 | `animal-farm/data/animals.ts` |
+| 범버카 | 플레이어 1 + NPC 4, 60초/자유 | `BumperCarsScene` |
+| 기차여행 | 승객 12, 객차 4(창 12), 스테이지 5 | `TrainTravelScene`, `data/stages.ts` |
+| 아쿠아리움 | 물고기 5, `GROW_STEP 0.33`, `WIN_SIZE 3.0` | `AquariumScene` |
+| 인형뽑기 | 4카테고리 × 10문항 = 40 | `ClawMachineScene` |
+| 요리 | 레시피 10, 재료 15 | `cooking/recipes.ts` |
+| 블럭 | 블럭 6종, 목표 5단계 | `BlockStackScene` |
+| 그림 | 색 8, 스탬프 3, Undo 6 | `DrawingScene` |
+| 음악 | 건반 8, 따라하기 3라운드(3음) | `MusicScene` |
+| 오디오 | 배경 5곡, 효과음 10종 | `AudioManager` |
+| 정적 에셋 | `public/` 15.3 MB (fluent 81개 10.3 MB 포함) | `du`, `ls` |
+| 빌드 산출물 | `dist/` 16.9 MB | `du` |
+
+### 26.3 이번에 새로 발견한 사항
+
+- `package-lock.json`과 `package.json`의 버전/범위 불일치
+  (lock `1.0.0` + `phaser ^3.90.0` vs package `0.1.0` + `3.90.0`).
+  `npm ci`는 통과하지만 `npm install`을 실행하면 lock이 재작성됩니다.
+- `docs/TESTING.md` §1의 빌드 크기(1.55 MB)가 실제(1.67 MB)와 달랐습니다.
+- 원격에 미병합 브랜치 `feature/threejs-3d`(Three.js 3D 레이어 실험)가
+  있습니다.
+
+### 26.4 여전히 미검증
+
+- Android Chrome/WebView의 실제 손가락 터치·멀티터치·드래그
+- 실기기 오디오 출력(볼륨/루프 이음새/WebAudio 잠금 해제)
+- FPS/메모리, 16:9 이외 비율의 실기기 레이아웃
+- 앱 백그라운드/포그라운드 실제 전환과 화면 고정(screen pinning)
+- APK/AAB 실제 빌드와 설치·업데이트
+- `feature/threejs-3d` 브랜치의 WebGL 렌더링

@@ -6,14 +6,22 @@ Termux + Python + OpenRouter 이미지 API로 Phaser 게임 에셋을 만들고,
 
 ## 현재 범위
 
-- **1차 검증: 동물농장**
-  - 동물 8종, 먹이 8종, 농장 소품 6종
-  - 표정 2종과 농장 배경 1종은 검토용(review)으로 생성
-- 범퍼카/기차(좀비열차)는 동물농장 파이프라인 검증 후 동일 구조로
-  데이터 파일만 추가해 확장합니다.
+`--game <set>`으로 6개 세트를 처리합니다. 세트 정의는
+`data/assets.<set>.json`, 생성 이력은 `data/<set>_manifest.json`에 남습니다.
+
+| 세트 | 항목 수 | 내용 |
+| --- | ---: | --- |
+| `animal-farm` | 25 | 동물 8, 먹이 8, 소품 6 (표정/배경은 review) |
+| `bumper-cars` | 6 | 차량 5색 + 이펙트, 아레나는 review |
+| `train-travel` | 6 | 기관차 1, 객차 4, 배경 1 |
+| `aquarium` | 7 | 물고기 5, 먹이 새우, 수조 배경(review) |
+| `claw-machine` | 43 | 상품 37 + 기계/배경(review) |
+| `hub` | 1 | 허브 카드 아이콘 |
+
 - 기존 게임 코드는 자동으로 수정하지 않습니다. 생성물은
   `public/assets/generated-openrouter/`에 저장하고, 검수 후 기존
   `promote.py`로 기존 경로에 반영합니다.
+- 검수 후 review로 남은 에셋 목록은 `HANDOFF.md` §7.2를 참고하세요.
 
 ## 모델
 
@@ -37,8 +45,15 @@ Termux + Python + OpenRouter 이미지 API로 Phaser 게임 에셋을 만들고,
 ## 설정
 
 ```bash
-python -m pip install --user requests pillow numpy
+python -m pip install --user requests pillow numpy scipy
 ```
+
+- `scipy`는 `scripts/postprocess.py`(erosion/거리 변환)와 `recolor.py`,
+  `train_windows.py`가 `scipy.ndimage`를 쓰기 때문에 필수입니다.
+  없으면 `selftest.py`가 `ModuleNotFoundError: No module named 'scipy'`로
+  실패합니다.
+- 검증한 버전(2026-12-14, Python 3.12.16): `requests` 2.34.2,
+  `pillow` 13.0.0, `numpy` 2.5.5, `scipy` 1.18.1. `selftest.py` 통과.
 
 API 키를 저장소 루트 `.env`에 넣습니다(`.env`는 gitignore).
 
@@ -63,8 +78,13 @@ cd $S && python selftest.py && cd -
 # 4개 대표 에셋만 생성 (동물 1, 먹이 1, 소품 1, 배경 1)
 python $S/generate.py --test
 
-# 동물농장 전체 25개 생성
+# 동물농장 전체 25개 생성 (기본값)
 python $S/generate.py
+
+# 다른 세트 생성
+python $S/generate.py --game aquarium
+python $S/generate.py --game train-travel
+python $S/generate.py --game claw-machine
 
 # 특정 키만 재생성
 python $S/generate.py --only animal-cow,food-carrot --force
@@ -109,6 +129,9 @@ python tools/assetgen/promote.py \
 4. `python tools/assetgen/openrouter/scripts/phaser_register.py`로
    등록 상태를 확인합니다.
 5. `npm run typecheck && npm run build` 후 APK를 다시 빌드합니다.
+
+검증 기록(2026-12-14): `npm run typecheck`·`npm run build` 통과,
+`selftest.py` 통과. 생성 API 호출은 실행하지 않았습니다(키 미설정).
 
 ## 비용/기록
 
