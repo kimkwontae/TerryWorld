@@ -359,7 +359,8 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
 - 베이스: `public/assets/fluent/person-{baby,mom,dad,chef}.png`,
   `tools/assetgen/sources/girl-light.png` (Fluent Emoji 3D Girl, MIT)
 - 적용 위치: `public/assets/characters/{terri,mom,dad,mom-chef}.png`
-- 태리: 모자 없는 노란 우주복 + 양갈래 포니테일 (Fluent Girl 3D 머리)
+- 태리: 직선 앞머리 + 양갈래 포니테일 + 산호색 우주복 + 곰/분홍꽃
+  가슴 프린트 + 볼터치 (Fluent Girl 3D 머리, 참고 사진은 저장하지 않음)
 - 엄마: 안경 없는 중간 길이 곱슬 단발, 요리 Scene에서는 3D 셰프 모자/앞치마
 - 아빠: 3:7 가르마 + 둥근 안경
 - 인트로 배경: 거실(창문/커튼/소파/러그/시계/화분) Phaser Graphics

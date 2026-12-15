@@ -171,8 +171,9 @@ tools/assetgen/
 - 우측 상단 `건너뛰기`로 바로 허브에 갈 수 있음
 - 가족 캐릭터: `public/assets/characters/{terri,mom,dad,mom-chef}.png`
   (`tools/assetgen/characters.py`가 3D 토이 베이스에서 파생)
-- 태리는 모자 없는 노란 우주복에 양갈래 포니테일(Fluent Girl 3D 머리 +
-  person-baby 몸통)로 3세 아이처럼 보이게 구성
+- 태리는 직선 앞머리 + 양갈래 포니테일 + 산호색 우주복 + 곰/분홍꽃
+  가슴 프린트 + 볼터치로 3세 아이처럼 구성 (Fluent Girl 3D 머리 +
+  person-baby 몸통, 참고 사진의 특징만 반영하고 사진 파일은 저장하지 않음)
 
 ### 4.1 동물농장
 

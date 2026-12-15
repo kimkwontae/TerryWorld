@@ -10,8 +10,10 @@ gets a chef hat/apron for the cooking game.
 """
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 HERE = Path(__file__).resolve().parent
@@ -20,23 +22,136 @@ SOURCE = REPO_ROOT / "public" / "assets" / "fluent"
 OUT = REPO_ROOT / "public" / "assets" / "characters"
 
 
-def make_terri() -> Image.Image:
-    """A 3-year-old Terri: no hood, two side pigtails, yellow onesie.
+def _recolor_onesie(body: Image.Image) -> Image.Image:
+    """Shift the yellow onesie to the coral sweatshirt color from the reference."""
+    hsv = np.asarray(body.convert("HSV")).copy()
+    rgb = np.asarray(body).copy()
+    yellow = (hsv[..., 1] > 120) & (hsv[..., 0] >= 20) & (rgb[..., 3] > 20)
+    hsv[..., 0][yellow] = 6
+    hsv[..., 1][yellow] = np.clip(hsv[..., 1][yellow] * 0.72, 0, 255)
+    hsv[..., 2][yellow] = np.clip(hsv[..., 2][yellow] * 1.02, 0, 255)
+    out = Image.fromarray(hsv, "HSV").convert("RGBA")
+    out.putalpha(Image.fromarray(rgb[..., 3]))
+    return out
 
-    The body comes from person-baby (hood removed below the neck). The head is
-    the Fluent girl 3D head, which gives a more preschooler face and visible
-    side pigtails without the baby hood.
+
+def _make_terri_head(girl: Image.Image) -> Image.Image:
+    """Give the Fluent girl straight bangs, rosy cheeks, and dark hair."""
+    head = girl.resize((512, 512), Image.LANCZOS)
+    arr = np.asarray(head).copy()
+    alpha = arr[..., 3]
+
+    shape = Image.new("L", (512, 512), 0)
+    sd = ImageDraw.Draw(shape)
+    points = [
+        (58, 55), (454, 55), (454, 150), (438, 175), (408, 190),
+        (360, 199), (256, 203), (152, 199), (104, 190), (74, 175),
+        (58, 150),
+    ]
+    sd.polygon(points, fill=255)
+    sd.ellipse((58, 55, 100, 97), fill=255)
+    sd.ellipse((412, 55, 454, 97), fill=255)
+    for x in (120, 160, 200, 240, 280, 320, 360, 395):
+        sd.polygon([(x - 10, 196), (x + 10, 196), (x + 2, 207), (x - 4, 204)], fill=255)
+    shape = shape.filter(ImageFilter.GaussianBlur(1.6))
+    shape_np = np.asarray(shape).astype(np.float32) / 255.0
+
+    y = np.arange(512)[:, None]
+    fade = np.clip((y - 55) / 50.0, 0, 1)
+    mask = (shape_np * fade * (alpha > 20)).astype(np.float32)
+    top = np.array([60, 56, 58], dtype=np.float32)
+    bottom = np.array([38, 35, 37], dtype=np.float32)
+    t = np.clip((y - 55) / 148.0, 0, 1)
+    color = top[None, None, :] * (1 - t[..., None]) + bottom[None, None, :] * t[..., None]
+
+    highlight = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(highlight)
+    hd.ellipse((160, 70, 330, 105), fill=(95, 90, 92, 80))
+    hd.ellipse((120, 90, 210, 130), fill=(78, 74, 76, 50))
+    highlight = highlight.filter(ImageFilter.GaussianBlur(12))
+    hl_np = np.asarray(highlight).astype(np.float32)
+
+    strands = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    std = ImageDraw.Draw(strands)
+    for x in (130, 170, 210, 250, 290, 330, 370, 405):
+        std.line([(x, 78), (x - 2, 125), (x + 3, 198)], fill=(24, 22, 23, 100), width=3)
+        std.line([(x + 9, 78), (x + 8, 125), (x + 11, 198)], fill=(82, 78, 80, 60), width=2)
+    strands = strands.filter(ImageFilter.GaussianBlur(1.0))
+    st_np = np.asarray(strands).astype(np.float32)
+
+    hl_a = (hl_np[..., 3:4] / 255.0) * 0.45
+    color = color * (1 - hl_a) + hl_np[..., :3] * hl_a
+    st_a = (st_np[..., 3:4] / 255.0) * 0.5
+    color = color * (1 - st_a) + st_np[..., :3] * st_a
+
+    out = arr.copy()
+    a3 = mask[..., None]
+    out[..., :3] = (arr[..., :3].astype(np.float32) * (1 - a3) + color * a3).astype(np.uint8)
+    out[..., 3] = (arr[..., 3].astype(np.float32) * (1 - mask) + 255 * mask).astype(np.uint8)
+    head = Image.fromarray(out, "RGBA")
+
+    skin = (
+        (alpha > 32)
+        & (arr[..., 0].astype(int) > 185)
+        & (arr[..., 1].astype(int) > 125)
+        & (arr[..., 2].astype(int) > 105)
+    )
+    shadow = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    shd = ImageDraw.Draw(shadow)
+    shd.rounded_rectangle((110, 198, 402, 214), radius=8, fill=(60, 35, 30, 32))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(7))
+    sh_np = np.asarray(shadow).copy()
+    sh_np[~skin, 3] = 0
+    head = Image.alpha_composite(head, Image.fromarray(sh_np, "RGBA"))
+
+    blush = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(blush)
+    bd.ellipse((150, 305, 222, 368), fill=(255, 120, 130, 46))
+    bd.ellipse((290, 305, 362, 368), fill=(255, 120, 130, 46))
+    blush = blush.filter(ImageFilter.GaussianBlur(13))
+    return Image.alpha_composite(head, blush)
+
+
+def _draw_chest_emblem(out: Image.Image) -> None:
+    """Small bear + pink flower print echoing the reference sweatshirt."""
+    emblem = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    ed = ImageDraw.Draw(emblem)
+    cx, cy = 208, 322
+    ed.ellipse((cx - 29, cy - 29, cx + 29, cy + 29), fill=(255, 236, 220, 245))
+    ed.ellipse((cx - 29, cy - 29, cx + 29, cy + 29), outline=(255, 255, 255, 220), width=2)
+    for ex in (cx - 15, cx + 15):
+        ed.ellipse((ex - 10, cy - 26, ex + 10, cy - 6), fill=(184, 120, 62, 255))
+        ed.ellipse((ex - 5, cy - 21, ex + 5, cy - 11), fill=(238, 184, 128, 255))
+    ed.ellipse((cx - 21, cy - 18, cx + 21, cy + 22), fill=(201, 138, 75, 255))
+    ed.ellipse((cx - 12, cy + 2, cx + 12, cy + 18), fill=(247, 217, 173, 255))
+    ed.arc((cx - 16, cy - 7, cx - 4, cy + 5), 200, 340, fill=(84, 49, 28, 255), width=2)
+    ed.arc((cx + 4, cy - 7, cx + 16, cy + 5), 200, 340, fill=(84, 49, 28, 255), width=2)
+    ed.ellipse((cx - 3, cy + 5, cx + 3, cy + 10), fill=(84, 49, 28, 255))
+    ed.arc((cx - 6, cy + 9, cx + 6, cy + 16), 20, 160, fill=(84, 49, 28, 255), width=2)
+    fx, fy = cx - 17, cy - 20
+    for angle in range(0, 360, 72):
+        px = fx + math.cos(math.radians(angle)) * 5
+        py = fy + math.sin(math.radians(angle)) * 5
+        ed.ellipse((px - 4, py - 4, px + 4, py + 4), fill=(244, 114, 182, 255))
+    ed.ellipse((fx - 2.5, fy - 2.5, fx + 2.5, fy + 2.5), fill=(253, 224, 71, 255))
+    out.alpha_composite(emblem)
+
+
+def make_terri() -> Image.Image:
+    """3-year-old Terri with straight bangs, side pigtails, and coral outfit.
+
+    Inspired by the child's photo: straight dark fringe, two side pigtails,
+    rosy cheeks, a coral sweatshirt, and a small bear/flower chest print.
     """
     baby = Image.open(SOURCE / "person-baby.png").convert("RGBA")
     girl = Image.open(HERE / "sources" / "girl-light.png").convert("RGBA")
 
-    body = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
-    body.alpha_composite(baby.crop((0, 252, 512, 512)), (0, 252))
-
-    girl_content = girl.crop(girl.getbbox())
-    scale = 0.98
-    head = girl_content.resize(
-        (round(girl_content.width * scale), round(girl_content.height * scale)),
+    body = _recolor_onesie(baby.crop((0, 252, 512, 512)))
+    head = _make_terri_head(girl)
+    head_content = head.crop(head.getbbox())
+    scale = 0.49
+    head_small = head_content.resize(
+        (round(head_content.width * scale), round(head_content.height * scale)),
         Image.LANCZOS,
     )
 
@@ -46,11 +161,12 @@ def make_terri() -> Image.Image:
     nd.rounded_rectangle((224, 220, 288, 290), radius=26, fill=(244, 198, 171, 255))
     nd.rounded_rectangle((232, 250, 280, 292), radius=20, fill=(226, 175, 148, 255))
     out.alpha_composite(neck)
-    out.alpha_composite(body)
+    out.alpha_composite(body, (0, 252))
+    _draw_chest_emblem(out)
 
-    head_x = (512 - head.width) // 2
-    head_y = 270 - head.height
-    out.alpha_composite(head, (head_x, head_y))
+    head_x = (512 - head_small.width) // 2
+    head_y = 270 - head_small.height
+    out.alpha_composite(head_small, (head_x, head_y))
     return out
 
 
