@@ -356,11 +356,13 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
 ### 가족 캐릭터 (3D 토이 베이스 파생)
 
 - 생성기: `tools/assetgen/characters.py`
-- 베이스: `public/assets/fluent/person-{baby,mom,dad,chef}.png`
+- 베이스: `public/assets/fluent/person-{baby,mom,dad,chef}.png`,
+  `tools/assetgen/sources/girl-light.png` (Fluent Emoji 3D Girl, MIT)
 - 적용 위치: `public/assets/characters/{terri,mom,dad,mom-chef}.png`
-- 태리: 노란 우주복 + 갈색 피그테일 + 분홍 리본
+- 태리: 모자 없는 노란 우주복 + 양갈래 포니테일 (Fluent Girl 3D 머리)
 - 엄마: 안경 없는 중간 길이 곱슬 단발, 요리 Scene에서는 3D 셰프 모자/앞치마
 - 아빠: 3:7 가르마 + 둥근 안경
+- 인트로 배경: 거실(창문/커튼/소파/러그/시계/화분) Phaser Graphics
 - 파생 방식: 투명 PNG 레이어 합성(픽셀 재조정), 새 생성 모델 호출 없음
 
 ### 추가 게임 아이콘/런타임 벡터 아트

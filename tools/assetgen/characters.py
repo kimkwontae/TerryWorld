@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Build the TerriWorld family sprites from the 3D toy base people.
 
-The base people are the existing Fluent/OpenRouter 3D toy assets. This script
-only adds the family-specific details (Terri's pigtails, Dad's glasses and 3:7
-part, Mom's chef hat/apron) so the result keeps the same soft 3D lighting.
+The base people are the existing Fluent/OpenRouter 3D toy assets. Terri uses
+the Fluent Girl 3D head on the un-hooded person-baby body so she reads as a
+preschooler with two side pigtails. Dad gets glasses and a 3:7 part, and Mom
+gets a chef hat/apron for the cooking game.
 
     python tools/assetgen/characters.py
 """
@@ -11,7 +12,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 HERE = Path(__file__).resolve().parent
@@ -20,87 +20,38 @@ SOURCE = REPO_ROOT / "public" / "assets" / "fluent"
 OUT = REPO_ROOT / "public" / "assets" / "characters"
 
 
-def vertical_gradient(size: tuple[int, int], top: tuple[int, int, int, int], bottom: tuple[int, int, int, int]) -> Image.Image:
-    width, height = size
-    array = np.zeros((height, width, 4), dtype=np.float32)
-    top_color = np.array(top, dtype=np.float32)
-    bottom_color = np.array(bottom, dtype=np.float32)
-    for y in range(height):
-        t = y / max(1, height - 1)
-        array[y, :, :3] = top_color[:3] * (1 - t) + bottom_color[:3] * t
-        array[y, :, 3] = 255
-    return Image.fromarray(array.astype("uint8"), "RGBA")
-
-
-def make_pigtail(side: str) -> Image.Image:
-    width, height, scale = 120, 210, 4
-    mask = Image.new("L", (width * scale, height * scale), 0)
-    draw = ImageDraw.Draw(mask)
-    draw.ellipse((45 * scale, 12 * scale, 85 * scale, 65 * scale), fill=255)
-    draw.ellipse((30 * scale, 42 * scale, 102 * scale, 145 * scale), fill=255)
-    draw.ellipse((22 * scale, 105 * scale, 106 * scale, 200 * scale), fill=255)
-    mask = mask.resize((width, height), Image.LANCZOS)
-
-    hair = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    hair.paste(vertical_gradient((width, height), (172, 104, 62, 255), (82, 42, 24, 255)), (0, 0), mask)
-
-    highlight = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    hd = ImageDraw.Draw(highlight)
-    hd.ellipse((43, 55, 78, 160), fill=(225, 160, 110, 115))
-    hd.ellipse((52, 22, 80, 70), fill=(235, 175, 125, 85))
-    highlight = highlight.filter(ImageFilter.GaussianBlur(7))
-    highlight = Image.composite(highlight, Image.new("RGBA", (width, height), (0, 0, 0, 0)), mask)
-    hair = Image.alpha_composite(hair, highlight)
-
-    shadow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(shadow)
-    if side == "left":
-        sd.ellipse((-6, 45, 33, 190), fill=(55, 25, 12, 110))
-    else:
-        sd.ellipse((87, 45, 126, 190), fill=(55, 25, 12, 110))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(10))
-    shadow = Image.composite(shadow, Image.new("RGBA", (width, height), (0, 0, 0, 0)), mask)
-    hair = Image.alpha_composite(hair, shadow)
-
-    strands = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(strands)
-    for x in (48, 65, 82):
-        sd.arc((x - 15, 60, x + 15, 175), 280, 80, fill=(210, 145, 100, 80), width=2)
-    strands = strands.filter(ImageFilter.GaussianBlur(0.8))
-    strands = Image.composite(strands, Image.new("RGBA", (width, height), (0, 0, 0, 0)), mask)
-    return Image.alpha_composite(hair, strands)
-
-
-def draw_bow(draw: ImageDraw.ImageDraw, x: int, y: int, scale: float = 1.0) -> None:
-    draw.ellipse((x - 20 * scale, y - 11 * scale, x - 2 * scale, y + 11 * scale), fill=(244, 114, 182, 255))
-    draw.ellipse((x + 2 * scale, y - 11 * scale, x + 20 * scale, y + 11 * scale), fill=(244, 114, 182, 255))
-    draw.ellipse((x - 7 * scale, y - 7 * scale, x + 7 * scale, y + 7 * scale), fill=(255, 150, 200, 255))
-    draw.polygon([(x, y + 4 * scale), (x - 10 * scale, y + 26 * scale), (x - 2 * scale, y + 24 * scale)], fill=(244, 114, 182, 255))
-    draw.polygon([(x, y + 4 * scale), (x + 10 * scale, y + 26 * scale), (x + 2 * scale, y + 24 * scale)], fill=(244, 114, 182, 255))
-
-
 def make_terri() -> Image.Image:
-    base = Image.open(SOURCE / "person-baby.png").convert("RGBA")
-    left = make_pigtail("left")
-    right = make_pigtail("right").transpose(Image.FLIP_LEFT_RIGHT)
-    under = Image.new("RGBA", base.size, (0, 0, 0, 0))
-    under.alpha_composite(left, (70, 145))
-    under.alpha_composite(right, (322, 145))
+    """A 3-year-old Terri: no hood, two side pigtails, yellow onesie.
 
-    shadow = Image.new("RGBA", base.size, (0, 0, 0, 0))
-    sd = ImageDraw.Draw(shadow)
-    sd.ellipse((85, 200, 190, 350), fill=(70, 35, 15, 35))
-    sd.ellipse((322, 200, 427, 350), fill=(70, 35, 15, 35))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(12))
+    The body comes from person-baby (hood removed below the neck). The head is
+    the Fluent girl 3D head, which gives a more preschooler face and visible
+    side pigtails without the baby hood.
+    """
+    baby = Image.open(SOURCE / "person-baby.png").convert("RGBA")
+    girl = Image.open(HERE / "sources" / "girl-light.png").convert("RGBA")
 
-    out = Image.alpha_composite(shadow, under)
-    out = Image.alpha_composite(out, base)
+    body = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    body.alpha_composite(baby.crop((0, 252, 512, 512)), (0, 252))
 
-    bows = Image.new("RGBA", base.size, (0, 0, 0, 0))
-    bd = ImageDraw.Draw(bows)
-    draw_bow(bd, 145, 190, 0.9)
-    draw_bow(bd, 367, 190, 0.9)
-    return Image.alpha_composite(out, bows)
+    girl_content = girl.crop(girl.getbbox())
+    scale = 0.98
+    head = girl_content.resize(
+        (round(girl_content.width * scale), round(girl_content.height * scale)),
+        Image.LANCZOS,
+    )
+
+    out = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    neck = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    nd = ImageDraw.Draw(neck)
+    nd.rounded_rectangle((224, 220, 288, 290), radius=26, fill=(244, 198, 171, 255))
+    nd.rounded_rectangle((232, 250, 280, 292), radius=20, fill=(226, 175, 148, 255))
+    out.alpha_composite(neck)
+    out.alpha_composite(body)
+
+    head_x = (512 - head.width) // 2
+    head_y = 270 - head.height
+    out.alpha_composite(head, (head_x, head_y))
+    return out
 
 
 def make_dad() -> Image.Image:
