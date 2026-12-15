@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SCENE_KEYS } from '../../game/events';
+import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
 import { Voice } from '../../systems/Voice';
 import { BaseGameScene } from '../BaseGameScene';
@@ -160,6 +160,17 @@ interface WindowSlot {
   portrait?: Phaser.GameObjects.Container;
 }
 
+interface SeatedDrag {
+  pointer: Phaser.Input.Pointer;
+  slot: WindowSlot;
+  startX: number;
+  startY: number;
+  offsetX: number;
+  offsetY: number;
+  dragged: boolean;
+  ghost: Phaser.GameObjects.Sprite | null;
+}
+
 const WALK_Y = 610;
 const TRAIN_X = 770;
 const TRAIN_Y = 420;
@@ -184,6 +195,7 @@ export class TrainTravelScene extends BaseGameScene {
   private decorTimer: Phaser.Time.TimerEvent | null = null;
   private smokeTimer: Phaser.Time.TimerEvent | null = null;
   private countBadge: Phaser.GameObjects.Container | null = null;
+  private seatedDrag: SeatedDrag | null = null;
   private completed = false;
 
   constructor() {
@@ -205,6 +217,7 @@ export class TrainTravelScene extends BaseGameScene {
     this.decorTimer = null;
     this.smokeTimer = null;
     this.countBadge = null;
+    this.seatedDrag = null;
 
     this.drawBackground();
     this.drawProgress();
@@ -212,7 +225,7 @@ export class TrainTravelScene extends BaseGameScene {
     this.setupCommonUi('기차여행');
 
     this.add
-      .text(640, 198, '사람을 원하는 칸에 태우고, 창문을 눌러 내려요!', {
+      .text(640, 198, '사람을 원하는 칸에 태우고, 창문 사람을 끌어내려요!', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '23px',
         fontStyle: 'bold',
@@ -252,13 +265,22 @@ export class TrainTravelScene extends BaseGameScene {
     this.input.on('dragstart', this.handleDragStart, this);
     this.input.on('drag', this.handleDrag, this);
     this.input.on('dragend', this.handleDragEnd, this);
+    this.input.on('pointermove', this.handleSeatedDragMove, this);
+    this.input.on('pointerup', this.handleSeatedDragEnd, this);
+    this.input.on('pointerupoutside', this.handleSeatedDragCancel, this);
     this.events.on(Phaser.Scenes.Events.PAUSE, this.resetPassengerInput, this);
+    this.events.on(GAME_EVENTS.INPUT_RESET, this.cancelSeatedDrag, this);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input.off('dragstart', this.handleDragStart, this);
       this.input.off('drag', this.handleDrag, this);
       this.input.off('dragend', this.handleDragEnd, this);
+      this.input.off('pointermove', this.handleSeatedDragMove, this);
+      this.input.off('pointerup', this.handleSeatedDragEnd, this);
+      this.input.off('pointerupoutside', this.handleSeatedDragCancel, this);
       this.events.off(Phaser.Scenes.Events.PAUSE, this.resetPassengerInput, this);
+      this.events.off(GAME_EVENTS.INPUT_RESET, this.cancelSeatedDrag, this);
+      this.cancelSeatedDrag();
     });
 
     this.time.delayedCall(500, () => this.spawnPerson());
@@ -596,6 +618,7 @@ export class TrainTravelScene extends BaseGameScene {
   }
 
   private resetPassengerInput(): void {
+    this.cancelSeatedDrag();
     this.people.forEach((person) => {
       if (person.isDragging()) {
         this.tweens.killTweensOf(person);
@@ -610,7 +633,7 @@ export class TrainTravelScene extends BaseGameScene {
     _pointer: Phaser.Input.Pointer,
     gameObject: Phaser.GameObjects.GameObject,
   ): void {
-    if (!(gameObject instanceof Person)) {
+    if (!(gameObject instanceof Person) || this.seatedDrag) {
       return;
     }
 
@@ -712,7 +735,9 @@ export class TrainTravelScene extends BaseGameScene {
       new Phaser.Geom.Rectangle(0, 0, slot.w, slot.h),
       Phaser.Geom.Rectangle.Contains,
     );
-    portrait.on('pointerdown', () => this.alightPerson(slot));
+    portrait.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      this.beginSeatedDrag(pointer, slot);
+    });
     slot.portrait = portrait;
     portrait.setScale(0.2).setAlpha(0);
 
@@ -765,7 +790,107 @@ export class TrainTravelScene extends BaseGameScene {
     return true;
   }
 
-  private alightPerson(slot: WindowSlot): void {
+  private beginSeatedDrag(pointer: Phaser.Input.Pointer, slot: WindowSlot): void {
+    if (
+      this.completed ||
+      this.seatedDrag ||
+      this.people.some((person) => person.isDragging()) ||
+      !slot.occupied ||
+      !slot.definition ||
+      !slot.portrait
+    ) {
+      return;
+    }
+    const point = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    this.seatedDrag = {
+      pointer,
+      slot,
+      startX: point.x,
+      startY: point.y,
+      offsetX: slot.x - point.x,
+      offsetY: slot.y - point.y,
+      dragged: false,
+      ghost: null,
+    };
+  }
+
+  private handleSeatedDragMove(pointer: Phaser.Input.Pointer): void {
+    const drag = this.seatedDrag;
+    if (!drag || drag.pointer !== pointer) {
+      return;
+    }
+    const point = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    if (!drag.dragged) {
+      if (Phaser.Math.Distance.Between(drag.startX, drag.startY, point.x, point.y) < 16) {
+        return;
+      }
+      drag.dragged = true;
+      drag.slot.portrait?.setVisible(false);
+      const definition = drag.slot.definition;
+      if (!definition) {
+        this.cancelSeatedDrag();
+        return;
+      }
+      const portraitHeight = drag.slot.h * 1.15;
+      const portraitWidth = portraitHeight * 0.75;
+      const ghost = this.add
+        .sprite(drag.slot.x, drag.slot.y, definition.atlasKey, 'cheer0')
+        .setDisplaySize(portraitWidth * 1.04, portraitHeight * 1.04)
+        .setDepth(3000);
+      ghost.play(`${definition.atlasKey}-cheer`);
+      drag.ghost = ghost;
+    }
+    drag.ghost?.setPosition(point.x + drag.offsetX, point.y + drag.offsetY);
+  }
+
+  private handleSeatedDragEnd(pointer: Phaser.Input.Pointer): void {
+    const drag = this.seatedDrag;
+    if (!drag || drag.pointer !== pointer) {
+      return;
+    }
+    this.seatedDrag = null;
+    const point = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    const ghost = drag.ghost;
+    ghost?.destroy();
+
+    if (!drag.dragged) {
+      this.alightPerson(drag.slot);
+      return;
+    }
+
+    if (this.isOutsideTrain(point.x, point.y)) {
+      this.alightPerson(drag.slot, point);
+    } else {
+      drag.slot.portrait?.setVisible(true);
+    }
+  }
+
+  private handleSeatedDragCancel(pointer: Phaser.Input.Pointer): void {
+    if (this.seatedDrag?.pointer === pointer) {
+      this.cancelSeatedDrag();
+    }
+  }
+
+  private cancelSeatedDrag(): void {
+    const drag = this.seatedDrag;
+    if (!drag) {
+      return;
+    }
+    this.seatedDrag = null;
+    drag.ghost?.destroy();
+    drag.slot.portrait?.setVisible(true);
+  }
+
+  private isOutsideTrain(x: number, y: number): boolean {
+    const carWidth = TRAIN_CAR_DISPLAY.width;
+    const carBodyLeft = (58 / 512) * carWidth;
+    const carBodyRight = (454 / 512) * carWidth;
+    const firstCar = TRAIN_X + TRAIN_CAR_LEFTS[0] + carBodyLeft - 10;
+    const lastCar = TRAIN_X + TRAIN_CAR_LEFTS[TRAIN_CAR_LEFTS.length - 1] + carBodyRight + 10;
+    return !(y > 320 && y < 570 && x >= firstCar && x <= lastCar);
+  }
+
+  private alightPerson(slot: WindowSlot, dropPoint?: { x: number; y: number }): void {
     if (this.completed || !slot.occupied || !slot.definition) {
       return;
     }
@@ -794,15 +919,18 @@ export class TrainTravelScene extends BaseGameScene {
     this.spawnSparkles(slot.x, slot.y);
     this.announceCount(this.seated.size, -1);
 
-    const person = new Person(this, definition, slot.x, slot.y);
+    const startX = dropPoint ? Phaser.Math.Clamp(dropPoint.x, 60, 1220) : slot.x;
+    const startY = dropPoint ? WALK_Y : slot.y;
+    const person = new Person(this, definition, startX, startY);
     person.setAlpha(0).setScale(0.4).setDepth(3000);
     this.tweens.add({
       targets: person,
+      x: startX,
       y: WALK_Y,
       alpha: 1,
       scaleX: definition.scale ?? 0.9,
       scaleY: definition.scale ?? 0.9,
-      duration: 320,
+      duration: dropPoint ? 170 : 320,
       ease: 'Quad.easeOut',
       onComplete: () => {
         if (!person.active) {
