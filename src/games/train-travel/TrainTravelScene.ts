@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
-import { NumberVoice } from '../../systems/NumberVoice';
+import { Voice } from '../../systems/Voice';
 import { BaseGameScene } from '../BaseGameScene';
 import { applyViewportCamera, VIEW } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
@@ -891,7 +891,7 @@ export class TrainTravelScene extends BaseGameScene {
   }
 
   private speakNumber(count: number): void {
-    NumberVoice.speak(NUMBER_WORDS[count] ?? `${count}`);
+    Voice.speak(NUMBER_WORDS[count] ?? `${count}`);
   }
 
   private showToast(message: string): void {

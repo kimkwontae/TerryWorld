@@ -60,7 +60,7 @@ export class CreditsScene extends Phaser.Scene {
           '• Microsoft Fluent Emoji 3D — MIT\n' +
           '• Kenney Fish Pack — CC0 1.0\n' +
           '• Kenney Toon Characters — CC0 1.0\n' +
-          '• 태리 놀이동산 원본 그래픽\n\n' +
+          '• 태리월드 원본 그래픽\n\n' +
           '음악/효과음\n' +
           '• 배경음: OpenGameArt CC0 5종\n' +
           '• 효과음: Kenney Interface Sounds — CC0\n' +

@@ -70,6 +70,12 @@ export const IMAGE_ASSETS: ImageAsset[] = [
   { key: 'person-baby', path: 'assets/fluent/person-baby.png' },
   { key: 'person-chef', path: 'assets/fluent/person-chef.png' },
 
+  // TerriWorld family (built by tools/assetgen/characters.py)
+  { key: 'character-terri', path: 'assets/characters/terri.png' },
+  { key: 'character-mom', path: 'assets/characters/mom.png' },
+  { key: 'character-dad', path: 'assets/characters/dad.png' },
+  { key: 'character-mom-chef', path: 'assets/characters/mom-chef.png' },
+
 
   { key: 'icon-park', path: 'assets/fluent/icon-park.png' },
   { key: 'icon-cooking', path: 'assets/fluent/icon-cooking.png' },

@@ -11,6 +11,7 @@ import { BlockStackScene } from '../games/blocks/BlockStackScene';
 import { DrawingScene } from '../games/drawing/DrawingScene';
 import { MusicScene } from '../games/music/MusicScene';
 import { CreditsScene } from '../scenes/CreditsScene';
+import { OpeningScene } from '../scenes/OpeningScene';
 import { ParkScene } from '../scenes/ParkScene';
 import { PauseScene } from '../scenes/PauseScene';
 import { PreloadScene } from '../scenes/PreloadScene';
@@ -54,6 +55,7 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
       BackdropScene,
       BootScene,
       PreloadScene,
+      OpeningScene,
       ParkScene,
       AnimalFarmScene,
       AquariumScene,

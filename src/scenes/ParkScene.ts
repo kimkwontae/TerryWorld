@@ -23,9 +23,14 @@ import { addSkyBalloon, addSkyCloud, addSkySun } from '../ui/sky';
 
 export class ParkScene extends Phaser.Scene {
   private stickerPanel: Phaser.GameObjects.Container | null = null;
+  private intro = false;
 
   constructor() {
     super(SCENE_KEYS.PARK);
+  }
+
+  init(data: { intro?: boolean } = {}): void {
+    this.intro = data.intro === true;
   }
 
   create(): void {
@@ -35,6 +40,20 @@ export class ParkScene extends Phaser.Scene {
     this.drawBackground();
     this.drawHeader();
     this.drawGameCards();
+
+    if (this.intro) {
+      const flash = this.add
+        .rectangle(640, 360, VIEW.width, VIEW.height, 0xffffff, 1)
+        .setDepth(4000)
+        .setScrollFactor(0);
+      this.tweens.add({
+        targets: flash,
+        alpha: 0,
+        duration: 950,
+        ease: 'Quad.easeOut',
+        onComplete: () => flash.destroy(),
+      });
+    }
   }
 
   private drawBackground(): void {
@@ -113,7 +132,7 @@ export class ParkScene extends Phaser.Scene {
 
   private drawHeader(): void {
     this.add
-      .text(640, 76, '태리 놀이동산', {
+      .text(640, 76, '태리월드', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '56px',
         fontStyle: 'bold',
@@ -368,16 +387,28 @@ export class ParkScene extends Phaser.Scene {
       }
     });
 
-    // A tiny tilt-in keeps the grid lively without the old floating cards.
+    // The opening hands off with a bright flash, then the cards arrive one
+    // by one. Later visits keep the quick tilt-in.
+    const delay = this.intro ? 480 + index * 110 : 0;
+    const duration = this.intro ? 520 : 220 + index * 35;
     card.setAlpha(0);
-    card.setScale(0.96);
+    card.setScale(this.intro ? 0.92 : 0.96);
+    if (this.intro) {
+      hit.disableInteractive();
+    }
     this.tweens.add({
       targets: card,
       alpha: 1,
       scaleX: 1,
       scaleY: 1,
-      duration: 220 + index * 35,
+      delay,
+      duration,
       ease: 'Back.easeOut',
+      onComplete: () => {
+        if (this.intro) {
+          hit.setInteractive();
+        }
+      },
     });
   }
 

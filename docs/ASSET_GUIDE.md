@@ -281,6 +281,7 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
   - 배경 소품: 구름, 해, 나무, 소나무, 집, 선인장, 눈사람, 관람차,
     서커스 텐트, 버섯, 풍선
   - 인형뽑기: 단계별 10종(과일·동물·탈것·사람), 곰인형 아이콘
+  - 파인애플: 몸통 1.38배·잎 0.80배, -32° 대각선으로 재합성
 
 ### Kenney Toon Characters (CC0)
 
@@ -327,7 +328,7 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
   - 기관차: 512×384 (게임 표시 360×270)
   - 객차: 512×278 (게임 표시 280×152)
 - 창문 좌표: `train_side_art.py`가 `src/games/train-travel/trainLayout.ts`를
-  함께 생성한다. 창문 크기는 `nw=0.1094`, `nh=0.2590`로 모두 동일하다.
+  함께 생성한다. 창문 크기는 `nw=0.1406`, `nh=0.3165`로 모두 동일하다.
 - 배경: `train-background`는 review에만 보관하고 현재 Phaser Graphics
   배경을 유지한다.
 - 이전 OpenRouter 생성 기차 이미지는 git 히스토리와
@@ -352,14 +353,24 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
   승격하지 않는다.
 - 원본 백업: `public/assets/_backup/promote-20261207T025603Z/`
 
+### 가족 캐릭터 (3D 토이 베이스 파생)
+
+- 생성기: `tools/assetgen/characters.py`
+- 베이스: `public/assets/fluent/person-{baby,mom,dad,chef}.png`
+- 적용 위치: `public/assets/characters/{terri,mom,dad,mom-chef}.png`
+- 태리: 노란 우주복 + 갈색 피그테일 + 분홍 리본
+- 엄마: 안경 없는 중간 길이 곱슬 단발, 요리 Scene에서는 3D 셰프 모자/앞치마
+- 아빠: 3:7 가르마 + 둥근 안경
+- 파생 방식: 투명 PNG 레이어 합성(픽셀 재조정), 새 생성 모델 호출 없음
+
 ### 추가 게임 아이콘/런타임 벡터 아트
 
 - 아이콘 4종: `icon-cooking`, `icon-blocks`, `icon-drawing`, `icon-music`
   - 생성기: `tools/assetgen/game_icons.py` (SVG → 512px PNG)
   - 위치: `public/assets/fluent/icon-*.png`
   - 허브 카드와 스티커 카드에 사용
-- 요리 놀이: 주방/냄비/요리사 아이는 Phaser Graphics 벡터
-  (`src/games/cooking/entities/ChefKid.ts`)
+- 요리 놀이: 주방/냄비는 Phaser Graphics 벡터, 요리사는 엄마 캐릭터
+  (`src/games/cooking/entities/MomChef.ts` + `character-mom-chef`)
 - 블럭 쌓기: 블럭 텍스처는 런타임 `generateTexture`, 물리는 Matter.js,
   토끼는 기존 `animal-rabbit` 재사용
 - 그림 놀이: `CanvasTexture` 드로잉, 별/하트/물고기 스탬프
@@ -367,7 +378,7 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
   `animal-*` 재사용
 - 모두 프로젝트 원본이므로 외부 라이선스가 없다.
 
-### 태리 놀이동산 로고/런처 아이콘
+### 태리월드 로고/런처 아이콘
 
 - 소스/생성기: `tools/assetgen/park_icon.py`
 - 허브 로고: `public/assets/fluent/icon-park.png` (512px, 투명)

@@ -9,7 +9,7 @@ import { PASTEL, drawSoftShadow } from '../../ui/isometric';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { Button } from '../../ui/Button';
 import { drawDish } from './dishArt';
-import { ChefKid } from './entities/ChefKid';
+import { MomChef } from './entities/MomChef';
 import { FOOD_LABELS, RECIPES, type Ingredient } from './recipes';
 
 const FOOD_POOL = Object.keys(FOOD_LABELS) as Ingredient[];
@@ -31,7 +31,7 @@ export class CookingScene extends BaseGameScene {
   private recipeLayer: Phaser.GameObjects.Container | null = null;
   private recipeChecks: Phaser.GameObjects.Graphics[] = [];
   private potContents!: Phaser.GameObjects.Container;
-  private chef!: ChefKid;
+  private chef!: MomChef;
   private stoveButton!: Button;
   private fire!: Phaser.GameObjects.Graphics;
   private steam!: Phaser.GameObjects.Container;
@@ -68,7 +68,7 @@ export class CookingScene extends BaseGameScene {
       .setDepth(150);
 
     this.createPot();
-    this.chef = new ChefKid(this, 1090, 392).setDepth(80);
+    this.chef = new MomChef(this, 1090, 392).setDepth(80);
     this.stoveButton = new Button(this, 930, 496, 216, 64, '🔥 불 켜기', () => {
       this.cook();
     }, {

@@ -1,4 +1,4 @@
-# 태리 놀이동산 — 최종 구현 인수인계서
+# 태리월드 — 최종 구현 인수인계서
 
 > 기준 시점: 2026-12-14  
 > 저장소: `https://github.com/kimkwontae/TerryWorld.git`  
@@ -81,6 +81,7 @@ src/
 ├─ scenes/
 │  ├─ BootScene.ts
 │  ├─ PreloadScene.ts
+│  ├─ OpeningScene.ts            # 가족 인사 + 태리월드 입장
 │  ├─ ParkScene.ts               # 허브
 │  ├─ PauseScene.ts
 │  ├─ ResultScene.ts
@@ -88,6 +89,8 @@ src/
 │  └─ CreditsScene.ts
 ├─ games/
 │  ├─ BaseGameScene.ts           # 공통 HUD/홈/일시정지/앱 숨김 처리
+│  ├─ cooking/
+│  │  └─ entities/MomChef.ts     # 요리사 엄마(모자·앞치마)
 │  ├─ animal-farm/
 │  │  ├─ AnimalFarmScene.ts
 │  │  └─ data/animals.ts         # 동물 8 + 먹이 8
@@ -110,7 +113,7 @@ src/
 │  ├─ FullscreenManager.ts
 │  ├─ InputRecovery.ts
 │  ├─ KioskMode.ts
-│  ├─ NumberVoice.ts            # Android 네이티브 TTS + Web Speech 폴백
+│  ├─ Voice.ts                  # Android 네이티브 TTS + Web Speech 폴백
 │  ├─ NavigationGuard.ts
 │  ├─ RewardManager.ts
 │  └─ SaveManager.ts
@@ -157,6 +160,16 @@ tools/assetgen/
 | 블럭 쌓기 | `BlockStackScene` | 블럭을 드래그해 낙하 | 5단계 목표를 차례로 달성 | `icon-blocks`, `animal-rabbit`, `star` |
 | 그림 놀이 | `DrawingScene` | 손가락/마우스로 드로잉 | `완성!` 버튼 | `icon-drawing` |
 | 음악 놀이 | `MusicScene` | 실로폰/드럼/탬버린 탭 | 3음 따라하기 3라운드 | `icon-music`, `animal-*` |
+
+### 4.0 오프닝
+
+- 앱을 실행하면 `OpeningScene`에서 태리(왼쪽)·엄마(오른쪽)·아빠(가운데 뒤)가 등장
+- 태리: "엄마, 오늘은 어디가?" → 엄마: "오늘은 태리월드 가자!"
+- 대사는 말풍선과 한국어 음성(TTS)으로 표시
+- 화면이 흰색으로 환해진 뒤 `ParkScene`이 열리고 게임 카드 9개가 순서대로 나타남
+- 우측 상단 `건너뛰기`로 바로 허브에 갈 수 있음
+- 가족 캐릭터: `public/assets/characters/{terri,mom,dad,mom-chef}.png`
+  (`tools/assetgen/characters.py`가 3D 토이 베이스에서 파생)
 
 ### 4.1 동물농장
 
@@ -210,8 +223,8 @@ tools/assetgen/
 - 레시피 카드를 760×132로 키우고 재료 아이콘/완성 그림을 크게 표시
 - 재료 트레이에서 냄비로 드래그하거나 톡 눌러 넣기, `🔥 불 켜기`로 조리
 - 톡 누르기는 손가락이 48px 정도 흔들려도 인정해 3세 터치 실수를 줄임
-- 성공: 음식/요리사 아이 행복/스티커. 실패: 귀여운 이상한 음식/시무룩한
-  요리사 아이/즉시 재시도
+- 요리사는 엄마 캐릭터(`MomChef`)로 교체. 성공: 음식/엄마 하트/스티커.
+  실패: 귀여운 이상한 음식/엄마 시무룩/즉시 재시도
 - 10개 레시피를 모두 성공하면 `ResultScene` → `sticker-cooking`
 
 ### 4.7 블럭 쌓기

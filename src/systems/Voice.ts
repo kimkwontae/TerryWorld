@@ -34,11 +34,11 @@ function speakWithWeb(text: string): void {
 }
 
 /**
- * Korean counting voice. Android uses the native TextToSpeech bridge because
- * WebView speechSynthesis is not guaranteed to be available there. Browser
- * previews fall back to the Web Speech API.
+ * Korean voice. Android uses the native TextToSpeech bridge because WebView
+ * speechSynthesis is not guaranteed to be available there. Browser previews
+ * fall back to the Web Speech API.
  */
-export const NumberVoice = {
+export const Voice = {
   speak(text: string): void {
     if (
       Capacitor.isNativePlatform() &&

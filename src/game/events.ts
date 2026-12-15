@@ -8,6 +8,7 @@ export const GAME_EVENTS = {
 export const SCENE_KEYS = {
   BOOT: 'BootScene',
   PRELOAD: 'PreloadScene',
+  OPENING: 'OpeningScene',
   PARK: 'ParkScene',
   RESULT: 'ResultScene',
   PAUSE: 'PauseScene',

@@ -103,7 +103,7 @@ export class PreloadScene extends Phaser.Scene {
     drawIsoTree(background, 1204, 688, 0.85);
 
     this.add
-      .text(640, 280, '태리 놀이동산', {
+      .text(640, 280, '태리월드', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '58px',
         fontStyle: 'bold',
@@ -133,7 +133,7 @@ export class PreloadScene extends Phaser.Scene {
       duration: 550,
       ease: 'Quad.easeInOut',
       onComplete: () => {
-        this.time.delayedCall(120, () => this.scene.start(SCENE_KEYS.PARK));
+        this.time.delayedCall(120, () => this.scene.start(SCENE_KEYS.OPENING));
       },
     });
   }
