@@ -202,12 +202,87 @@ def make_dad() -> Image.Image:
     return Image.alpha_composite(base, layer)
 
 
+def _clean_mom_dress(base: Image.Image) -> Image.Image:
+    """Rebuild mom's skirt where the source sprite had transparent breaks."""
+    scale = 4
+    skirt_mask = Image.new("L", (512 * scale, 512 * scale), 0)
+    md = ImageDraw.Draw(skirt_mask)
+    points = [
+        (215, 292), (305, 292), (322, 330), (334, 370), (343, 430),
+        (351, 470), (347, 483), (325, 490), (256, 492), (187, 490),
+        (165, 483), (161, 470), (170, 430), (180, 370), (190, 330),
+    ]
+    md.polygon([(x * scale, y * scale) for x, y in points], fill=255)
+    md.ellipse((161 * scale, 452 * scale, 351 * scale, 492 * scale), fill=255)
+    skirt_mask = skirt_mask.resize((512, 512), Image.LANCZOS)
+
+    top = np.array([248, 116, 179], dtype=np.float32)
+    bottom = np.array([251, 164, 202], dtype=np.float32)
+    gradient = np.zeros((512, 512, 4), dtype=np.float32)
+    for y in range(512):
+        t = max(0, min(1, (y - 290) / 200))
+        gradient[y, :, :3] = top * (1 - t) + bottom * t
+        gradient[y, :, 3] = 255
+    skirt = Image.fromarray(gradient.astype("uint8"), "RGBA")
+    skirt.putalpha(skirt_mask)
+
+    highlight = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(highlight)
+    hd.ellipse((185, 345, 265, 465), fill=(255, 255, 255, 70))
+    highlight = highlight.filter(ImageFilter.GaussianBlur(22))
+    hl_a = np.asarray(highlight)[..., 3:4].astype(np.float32) / 255.0
+    skirt_arr = np.asarray(skirt).astype(np.float32)
+    skirt_arr[..., :3] = (
+        skirt_arr[..., :3] * (1 - hl_a * 0.5)
+        + np.asarray(highlight)[..., :3] * hl_a * 0.5
+    )
+    skirt = Image.fromarray(np.clip(skirt_arr, 0, 255).astype("uint8"), "RGBA")
+    skirt.putalpha(skirt_mask)
+
+    shadow = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shadow)
+    sd.ellipse((285, 345, 370, 495), fill=(180, 45, 110, 48))
+    sd.ellipse((165, 465, 355, 505), fill=(170, 40, 100, 55))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(18))
+    sh_a = np.asarray(shadow)[..., 3:4].astype(np.float32) / 255.0
+    skirt_arr = np.asarray(skirt).astype(np.float32)
+    skirt_arr[..., :3] = (
+        skirt_arr[..., :3] * (1 - sh_a * 0.55)
+        + np.asarray(shadow)[..., :3] * sh_a * 0.55
+    )
+    skirt = Image.fromarray(np.clip(skirt_arr, 0, 255).astype("uint8"), "RGBA")
+    skirt.putalpha(skirt_mask)
+
+    folds = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    fd = ImageDraw.Draw(folds)
+    fd.line([(232, 338), (220, 380), (210, 440), (205, 482)], fill=(230, 90, 150, 55), width=4)
+    fd.line([(255, 340), (255, 390), (258, 450), (260, 486)], fill=(230, 90, 150, 35), width=4)
+    fd.line([(282, 338), (296, 385), (308, 445), (315, 482)], fill=(255, 220, 235, 45), width=4)
+    folds = folds.filter(ImageFilter.GaussianBlur(3))
+    folds_np = np.asarray(folds).copy()
+    folds_np[skirt_mask == 0, 3] = 0
+    skirt = Image.alpha_composite(skirt, Image.fromarray(folds_np, "RGBA"))
+
+    clean = skirt.copy()
+    original = np.asarray(base).copy()
+    r = original[..., 0].astype(int)
+    g = original[..., 1].astype(int)
+    b = original[..., 2].astype(int)
+    a = original[..., 3]
+    yy = np.arange(512)[:, None]
+    skin = (a > 20) & (r > 180) & (g > 125) & (b > 95) & (g > b)
+    keep = (a > 20) & ((yy < 342) | skin)
+    kept = original.copy()
+    kept[~keep, 3] = 0
+    return Image.alpha_composite(clean, Image.fromarray(kept, "RGBA"))
+
+
 def make_mom() -> Image.Image:
-    return Image.open(SOURCE / "person-mom.png").convert("RGBA")
+    return _clean_mom_dress(Image.open(SOURCE / "person-mom.png").convert("RGBA"))
 
 
 def make_mom_chef() -> Image.Image:
-    base = Image.open(SOURCE / "person-mom.png").convert("RGBA")
+    base = make_mom()
     chef = Image.open(SOURCE / "person-chef.png").convert("RGBA")
 
     hat = chef.crop((150, 0, 365, 120))

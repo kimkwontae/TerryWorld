@@ -3,7 +3,6 @@ import { SCENE_KEYS } from '../game/events';
 import { applyViewportCamera, VIEW } from '../game/viewport';
 import { setBackdrop } from '../game/backdrop';
 import { AudioManager } from '../systems/AudioManager';
-import { Voice } from '../systems/Voice';
 import { Button } from '../ui/Button';
 import { addSkyCloud, addSkySun } from '../ui/sky';
 
@@ -274,7 +273,6 @@ export class OpeningScene extends Phaser.Scene {
       return;
     }
     this.pulseCharacter(this.terri);
-    Voice.speak('엄마, 오늘은 어디가?');
     this.showBubble(330, 292, '태리', '엄마, 오늘은 어디가?', 0xf472b6);
   }
 
@@ -283,7 +281,6 @@ export class OpeningScene extends Phaser.Scene {
       return;
     }
     this.pulseCharacter(this.mom);
-    Voice.speak('오늘은 태리월드 가자!');
     this.showBubble(950, 282, '엄마', '오늘은 태리월드 가자!', 0x60a5fa);
   }
 
