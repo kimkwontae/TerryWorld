@@ -272,6 +272,7 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
 - 출처: https://github.com/microsoft/fluentui-emoji
 - 라이선스: MIT (`licenses/fluentui-emoji-MIT.txt`)
 - 적용 위치: `public/assets/fluent/`
+- 사과(`food-apple.png`)는 Fluent Red apple 3D(MIT)를 512px로 업스케일해 사용
 - 적용 대상:
   - 동물 8종: 소, 돼지, 양, 닭, 토끼, 오리, 염소, 말
   - 음식 8종: 풀, 당근, 사과, 옥수수, 물고기, 건초, 바나나, 빵

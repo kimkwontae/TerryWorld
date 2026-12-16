@@ -25,6 +25,8 @@ interface FishView {
   direction: number;
   phase: number;
   size: number;
+  initialSize: number;
+  sinceFedMs: number;
   eating: boolean;
 }
 
@@ -119,6 +121,16 @@ export class AquariumScene extends BaseGameScene {
     const step = Math.min(delta, 50) / 1000;
 
     for (const fish of this.fishViews) {
+      if (!fish.eating && fish.size > fish.initialSize + 0.0001) {
+        fish.sinceFedMs += Math.min(delta, 100);
+        if (fish.sinceFedMs >= 3000) {
+          fish.sinceFedMs = 0;
+          this.shrinkFish(fish);
+        }
+      } else if (fish.size <= fish.initialSize + 0.0001) {
+        fish.sinceFedMs = 0;
+      }
+
       if (fish.eating) {
         continue;
       }
@@ -286,6 +298,8 @@ export class AquariumScene extends BaseGameScene {
         direction: index % 2 === 0 ? 1 : -1,
         phase: Phaser.Math.FloatBetween(0, Math.PI * 2),
         size: position.size,
+        initialSize: position.size,
+        sinceFedMs: 0,
         eating: false,
       };
     });
@@ -435,7 +449,10 @@ export class AquariumScene extends BaseGameScene {
           return;
         }
 
+        this.tweens.killTweensOf(fish.container);
+        fish.container.setAngle(0);
         fish.size += GROW_STEP;
+        fish.sinceFedMs = 0;
         fish.eating = true;
         AudioManager.sfx('happy');
         this.spawnBubbles(fish.container.x, fish.container.y, 10);
@@ -466,6 +483,29 @@ export class AquariumScene extends BaseGameScene {
           this.time.delayedCall(520, () => this.completeWithFish(fish));
         }
       },
+    });
+  }
+
+  private shrinkFish(fish: FishView): void {
+    const nextSize = Math.max(fish.initialSize, fish.size - GROW_STEP);
+    if (nextSize >= fish.size - 0.0001) {
+      fish.size = fish.initialSize;
+      return;
+    }
+    fish.size = nextSize;
+    fish.eating = true;
+    this.tweens.killTweensOf(fish.container);
+    this.tweens.add({
+      targets: fish.container,
+      scaleX: fish.size,
+      scaleY: fish.size,
+      duration: 320,
+      ease: 'Quad.easeOut',
+    });
+    this.time.delayedCall(340, () => {
+      if (fish.container.active) {
+        fish.eating = false;
+      }
     });
   }
 

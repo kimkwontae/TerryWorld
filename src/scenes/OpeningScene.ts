@@ -273,7 +273,7 @@ export class OpeningScene extends Phaser.Scene {
       return;
     }
     this.pulseCharacter(this.terri);
-    this.showBubble(330, 292, '태리', '엄마, 오늘은 어디가?', 0xf472b6);
+    this.showBubble(330, 292, '엄마, 오늘은 어디가?', 0xf472b6);
   }
 
   private answerWhere(): void {
@@ -281,7 +281,7 @@ export class OpeningScene extends Phaser.Scene {
       return;
     }
     this.pulseCharacter(this.mom);
-    this.showBubble(950, 282, '엄마', '오늘은 태리월드 가자!', 0x60a5fa);
+    this.showBubble(950, 282, '오늘은 태리월드 가자!', 0x60a5fa);
   }
 
   private pulseCharacter(character: Phaser.GameObjects.Image): void {
@@ -302,12 +302,11 @@ export class OpeningScene extends Phaser.Scene {
   private showBubble(
     x: number,
     y: number,
-    speaker: string,
     message: string,
     accent: number,
   ): void {
     const label = this.add
-      .text(0, 4, message, {
+      .text(0, 0, message, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '27px',
         fontStyle: 'bold',
@@ -317,17 +316,8 @@ export class OpeningScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    const name = this.add
-      .text(0, -46, speaker, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '19px',
-        fontStyle: 'bold',
-        color: '#ffffff',
-      })
-      .setOrigin(0.5);
-
     const width = Math.max(290, label.width + 52);
-    const height = Math.max(94, label.height + 46);
+    const height = Math.max(82, label.height + 44);
     const background = this.add.graphics();
     background.fillStyle(0xffffff, 0.97);
     background.fillRoundedRect(-width / 2, -height / 2, width, height, 26);
@@ -336,12 +326,8 @@ export class OpeningScene extends Phaser.Scene {
     background.fillStyle(0xffffff, 0.97);
     background.fillTriangle(-14, height / 2 - 2, 14, height / 2 - 2, 0, height / 2 + 18);
 
-    const nameBackground = this.add.graphics();
-    nameBackground.fillStyle(accent, 0.9);
-    nameBackground.fillRoundedRect(-name.width / 2 - 14, -57, name.width + 28, 28, 14);
-
     const bubble = this.add.container(x, y).setDepth(60);
-    bubble.add([background, nameBackground, name, label]);
+    bubble.add([background, label]);
     bubble.setScale(0.7).setAlpha(0);
     this.tweens.add({
       targets: bubble,

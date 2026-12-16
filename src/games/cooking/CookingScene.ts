@@ -525,15 +525,15 @@ export class CookingScene extends BaseGameScene {
       .setInteractive();
     layer.add(overlay);
 
-    const panel = this.add.container(640, 340);
+    const panel = this.add.container(640, 330);
     const g = this.add.graphics();
-    drawToyPanel(g, -300, -190, 600, 380, 34, PASTEL.cream);
+    drawToyPanel(g, -300, -200, 600, 400, 34, PASTEL.cream);
     g.lineStyle(5, success ? 0x86efac : 0xfdba74, 0.55);
-    g.strokeRoundedRect(-288, -178, 576, 356, 28);
+    g.strokeRoundedRect(-288, -188, 576, 376, 28);
     panel.add(g);
 
     const title = this.add
-      .text(0, -140, success ? '맛있겠다!' : '이상한 맛이야...', {
+      .text(0, -150, success ? '맛있겠다!' : '이상한 맛이야...', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '34px',
         fontStyle: 'bold',
@@ -544,11 +544,11 @@ export class CookingScene extends BaseGameScene {
 
     if (success) {
       const recipe = RECIPES[this.recipeIndex];
-      const dish = this.add.graphics().setY(8);
+      const dish = this.add.graphics().setY(-20);
       drawDish(dish, recipe.id);
       panel.add(dish);
       const name = this.add
-        .text(0, 112, recipe.label, {
+        .text(0, 100, recipe.label, {
           fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
           fontSize: '20px',
           fontStyle: 'bold',
@@ -598,7 +598,7 @@ export class CookingScene extends BaseGameScene {
     }
 
     const successLabel = this.recipeIndex === RECIPES.length - 1 ? '완성!' : '다음 요리';
-    const button = new Button(this, 640, 500, 220, 62, success ? successLabel : '다시 해볼까?', () => {
+    const button = new Button(this, 640, 482, 220, 62, success ? successLabel : '다시 해볼까?', () => {
       if (success) {
         this.nextRecipe();
       } else {
