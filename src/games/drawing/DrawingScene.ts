@@ -58,7 +58,7 @@ export class DrawingScene extends BaseGameScene {
     this.finished = false;
     this.gesture = new ScenePointerGesture(this);
 
-    this.setupCommonUi('그림 놀이');
+    this.setupCommonUi('그림그리기');
     this.add.text(640, 109, '좋아하는 색으로 그려요!', {
       fontFamily: FONT,
       fontSize: '22px',
@@ -292,7 +292,7 @@ export class DrawingScene extends BaseGameScene {
     AudioManager.sfx('happy');
     this.scene.start(SCENE_KEYS.RESULT, {
       gameId: 'drawing',
-      title: '그림 놀이',
+      title: '그림그리기',
       message: '멋진 그림을 그렸어요!',
       emoji: '🎨',
       accent: 0xec4899,

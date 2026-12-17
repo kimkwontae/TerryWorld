@@ -53,7 +53,7 @@ export class CookingScene extends BaseGameScene {
     this.gesture = new ScenePointerGesture(this);
 
     this.drawKitchen();
-    this.setupCommonUi('요리 놀이');
+    this.setupCommonUi('요리교실');
 
     this.add
       .text(640, 112, '재료를 톡 누르거나 냄비로 끌어다 놓아요', {
@@ -624,7 +624,7 @@ export class CookingScene extends BaseGameScene {
       this.phase = 'complete';
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'cooking',
-        title: '요리 놀이',
+        title: '요리교실',
         message: `${RECIPES.length}가지 요리를 모두 만들었어요!`,
         emoji: '🍳',
         accent: 0xf97316,

@@ -62,7 +62,7 @@ export const MINI_GAMES: MiniGameDefinition[] = [
   },
   {
     id: 'cooking',
-    title: '요리 놀이',
+    title: '요리교실',
     sceneKey: 'CookingScene',
     description: '레시피대로 요리해요',
     icon: '🍳',
@@ -82,7 +82,7 @@ export const MINI_GAMES: MiniGameDefinition[] = [
   },
   {
     id: 'drawing',
-    title: '그림 놀이',
+    title: '그림그리기',
     sceneKey: 'DrawingScene',
     description: '색으로 그림을 그려요',
     icon: '🎨',
@@ -92,7 +92,7 @@ export const MINI_GAMES: MiniGameDefinition[] = [
   },
   {
     id: 'music',
-    title: '음악 놀이',
+    title: '음악교실',
     sceneKey: 'MusicScene',
     description: '악기를 연주해요',
     icon: '🎵',

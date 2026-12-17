@@ -318,13 +318,36 @@ export class OpeningScene extends Phaser.Scene {
 
     const width = Math.max(290, label.width + 52);
     const height = Math.max(82, label.height + 44);
+    const left = -width / 2;
+    const top = -height / 2;
+    const right = width / 2;
+    const bottom = height / 2;
+    const radius = 26;
+    const tailHalf = 14;
+    const tailHeight = 18;
     const background = this.add.graphics();
+    const trace = (): void => {
+      background.beginPath();
+      background.moveTo(left + radius, top);
+      background.lineTo(right - radius, top);
+      background.arc(right - radius, top + radius, radius, -Math.PI / 2, 0, false);
+      background.lineTo(right, bottom - radius);
+      background.arc(right - radius, bottom - radius, radius, 0, Math.PI / 2, false);
+      background.lineTo(tailHalf, bottom);
+      background.lineTo(0, bottom + tailHeight);
+      background.lineTo(-tailHalf, bottom);
+      background.lineTo(left + radius, bottom);
+      background.arc(left + radius, bottom - radius, radius, Math.PI / 2, Math.PI, false);
+      background.lineTo(left, top + radius);
+      background.arc(left + radius, top + radius, radius, Math.PI, Math.PI * 1.5, false);
+      background.closePath();
+    };
     background.fillStyle(0xffffff, 0.97);
-    background.fillRoundedRect(-width / 2, -height / 2, width, height, 26);
+    trace();
+    background.fillPath();
     background.lineStyle(4, accent, 0.6);
-    background.strokeRoundedRect(-width / 2, -height / 2, width, height, 26);
-    background.fillStyle(0xffffff, 0.97);
-    background.fillTriangle(-14, height / 2 - 2, 14, height / 2 - 2, 0, height / 2 + 18);
+    trace();
+    background.strokePath();
 
     const bubble = this.add.container(x, y).setDepth(60);
     bubble.add([background, label]);
