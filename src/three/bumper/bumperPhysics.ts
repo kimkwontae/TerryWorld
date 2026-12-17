@@ -1,0 +1,77 @@
+export interface CarMotion {
+  x: number;
+  z: number;
+  yaw: number;
+  speed: number;
+}
+
+export interface DriveInput {
+  accelerate: boolean;
+  steer: number;
+}
+
+export const ARENA_RADIUS = 10;
+export const CAR_RADIUS = 0.72;
+export const MAX_SPEED = 9;
+export const AI_MAX_SPEED = 4.2;
+export const ACCELERATION = 4.5;
+export const AI_ACCELERATION = 2.4;
+export const COAST_DECELERATION = 3.0;
+export const TURN_RATE = 2.4;
+export const STEER_FLOOR = 0.35;
+
+export function clampSteer(value: number): number {
+  return Math.max(-1, Math.min(1, value));
+}
+
+/** Forward direction for a car whose front is local -Z. */
+export function forwardFromYaw(yaw: number): { x: number; z: number } {
+  return { x: -Math.sin(yaw), z: -Math.cos(yaw) };
+}
+
+export function stepPlayerMotion(
+  motion: CarMotion,
+  input: DriveInput,
+  dt: number,
+): void {
+  const safeDt = Math.max(0, Math.min(dt, 0.05));
+  const steer = clampSteer(input.steer);
+  const speedRatio = Math.min(1, Math.max(0, motion.speed) / MAX_SPEED);
+  const turn = TURN_RATE * (STEER_FLOOR + (1 - STEER_FLOOR) * speedRatio);
+  motion.yaw -= steer * turn * safeDt;
+
+  if (input.accelerate) {
+    motion.speed = Math.min(MAX_SPEED, motion.speed + ACCELERATION * safeDt);
+  } else {
+    motion.speed = Math.max(0, motion.speed - COAST_DECELERATION * safeDt);
+  }
+
+  const forward = forwardFromYaw(motion.yaw);
+  motion.x += forward.x * motion.speed * safeDt;
+  motion.z += forward.z * motion.speed * safeDt;
+}
+
+/**
+ * Keep a car inside the round arena. Returns true when the edge was hit.
+ * The car slides along the edge instead of sticking to it.
+ */
+export function clampToArena(motion: CarMotion): boolean {
+  const distance = Math.hypot(motion.x, motion.z);
+  const limit = ARENA_RADIUS - CAR_RADIUS;
+  if (distance <= limit) {
+    return false;
+  }
+  const scale = limit / distance;
+  motion.x *= scale;
+  motion.z *= scale;
+  motion.speed *= 0.55;
+  return true;
+}
+
+export function wrapAngle(angle: number): number {
+  return Math.atan2(Math.sin(angle), Math.cos(angle));
+}
+
+export function yawTowardCenter(x: number, z: number): number {
+  return Math.atan2(x, z);
+}

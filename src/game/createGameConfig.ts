@@ -3,6 +3,7 @@ import { AnimalFarmScene } from '../games/animal-farm/AnimalFarmScene';
 import { BackdropScene } from './backdrop';
 import { AquariumScene } from '../games/aquarium/AquariumScene';
 import { BumperCarsScene } from '../games/bumper-cars/BumperCarsScene';
+import { BumperCars3DScene } from '../games/bumper-cars-3d/BumperCars3DScene';
 import { TrainTravelScene } from '../games/train-travel/TrainTravelScene';
 import { BootScene } from '../scenes/BootScene';
 import { ClawMachineScene } from '../games/claw-machine/ClawMachineScene';
@@ -25,7 +26,8 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
     parent,
     width: VIEW.width,
     height: VIEW.height,
-    backgroundColor: '#8ed6ff',
+    transparent: true,
+    backgroundColor: 'rgba(0,0,0,0)',
     scale: {
       mode: Phaser.Scale.ENVELOP,
       autoCenter: Phaser.Scale.CENTER_BOTH,
@@ -60,6 +62,7 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
       AnimalFarmScene,
       AquariumScene,
       BumperCarsScene,
+      BumperCars3DScene,
       TrainTravelScene,
       ClawMachineScene,
       CookingScene,

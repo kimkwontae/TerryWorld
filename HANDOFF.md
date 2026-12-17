@@ -15,8 +15,8 @@
 
 ## 1. 한눈에 보기
 
-- 미니게임 9개: 동물농장, 범퍼카, 기차여행, 아쿠아리움, 인형뽑기,
-  요리교실, 블럭 쌓기, 그림그리기, 음악교실
+- 미니게임 10개: 동물농장, 범퍼카, 3D 범퍼카, 기차여행, 아쿠아리움, 인형뽑기,
+  3D 범퍼카, 요리교실, 블럭 쌓기, 그림그리기, 연주회
 - 공통: 놀이동산 허브, 설정, 일시정지, 결과, 스티커 보상, 저장
 - 비주얼: 파스텔 3D 토이 + 아이소메트릭, 벡터 하늘 장식, 둥근 UI
 - 에셋: OpenRouter 이미지 생성 → 로컬 후처리/검수 → `promote.py`로 반영
@@ -69,7 +69,7 @@ gh run watch <run-id> --exit-status
 ```text
 src/
 ├─ main.ts
-├─ data/games.ts                 # 9개 게임 정의(제목/설명/아이콘/색)
+├─ data/games.ts                 # 10개 게임 정의(제목/설명/아이콘/색)
 ├─ game/
 │  ├─ GameRegistry.ts
 │  ├─ assets.ts                  # Phaser 에셋 key/path 목록
@@ -87,8 +87,18 @@ src/
 │  ├─ ResultScene.ts
 │  ├─ SettingsScene.ts
 │  └─ CreditsScene.ts
+├─ three/                        # Three.js 3D 레이어
+│  ├─ config.ts                  # 3D feature flag (?3d=0/1)
+│  ├─ ThreeRendererManager.ts    # 단일 투명 Three canvas
+│  ├─ ThreeSceneBase.ts          # Phaser Scene 수명주기 연결
+│  ├─ ThreeAssetManager.ts       # GLB 로더/캐시
+│  └─ bumper/
+│     ├─ bumperPhysics.ts        # 가속/조향/원형 경기장 물리
+│     └─ BumperArena3D.ts        # 3D 경기장·카트·추적 카메라
 ├─ games/
 │  ├─ BaseGameScene.ts           # 공통 HUD/홈/일시정지/앱 숨김 처리
+│  ├─ bumper-cars-3d/
+│  │  └─ BumperCars3DScene.ts    # 3D 범퍼카 Phaser Scene
 │  ├─ cooking/
 │  │  └─ entities/MomChef.ts     # 요리사 엄마(모자·앞치마)
 │  ├─ animal-farm/
@@ -153,13 +163,14 @@ tools/assetgen/
 | --- | --- | --- | --- | --- |
 | 동물농장 | `AnimalFarmScene` | 먹이를 동물에게 드래그 | 8마리 모두 알맞은 먹이를 먹이면 완료 | `animal-*`, `food-*`, `bg-*` |
 | 범퍼카 | `BumperCarsScene` | 터치/마우스로 차량 조종 | 60초 타이머 종료 또는 자유 놀이 | `car-*.png`, `star` |
+| 3D 범퍼카 | `BumperCars3DScene` | 화면 터치로 가속, 좌/우 반으로 조향 | 자유 놀이(최고 속도 제한) | Kenney Car Kit GLB 5종, `cone.glb` |
 | 기차여행 | `TrainTravelScene` | 지나가는 사람을 객차로 드래그 | 12명 모두 태우면 완료 | `train-locomotive`, `train-car-*` |
 | 아쿠아리움 | `AquariumScene` | 새우 먹이를 물고기에게 드래그 | 한 물고기가 `WIN_SIZE(3.0)`까지 성장 | `fish-*`, `food-shrimp` |
 | 인형뽑기 | `ClawMachineScene` | 그림에 맞는 단어 버튼 선택 | 4개 카테고리(과일/동물/탈것/사람) 완료 | `food-*`, `animal-*`, `vehicle-*`, `person-*`, `teddy-bear` |
 | 요리교실 | `CookingScene` | 재료를 냄비에 드래그 후 불 켜기 | 10개 레시피 성공 | `food-*`, `icon-cooking` |
 | 블럭 쌓기 | `BlockStackScene` | 블럭을 드래그해 낙하 | 5단계 목표를 차례로 달성 | `icon-blocks`, `animal-rabbit`, `star` |
 | 그림그리기 | `DrawingScene` | 손가락/마우스로 드로잉 | `완성!` 버튼 | `icon-drawing` |
-| 음악교실 | `MusicScene` | 실로폰/드럼/탬버린 탭 | 3음 따라하기 3라운드 | `icon-music`, `animal-*` |
+| 연주회 | `MusicScene` | 실로폰/드럼/탬버린 탭 | 3음 따라하기 3라운드 | `icon-music`, `animal-*` |
 
 ### 4.0 오프닝
 
@@ -167,7 +178,7 @@ tools/assetgen/
 - 태리: "엄마, 오늘은 어디가?" → 엄마: "오늘은 태리월드 가자!"
 - 대사는 이름표 없는 말풍선으로만 표시(인트로 음성 없음). 말할 때
   해당 캐릭터만 기준 크기의 1.035배로 살짝 커졌다가 원래 크기로 돌아옴
-- 화면이 흰색으로 환해진 뒤 `ParkScene`이 열리고 게임 카드 9개가 순서대로 나타남
+- 화면이 흰색으로 환해진 뒤 `ParkScene`이 열리고 게임 카드 10개가 순서대로 나타남
 - 우측 상단 `건너뛰기`로 바로 허브에 갈 수 있음
 - 가족 캐릭터: `public/assets/characters/{terri,mom,dad,mom-chef}.png`
   (`tools/assetgen/characters.py`가 3D 토이 베이스에서 파생)
@@ -191,6 +202,19 @@ tools/assetgen/
 - 차량 스프라이트는 아이 운전자가 탑승한 3D 토이 PNG 5색
   (`car-black/blue/green/red/silver.png`)
 - 60초 모드 종료 시 결과 화면, 자유 놀이는 계속
+
+### 4.2.1 3D 범퍼카
+
+- 기존 2D `범버카`와 별도 카드/Scene으로 추가한 자유 놀이 3D 아케이드
+- Three.js 투명 캔버스를 Phaser UI 레이어 뒤에 배치하고, WebGL 미지원/로드
+  실패 시 기존 2D `BumperCarsScene`으로 자동 폴백
+- 원형 경기장 안에 플레이어 카트 1대 + AI 카트 4대
+- 화면을 누르는 동안 가속(최고 `MAX_SPEED=9`), 놓으면 감속
+- 화면 왼쪽 절반을 누르면 왼쪽, 오른쪽 절반을 누르면 오른쪽으로 조향
+  (누른 채 손가락을 움직여도 그 위치를 따라 조향이 바뀜)
+- 좌우 하단에 방향 힌트, 하단 중앙에 속도 게이지 표시
+- 카트끼리/벽과 충돌하면 별 이펙트, 카메라 흔들림, 효과음
+- 3D 에셋: Kenney Car Kit CC0 (`public/assets/3d/bumper-cars/`)
 
 ### 4.3 기차여행
 
@@ -253,13 +277,13 @@ tools/assetgen/
 - Undo 6단계, 지우기 확인 패널, `완성!` → 결과/스티커
 - 색칠 템플릿/갤러리는 후속 확장
 
-### 4.9 음악교실
+### 4.9 연주회
 
 - Web Audio 신디사이저: 도레미파솔라시도 8건반(건반 라벨 표시) + 드럼/탬버린
 - 건반은 3배음, 드럼은 저음 몸통+중음 스냅+노이즈 클릭, 탬버린은
   하이패스 몸통+고음 심머로 분리하고 마스터 컴프레서로 소리를 정돈
 - 앱 공용 `WebAudioBus`를 첫 터치에서 잠금 해제해 Android WebView에서도
-  악기 소리가 나도록 함. 배경음악은 음악교실 진입 시 끄고, 허브에서 복원
+  악기 소리가 나도록 함. 배경음악은 연주회 진입 시 끄고, 허브에서 복원
 - 동물 친구 3종이 연주에 반응. 연주할 때마다 짧게 커졌다 제자리로 돌아오며,
   연타해도 원래 크기를 유지
 - 자유 연주 + 3음 따라하기 3라운드
@@ -470,7 +494,7 @@ python tools/assetgen/openrouter/scripts/phaser_register.py \
 | 요리교실 | +1 icon | 런타임 벡터 주방/냄비/요리사, 기존 `food-*` 재사용 |
 | 블럭 쌓기 | +1 icon | 런타임 블럭 텍스처/Matter.js, `animal-rabbit` 재사용 |
 | 그림그리기 | +1 icon | CanvasTexture 드로잉, `icon-drawing` |
-| 음악교실 | +1 icon | Web Audio 신디사이저, 기존 `animal-*` 재사용 |
+| 연주회 | +1 icon | Web Audio 신디사이저, 기존 `animal-*` 재사용 |
 
 ### 7.2 review로 남긴 에셋 (게임 미반영)
 
@@ -536,16 +560,16 @@ Termux에서 Vite 개발 서버를 띄우고, 같은 Android 기기의 headless 
 1280×720 스크린샷을 캡처해 확인했습니다.
 
 확인한 화면(2026-11~12 headless Firefox 기록. 아래 5개 카드는 당시 기록이며
-현재 허브는 3×3 9개 카드입니다):
+현재 허브는 10개 카드(4×3, 마지막 줄 2개 가운데 정렬)입니다):
 
-- 허브 카드(당시 5개) → **현재 9개 = 3×3**, 벡터 태양/구름/풍선, 스티커 선반
+- 허브 카드(당시 5개) → **현재 10개 = 4×3**, 벡터 태양/구름/풍선, 스티커 선반
 - 동물농장 동물/먹이/하늘
 - 범퍼카 모드 선택/차량/아레나/벡터 풍선
 - 기차여행 기관차+객차 연결, 창문 승객 표시
 - 아쿠아리움 물고기/먹이 라벨 분리
 - 인형뽑기 상품/단어 버튼
 - 요리 성공/실패, 블럭 물리/성공, 그림 드로잉/스탬프/완성,
-  음악 연주/따라하기, 3×3 허브/스티커 패널
+  음악 연주/따라하기, 10개 카드 허브/스티커 패널
 - 공통 HUD의 벡터 홈/일시정지 아이콘
 
 ### 8.4 아직 검증하지 않은 것

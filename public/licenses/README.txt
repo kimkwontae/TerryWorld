@@ -17,10 +17,15 @@
   - Created/distributed by Kenney (www.kenney.nl)
   - CC0 1.0
   - `kenney-toon-characters-CC0.txt`
+- Kenney Car Kit 3D
+  - Created/distributed by Kenney (www.kenney.nl)
+  - CC0 1.0
+  - `kenney-car-kit-CC0.txt`
 
 ## 소프트웨어
 
 - Phaser — MIT — `phaser-MIT.txt`
+- Three.js — MIT — `three-MIT.txt`
 - Capacitor — MIT — `capacitor-*.txt`
 - Vite — MIT — `vite-MIT.txt`
 - TypeScript — Apache-2.0 — `typescript-Apache-2.0.txt`

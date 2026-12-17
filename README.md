@@ -17,7 +17,8 @@ Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
 - Phase 6: 공통 설정/일시정지/저장/보상 기초 완료
 - Phase 7: 실제 에셋 교체 완료 (Fluent Emoji 3D, Kenney Toon/Isometric/Fish)
 - Phase 8: Capacitor Android 프로젝트/디버그 APK 워크플로 완료
-- Phase 9: 교육 게임 4종(요리/블럭/그림/음악)과 3×3 허브 확장 완료
+- Phase 9: 교육 게임 4종(요리교실/블럭/그림그리기/연주회)과 10개 카드 허브 확장 완료
+- Phase 11: Three.js 3D 레이어와 3D 범퍼카 추가
 - Phase 10: 에셋 재생성, 공통 하늘/아이콘 벡터화, 입력·리사이즈 안정화 완료
   (`docs/DECISIONS.md` D-037~D-042)
 
@@ -36,7 +37,7 @@ OpenGameArt/Kenney CC0 음원입니다.
 설정 화면의 `라이선스` 버튼에서 주요 라이선스를 확인할 수 있습니다.
 
 요리교실은 그림 레시피와 재료 매칭, 블럭 쌓기는 Matter.js 물리,
-그림그리기는 CanvasTexture 드로잉, 음악교실은 Web Audio 신디사이저를
+그림그리기는 CanvasTexture 드로잉, 연주회은 Web Audio 신디사이저를
 사용합니다. 기기 화면 비율에 맞춰 좌우 검은 여백 없이 채우는 몰입형 전체화면,
 뒤로가기 제스처 차단, 부모용 `화면 고정`(Android screen pinning)을
 지원합니다.
@@ -123,7 +124,7 @@ vite dev server                  HTTP 200
 ```
 
 기능 스모크 테스트(2026-11~12, Android 17 기기의 headless Firefox 160.0.1,
-1280×720): 9개 게임 타일 허브, 동물농장 8종 동물/8종 먹이,
+1280×720): 10개 게임 타일 허브, 동물농장 8종 동물/8종 먹이,
 범버카 검정 플레이어/자유·60초 모드, 기차여행 승객 12명/객차 4칸,
 아쿠아리움 먹이 반응/광원/물고기 성장/결과, 요리 성공/실패,
 블럭 물리/성공, 그림 드로잉/스탬프, 음악 연주/따라하기, 일시정지/재개,

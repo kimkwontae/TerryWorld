@@ -198,23 +198,27 @@ export class ParkScene extends Phaser.Scene {
   }
 
   private drawGameCards(): void {
-    const columns = 3;
-    const tileWidth = 380;
+    const total = MINI_GAMES.length;
+    const columns = total > 9 ? 4 : 3;
+    const tileWidth = columns === 4 ? 280 : 380;
     const tileHeight = 150;
-    const gapX = 24;
+    const gapX = columns === 4 ? 18 : 24;
     const gapY = 16;
-    const totalWidth = columns * tileWidth + (columns - 1) * gapX;
-    const startX = (1280 - totalWidth) / 2 + tileWidth / 2;
     const startY = 196 + tileHeight / 2;
 
     MINI_GAMES.forEach((game, index) => {
-      const column = index % columns;
       const row = Math.floor(index / columns);
+      const firstInRow = row * columns;
+      const rowCount = Math.min(columns, total - firstInRow);
+      const rowWidth = rowCount * tileWidth + (rowCount - 1) * gapX;
+      const rowStartX = (1280 - rowWidth) / 2 + tileWidth / 2;
+      const column = index - firstInRow;
       this.createGameCard(
         game,
-        startX + column * (tileWidth + gapX),
+        rowStartX + column * (tileWidth + gapX),
         startY + row * (tileHeight + gapY),
-        row * columns + column,
+        index,
+        columns === 4,
       );
     });
   }
@@ -224,8 +228,9 @@ export class ParkScene extends Phaser.Scene {
     x: number,
     y: number,
     index: number,
+    compact: boolean,
   ): void {
-    const tileWidth = 380;
+    const tileWidth = compact ? 280 : 380;
     const tileHeight = 150;
     const card = this.add.container(x, y).setDepth(10);
 
@@ -251,43 +256,47 @@ export class ParkScene extends Phaser.Scene {
       22,
     );
 
+    const iconX = compact ? -96 : -128;
+    const iconRadius = compact ? 38 : 46;
+    const titleX = compact ? -48 : -64;
+    const descWidth = compact ? 188 : 222;
     const iconBackground = this.add.graphics();
     iconBackground.fillStyle(0x50617d, 0.06);
-    iconBackground.fillCircle(-128, 2, 52);
+    iconBackground.fillCircle(iconX, 2, iconRadius + 6);
     iconBackground.fillStyle(game.color, 1);
-    iconBackground.fillCircle(-128, 0, 46);
+    iconBackground.fillCircle(iconX, 0, iconRadius);
     iconBackground.fillStyle(0xffffff, 0.25);
-    iconBackground.fillEllipse(-128, -18, 66, 24);
+    iconBackground.fillEllipse(iconX, -18 * (compact ? 0.82 : 1), iconRadius * 1.43, iconRadius * 0.52);
     iconBackground.lineStyle(4, 0xffffff, 0.85);
-    iconBackground.strokeCircle(-128, 0, 46);
+    iconBackground.strokeCircle(iconX, 0, iconRadius);
 
     const icon = this.add
-      .image(-128, -2, game.iconTexture)
-      .setDisplaySize(62, 62)
+      .image(iconX, -2, game.iconTexture)
+      .setDisplaySize(compact ? 50 : 62, compact ? 50 : 62)
       .setOrigin(0.5);
 
     const title = this.add
-      .text(-64, -20, game.title, {
+      .text(titleX, -20, game.title, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '30px',
+        fontSize: compact ? '24px' : '30px',
         fontStyle: 'bold',
         color: '#1e293b',
       })
       .setOrigin(0, 0.5);
 
     const description = this.add
-      .text(-64, 24, game.description, {
+      .text(titleX, 24, game.description, {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '16px',
+        fontSize: compact ? '14px' : '16px',
         color: '#64748b',
-        wordWrap: { width: 222 },
+        wordWrap: { width: descWidth },
       })
       .setOrigin(0, 0.5);
 
     const chevron = this.add
-      .text(170, 0, '›', {
+      .text(tileWidth / 2 - 20, 0, '›', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '38px',
+        fontSize: compact ? '32px' : '38px',
         fontStyle: 'bold',
         color: '#94a3b8',
       })

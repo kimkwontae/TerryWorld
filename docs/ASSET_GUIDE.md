@@ -354,6 +354,15 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
   승격하지 않는다.
 - 원본 백업: `public/assets/_backup/promote-20261207T025603Z/`
 
+### 3D 범퍼카 (Kenney Car Kit)
+
+- 출처: https://kenney.nl/assets/car-kit
+- 라이선스: CC0 1.0 (`licenses/kenney-car-kit-CC0.txt`)
+- 적용 위치: `public/assets/3d/bumper-cars/`
+- 파일: `kart-{oozi,oopi,ooli,oobi,oodi}.glb`, `cone.glb`,
+  `Textures/colormap.png`
+- 라이브러리: Three.js 0.187.0 (MIT, `licenses/three-MIT.txt`)
+
 ### 가족 캐릭터 (3D 토이 베이스 파생)
 
 - 생성기: `tools/assetgen/characters.py`
@@ -380,7 +389,7 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
 - 블럭 쌓기: 블럭 텍스처는 런타임 `generateTexture`, 물리는 Matter.js,
   토끼는 기존 `animal-rabbit` 재사용
 - 그림그리기: `CanvasTexture` 드로잉, 별/하트/물고기 스탬프
-- 음악교실: Web Audio 신디사이저(외부 음원 없음), 동물은 기존
+- 연주회: Web Audio 신디사이저(외부 음원 없음), 동물은 기존
   `animal-*` 재사용
 - 모두 프로젝트 원본이므로 외부 라이선스가 없다.
 

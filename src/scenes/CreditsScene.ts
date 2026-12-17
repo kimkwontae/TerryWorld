@@ -60,6 +60,7 @@ export class CreditsScene extends Phaser.Scene {
           '• Microsoft Fluent Emoji 3D — MIT\n' +
           '• Kenney Fish Pack — CC0 1.0\n' +
           '• Kenney Toon Characters — CC0 1.0\n' +
+          '• Kenney Car Kit 3D — CC0 1.0\n' +
           '• 태리월드 원본 그래픽\n\n' +
           '음악/효과음\n' +
           '• 배경음: OpenGameArt CC0 5종\n' +
@@ -67,6 +68,7 @@ export class CreditsScene extends Phaser.Scene {
           '• 효과음: OpenGameArt CC0 3종\n\n' +
           '소프트웨어\n' +
           '• Phaser — MIT\n' +
+          '• Three.js — MIT\n' +
           '• Capacitor — MIT\n' +
           '• Vite — MIT\n' +
           '• TypeScript — Apache-2.0\n\n' +

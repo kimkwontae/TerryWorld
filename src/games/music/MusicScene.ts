@@ -65,7 +65,7 @@ export class MusicScene extends BaseGameScene {
     this.completed = false;
 
     this.drawStage();
-    this.setupCommonUi('음악교실');
+    this.setupCommonUi('연주회');
 
     this.prompt = this.add
       .text(640, 300, '악기를 눌러 소리를 내요!', {
@@ -534,7 +534,7 @@ export class MusicScene extends BaseGameScene {
     AudioManager.sfx('success');
     this.scene.start(SCENE_KEYS.RESULT, {
       gameId: 'music',
-      title: '음악교실',
+      title: '연주회',
       message: '동물 오케스트라와 함께 연주했어요!',
       emoji: '🎵',
       accent: 0x10b981,

@@ -31,6 +31,16 @@ export const MINI_GAMES: MiniGameDefinition[] = [
     accent: 0x3b82f6,
   },
   {
+    id: 'bumper-cars-3d',
+    title: '3D 범퍼카',
+    sceneKey: 'BumperCars3DScene',
+    description: '화면을 눌러 3D로 달려요',
+    icon: '🚗',
+    iconTexture: 'car-red',
+    color: 0xd9ecff,
+    accent: 0x2563eb,
+  },
+  {
     id: 'train-travel',
     title: '기차여행',
     sceneKey: 'TrainTravelScene',
@@ -92,7 +102,7 @@ export const MINI_GAMES: MiniGameDefinition[] = [
   },
   {
     id: 'music',
-    title: '음악교실',
+    title: '연주회',
     sceneKey: 'MusicScene',
     description: '악기를 연주해요',
     icon: '🎵',

@@ -394,7 +394,7 @@ Chrome WebView/실제 손가락 터치 테스트는 아니다.
 
 | 항목 | 값 | 근거 |
 | --- | --- | --- |
-| 미니게임 | 9개 | `src/data/games.ts` |
+| 미니게임 | 10개 | `src/data/games.ts` |
 | 허브 배치 | 3열 × 3행 | `ParkScene.drawGameCards` |
 | 동물농장 | 동물 8, 먹이 8 | `animal-farm/data/animals.ts` |
 | 범버카 | 플레이어 1 + NPC 4, 60초/자유 | `BumperCarsScene` |
