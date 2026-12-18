@@ -91,7 +91,7 @@ export class BumperCars3DScene extends BaseGameScene {
 
   private createHud(): void {
     this.add
-      .text(640, VIEW.top + 112, '화면을 누르면 앞으로! 왼쪽·오른쪽으로 방향을 돌려요', {
+      .text(640, VIEW.top + 112, '화면을 누르면 앞으로! 가운데는 직진, 좌우로 갈수록 크게 꺾어요', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '22px',
         fontStyle: 'bold',
@@ -219,6 +219,20 @@ export class BumperCars3DScene extends BaseGameScene {
     this.pointers.clear();
   }
 
+  private steerFromPointer(pointerX: number): number {
+    const halfWidth = this.scale.width / 2;
+    if (halfWidth <= 0) {
+      return 0;
+    }
+    const normalized = Phaser.Math.Clamp((pointerX - halfWidth) / halfWidth, -1, 1);
+    const deadZone = 0.1;
+    if (Math.abs(normalized) <= deadZone) {
+      return 0;
+    }
+    const strength = (Math.abs(normalized) - deadZone) / (1 - deadZone);
+    return Math.sign(normalized) * strength;
+  }
+
   private readInput(): { accelerate: boolean; steer: number } {
     let accelerate = false;
     let steer = 0;
@@ -229,7 +243,7 @@ export class BumperCars3DScene extends BaseGameScene {
         lastX = x;
       }
       accelerate = true;
-      steer = lastX < this.scale.width / 2 ? -1 : 1;
+      steer = this.steerFromPointer(lastX);
     }
 
     const cursors = this.cursors;
@@ -257,10 +271,12 @@ export class BumperCars3DScene extends BaseGameScene {
       Math.max(4, SPEED_BAR_WIDTH * ratio),
       SPEED_BAR_HEIGHT - 2,
     );
-    this.leftHint?.setAlpha(input.steer < 0 ? 1 : 0.68);
-    this.leftHint?.setScale(input.steer < 0 ? 1.06 : 1);
-    this.rightHint?.setAlpha(input.steer > 0 ? 1 : 0.68);
-    this.rightHint?.setScale(input.steer > 0 ? 1.06 : 1);
+    const leftAmount = Math.max(0, -input.steer);
+    const rightAmount = Math.max(0, input.steer);
+    this.leftHint?.setAlpha(0.55 + leftAmount * 0.45);
+    this.leftHint?.setScale(1 + leftAmount * 0.08);
+    this.rightHint?.setAlpha(0.55 + rightAmount * 0.45);
+    this.rightHint?.setScale(1 + rightAmount * 0.08);
   }
 
   private handleShutdown(): void {

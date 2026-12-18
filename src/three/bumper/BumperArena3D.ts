@@ -177,6 +177,8 @@ export class BumperArena3D extends ThreeSceneBase {
       yaw: player?.motion.yaw ?? 0,
       x: player?.motion.x ?? 0,
       z: player?.motion.z ?? 0,
+      knockX: player?.motion.knockX ?? 0,
+      knockZ: player?.motion.knockZ ?? 0,
       aiCount: this.aiCars.length,
     };
   }
@@ -475,7 +477,7 @@ export class BumperArena3D extends ThreeSceneBase {
       group,
       model,
       wheels,
-      motion: { x, z, yaw, speed: 0 },
+      motion: { x, z, yaw, speed: 0, knockX: 0, knockZ: 0 },
       isPlayer,
       maxSpeed,
       steer: 0,
@@ -494,11 +496,7 @@ export class BumperArena3D extends ThreeSceneBase {
     stepPlayerMotion(player.motion, this.driveInput, dt);
     player.steer = this.driveInput.steer;
     if (clampToArena(player.motion)) {
-      if (player.bumpCooldown <= 0) {
-        this.triggerBump(player.motion.x, player.motion.z, 0xffffff);
-        player.bumpCooldown = 0.3;
-      }
-      this.shakeTime = Math.max(this.shakeTime, 0.16);
+      this.bounceFromWall(player);
     }
   }
 
@@ -528,15 +526,41 @@ export class BumperArena3D extends ThreeSceneBase {
         car.motion.speed + AI_ACCELERATION * dt,
       );
       const forward = forwardFromYaw(car.motion.yaw);
-      car.motion.x += forward.x * car.motion.speed * dt;
-      car.motion.z += forward.z * car.motion.speed * dt;
+      car.motion.x += (forward.x * car.motion.speed + car.motion.knockX) * dt;
+      car.motion.z += (forward.z * car.motion.speed + car.motion.knockZ) * dt;
+      const decay = Math.exp(-5.5 * dt);
+      car.motion.knockX *= decay;
+      car.motion.knockZ *= decay;
+      if (Math.hypot(car.motion.knockX, car.motion.knockZ) < 0.05) {
+        car.motion.knockX = 0;
+        car.motion.knockZ = 0;
+      }
 
       if (clampToArena(car.motion)) {
-        if (car.bumpCooldown <= 0) {
-          this.triggerBump(car.motion.x, car.motion.z, 0xffffff);
-          car.bumpCooldown = 0.3;
-        }
+        this.bounceFromWall(car);
       }
+    }
+  }
+
+  private bounceFromWall(car: CarEntity): void {
+    const distance = Math.hypot(car.motion.x, car.motion.z);
+    if (distance < 0.0001) {
+      return;
+    }
+    const nx = -car.motion.x / distance;
+    const nz = -car.motion.z / distance;
+    const bounce = Math.max(2.2, car.motion.speed * 0.95);
+    car.motion.knockX = nx * bounce;
+    car.motion.knockZ = nz * bounce;
+    car.motion.speed *= 0.25;
+    if (car.bumpCooldown <= 0) {
+      this.triggerBump(car.motion.x, car.motion.z, 0xffffff);
+      car.bumpCooldown = 0.3;
+    }
+    if (car.isPlayer) {
+      this.shakeTime = Math.max(this.shakeTime, 0.3);
+    } else {
+      this.shakeTime = Math.max(this.shakeTime, 0.12);
     }
   }
 
@@ -574,8 +598,14 @@ export class BumperArena3D extends ThreeSceneBase {
 
         const firstWasPlayer = first.isPlayer;
         const secondWasPlayer = second.isPlayer;
-        first.motion.speed *= firstWasPlayer ? 0.68 : 0.62;
-        second.motion.speed *= secondWasPlayer ? 0.68 : 0.62;
+        const relativeSpeed = first.motion.speed + second.motion.speed;
+        const bounce = Math.min(6.5, Math.max(2.2, relativeSpeed * 0.7 + 1.0));
+        first.motion.knockX -= nx * bounce;
+        first.motion.knockZ -= nz * bounce;
+        second.motion.knockX += nx * bounce;
+        second.motion.knockZ += nz * bounce;
+        first.motion.speed *= firstWasPlayer ? 0.45 : 0.4;
+        second.motion.speed *= secondWasPlayer ? 0.45 : 0.4;
 
         if (first.bumpCooldown <= 0 && second.bumpCooldown <= 0) {
           const hitX = (first.motion.x + second.motion.x) / 2;

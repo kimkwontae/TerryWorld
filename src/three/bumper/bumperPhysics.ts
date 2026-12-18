@@ -3,6 +3,8 @@ export interface CarMotion {
   z: number;
   yaw: number;
   speed: number;
+  knockX: number;
+  knockZ: number;
 }
 
 export interface DriveInput {
@@ -47,8 +49,16 @@ export function stepPlayerMotion(
   }
 
   const forward = forwardFromYaw(motion.yaw);
-  motion.x += forward.x * motion.speed * safeDt;
-  motion.z += forward.z * motion.speed * safeDt;
+  motion.x += (forward.x * motion.speed + motion.knockX) * safeDt;
+  motion.z += (forward.z * motion.speed + motion.knockZ) * safeDt;
+
+  const decay = Math.exp(-5.5 * safeDt);
+  motion.knockX *= decay;
+  motion.knockZ *= decay;
+  if (Math.hypot(motion.knockX, motion.knockZ) < 0.05) {
+    motion.knockX = 0;
+    motion.knockZ = 0;
+  }
 }
 
 /**
@@ -64,7 +74,6 @@ export function clampToArena(motion: CarMotion): boolean {
   const scale = limit / distance;
   motion.x *= scale;
   motion.z *= scale;
-  motion.speed *= 0.55;
   return true;
 }
 
