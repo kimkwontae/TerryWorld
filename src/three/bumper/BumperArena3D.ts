@@ -53,14 +53,14 @@ interface DriverStyle {
 
 const STAR_TARGET = 8;
 const STAR_POSITIONS: ReadonlyArray<readonly [number, number]> = [
-  [0, 1.2],
-  [3.0, 2.2],
-  [-3.3, 1.2],
-  [5.8, -1.8],
-  [-5.8, -2.2],
-  [2.0, -4.4],
-  [-2.2, -4.6],
-  [0, -7.4],
+  [0, 0.8],
+  [4.6, 3.0],
+  [-4.8, 2.0],
+  [8.5, -2.0],
+  [-8.2, -3.0],
+  [3.2, -6.2],
+  [-3.4, -6.5],
+  [0, -10.2],
 ];
 
 const DRIVER_STYLES: DriverStyle[] = [
@@ -227,7 +227,7 @@ export class BumperArena3D extends ThreeSceneBase {
     super(phaser, { cameraMode: 'perspective' });
 
     this.scene.background = makeSkyTexture();
-    this.scene.fog = new THREE.Fog(0xe3f4ff, 42, 100);
+    this.scene.fog = new THREE.Fog(0xe3f4ff, 46, 110);
 
     const camera = this.cameraManager.perspective;
     camera.fov = 52;
@@ -378,7 +378,7 @@ export class BumperArena3D extends ThreeSceneBase {
   private buildScenery(): void {
     // Soft layered lawn with a cream walking path around the arena.
     const park = new THREE.Mesh(
-      new THREE.CircleGeometry(36, 72),
+      new THREE.CircleGeometry(42, 72),
       new THREE.MeshStandardMaterial({ color: 0x9fdfb2, roughness: 1 }),
     );
     park.rotation.x = -Math.PI / 2;
@@ -386,7 +386,7 @@ export class BumperArena3D extends ThreeSceneBase {
     this.scene.add(park);
 
     const lawn = new THREE.Mesh(
-      new THREE.CircleGeometry(25, 64),
+      new THREE.CircleGeometry(32, 64),
       new THREE.MeshStandardMaterial({ color: 0xb8ebc6, roughness: 1 }),
     );
     lawn.rotation.x = -Math.PI / 2;
@@ -492,7 +492,7 @@ export class BumperArena3D extends ThreeSceneBase {
 
     for (let index = 0; index < treeCount; index += 1) {
       const angle = (index / treeCount) * Math.PI * 2 + 0.14;
-      const radius = 16.4 + ((index * 7) % 5) * 1.35;
+      const radius = WALL_RADIUS + 5.6 + ((index * 7) % 5) * 1.45;
       const scale = 0.82 + ((index * 3) % 4) * 0.1;
       const treeMatrix = makeMatrix(
         Math.cos(angle) * radius,
@@ -561,7 +561,7 @@ export class BumperArena3D extends ThreeSceneBase {
     };
     for (let index = 0; index < 8; index += 1) {
       const angle = (index / 8) * Math.PI * 2 + 0.4;
-      const radius = 14.75 + (index % 2) * 0.6;
+      const radius = WALL_RADIUS + 4.2 + (index % 2) * 0.6;
       const x = Math.cos(angle) * radius;
       const z = Math.sin(angle) * radius;
       const color = leafColors[(index + 2) % leafColors.length];
@@ -587,7 +587,7 @@ export class BumperArena3D extends ThreeSceneBase {
     const color = new THREE.Color();
     for (let index = 0; index < count; index += 1) {
       const angle = index * 2.399 + 0.3;
-      const radius = 12.9 + ((index * 11) % 7) * 0.55;
+      const radius = WALL_RADIUS + 2.35 + ((index * 11) % 7) * 0.58;
       dummy.position.set(
         Math.cos(angle) * radius,
         0.1 + (index % 3) * 0.015,
@@ -609,7 +609,7 @@ export class BumperArena3D extends ThreeSceneBase {
 
   private buildBunting(): void {
     const poleCount = 8;
-    const poleRadius = 13.65;
+    const poleRadius = WALL_RADIUS + 3.1;
     const poleHeight = 4.35;
     const poleGeometry = new THREE.CylinderGeometry(0.07, 0.095, poleHeight, 8);
     const poleMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 });
@@ -781,7 +781,7 @@ export class BumperArena3D extends ThreeSceneBase {
       basket.rotation.x = Math.PI;
       group.add(balloon, knot, string, basket);
       const angle = index * 1.35 + 0.5;
-      const radius = 24 + (index % 3) * 2.5;
+      const radius = WALL_RADIUS + 14.5 + (index % 3) * 2.5;
       const baseY = 5.6 + (index % 3) * 0.7;
       group.position.set(Math.cos(angle) * radius, baseY, Math.sin(angle) * radius);
       group.scale.setScalar(0.9 + (index % 2) * 0.15);
@@ -825,7 +825,7 @@ export class BumperArena3D extends ThreeSceneBase {
       depthWrite: false,
     });
     const innerRing = new THREE.Mesh(
-      new THREE.RingGeometry(4.9, 5.02, 64),
+      new THREE.RingGeometry(6.4, 6.54, 64),
       ringMaterial,
     );
     innerRing.rotation.x = -Math.PI / 2;
@@ -833,7 +833,7 @@ export class BumperArena3D extends ThreeSceneBase {
     this.scene.add(innerRing);
 
     const tinyRing = new THREE.Mesh(
-      new THREE.RingGeometry(2.25, 2.34, 64),
+      new THREE.RingGeometry(3.1, 3.2, 64),
       ringMaterial,
     );
     tinyRing.rotation.x = -Math.PI / 2;
@@ -889,10 +889,10 @@ export class BumperArena3D extends ThreeSceneBase {
     this.playerCar = this.createCar(KART_KEYS[0], 0, true, 0, 4.2, 0, MAX_SPEED);
 
     const aiSpawns = [
-      { x: 5.4, z: 1.5, yaw: 0.9, maxSpeed: 3.8 },
-      { x: -5.4, z: 1.5, yaw: -0.9, maxSpeed: 4.0 },
-      { x: 0, z: -5.6, yaw: 0.2, maxSpeed: 3.5 },
-      { x: 4.2, z: -4.2, yaw: 2.2, maxSpeed: 3.9 },
+      { x: 7.4, z: 2.2, yaw: 0.9, maxSpeed: 3.8 },
+      { x: -7.4, z: 2.2, yaw: -0.9, maxSpeed: 4.0 },
+      { x: 0, z: -8.2, yaw: 0.2, maxSpeed: 3.5 },
+      { x: 5.8, z: -6.2, yaw: 2.2, maxSpeed: 3.9 },
     ];
     this.aiCars = aiSpawns.map((spawn, index) =>
       this.createCar(
@@ -912,11 +912,11 @@ export class BumperArena3D extends ThreeSceneBase {
 
   private spawnCones(): void {
     const coneSpots: Array<[number, number, number]> = [
-      [13.2, 3.2, 0.17],
-      [-13.2, 3.4, 0.4],
-      [8.8, -12.2, 0.11],
-      [-8.6, -12.1, 0.3],
-      [0.5, 14.0, 0.2],
+      [18.6, 4.4, 0.17],
+      [-18.5, 4.6, 0.4],
+      [12.8, -17.0, 0.11],
+      [-12.6, -17.2, 0.3],
+      [0.5, 19.6, 0.2],
     ];
     coneSpots.forEach(([x, z, rotation]) => {
       const cone = this.assets.instantiate('cone');
@@ -952,7 +952,7 @@ export class BumperArena3D extends ThreeSceneBase {
       side: THREE.DoubleSide,
       depthWrite: false,
     });
-    this.starRingGeometry = new THREE.RingGeometry(0.44, 0.54, 24);
+    this.starRingGeometry = new THREE.RingGeometry(0.34, 0.42, 24);
     STAR_POSITIONS.forEach(([x, z]) => this.spawnStarPickup(x, z, false));
   }
 
@@ -967,8 +967,8 @@ export class BumperArena3D extends ThreeSceneBase {
     }
     const group = new THREE.Group();
     const star = new THREE.Mesh(this.starPickupGeometry, this.starPickupMaterial);
-    star.scale.setScalar(bonus ? 1.15 : 1.45);
-    star.position.y = 0.92;
+    star.scale.setScalar(bonus ? 0.9 : 1.15);
+    star.position.y = 0.88;
     const ring = new THREE.Mesh(this.starRingGeometry, this.starGlowMaterial);
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.035;
@@ -995,13 +995,13 @@ export class BumperArena3D extends ThreeSceneBase {
       if (star.collected) {
         continue;
       }
-      star.star.position.y = 0.92 + Math.sin(this.clock * 2.2 + star.phase) * 0.12;
+      star.star.position.y = 0.88 + Math.sin(this.clock * 2.2 + star.phase) * 0.1;
       star.star.rotation.y = this.clock * 1.8 + star.phase;
       if (this.completed) {
         continue;
       }
       const distance = Math.hypot(player.motion.x - star.x, player.motion.z - star.z);
-      if (distance < CAR_RADIUS + 0.55) {
+      if (distance < CAR_RADIUS + 0.15) {
         this.collectStar(star);
       }
     }
@@ -1437,7 +1437,20 @@ export class BumperArena3D extends ThreeSceneBase {
             second.dizzyTime = Math.max(second.dizzyTime, 0.8);
           }
           if ((firstWasPlayer || secondWasPlayer) && !this.completed) {
-            this.spawnStarPickup(hitX, hitZ, true);
+            const playerCar = firstWasPlayer ? first : second;
+            const otherCar = firstWasPlayer ? second : first;
+            const dirX = otherCar.motion.x - playerCar.motion.x;
+            const dirZ = otherCar.motion.z - playerCar.motion.z;
+            const dirLength = Math.hypot(dirX, dirZ) || 1;
+            let bonusX = hitX + (dirX / dirLength) * 1.8;
+            let bonusZ = hitZ + (dirZ / dirLength) * 1.8;
+            const bonusDistance = Math.hypot(bonusX, bonusZ);
+            const bonusLimit = ARENA_RADIUS - CAR_RADIUS - 0.6;
+            if (bonusDistance > bonusLimit) {
+              bonusX *= bonusLimit / bonusDistance;
+              bonusZ *= bonusLimit / bonusDistance;
+            }
+            this.spawnStarPickup(bonusX, bonusZ, true);
           }
         }
         if (firstWasPlayer || secondWasPlayer) {

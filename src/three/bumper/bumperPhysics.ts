@@ -12,7 +12,7 @@ export interface DriveInput {
   steer: number;
 }
 
-export const ARENA_RADIUS = 10;
+export const ARENA_RADIUS = 13;
 export const CAR_RADIUS = 0.9;
 export const MAX_SPEED = 6.5;
 export const AI_MAX_SPEED = 4.2;

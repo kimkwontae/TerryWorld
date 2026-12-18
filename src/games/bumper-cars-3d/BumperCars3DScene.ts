@@ -25,8 +25,6 @@ export class BumperCars3DScene extends BaseGameScene {
   private loadingText: Phaser.GameObjects.Text | null = null;
   private hintText: Phaser.GameObjects.Text | null = null;
   private tutorialDismissed = false;
-  private leftHint: Phaser.GameObjects.Text | null = null;
-  private rightHint: Phaser.GameObjects.Text | null = null;
   private speedFill: Phaser.GameObjects.Rectangle | null = null;
   private steerKnob: Phaser.GameObjects.Arc | null = null;
   private starText: Phaser.GameObjects.Text | null = null;
@@ -47,8 +45,6 @@ export class BumperCars3DScene extends BaseGameScene {
     this.tutorialDismissed = false;
     this.loadingText = null;
     this.hintText = null;
-    this.leftHint = null;
-    this.rightHint = null;
     this.speedFill = null;
     this.steerKnob = null;
     this.starText = null;
@@ -179,32 +175,6 @@ export class BumperCars3DScene extends BaseGameScene {
       .setDepth(901);
 
     const bottomY = VIEW.top + VIEW.height - 48;
-    this.leftHint = this.add
-      .text(VIEW.left + 118, bottomY, '◀ 왼쪽', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '32px',
-        fontStyle: 'bold',
-        color: '#ffffff',
-        stroke: '#14507a',
-        strokeThickness: 8,
-      })
-      .setOrigin(0.5)
-      .setDepth(900)
-      .setAlpha(0.55);
-
-    this.rightHint = this.add
-      .text(VIEW.left + VIEW.width - 118, bottomY, '오른쪽 ▶', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '32px',
-        fontStyle: 'bold',
-        color: '#ffffff',
-        stroke: '#14507a',
-        strokeThickness: 8,
-      })
-      .setOrigin(0.5)
-      .setDepth(900)
-      .setAlpha(0.55);
-
     this.add
       .rectangle(640, bottomY, SPEED_BAR_WIDTH, SPEED_BAR_HEIGHT, 0x0f172a, 0.35)
       .setStrokeStyle(2, 0xffffff, 0.8)
@@ -353,12 +323,6 @@ export class BumperCars3DScene extends BaseGameScene {
       Math.max(4, SPEED_BAR_WIDTH * ratio),
       SPEED_BAR_HEIGHT - 2,
     );
-    const leftAmount = Math.max(0, -steer);
-    const rightAmount = Math.max(0, steer);
-    this.leftHint?.setAlpha(0.55 + leftAmount * 0.45);
-    this.leftHint?.setScale(1 + leftAmount * 0.08);
-    this.rightHint?.setAlpha(0.55 + rightAmount * 0.45);
-    this.rightHint?.setScale(1 + rightAmount * 0.08);
     this.steerKnob?.setX(640 + steer * STEER_KNOB_TRAVEL);
   }
 
