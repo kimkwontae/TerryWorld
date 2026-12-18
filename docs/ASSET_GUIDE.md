@@ -354,7 +354,7 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
   승격하지 않는다.
 - 원본 백업: `public/assets/_backup/promote-20261207T025603Z/`
 
-### 3D 범퍼카 (Kenney Car Kit)
+### 범버카 (Kenney Car Kit)
 
 - 출처: https://kenney.nl/assets/car-kit
 - 라이선스: CC0 1.0 (`licenses/kenney-car-kit-CC0.txt`)

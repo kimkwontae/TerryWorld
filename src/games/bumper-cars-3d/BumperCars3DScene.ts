@@ -54,7 +54,7 @@ export class BumperCars3DScene extends BaseGameScene {
     this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
     this.scene.setVisible(false, 'BackdropScene');
 
-    this.setupCommonUi('3D 범퍼카');
+    this.setupCommonUi('범버카');
     this.createHud();
     this.bindInput();
     this.createLoadingText();
@@ -161,7 +161,7 @@ export class BumperCars3DScene extends BaseGameScene {
 
   private createLoadingText(): void {
     this.loadingText = this.add
-      .text(640, 360, '3D 범퍼카를 불러오는 중...', {
+      .text(640, 360, '범버카를 불러오는 중...', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '28px',
         fontStyle: 'bold',
@@ -302,6 +302,19 @@ export class BumperCars3DScene extends BaseGameScene {
     this.world = null;
     world?.dispose();
     this.scene.setVisible(true, 'BackdropScene');
-    this.scene.start(SCENE_KEYS.BUMPER_CARS);
+    this.add
+      .text(640, 360, '이 기기에서는 범버카를 열 수 없어요', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '30px',
+        fontStyle: 'bold',
+        color: '#14507a',
+        stroke: '#ffffff',
+        strokeThickness: 7,
+      })
+      .setOrigin(0.5)
+      .setDepth(3000);
+    this.time.delayedCall(1500, () => {
+      this.scene.start(SCENE_KEYS.PARK);
+    });
   }
 }

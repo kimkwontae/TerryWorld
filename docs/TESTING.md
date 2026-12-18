@@ -394,17 +394,17 @@ Chrome WebView/실제 손가락 터치 테스트는 아니다.
 
 | 항목 | 값 | 근거 |
 | --- | --- | --- |
-| 미니게임 | 10개 | `src/data/games.ts` |
+| 미니게임 | 9개 | `src/data/games.ts` |
 | 허브 배치 | 3열 × 3행 | `ParkScene.drawGameCards` |
 | 동물농장 | 동물 8, 먹이 8 | `animal-farm/data/animals.ts` |
-| 범버카 | 플레이어 1 + NPC 4, 60초/자유 | `BumperCarsScene` |
+| 범버카 | 3D 아레나, 플레이어 1 + AI 4, 자유 놀이 | `BumperCars3DScene` |
 | 기차여행 | 승객 12, 객차 4(창 12), 스테이지 5 | `TrainTravelScene`, `data/stages.ts` |
 | 아쿠아리움 | 물고기 5, `GROW_STEP 0.33`, `WIN_SIZE 3.0` | `AquariumScene` |
 | 인형뽑기 | 4카테고리 × 10문항 = 40 | `ClawMachineScene` |
 | 요리 | 레시피 10, 재료 15 | `cooking/recipes.ts` |
 | 블럭 | 블럭 6종, 목표 5단계 | `BlockStackScene` |
 | 그림 | 색 8, 스탬프 3, Undo 6 | `DrawingScene` |
-| 음악 | 건반 8, 따라하기 3라운드(3음) | `MusicScene` |
+| 연주회 | 건반 8, 따라하기 3라운드(3음) | `MusicScene` |
 | 오디오 | 배경 5곡, 효과음 10종 | `AudioManager` |
 | 정적 에셋 | `public/` 15.3 MB (fluent 81개 10.3 MB 포함) | `du`, `ls` |
 | 빌드 산출물 | `dist/` 16.9 MB | `du` |

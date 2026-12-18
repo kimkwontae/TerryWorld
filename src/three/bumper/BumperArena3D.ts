@@ -52,11 +52,11 @@ interface DriverStyle {
 }
 
 const DRIVER_STYLES: DriverStyle[] = [
+  { skin: 0xf6c7a6, hair: 0x2d2732, shirt: 0xff8fb3, hairStyle: 'pigtails', openMouth: true },
   { skin: 0xffd2b0, hair: 0x5b3b2a, shirt: 0xff9f6b, hairStyle: 'spiky' },
-  { skin: 0xf1bd94, hair: 0x2d2732, shirt: 0x5ed3c8, hairStyle: 'pigtails', openMouth: true },
   { skin: 0xffd9be, hair: 0xf0c95a, shirt: 0xffd166, hairStyle: 'curly', freckles: true },
   { skin: 0xd99b72, hair: 0xa94e28, shirt: 0xa78bfa, hairStyle: 'bun', glasses: true },
-  { skin: 0xf6c7a6, hair: 0x2f2a3a, shirt: 0xff8fb3, hairStyle: 'afro' },
+  { skin: 0xf1bd94, hair: 0x2f2a3a, shirt: 0x5ed3c8, hairStyle: 'afro' },
 ];
 
 interface WheelSet {
@@ -1004,10 +1004,12 @@ export class BumperArena3D extends ThreeSceneBase {
         driver.add(spike);
       });
     } else if (style.hairStyle === 'pigtails') {
-      addSphere(hairMat, -0.32, 0.73, 0.06, 0.115, 0.17, 0.12);
-      addSphere(hairMat, 0.32, 0.73, 0.06, 0.115, 0.17, 0.12);
-      addSphere(tieMat, -0.275, 0.86, 0.02, 0.052, 0.052, 0.052);
-      addSphere(tieMat, 0.275, 0.86, 0.02, 0.052, 0.052, 0.052);
+      addSphere(hairMat, -0.32, 0.74, 0.06, 0.12, 0.19, 0.125);
+      addSphere(hairMat, 0.32, 0.74, 0.06, 0.12, 0.19, 0.125);
+      addSphere(hairMat, -0.35, 0.56, 0.075, 0.09, 0.14, 0.095);
+      addSphere(hairMat, 0.35, 0.56, 0.075, 0.09, 0.14, 0.095);
+      addSphere(tieMat, -0.275, 0.87, 0.02, 0.052, 0.052, 0.052);
+      addSphere(tieMat, 0.275, 0.87, 0.02, 0.052, 0.052, 0.052);
     } else if (style.hairStyle === 'curly') {
       const curls: Array<[number, number, number, number]> = [
         [-0.27, 0.66, 0.04, 0.105],
