@@ -397,7 +397,7 @@ Chrome WebView/실제 손가락 터치 테스트는 아니다.
 | 미니게임 | 9개 | `src/data/games.ts` |
 | 허브 배치 | 3열 × 3행 | `ParkScene.drawGameCards` |
 | 동물농장 | 동물 8, 먹이 8 | `animal-farm/data/animals.ts` |
-| 범버카 | 3D 아레나, 플레이어 1 + AI 4, 자유 놀이 | `BumperCars3DScene` |
+| 범버카 | 3D 아레나, 플레이어 1 + AI 4, 별 8개 목표 | `BumperCars3DScene` |
 | 기차여행 | 승객 12, 객차 4(창 12), 스테이지 5 | `TrainTravelScene`, `data/stages.ts` |
 | 아쿠아리움 | 물고기 5, `GROW_STEP 0.33`, `WIN_SIZE 3.0` | `AquariumScene` |
 | 인형뽑기 | 4카테고리 × 10문항 = 40 | `ClawMachineScene` |

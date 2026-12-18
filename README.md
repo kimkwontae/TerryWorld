@@ -26,7 +26,7 @@ Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
 
 실행하면 태리·엄마·아빠가 등장하는 오프닝이 나오고, 요리교실의 요리사는 엄마 캐릭터입니다. 전체 화면을 3D 토이 스타일로 구성했습니다. 동물농장은 평면 농장
 배경에서 동물이 배회하고, 범버카는 Three.js 3D 경기장에서 양갈래 머리
-주인공과 AI 카트 4대가 달립니다. 동물/물고기/음식/탈것/사람/배경 소품은
+주인공과 AI 카트 4대가 별 8개를 모으는 놀이입니다. 동물/물고기/음식/탈것/사람/배경 소품은
 OpenRouter 이미지 모델로 재생성한 3D 토이 스프라이트(원본 Fluent
 Emoji 3D, MIT), 승객은 Kenney Toon Characters(CC0) 스프라이트 시트,
 범버카는 Kenney Car Kit 3D GLB, 기차는 기관차와

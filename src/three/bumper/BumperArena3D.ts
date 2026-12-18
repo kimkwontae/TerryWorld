@@ -51,6 +51,18 @@ interface DriverStyle {
   openMouth?: boolean;
 }
 
+const STAR_TARGET = 8;
+const STAR_POSITIONS: ReadonlyArray<readonly [number, number]> = [
+  [0, 1.2],
+  [3.0, 2.2],
+  [-3.3, 1.2],
+  [5.8, -1.8],
+  [-5.8, -2.2],
+  [2.0, -4.4],
+  [-2.2, -4.6],
+  [0, -7.4],
+];
+
 const DRIVER_STYLES: DriverStyle[] = [
   { skin: 0xf6c7a6, hair: 0x2d2732, shirt: 0xff8fb3, hairStyle: 'pigtails', openMouth: true },
   { skin: 0xffd2b0, hair: 0x5b3b2a, shirt: 0xff9f6b, hairStyle: 'spiky' },
@@ -67,6 +79,7 @@ interface WheelSet {
 interface CarEntity {
   key: string;
   group: THREE.Group;
+  body: THREE.Group;
   model: THREE.Group;
   wheels: WheelSet;
   motion: CarMotion;
@@ -77,12 +90,28 @@ interface CarEntity {
   aiTimer: number;
   aiSteer: number;
   bumpCooldown: number;
+  dizzyTime: number;
 }
 
 interface ImpactEffect {
   mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   age: number;
   duration: number;
+}
+
+interface StarPickup {
+  group: THREE.Group;
+  star: THREE.Mesh;
+  x: number;
+  z: number;
+  phase: number;
+  collected: boolean;
+  bonus: boolean;
+}
+
+export interface BumperArenaCallbacks {
+  onStarCollected?: (collected: number, total: number) => void;
+  onComplete?: () => void;
 }
 
 function makeFloorTexture(): THREE.CanvasTexture {
@@ -172,6 +201,13 @@ export class BumperArena3D extends ThreeSceneBase {
   private readonly effects: ImpactEffect[] = [];
   private readonly cameraPosition = new THREE.Vector3();
   private readonly cameraLook = new THREE.Vector3();
+  private readonly stars: StarPickup[] = [];
+  private starPickupGeometry: THREE.ExtrudeGeometry | null = null;
+  private starPickupMaterial: THREE.MeshStandardMaterial | null = null;
+  private starGlowMaterial: THREE.MeshBasicMaterial | null = null;
+  private starRingGeometry: THREE.RingGeometry | null = null;
+  private starsCollected = 0;
+  private completed = false;
   private cloudGroup: THREE.Group | null = null;
   private readonly decorBalloons: Array<{
     group: THREE.Group;
@@ -184,7 +220,10 @@ export class BumperArena3D extends ThreeSceneBase {
   private lastBumpAt = -10;
   private ready = false;
 
-  constructor(phaser: Phaser.Scene) {
+  constructor(
+    phaser: Phaser.Scene,
+    private readonly callbacks: BumperArenaCallbacks = {},
+  ) {
     super(phaser, { cameraMode: 'perspective' });
 
     this.scene.background = makeSkyTexture();
@@ -213,6 +252,18 @@ export class BumperArena3D extends ThreeSceneBase {
     return MAX_SPEED;
   }
 
+  get starsTotal(): number {
+    return STAR_TARGET;
+  }
+
+  get starsCollectedCount(): number {
+    return this.starsCollected;
+  }
+
+  get isCompleted(): boolean {
+    return this.completed;
+  }
+
   getDebugState(): Record<string, number> {
     const player = this.playerCar;
     return {
@@ -224,6 +275,8 @@ export class BumperArena3D extends ThreeSceneBase {
       knockX: player?.motion.knockX ?? 0,
       knockZ: player?.motion.knockZ ?? 0,
       aiCount: this.aiCars.length,
+      starsCollected: this.starsCollected,
+      starsTotal: STAR_TARGET,
     };
   }
 
@@ -240,6 +293,7 @@ export class BumperArena3D extends ThreeSceneBase {
 
     this.spawnCars();
     this.spawnCones();
+    this.spawnStars();
     this.ready = true;
   }
 
@@ -253,11 +307,13 @@ export class BumperArena3D extends ThreeSceneBase {
     const cars = this.playerCar ? [this.playerCar, ...this.aiCars] : this.aiCars;
     for (const car of cars) {
       car.bumpCooldown = Math.max(0, car.bumpCooldown - dt);
+      car.dizzyTime = Math.max(0, car.dizzyTime - dt);
     }
 
     this.updatePlayer(dt);
     this.updateAiCars(dt);
     this.resolveCarCollisions();
+    this.updateStars(dt);
     this.updateCarVisuals(dt);
     this.updateCamera(dt);
     this.updateEffects(dt);
@@ -270,6 +326,15 @@ export class BumperArena3D extends ThreeSceneBase {
     }
     this.cloudGroup = null;
     this.decorBalloons.length = 0;
+    this.stars.length = 0;
+    this.starPickupGeometry?.dispose();
+    this.starPickupGeometry = null;
+    this.starPickupMaterial?.dispose();
+    this.starPickupMaterial = null;
+    this.starGlowMaterial?.dispose();
+    this.starGlowMaterial = null;
+    this.starRingGeometry?.dispose();
+    this.starRingGeometry = null;
     for (const effect of this.effects) {
       this.scene.remove(effect.mesh);
       effect.mesh.material.dispose();
@@ -824,10 +889,10 @@ export class BumperArena3D extends ThreeSceneBase {
     this.playerCar = this.createCar(KART_KEYS[0], 0, true, 0, 4.2, 0, MAX_SPEED);
 
     const aiSpawns = [
-      { x: 5.4, z: 1.5, yaw: 0.9, maxSpeed: 3.7 },
+      { x: 5.4, z: 1.5, yaw: 0.9, maxSpeed: 3.8 },
       { x: -5.4, z: 1.5, yaw: -0.9, maxSpeed: 4.0 },
-      { x: 0, z: -5.6, yaw: 0.2, maxSpeed: 3.4 },
-      { x: 4.2, z: -4.2, yaw: 2.2, maxSpeed: 3.8 },
+      { x: 0, z: -5.6, yaw: 0.2, maxSpeed: 3.5 },
+      { x: 4.2, z: -4.2, yaw: 2.2, maxSpeed: 3.9 },
     ];
     this.aiCars = aiSpawns.map((spawn, index) =>
       this.createCar(
@@ -862,6 +927,109 @@ export class BumperArena3D extends ThreeSceneBase {
     });
   }
 
+  private spawnStars(): void {
+    this.starPickupGeometry = new THREE.ExtrudeGeometry(this.starShape, {
+      depth: 0.18,
+      bevelEnabled: true,
+      bevelSegments: 2,
+      steps: 1,
+      bevelSize: 0.04,
+      bevelThickness: 0.03,
+      curveSegments: 4,
+    });
+    this.starPickupGeometry.center();
+    this.starPickupMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffd84f,
+      emissive: 0xffa000,
+      emissiveIntensity: 0.35,
+      roughness: 0.3,
+      metalness: 0.2,
+    });
+    this.starGlowMaterial = new THREE.MeshBasicMaterial({
+      color: 0xffe27a,
+      transparent: true,
+      opacity: 0.26,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    this.starRingGeometry = new THREE.RingGeometry(0.44, 0.54, 24);
+    STAR_POSITIONS.forEach(([x, z]) => this.spawnStarPickup(x, z, false));
+  }
+
+  private spawnStarPickup(x: number, z: number, bonus: boolean): void {
+    if (
+      !this.starPickupGeometry ||
+      !this.starPickupMaterial ||
+      !this.starGlowMaterial ||
+      !this.starRingGeometry
+    ) {
+      return;
+    }
+    const group = new THREE.Group();
+    const star = new THREE.Mesh(this.starPickupGeometry, this.starPickupMaterial);
+    star.scale.setScalar(bonus ? 1.15 : 1.45);
+    star.position.y = 0.92;
+    const ring = new THREE.Mesh(this.starRingGeometry, this.starGlowMaterial);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.035;
+    group.add(star, ring);
+    group.position.set(x, 0, z);
+    this.scene.add(group);
+    this.stars.push({
+      group,
+      star,
+      x,
+      z,
+      phase: bonus ? Math.random() * Math.PI * 2 : x * 0.7 + z * 1.3,
+      collected: false,
+      bonus,
+    });
+  }
+
+  private updateStars(_dt: number): void {
+    const player = this.playerCar;
+    if (!player) {
+      return;
+    }
+    for (const star of this.stars) {
+      if (star.collected) {
+        continue;
+      }
+      star.star.position.y = 0.92 + Math.sin(this.clock * 2.2 + star.phase) * 0.12;
+      star.star.rotation.y = this.clock * 1.8 + star.phase;
+      if (this.completed) {
+        continue;
+      }
+      const distance = Math.hypot(player.motion.x - star.x, player.motion.z - star.z);
+      if (distance < CAR_RADIUS + 0.55) {
+        this.collectStar(star);
+      }
+    }
+  }
+
+  private collectStar(star: StarPickup): void {
+    if (star.collected || this.completed) {
+      return;
+    }
+    star.collected = true;
+    this.scene.remove(star.group);
+    this.spawnStarEffect(star.x, star.z, 0xffd84f, 0.55);
+    AudioManager.sfx('pop');
+    this.starsCollected += 1;
+    this.callbacks.onStarCollected?.(this.starsCollected, STAR_TARGET);
+
+    if (this.starsCollected >= STAR_TARGET && !this.completed) {
+      this.completed = true;
+      for (const other of this.stars) {
+        if (!other.collected) {
+          other.collected = true;
+          this.scene.remove(other.group);
+        }
+      }
+      this.callbacks.onComplete?.();
+    }
+  }
+
   private createCar(
     key: string,
     colorIndex: number,
@@ -893,8 +1061,10 @@ export class BumperArena3D extends ThreeSceneBase {
       }
     });
 
-    group.add(model);
-    this.addSeatedDriver(group, colorIndex);
+    const body = new THREE.Group();
+    body.add(model);
+    this.addSeatedDriver(body, colorIndex);
+    group.add(body);
 
     // Soft blob shadow keeps the car grounded without a shadow-map cost.
     const shadow = new THREE.Mesh(
@@ -917,6 +1087,7 @@ export class BumperArena3D extends ThreeSceneBase {
     return {
       key,
       group,
+      body,
       model,
       wheels,
       motion: { x, z, yaw, speed: 0, knockX: 0, knockZ: 0 },
@@ -927,6 +1098,7 @@ export class BumperArena3D extends ThreeSceneBase {
       aiTimer: 0.6 + Math.random() * 1.2,
       aiSteer: Math.random() * 2 - 1,
       bumpCooldown: 0,
+      dizzyTime: 0,
     };
   }
 
@@ -1119,11 +1291,38 @@ export class BumperArena3D extends ThreeSceneBase {
   }
 
   private updateAiCars(dt: number): void {
+    const player = this.playerCar;
     for (const car of this.aiCars) {
+      if (car.dizzyTime > 0) {
+        const decay = Math.exp(-5.5 * dt);
+        car.motion.x += car.motion.knockX * dt;
+        car.motion.z += car.motion.knockZ * dt;
+        car.motion.knockX *= decay;
+        car.motion.knockZ *= decay;
+        if (Math.hypot(car.motion.knockX, car.motion.knockZ) < 0.05) {
+          car.motion.knockX = 0;
+          car.motion.knockZ = 0;
+        }
+        car.motion.speed = Math.max(0, car.motion.speed - 6 * dt);
+        car.steer *= 0.9;
+        if (clampToArena(car.motion)) {
+          this.bounceFromWall(car);
+        }
+        continue;
+      }
+
       car.aiTimer -= dt;
       if (car.aiTimer <= 0) {
         car.aiTimer = 0.8 + Math.random() * 1.4;
-        car.aiSteer = Math.random() * 2 - 1;
+        if (player && Math.random() < 0.35) {
+          const dx = player.motion.x - car.motion.x;
+          const dz = player.motion.z - car.motion.z;
+          const targetYaw = Math.atan2(-dx, -dz);
+          const delta = wrapAngle(targetYaw - car.motion.yaw);
+          car.aiSteer = Math.max(-1, Math.min(1, -delta * 1.4));
+        } else {
+          car.aiSteer = Math.random() * 2 - 1;
+        }
       }
 
       const distance = Math.hypot(car.motion.x, car.motion.z);
@@ -1167,18 +1366,18 @@ export class BumperArena3D extends ThreeSceneBase {
     }
     const nx = -car.motion.x / distance;
     const nz = -car.motion.z / distance;
-    const bounce = Math.max(2.2, car.motion.speed * 0.95);
+    const bounce = Math.max(1.8, car.motion.speed * 0.9);
     car.motion.knockX = nx * bounce;
     car.motion.knockZ = nz * bounce;
-    car.motion.speed *= 0.25;
+    car.motion.speed *= 0.55;
     if (car.bumpCooldown <= 0) {
       this.triggerBump(car.motion.x, car.motion.z, 0xffffff);
       car.bumpCooldown = 0.3;
     }
     if (car.isPlayer) {
-      this.shakeTime = Math.max(this.shakeTime, 0.3);
+      this.shakeTime = Math.max(this.shakeTime, 0.28);
     } else {
-      this.shakeTime = Math.max(this.shakeTime, 0.12);
+      this.shakeTime = Math.max(this.shakeTime, 0.1);
     }
   }
 
@@ -1217,13 +1416,13 @@ export class BumperArena3D extends ThreeSceneBase {
         const firstWasPlayer = first.isPlayer;
         const secondWasPlayer = second.isPlayer;
         const relativeSpeed = first.motion.speed + second.motion.speed;
-        const bounce = Math.min(6.5, Math.max(2.2, relativeSpeed * 0.7 + 1.0));
+        const bounce = Math.min(5.5, Math.max(1.8, relativeSpeed * 0.75 + 1.0));
         first.motion.knockX -= nx * bounce;
         first.motion.knockZ -= nz * bounce;
         second.motion.knockX += nx * bounce;
         second.motion.knockZ += nz * bounce;
-        first.motion.speed *= firstWasPlayer ? 0.45 : 0.4;
-        second.motion.speed *= secondWasPlayer ? 0.45 : 0.4;
+        first.motion.speed *= firstWasPlayer ? 0.55 : 0.5;
+        second.motion.speed *= secondWasPlayer ? 0.55 : 0.5;
 
         if (first.bumpCooldown <= 0 && second.bumpCooldown <= 0) {
           const hitX = (first.motion.x + second.motion.x) / 2;
@@ -1231,6 +1430,15 @@ export class BumperArena3D extends ThreeSceneBase {
           this.triggerBump(hitX, hitZ, 0xffe066);
           first.bumpCooldown = 0.3;
           second.bumpCooldown = 0.3;
+          if (!first.isPlayer) {
+            first.dizzyTime = Math.max(first.dizzyTime, 0.8);
+          }
+          if (!second.isPlayer) {
+            second.dizzyTime = Math.max(second.dizzyTime, 0.8);
+          }
+          if ((firstWasPlayer || secondWasPlayer) && !this.completed) {
+            this.spawnStarPickup(hitX, hitZ, true);
+          }
         }
         if (firstWasPlayer || secondWasPlayer) {
           this.shakeTime = Math.max(this.shakeTime, 0.24);
@@ -1247,12 +1455,34 @@ export class BumperArena3D extends ThreeSceneBase {
       car.group.position.set(car.motion.x, 0, car.motion.z);
       car.group.rotation.y = car.motion.yaw;
 
+      const speedRatio = Math.min(1, car.motion.speed / MAX_SPEED);
+      const targetRoll = -car.steer * speedRatio * 0.16;
+      car.body.rotation.z = THREE.MathUtils.lerp(
+        car.body.rotation.z,
+        targetRoll,
+        1 - Math.exp(-8 * dt),
+      );
+      if (car.dizzyTime > 0) {
+        car.body.rotation.y += dt * 9;
+      } else if (Math.abs(car.body.rotation.y) > 0.01) {
+        car.body.rotation.y = THREE.MathUtils.lerp(
+          car.body.rotation.y,
+          0,
+          1 - Math.exp(-10 * dt),
+        );
+        if (Math.abs(car.body.rotation.y) < 0.01) {
+          car.body.rotation.y = 0;
+        }
+      } else {
+        car.body.rotation.y = 0;
+      }
+
       car.wheelSpin += (car.motion.speed * dt) / WHEEL_RADIUS;
       for (const wheel of car.wheels.all) {
         wheel.rotation.x = car.wheelSpin;
       }
       for (const wheel of car.wheels.front) {
-        wheel.rotation.y = -car.steer * 0.32;
+        wheel.rotation.y = -car.steer * 0.42;
       }
     }
   }
@@ -1264,14 +1494,14 @@ export class BumperArena3D extends ThreeSceneBase {
     }
     const forward = forwardFromYaw(player.motion.yaw);
     const desiredPosition = new THREE.Vector3(
-      player.motion.x - forward.x * 7.5,
-      4.1,
-      player.motion.z - forward.z * 7.5,
+      player.motion.x - forward.x * 6.3,
+      3.5,
+      player.motion.z - forward.z * 6.3,
     );
     const desiredLook = new THREE.Vector3(
-      player.motion.x + forward.x * 2.1,
+      player.motion.x + forward.x * 1.8,
       0.9,
-      player.motion.z + forward.z * 2.1,
+      player.motion.z + forward.z * 1.8,
     );
 
     if (!this.cameraInitialized) {
@@ -1280,8 +1510,8 @@ export class BumperArena3D extends ThreeSceneBase {
       this.cameraInitialized = true;
     }
 
-    this.cameraPosition.lerp(desiredPosition, 1 - Math.exp(-5 * dt));
-    this.cameraLook.lerp(desiredLook, 1 - Math.exp(-6.5 * dt));
+    this.cameraPosition.lerp(desiredPosition, 1 - Math.exp(-4 * dt));
+    this.cameraLook.lerp(desiredLook, 1 - Math.exp(-5.6 * dt));
 
     let shakeX = 0;
     let shakeY = 0;
@@ -1299,9 +1529,25 @@ export class BumperArena3D extends ThreeSceneBase {
       this.cameraPosition.z,
     );
     camera.lookAt(this.cameraLook.x, this.cameraLook.y, this.cameraLook.z);
+
+    const speedRatio = Math.min(1, player.motion.speed / MAX_SPEED);
+    const targetFov = 52 + 4 * speedRatio;
+    if (Math.abs(camera.fov - targetFov) > 0.02) {
+      camera.fov = THREE.MathUtils.lerp(
+        camera.fov,
+        targetFov,
+        1 - Math.exp(-3 * dt),
+      );
+      camera.updateProjectionMatrix();
+    }
   }
 
-  private triggerBump(x: number, z: number, color: number): void {
+  private spawnStarEffect(
+    x: number,
+    z: number,
+    color: number,
+    duration = 0.45,
+  ): void {
     const material = new THREE.MeshBasicMaterial({
       color,
       transparent: true,
@@ -1315,8 +1561,11 @@ export class BumperArena3D extends ThreeSceneBase {
     mesh.position.set(x, 0.12, z);
     mesh.scale.setScalar(0.8);
     this.scene.add(mesh);
-    this.effects.push({ mesh, age: 0, duration: 0.45 });
+    this.effects.push({ mesh, age: 0, duration });
+  }
 
+  private triggerBump(x: number, z: number, color: number): void {
+    this.spawnStarEffect(x, z, color, 0.45);
     if (this.clock - this.lastBumpAt > 0.28) {
       this.lastBumpAt = this.clock;
       AudioManager.sfx('bump');

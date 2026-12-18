@@ -5,20 +5,35 @@ import { AudioManager } from '../../systems/AudioManager';
 import { BaseGameScene } from '../BaseGameScene';
 import { isThreeEnabled } from '../../three/config';
 import { BumperArena3D } from '../../three/bumper/BumperArena3D';
+import { steeringFromDrag } from '../../three/bumper/bumperPhysics';
 
 const SPEED_BAR_WIDTH = 216;
 const SPEED_BAR_HEIGHT = 12;
+const STEER_TRACK_WIDTH = 180;
+const STEER_KNOB_TRAVEL = 76;
+
+interface PointerTrack {
+  startX: number;
+  x: number;
+}
 
 export class BumperCars3DScene extends BaseGameScene {
   private world: BumperArena3D | null = null;
   private ready = false;
   private fallbackStarted = false;
+  private completed = false;
   private loadingText: Phaser.GameObjects.Text | null = null;
+  private hintText: Phaser.GameObjects.Text | null = null;
+  private tutorialDismissed = false;
   private leftHint: Phaser.GameObjects.Text | null = null;
   private rightHint: Phaser.GameObjects.Text | null = null;
   private speedFill: Phaser.GameObjects.Rectangle | null = null;
-  private readonly pointers = new Map<number, number>();
+  private steerKnob: Phaser.GameObjects.Arc | null = null;
+  private starText: Phaser.GameObjects.Text | null = null;
+  private starsTotal = 8;
+  private readonly pointers = new Map<number, PointerTrack>();
   private cursors: Phaser.Types.Input.Keyboard.CursorKeys | null = null;
+  private steerValue = 0;
 
   constructor() {
     super(SCENE_KEYS.BUMPER_CARS_3D);
@@ -28,10 +43,17 @@ export class BumperCars3DScene extends BaseGameScene {
     this.world = null;
     this.ready = false;
     this.fallbackStarted = false;
+    this.completed = false;
+    this.tutorialDismissed = false;
     this.loadingText = null;
+    this.hintText = null;
     this.leftHint = null;
     this.rightHint = null;
     this.speedFill = null;
+    this.steerKnob = null;
+    this.starText = null;
+    this.starsTotal = 8;
+    this.steerValue = 0;
     this.pointers.clear();
 
     AudioManager.playMusic('bumper');
@@ -42,7 +64,10 @@ export class BumperCars3DScene extends BaseGameScene {
       return;
     }
 
-    const world = new BumperArena3D(this);
+    const world = new BumperArena3D(this, {
+      onStarCollected: (collected, total) => this.handleStarCollected(collected, total),
+      onComplete: () => this.handleComplete(),
+    });
     if (!world.start()) {
       world.dispose();
       this.startFallback();
@@ -68,6 +93,8 @@ export class BumperCars3DScene extends BaseGameScene {
           return;
         }
         this.ready = true;
+        this.starsTotal = world.starsTotal;
+        this.updateStarText(0);
         this.destroyLoadingText();
       })
       .catch(() => {
@@ -83,15 +110,39 @@ export class BumperCars3DScene extends BaseGameScene {
     if (!world || !this.ready) {
       return;
     }
-    const input = this.readInput();
-    world.setDriveInput(input.accelerate, input.steer);
+    const raw = this.completed
+      ? { accelerate: false, steer: 0 }
+      : this.readInput();
+    const dtSeconds = Math.min(delta, 50) / 1000;
+    this.steerValue += (raw.steer - this.steerValue) * (1 - Math.exp(-10 * dtSeconds));
+    if (Math.abs(this.steerValue) < 0.002) {
+      this.steerValue = 0;
+    }
+    world.setDriveInput(raw.accelerate, this.steerValue);
     world.update(delta);
-    this.updateHud(input);
+    this.updateHud(this.steerValue);
   }
 
   private createHud(): void {
-    this.add
-      .text(640, VIEW.top + 112, '화면을 누르면 앞으로! 가운데는 직진, 좌우로 갈수록 크게 꺾어요', {
+    const counter = this.add.container(640, 128).setDepth(950);
+    const counterBackground = this.add.graphics();
+    counterBackground.fillStyle(0xffffff, 0.9);
+    counterBackground.fillRoundedRect(-120, -31, 240, 62, 31);
+    counterBackground.lineStyle(3, 0xbfe3f7, 0.95);
+    counterBackground.strokeRoundedRect(-120, -31, 240, 62, 31);
+    const starIcon = this.add.image(-80, 0, 'star').setDisplaySize(42, 42);
+    this.starText = this.add
+      .text(16, 0, `0 / ${this.starsTotal}`, {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '31px',
+        fontStyle: 'bold',
+        color: '#14507a',
+      })
+      .setOrigin(0.5);
+    counter.add([counterBackground, starIcon, this.starText]);
+
+    this.hintText = this.add
+      .text(640, 190, '화면을 누르고 좌우로 움직여요!', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '22px',
         fontStyle: 'bold',
@@ -99,16 +150,39 @@ export class BumperCars3DScene extends BaseGameScene {
         stroke: '#14507a',
         strokeThickness: 6,
         align: 'center',
-        wordWrap: { width: 700 },
       })
       .setOrigin(0.5)
       .setDepth(900);
+
+    const steerY = VIEW.top + VIEW.height - 48 - 58;
+    this.add
+      .rectangle(640, steerY, STEER_TRACK_WIDTH, 12, 0x0f172a, 0.35)
+      .setStrokeStyle(2, 0xffffff, 0.8)
+      .setDepth(900);
+    this.add
+      .rectangle(640, steerY, 3, 20, 0xffffff, 0.8)
+      .setDepth(901);
+    this.steerKnob = this.add
+      .circle(640, steerY, 12, 0xffd166, 1)
+      .setStrokeStyle(3, 0xffffff, 0.95)
+      .setDepth(902);
+    this.add
+      .text(640, steerY - 24, '핸들', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '16px',
+        fontStyle: 'bold',
+        color: '#ffffff',
+        stroke: '#14507a',
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5)
+      .setDepth(901);
 
     const bottomY = VIEW.top + VIEW.height - 48;
     this.leftHint = this.add
       .text(VIEW.left + 118, bottomY, '◀ 왼쪽', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '34px',
+        fontSize: '32px',
         fontStyle: 'bold',
         color: '#ffffff',
         stroke: '#14507a',
@@ -116,12 +190,12 @@ export class BumperCars3DScene extends BaseGameScene {
       })
       .setOrigin(0.5)
       .setDepth(900)
-      .setAlpha(0.68);
+      .setAlpha(0.55);
 
     this.rightHint = this.add
       .text(VIEW.left + VIEW.width - 118, bottomY, '오른쪽 ▶', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '34px',
+        fontSize: '32px',
         fontStyle: 'bold',
         color: '#ffffff',
         stroke: '#14507a',
@@ -129,7 +203,7 @@ export class BumperCars3DScene extends BaseGameScene {
       })
       .setOrigin(0.5)
       .setDepth(900)
-      .setAlpha(0.68);
+      .setAlpha(0.55);
 
     this.add
       .rectangle(640, bottomY, SPEED_BAR_WIDTH, SPEED_BAR_HEIGHT, 0x0f172a, 0.35)
@@ -147,7 +221,7 @@ export class BumperCars3DScene extends BaseGameScene {
       .setOrigin(0, 0.5)
       .setDepth(901);
     this.add
-      .text(640, bottomY - 24, '속도', {
+      .text(640, bottomY - 22, '속도', {
         fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
         fontSize: '16px',
         fontStyle: 'bold',
@@ -196,19 +270,41 @@ export class BumperCars3DScene extends BaseGameScene {
     this.cursors = null;
   }
 
+  private isHudPointer(pointer: Phaser.Input.Pointer): boolean {
+    const margin = 12;
+    const hudY = 64 + VIEW.padY;
+    if (Math.abs(pointer.y - hudY) > 39 + margin) {
+      return false;
+    }
+    const homeX = 78 + VIEW.padX;
+    const pauseX = 1200 + VIEW.padX;
+    return (
+      Math.abs(pointer.x - homeX) <= 48 + margin ||
+      Math.abs(pointer.x - pauseX) <= 48 + margin
+    );
+  }
+
   private handlePointerDown(pointer: Phaser.Input.Pointer): void {
-    const safeTop = -VIEW.top;
-    if (!this.ready || pointer.y < safeTop + 120) {
+    if (!this.ready || this.completed || this.isHudPointer(pointer)) {
       return;
     }
-    this.pointers.set(pointer.id, pointer.x);
+    this.pointers.set(pointer.id, { startX: pointer.x, x: pointer.x });
+    if (!this.tutorialDismissed) {
+      this.tutorialDismissed = true;
+      this.tweens.add({
+        targets: this.hintText,
+        alpha: 0,
+        delay: 1000,
+        duration: 500,
+      });
+    }
   }
 
   private handlePointerMove(pointer: Phaser.Input.Pointer): void {
-    if (!this.pointers.has(pointer.id)) {
-      return;
+    const entry = this.pointers.get(pointer.id);
+    if (entry) {
+      entry.x = pointer.x;
     }
-    this.pointers.set(pointer.id, pointer.x);
   }
 
   private handlePointerUp(pointer: Phaser.Input.Pointer): void {
@@ -217,20 +313,7 @@ export class BumperCars3DScene extends BaseGameScene {
 
   private clearPointers(): void {
     this.pointers.clear();
-  }
-
-  private steerFromPointer(pointerX: number): number {
-    const halfWidth = this.scale.width / 2;
-    if (halfWidth <= 0) {
-      return 0;
-    }
-    const normalized = Phaser.Math.Clamp((pointerX - halfWidth) / halfWidth, -1, 1);
-    const deadZone = 0.1;
-    if (Math.abs(normalized) <= deadZone) {
-      return 0;
-    }
-    const strength = (Math.abs(normalized) - deadZone) / (1 - deadZone);
-    return Math.sign(normalized) * strength;
+    this.steerValue = 0;
   }
 
   private readInput(): { accelerate: boolean; steer: number } {
@@ -238,12 +321,11 @@ export class BumperCars3DScene extends BaseGameScene {
     let steer = 0;
 
     if (this.pointers.size > 0) {
-      let lastX = 0;
-      for (const x of this.pointers.values()) {
-        lastX = x;
+      const first = this.pointers.values().next().value as PointerTrack | undefined;
+      if (first) {
+        accelerate = true;
+        steer = steeringFromDrag(first.x - first.startX);
       }
-      accelerate = true;
-      steer = this.steerFromPointer(lastX);
     }
 
     const cursors = this.cursors;
@@ -261,7 +343,7 @@ export class BumperCars3DScene extends BaseGameScene {
     return { accelerate, steer };
   }
 
-  private updateHud(input: { accelerate: boolean; steer: number }): void {
+  private updateHud(steer: number): void {
     const world = this.world;
     if (!world) {
       return;
@@ -271,17 +353,117 @@ export class BumperCars3DScene extends BaseGameScene {
       Math.max(4, SPEED_BAR_WIDTH * ratio),
       SPEED_BAR_HEIGHT - 2,
     );
-    const leftAmount = Math.max(0, -input.steer);
-    const rightAmount = Math.max(0, input.steer);
+    const leftAmount = Math.max(0, -steer);
+    const rightAmount = Math.max(0, steer);
     this.leftHint?.setAlpha(0.55 + leftAmount * 0.45);
     this.leftHint?.setScale(1 + leftAmount * 0.08);
     this.rightHint?.setAlpha(0.55 + rightAmount * 0.45);
     this.rightHint?.setScale(1 + rightAmount * 0.08);
+    this.steerKnob?.setX(640 + steer * STEER_KNOB_TRAVEL);
+  }
+
+  private handleStarCollected(collected: number, total: number): void {
+    this.starsTotal = total;
+    this.updateStarText(collected);
+    if (this.starText) {
+      this.tweens.killTweensOf(this.starText);
+      this.starText.setScale(1);
+      this.tweens.add({
+        targets: this.starText,
+        scaleX: 1.28,
+        scaleY: 1.28,
+        duration: 140,
+        yoyo: true,
+        ease: 'Back.easeOut',
+      });
+    }
+  }
+
+  private updateStarText(collected: number): void {
+    this.starText?.setText(`${collected} / ${this.starsTotal}`);
+  }
+
+  private handleComplete(): void {
+    if (this.completed) {
+      return;
+    }
+    this.completed = true;
+    this.clearPointers();
+    AudioManager.sfx('success');
+
+    const banner = this.add.container(640, 340).setDepth(2500);
+    const panel = this.add.graphics();
+    panel.fillStyle(0xffffff, 0.95);
+    panel.fillRoundedRect(-270, -76, 540, 152, 32);
+    panel.lineStyle(5, 0x60a5fa, 0.55);
+    panel.strokeRoundedRect(-258, -64, 516, 128, 24);
+    const title = this.add
+      .text(0, -16, '별을 모두 모았어요!', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '40px',
+        fontStyle: 'bold',
+        color: '#14507a',
+      })
+      .setOrigin(0.5);
+    const subtitle = this.add
+      .text(0, 38, '멋진 범버카 운전자!', {
+        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontSize: '22px',
+        fontStyle: 'bold',
+        color: '#2f6f95',
+      })
+      .setOrigin(0.5);
+    banner.add([panel, title, subtitle]);
+    banner.setScale(0.75).setAlpha(0);
+    this.tweens.add({
+      targets: banner,
+      scaleX: 1,
+      scaleY: 1,
+      alpha: 1,
+      duration: 220,
+      ease: 'Back.easeOut',
+    });
+
+    for (let index = 0; index < 12; index += 1) {
+      const star = this.add
+        .image(
+          640 + Phaser.Math.Between(-220, 220),
+          340 + Phaser.Math.Between(-90, 90),
+          'star',
+        )
+        .setDisplaySize(
+          Phaser.Math.Between(24, 44),
+          Phaser.Math.Between(24, 44),
+        )
+        .setDepth(2400);
+      this.tweens.add({
+        targets: star,
+        y: star.y - Phaser.Math.Between(70, 150),
+        x: star.x + Phaser.Math.Between(-70, 70),
+        angle: Phaser.Math.Between(-180, 180),
+        alpha: 0,
+        duration: Phaser.Math.Between(700, 1100),
+        ease: 'Quad.easeOut',
+        onComplete: () => star.destroy(),
+      });
+    }
+
+    this.time.delayedCall(1350, () => {
+      this.scene.start(SCENE_KEYS.RESULT, {
+        gameId: 'bumper-cars',
+        title: '범버카',
+        message: '별 8개를 모두 모았어요!',
+        emoji: '⭐',
+        accent: 0x2563eb,
+      });
+    });
   }
 
   private handleShutdown(): void {
     this.ready = false;
+    this.completed = false;
     this.pointers.clear();
+    this.steerValue = 0;
     this.unbindInput();
     const world = this.world;
     this.world = null;
