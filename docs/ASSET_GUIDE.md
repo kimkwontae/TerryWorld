@@ -363,7 +363,9 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
   `Textures/colormap.png`
 - 수정: `tools/assetgen/remove_bumper_helmets.py`로 각 카트의 내장
   `character`(헬멧 운전자) 노드를 제거. 운전자는 `BumperArena3D`가 런타임에
-  앉은 캐릭터(머리카락·얼굴·셔츠·팔·핸들)로 생성한다. 원본 CC0 파일은
+  앉은 캐릭터(머리카락·얼굴·셔츠·팔·핸들)로 생성한다. 5종의 머리 스타일/
+  피부색/액세서리를 적용한다. 경기장 주변 3D 소품은 Phaser/Three 기본 도형으로
+  절차 생성한다(외부 라이선스 없음). 원본 CC0 파일은
   `tools/assetgen/sources/kenney-car-kit/`에 보관.
 - 라이브러리: Three.js 0.187.0 (MIT, `licenses/three-MIT.txt`)
 
