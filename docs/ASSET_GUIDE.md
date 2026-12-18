@@ -361,8 +361,9 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
 - 적용 위치: `public/assets/3d/bumper-cars/`
 - 파일: `kart-{oozi,oopi,ooli,oobi,oodi}.glb`, `cone.glb`,
   `Textures/colormap.png`
-- 수정: `tools/assetgen/remove_bumper_helmets.py`로 캐릭터 메시에서
-  흰 헬멧 삼각형을 제거(운전자 머리카락/얼굴은 유지). 원본 CC0 파일은
+- 수정: `tools/assetgen/remove_bumper_helmets.py`로 각 카트의 내장
+  `character`(헬멧 운전자) 노드를 제거. 운전자는 `BumperArena3D`가 런타임에
+  앉은 캐릭터(머리카락·얼굴·셔츠·팔·핸들)로 생성한다. 원본 CC0 파일은
   `tools/assetgen/sources/kenney-car-kit/`에 보관.
 - 라이브러리: Three.js 0.187.0 (MIT, `licenses/three-MIT.txt`)
 

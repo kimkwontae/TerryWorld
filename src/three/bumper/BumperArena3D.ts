@@ -39,6 +39,14 @@ const CAR_COLORS = [
   0xb49cf2,
 ];
 
+const DRIVER_SHIRTS = [
+  0xff9f6b,
+  0x5ed3c8,
+  0xffd166,
+  0xa78bfa,
+  0xff8fb3,
+];
+
 interface WheelSet {
   all: THREE.Object3D[];
   front: THREE.Object3D[];
@@ -386,7 +394,7 @@ export class BumperArena3D extends ThreeSceneBase {
   }
 
   private spawnCars(): void {
-    this.playerCar = this.createCar(KART_KEYS[0], true, 0, 4.2, 0, MAX_SPEED);
+    this.playerCar = this.createCar(KART_KEYS[0], 0, true, 0, 4.2, 0, MAX_SPEED);
 
     const aiSpawns = [
       { x: 5.4, z: 1.5, yaw: 0.9, maxSpeed: 3.7 },
@@ -397,6 +405,7 @@ export class BumperArena3D extends ThreeSceneBase {
     this.aiCars = aiSpawns.map((spawn, index) =>
       this.createCar(
         KART_KEYS[index + 1],
+        index + 1,
         false,
         spawn.x,
         spawn.z,
@@ -428,6 +437,7 @@ export class BumperArena3D extends ThreeSceneBase {
 
   private createCar(
     key: string,
+    colorIndex: number,
     isPlayer: boolean,
     x: number,
     z: number,
@@ -436,6 +446,10 @@ export class BumperArena3D extends ThreeSceneBase {
   ): CarEntity {
     const group = new THREE.Group();
     const model = this.assets.instantiate(key) as THREE.Group;
+    // The packaged karts already omit the old helmeted driver; remove it
+    // defensively in case an older cached GLB is still around.
+    const oldCharacter = model.getObjectByName('character');
+    oldCharacter?.removeFromParent();
     model.scale.setScalar(CAR_SCALE);
     model.position.y = MODEL_BOTTOM;
     // Kenney karts face +Z in the source file; the game's forward is -Z.
@@ -453,6 +467,7 @@ export class BumperArena3D extends ThreeSceneBase {
     });
 
     group.add(model);
+    this.addSeatedDriver(group, colorIndex);
 
     // Soft blob shadow keeps the car grounded without a shadow-map cost.
     const shadow = new THREE.Mesh(
@@ -486,6 +501,90 @@ export class BumperArena3D extends ThreeSceneBase {
       aiSteer: Math.random() * 2 - 1,
       bumpCooldown: 0,
     };
+  }
+
+  private addSeatedDriver(carGroup: THREE.Group, colorIndex: number): void {
+    const driver = new THREE.Group();
+    const shirtColor = DRIVER_SHIRTS[colorIndex % DRIVER_SHIRTS.length];
+    const skin = new THREE.MeshStandardMaterial({ color: 0xffd2b0, roughness: 0.8 });
+    const hair = new THREE.MeshStandardMaterial({ color: 0x3b2f33, roughness: 0.9 });
+    const shirt = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.85 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x30252b, roughness: 0.55 });
+    const blush = new THREE.MeshStandardMaterial({
+      color: 0xff9aae,
+      roughness: 0.9,
+      transparent: true,
+      opacity: 0.55,
+    });
+
+    const torso = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), shirt);
+    torso.position.set(0, 0.28, 0);
+    torso.scale.set(0.95, 1.15, 0.8);
+    driver.add(torso);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.29, 20, 16), skin);
+    head.position.set(0, 0.83, -0.02);
+    head.scale.set(1, 1.03, 0.95);
+    driver.add(head);
+
+    const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.285, 18, 12), hair);
+    hairBack.position.set(0, 0.84, 0.075);
+    hairBack.scale.set(1, 1.02, 0.75);
+    driver.add(hairBack);
+
+    const hairCap = new THREE.Mesh(
+      new THREE.SphereGeometry(0.305, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      hair,
+    );
+    hairCap.position.set(0, 0.85, 0.0);
+    hairCap.rotation.x = 0.42;
+    driver.add(hairCap);
+
+    const eyeGeometry = new THREE.SphereGeometry(0.032, 10, 8);
+    for (const side of [-1, 1]) {
+      const eye = new THREE.Mesh(eyeGeometry, dark);
+      eye.position.set(side * 0.095, 0.86, -0.292);
+      eye.scale.set(1, 1.15, 0.55);
+      driver.add(eye);
+
+      const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), blush);
+      cheek.position.set(side * 0.17, 0.77, -0.238);
+      cheek.scale.set(1, 0.72, 0.4);
+      driver.add(cheek);
+    }
+
+    const mouth = new THREE.Mesh(
+      new THREE.TorusGeometry(0.064, 0.013, 6, 14, Math.PI),
+      dark,
+    );
+    mouth.position.set(0, 0.79, -0.295);
+    mouth.rotation.z = Math.PI;
+    driver.add(mouth);
+
+    const armGeometry = new THREE.CapsuleGeometry(0.065, 0.22, 4, 10);
+    const handGeometry = new THREE.SphereGeometry(0.06, 10, 8);
+    for (const side of [-1, 1]) {
+      const arm = new THREE.Mesh(armGeometry, shirt);
+      arm.position.set(side * 0.24, 0.34, -0.1);
+      arm.rotation.x = -0.95;
+      arm.rotation.z = side * -0.18;
+      driver.add(arm);
+
+      const hand = new THREE.Mesh(handGeometry, skin);
+      hand.position.set(side * 0.28, 0.22, -0.25);
+      driver.add(hand);
+    }
+
+    const wheel = new THREE.Mesh(
+      new THREE.TorusGeometry(0.125, 0.026, 6, 18),
+      dark,
+    );
+    wheel.position.set(0, 0.32, -0.31);
+    driver.add(wheel);
+
+    driver.position.set(0, 0.86, 0.08);
+    driver.scale.setScalar(0.95);
+    carGroup.add(driver);
   }
 
   private updatePlayer(dt: number): void {

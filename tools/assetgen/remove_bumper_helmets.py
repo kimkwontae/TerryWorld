@@ -1,29 +1,24 @@
 #!/usr/bin/env python3
-"""Remove the white driver helmet from the Kenney kart GLBs.
+"""Remove the built-in helmeted driver node from the Kenney kart GLBs.
 
-The CC0 Kenney karts include a helmet shell in the single `character` mesh.
-We filter that mesh's triangles by their texture colour (white/light lavender),
-leaving the driver's hair and face visible, and write the updated GLBs to
-public/assets/3d/bumper-cars/. The original CC0 files stay in tools/assetgen/
-sources/kenney-car-kit/ for reproducibility.
+The CC0 Kenney karts include a helmeted driver mesh named `character`. The
+3D bumper-car game replaces that driver with a clean seated character built in
+Three.js, so this script removes the `character` node from the kart scene and
+writes the updated GLBs to public/assets/3d/bumper-cars/. The original CC0
+files stay in tools/assetgen/sources/kenney-car-kit/ for reproducibility.
 
     python tools/assetgen/remove_bumper_helmets.py
 """
 from __future__ import annotations
 
 import json
-import math
 import struct
 from pathlib import Path
-
-import numpy as np
-from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent.parent
 SOURCE = HERE / "sources" / "kenney-car-kit"
 OUT = REPO_ROOT / "public" / "assets" / "3d" / "bumper-cars"
-TEXTURE = SOURCE / "Textures" / "colormap.png"
 KARTS = ["kart-oozi", "kart-oopi", "kart-ooli", "kart-oobi", "kart-oodi"]
 
 BINARY_CHUNK_JSON = 0x4E4F534A
@@ -58,99 +53,28 @@ def write_glb(path: Path, gltf: dict, bin_chunk: bytes) -> None:
     path.write_bytes(header + json_header + json_chunk + bin_header + bin_chunk)
 
 
-def accessor_slice(gltf: dict, bin_chunk: bytes, accessor_index: int, dtype: str, components: int) -> np.ndarray:
-    accessor = gltf["accessors"][accessor_index]
-    view = gltf["bufferViews"][accessor["bufferView"]]
-    offset = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
-    itemsize = np.dtype(dtype).itemsize * components
-    stride = view.get("byteStride", itemsize)
-    if stride == itemsize:
-        return np.frombuffer(
-            bin_chunk, dtype=dtype, count=accessor["count"] * components, offset=offset
-        ).reshape(accessor["count"], components)
-    result = np.zeros((accessor["count"], components), dtype=dtype)
-    for index in range(accessor["count"]):
-        result[index] = np.frombuffer(
-            bin_chunk, dtype=dtype, count=components, offset=offset + index * stride
-        )
-    return result
-
-
-def sample_texture(texture: np.ndarray, u: float, v: float) -> tuple[int, int, int]:
-    height, width = texture.shape[:2]
-    u = u - math.floor(u)
-    v = v - math.floor(v)
-    x = min(width - 1, max(0, int(u * width)))
-    y = min(height - 1, max(0, int(v * height)))
-    return tuple(int(value) for value in texture[y, x, :3])
-
-
-def is_white_helmet(color: tuple[int, int, int]) -> bool:
-    peak = max(color)
-    trough = min(color)
-    return peak > 145 and peak - trough < 48
-
-
-def filter_kart(name: str, texture: np.ndarray) -> int:
-    source_path = SOURCE / f"{name}.glb"
-    gltf, bin_chunk = read_glb(source_path)
-
-    character_mesh = None
-    for node in gltf["nodes"]:
-        if node.get("name") == "character":
-            character_mesh = node["mesh"]
-            break
-    if character_mesh is None:
-        raise RuntimeError(f"No character node in {source_path}")
-
-    removed_triangles = 0
-    for primitive in gltf["meshes"][character_mesh]["primitives"]:
-        if "indices" not in primitive:
-            raise RuntimeError(f"Character mesh has no indices: {source_path}")
-        positions = accessor_slice(gltf, bin_chunk, primitive["attributes"]["POSITION"], "<f4", 3)
-        uvs = accessor_slice(gltf, bin_chunk, primitive["attributes"]["TEXCOORD_0"], "<f4", 2)
-        accessor = gltf["accessors"][primitive["indices"]]
-        if accessor["componentType"] != 5123:
-            raise RuntimeError(f"Expected UNSIGNED_SHORT indices in {source_path}")
-        view = gltf["bufferViews"][accessor["bufferView"]]
-        offset = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
-        indices = np.frombuffer(
-            bin_chunk, dtype="<u2", count=accessor["count"], offset=offset
-        ).astype(np.int32)
-
-        kept: list[int] = []
-        for start in range(0, len(indices), 3):
-            triangle = indices[start : start + 3]
-            colors = [sample_texture(texture, float(uvs[i, 0]), float(uvs[i, 1])) for i in triangle]
-            if all(is_white_helmet(color) for color in colors):
-                removed_triangles += 1
-            else:
-                kept.extend(int(value) for value in triangle)
-
-        filtered = np.array(kept, dtype="<u2")
-        if len(filtered) > len(indices):
-            raise RuntimeError("Filtered indices grew unexpectedly")
-        write_offset = offset
-        bin_array = bytearray(bin_chunk)
-        bin_array[write_offset : write_offset + len(filtered) * 2] = filtered.tobytes()
-        bin_chunk = bytes(bin_array)
-        accessor["count"] = int(len(filtered))
-        if len(filtered):
-            accessor["min"] = [int(filtered.min())]
-            accessor["max"] = [int(filtered.max())]
-        else:
-            accessor.pop("min", None)
-            accessor.pop("max", None)
-
+def strip_character(name: str) -> None:
+    gltf, bin_chunk = read_glb(SOURCE / f"{name}.glb")
+    character_nodes = {
+        index
+        for index, node in enumerate(gltf.get("nodes", []))
+        if node.get("name") == "character"
+    }
+    if not character_nodes:
+        raise RuntimeError(f"No character node in {name}.glb")
+    for node in gltf.get("nodes", []):
+        if "children" in node:
+            node["children"] = [child for child in node["children"] if child not in character_nodes]
+    for scene in gltf.get("scenes", []):
+        if "nodes" in scene:
+            scene["nodes"] = [child for child in scene["nodes"] if child not in character_nodes]
     write_glb(OUT / f"{name}.glb", gltf, bin_chunk)
-    return removed_triangles
 
 
 def main() -> int:
-    texture = np.asarray(Image.open(TEXTURE).convert("RGBA"))
     for name in KARTS:
-        removed = filter_kart(name, texture)
-        print(f"{name}: removed {removed} helmet triangles")
+        strip_character(name)
+        print(f"{name}: removed built-in helmeted driver node")
     # The cone is unchanged; keep the output copy in sync with the source.
     (OUT / "cone.glb").write_bytes((SOURCE / "cone.glb").read_bytes())
     return 0

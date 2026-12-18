@@ -256,23 +256,24 @@ export class ParkScene extends Phaser.Scene {
       22,
     );
 
-    const iconX = compact ? -96 : -128;
-    const iconRadius = compact ? 38 : 46;
-    const titleX = compact ? -48 : -64;
-    const descWidth = compact ? 188 : 222;
+    const iconX = compact ? -92 : -128;
+    const iconRadius = compact ? 32 : 46;
+    const titleX = compact ? -50 : -64;
+    const descWidth = compact ? 192 : 222;
     const iconBackground = this.add.graphics();
     iconBackground.fillStyle(0x50617d, 0.06);
-    iconBackground.fillCircle(iconX, 2, iconRadius + 6);
+    iconBackground.fillCircle(iconX, 2, iconRadius + 5);
     iconBackground.fillStyle(game.color, 1);
     iconBackground.fillCircle(iconX, 0, iconRadius);
     iconBackground.fillStyle(0xffffff, 0.25);
-    iconBackground.fillEllipse(iconX, -18 * (compact ? 0.82 : 1), iconRadius * 1.43, iconRadius * 0.52);
-    iconBackground.lineStyle(4, 0xffffff, 0.85);
+    iconBackground.fillEllipse(iconX, -14 * (compact ? 0.82 : 1), iconRadius * 1.43, iconRadius * 0.52);
+    iconBackground.lineStyle(compact ? 3 : 4, 0xffffff, 0.85);
     iconBackground.strokeCircle(iconX, 0, iconRadius);
 
+    const iconSize = compact ? 44 : 62;
     const icon = this.add
       .image(iconX, -2, game.iconTexture)
-      .setDisplaySize(compact ? 50 : 62, compact ? 50 : 62)
+      .setDisplaySize(iconSize, iconSize)
       .setOrigin(0.5);
 
     const title = this.add
