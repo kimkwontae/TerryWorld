@@ -44,7 +44,7 @@ class WebAudioBusImpl {
     return this.context?.state ?? 'missing';
   }
 
-  note(index: number): void {
+  note(index: number, volume = 1): void {
     if (!SaveManager.getSettings().sfx) {
       return;
     }
@@ -53,6 +53,7 @@ class WebAudioBusImpl {
       return;
     }
     const now = context.currentTime;
+    const gainScale = Math.max(0.001, Math.min(1, volume));
     const frequency = FREQUENCIES[index % FREQUENCIES.length];
     const oscillator = context.createOscillator();
     const harmonic = context.createOscillator();
@@ -64,13 +65,13 @@ class WebAudioBusImpl {
     oscillator.frequency.value = frequency;
     harmonic.type = 'sine';
     harmonic.frequency.value = frequency * 2;
-    harmonicGain.gain.value = 0.11;
+    harmonicGain.gain.value = 0.11 * gainScale;
     shimmer.type = 'sine';
     shimmer.frequency.value = frequency * 3;
-    shimmerGain.gain.value = 0.045;
+    shimmerGain.gain.value = 0.045 * gainScale;
     // A short, bright attack keeps the xylophone clear over phone speakers.
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.3, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.3 * gainScale, now + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
     oscillator.connect(gain);
     harmonic.connect(harmonicGain).connect(gain);
@@ -84,7 +85,7 @@ class WebAudioBusImpl {
     shimmer.stop(now + 0.5);
   }
 
-  drum(): void {
+  drum(volume = 1): void {
     if (!SaveManager.getSettings().sfx) {
       return;
     }
@@ -93,6 +94,7 @@ class WebAudioBusImpl {
       return;
     }
     const now = context.currentTime;
+    const gainScale = Math.max(0.001, Math.min(1, volume));
 
     // Low body: the part you feel on a larger speaker.
     const body = context.createOscillator();
@@ -101,7 +103,7 @@ class WebAudioBusImpl {
     body.frequency.setValueAtTime(175, now);
     body.frequency.exponentialRampToValueAtTime(82, now + 0.12);
     bodyGain.gain.setValueAtTime(0.0001, now);
-    bodyGain.gain.exponentialRampToValueAtTime(0.5, now + 0.005);
+    bodyGain.gain.exponentialRampToValueAtTime(0.5 * gainScale, now + 0.005);
     bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
     body.connect(bodyGain).connect(this.master);
     body.start(now);
@@ -114,7 +116,7 @@ class WebAudioBusImpl {
     snap.frequency.setValueAtTime(320, now);
     snap.frequency.exponentialRampToValueAtTime(180, now + 0.055);
     snapGain.gain.setValueAtTime(0.0001, now);
-    snapGain.gain.exponentialRampToValueAtTime(0.17, now + 0.003);
+    snapGain.gain.exponentialRampToValueAtTime(0.17 * gainScale, now + 0.003);
     snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
     snap.connect(snapGain).connect(this.master);
     snap.start(now);
@@ -129,14 +131,14 @@ class WebAudioBusImpl {
     clickFilter.Q.value = 0.8;
     const clickGain = context.createGain();
     clickGain.gain.setValueAtTime(0.0001, now);
-    clickGain.gain.exponentialRampToValueAtTime(0.24, now + 0.002);
+    clickGain.gain.exponentialRampToValueAtTime(0.24 * gainScale, now + 0.002);
     clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
     click.connect(clickFilter).connect(clickGain).connect(this.master);
     click.start(now);
     click.stop(now + 0.07);
   }
 
-  tambourine(): void {
+  tambourine(volume = 1): void {
     if (!SaveManager.getSettings().sfx || !this.noise) {
       return;
     }
@@ -145,6 +147,7 @@ class WebAudioBusImpl {
       return;
     }
     const now = context.currentTime;
+    const gainScale = Math.max(0.001, Math.min(1, volume));
     const source = context.createBufferSource();
     source.buffer = this.noise;
 
@@ -155,7 +158,7 @@ class WebAudioBusImpl {
     bodyFilter.Q.value = 0.7;
     const bodyGain = context.createGain();
     bodyGain.gain.setValueAtTime(0.0001, now);
-    bodyGain.gain.exponentialRampToValueAtTime(0.26, now + 0.004);
+    bodyGain.gain.exponentialRampToValueAtTime(0.26 * gainScale, now + 0.004);
     bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
 
     const shimmerFilter = context.createBiquadFilter();
@@ -164,7 +167,7 @@ class WebAudioBusImpl {
     shimmerFilter.Q.value = 1.1;
     const shimmerGain = context.createGain();
     shimmerGain.gain.setValueAtTime(0.0001, now);
-    shimmerGain.gain.exponentialRampToValueAtTime(0.14, now + 0.002);
+    shimmerGain.gain.exponentialRampToValueAtTime(0.14 * gainScale, now + 0.002);
     shimmerGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
 
     source.connect(bodyFilter).connect(bodyGain).connect(this.master);

@@ -404,7 +404,7 @@ Chrome WebView/실제 손가락 터치 테스트는 아니다.
 | 요리 | 레시피 10, 재료 15 | `cooking/recipes.ts` |
 | 블럭 | 블럭 6종, 목표 5단계 | `BlockStackScene` |
 | 그림 | 색 8, 스탬프 3, Undo 6 | `DrawingScene` |
-| 연주회 | 건반 8, 따라하기 3라운드(3음) | `MusicScene` |
+| 연주회 | 건반 8, 가이드 동요 3곡, 곡별 노트 칩 | `MusicScene` |
 | 오디오 | 배경 5곡, 효과음 10종 | `AudioManager` |
 | 정적 에셋 | `public/` 15.3 MB (fluent 81개 10.3 MB 포함) | `du`, `ls` |
 | 빌드 산출물 | `dist/` 16.9 MB | `du` |
