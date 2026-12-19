@@ -74,6 +74,14 @@ export const STICKERS: StickerDefinition[] = [
     texture: 'icon-music',
     color: 0x10b981,
   },
+  {
+    id: 'sticker-imagination-factory',
+    gameId: 'imagination-factory',
+    label: '상상 대장',
+    emoji: '🎁',
+    texture: 'icon-factory',
+    color: 0xef4444,
+  },
 ];
 
 export function getStickerForGame(gameId: string): StickerDefinition | undefined {

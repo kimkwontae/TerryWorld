@@ -100,6 +100,16 @@ export const MINI_GAMES: MiniGameDefinition[] = [
     color: 0xd9fbe7,
     accent: 0x10b981,
   },
+  {
+    id: 'imagination-factory',
+    title: '상상공장',
+    sceneKey: 'ImaginationFactoryScene',
+    description: '빨간 버튼을 눌러요',
+    icon: '🎁',
+    iconTexture: 'icon-factory',
+    color: 0xffe4e6,
+    accent: 0xef4444,
+  },
 ];
 
 export function findGameById(id: string): MiniGameDefinition | undefined {

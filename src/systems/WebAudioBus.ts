@@ -176,6 +176,204 @@ class WebAudioBusImpl {
     source.stop(now + 0.23);
   }
 
+  /** Springy toy-button bounce for the imagination factory. */
+  boing(volume = 1): void {
+    if (!SaveManager.getSettings().sfx) {
+      return;
+    }
+    const context = this.ensureContext();
+    if (!context || !this.master) {
+      return;
+    }
+    const now = context.currentTime;
+    const gainScale = Math.max(0.001, Math.min(1, volume));
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = 'triangle';
+    oscillator.frequency.setValueAtTime(165, now);
+    oscillator.frequency.exponentialRampToValueAtTime(430, now + 0.07);
+    oscillator.frequency.exponentialRampToValueAtTime(245, now + 0.24);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.22 * gainScale, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+    oscillator.connect(gain).connect(this.master);
+    oscillator.start(now);
+    oscillator.stop(now + 0.28);
+  }
+
+  /** Small chirp for rabbits, sheep and floating rubber ducks. */
+  squeak(volume = 1): void {
+    if (!SaveManager.getSettings().sfx) {
+      return;
+    }
+    const context = this.ensureContext();
+    if (!context || !this.master) {
+      return;
+    }
+    const now = context.currentTime;
+    const gainScale = Math.max(0.001, Math.min(1, volume));
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(660, now);
+    oscillator.frequency.exponentialRampToValueAtTime(1320, now + 0.085);
+    oscillator.frequency.exponentialRampToValueAtTime(880, now + 0.16);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.15 * gainScale, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    oscillator.connect(gain).connect(this.master);
+    oscillator.start(now);
+    oscillator.stop(now + 0.2);
+  }
+
+  /** Wet splat for flying cake and cream. */
+  splat(volume = 1): void {
+    if (!SaveManager.getSettings().sfx) {
+      return;
+    }
+    const context = this.ensureContext();
+    if (!context || !this.master) {
+      return;
+    }
+    const now = context.currentTime;
+    const gainScale = Math.max(0.001, Math.min(1, volume));
+    if (this.noise) {
+      const source = context.createBufferSource();
+      source.buffer = this.noise;
+      const filter = context.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(760, now);
+      filter.frequency.exponentialRampToValueAtTime(260, now + 0.16);
+      filter.Q.value = 0.9;
+      const gain = context.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.3 * gainScale, now + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+      source.connect(filter).connect(gain).connect(this.master);
+      source.start(now);
+      source.stop(now + 0.22);
+    }
+    const thump = context.createOscillator();
+    const thumpGain = context.createGain();
+    thump.type = 'sine';
+    thump.frequency.setValueAtTime(120, now);
+    thump.frequency.exponentialRampToValueAtTime(55, now + 0.16);
+    thumpGain.gain.setValueAtTime(0.0001, now);
+    thumpGain.gain.exponentialRampToValueAtTime(0.2 * gainScale, now + 0.006);
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    thump.connect(thumpGain).connect(this.master);
+    thump.start(now);
+    thump.stop(now + 0.2);
+  }
+
+  /** Comically large elephant sneeze. */
+  sneeze(volume = 1): void {
+    if (!SaveManager.getSettings().sfx) {
+      return;
+    }
+    const context = this.ensureContext();
+    if (!context || !this.master) {
+      return;
+    }
+    const now = context.currentTime;
+    const gainScale = Math.max(0.001, Math.min(1, volume));
+    if (this.noise) {
+      const source = context.createBufferSource();
+      source.buffer = this.noise;
+      const filter = context.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1900, now);
+      filter.frequency.exponentialRampToValueAtTime(420, now + 0.26);
+      filter.Q.value = 0.7;
+      const gain = context.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.29 * gainScale, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+      source.connect(filter).connect(gain).connect(this.master);
+      source.start(now);
+      source.stop(now + 0.36);
+    }
+    const horn = context.createOscillator();
+    const hornGain = context.createGain();
+    horn.type = 'sawtooth';
+    horn.frequency.setValueAtTime(480, now);
+    horn.frequency.exponentialRampToValueAtTime(150, now + 0.24);
+    hornGain.gain.setValueAtTime(0.0001, now);
+    hornGain.gain.exponentialRampToValueAtTime(0.1 * gainScale, now + 0.01);
+    hornGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+    horn.connect(hornGain).connect(this.master);
+    horn.start(now);
+    horn.stop(now + 0.28);
+  }
+
+  /** Low rocket rumble while the cow rocket shakes on the pad. */
+  rumble(volume = 1): void {
+    if (!SaveManager.getSettings().sfx) {
+      return;
+    }
+    const context = this.ensureContext();
+    if (!context || !this.master) {
+      return;
+    }
+    const now = context.currentTime;
+    const gainScale = Math.max(0.001, Math.min(1, volume));
+    if (this.noise) {
+      const source = context.createBufferSource();
+      source.buffer = this.noise;
+      const filter = context.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 150;
+      filter.Q.value = 0.8;
+      const gain = context.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.24 * gainScale, now + 0.2);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+      source.connect(filter).connect(gain).connect(this.master);
+      source.start(now);
+      source.stop(now + 1.08);
+    }
+    const low = context.createOscillator();
+    const lowGain = context.createGain();
+    low.type = 'sine';
+    low.frequency.setValueAtTime(62, now);
+    low.frequency.exponentialRampToValueAtTime(48, now + 0.9);
+    lowGain.gain.setValueAtTime(0.0001, now);
+    lowGain.gain.exponentialRampToValueAtTime(0.18 * gainScale, now + 0.18);
+    lowGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.02);
+    low.connect(lowGain).connect(this.master);
+    low.start(now);
+    low.stop(now + 1.05);
+  }
+
+  /** Friendly cow moo for the rocket launch. */
+  moo(volume = 1): void {
+    if (!SaveManager.getSettings().sfx) {
+      return;
+    }
+    const context = this.ensureContext();
+    if (!context || !this.master) {
+      return;
+    }
+    const now = context.currentTime;
+    const gainScale = Math.max(0.001, Math.min(1, volume));
+    const oscillator = context.createOscillator();
+    const filter = context.createBiquadFilter();
+    const gain = context.createGain();
+    oscillator.type = 'sawtooth';
+    oscillator.frequency.setValueAtTime(170, now);
+    oscillator.frequency.exponentialRampToValueAtTime(120, now + 0.22);
+    oscillator.frequency.exponentialRampToValueAtTime(145, now + 0.42);
+    filter.type = 'lowpass';
+    filter.frequency.value = 700;
+    filter.Q.value = 0.8;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.14 * gainScale, now + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+    oscillator.connect(filter).connect(gain).connect(this.master);
+    oscillator.start(now);
+    oscillator.stop(now + 0.48);
+  }
+
   private ensureContext(): AudioContext | null {
     if (!this.context) {
       const Ctor = window.AudioContext

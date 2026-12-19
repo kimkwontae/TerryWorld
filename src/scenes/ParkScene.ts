@@ -448,16 +448,18 @@ export class ParkScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     const earned = new Set(getEarnedStickers().map((sticker) => sticker.id));
-    const columns = 3;
-    const cell = 156;
+    const columns = STICKERS.length > 9 ? 4 : 3;
+    const cell = columns === 4 ? 146 : 156;
+    const rowHeight = columns === 4 ? 108 : 110;
     const startX = -((columns - 1) * cell) / 2;
+    const startY = columns === 4 ? -108 : -112;
     card.add([background, title]);
 
     STICKERS.forEach((sticker, index) => {
       const column = index % columns;
       const row = Math.floor(index / columns);
       const x = startX + column * cell;
-      const y = -112 + row * 110;
+      const y = startY + row * rowHeight;
       const isEarned = earned.has(sticker.id);
       const slot = this.add.graphics();
       slot.fillStyle(0x50617d, 0.08);

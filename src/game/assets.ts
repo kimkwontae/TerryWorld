@@ -82,6 +82,7 @@ export const IMAGE_ASSETS: ImageAsset[] = [
   { key: 'icon-blocks', path: 'assets/fluent/icon-blocks.png' },
   { key: 'icon-drawing', path: 'assets/fluent/icon-drawing.png' },
   { key: 'icon-music', path: 'assets/fluent/icon-music.png' },
+  { key: 'icon-factory', path: 'assets/fluent/icon-factory.png' },
   { key: 'automobile', path: 'assets/fluent/automobile.png' },
   { key: 'bg-cloud', path: 'assets/fluent/bg-cloud.png' },
   { key: 'bg-sun', path: 'assets/fluent/bg-sun.png' },
