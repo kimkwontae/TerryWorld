@@ -176,7 +176,7 @@ class WebAudioBusImpl {
     source.stop(now + 0.23);
   }
 
-  /** Springy toy-button bounce for the imagination factory. */
+  /** Springy toy-button bounce for the animal hospital. */
   boing(volume = 1): void {
     if (!SaveManager.getSettings().sfx) {
       return;
@@ -201,7 +201,7 @@ class WebAudioBusImpl {
     oscillator.stop(now + 0.28);
   }
 
-  /** Small chirp for rabbits, sheep and floating rubber ducks. */
+  /** Small chirp for the animal hospital patients. */
   squeak(volume = 1): void {
     if (!SaveManager.getSettings().sfx) {
       return;
@@ -224,46 +224,6 @@ class WebAudioBusImpl {
     oscillator.connect(gain).connect(this.master);
     oscillator.start(now);
     oscillator.stop(now + 0.2);
-  }
-
-  /** Wet splat for flying cake and cream. */
-  splat(volume = 1): void {
-    if (!SaveManager.getSettings().sfx) {
-      return;
-    }
-    const context = this.ensureContext();
-    if (!context || !this.master) {
-      return;
-    }
-    const now = context.currentTime;
-    const gainScale = Math.max(0.001, Math.min(1, volume));
-    if (this.noise) {
-      const source = context.createBufferSource();
-      source.buffer = this.noise;
-      const filter = context.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(760, now);
-      filter.frequency.exponentialRampToValueAtTime(260, now + 0.16);
-      filter.Q.value = 0.9;
-      const gain = context.createGain();
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.3 * gainScale, now + 0.005);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
-      source.connect(filter).connect(gain).connect(this.master);
-      source.start(now);
-      source.stop(now + 0.22);
-    }
-    const thump = context.createOscillator();
-    const thumpGain = context.createGain();
-    thump.type = 'sine';
-    thump.frequency.setValueAtTime(120, now);
-    thump.frequency.exponentialRampToValueAtTime(55, now + 0.16);
-    thumpGain.gain.setValueAtTime(0.0001, now);
-    thumpGain.gain.exponentialRampToValueAtTime(0.2 * gainScale, now + 0.006);
-    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-    thump.connect(thumpGain).connect(this.master);
-    thump.start(now);
-    thump.stop(now + 0.2);
   }
 
   /** Comically large elephant sneeze. */
@@ -306,180 +266,6 @@ class WebAudioBusImpl {
     horn.stop(now + 0.28);
   }
 
-  /** Low rocket rumble while the cow rocket shakes on the pad. */
-  rumble(volume = 1): void {
-    if (!SaveManager.getSettings().sfx) {
-      return;
-    }
-    const context = this.ensureContext();
-    if (!context || !this.master) {
-      return;
-    }
-    const now = context.currentTime;
-    const gainScale = Math.max(0.001, Math.min(1, volume));
-    if (this.noise) {
-      const source = context.createBufferSource();
-      source.buffer = this.noise;
-      const filter = context.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 150;
-      filter.Q.value = 0.8;
-      const gain = context.createGain();
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.24 * gainScale, now + 0.2);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
-      source.connect(filter).connect(gain).connect(this.master);
-      source.start(now);
-      source.stop(now + 1.08);
-    }
-    const low = context.createOscillator();
-    const lowGain = context.createGain();
-    low.type = 'sine';
-    low.frequency.setValueAtTime(62, now);
-    low.frequency.exponentialRampToValueAtTime(48, now + 0.9);
-    lowGain.gain.setValueAtTime(0.0001, now);
-    lowGain.gain.exponentialRampToValueAtTime(0.18 * gainScale, now + 0.18);
-    lowGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.02);
-    low.connect(lowGain).connect(this.master);
-    low.start(now);
-    low.stop(now + 1.05);
-  }
-
-  /** Friendly cow moo for the rocket launch. */
-  moo(volume = 1): void {
-    if (!SaveManager.getSettings().sfx) {
-      return;
-    }
-    const context = this.ensureContext();
-    if (!context || !this.master) {
-      return;
-    }
-    const now = context.currentTime;
-    const gainScale = Math.max(0.001, Math.min(1, volume));
-    const oscillator = context.createOscillator();
-    const filter = context.createBiquadFilter();
-    const gain = context.createGain();
-    oscillator.type = 'sawtooth';
-    oscillator.frequency.setValueAtTime(170, now);
-    oscillator.frequency.exponentialRampToValueAtTime(120, now + 0.22);
-    oscillator.frequency.exponentialRampToValueAtTime(145, now + 0.42);
-    filter.type = 'lowpass';
-    filter.frequency.value = 700;
-    filter.Q.value = 0.8;
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.14 * gainScale, now + 0.05);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
-    oscillator.connect(filter).connect(gain).connect(this.master);
-    oscillator.start(now);
-    oscillator.stop(now + 0.48);
-  }
-
-  /** Heavy tower-smash thump with a crunchy top. */
-  smash(volume = 1): void {
-    if (!SaveManager.getSettings().sfx) {
-      return;
-    }
-    const context = this.ensureContext();
-    if (!context || !this.master) {
-      return;
-    }
-    const now = context.currentTime;
-    const gainScale = Math.max(0.001, Math.min(1, volume));
-    const thump = context.createOscillator();
-    const thumpGain = context.createGain();
-    thump.type = 'sine';
-    thump.frequency.setValueAtTime(105, now);
-    thump.frequency.exponentialRampToValueAtTime(42, now + 0.26);
-    thumpGain.gain.setValueAtTime(0.0001, now);
-    thumpGain.gain.exponentialRampToValueAtTime(0.34 * gainScale, now + 0.006);
-    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
-    thump.connect(thumpGain).connect(this.master);
-    thump.start(now);
-    thump.stop(now + 0.32);
-
-    if (this.noise) {
-      const source = context.createBufferSource();
-      source.buffer = this.noise;
-      const filter = context.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(1600, now);
-      filter.frequency.exponentialRampToValueAtTime(340, now + 0.2);
-      filter.Q.value = 0.8;
-      const gain = context.createGain();
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.26 * gainScale, now + 0.004);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
-      source.connect(filter).connect(gain).connect(this.master);
-      source.start(now);
-      source.stop(now + 0.26);
-    }
-  }
-
-  /** Rubbery jelly squish. */
-  jelly(volume = 1): void {
-    if (!SaveManager.getSettings().sfx) {
-      return;
-    }
-    const context = this.ensureContext();
-    if (!context || !this.master) {
-      return;
-    }
-    const now = context.currentTime;
-    const gainScale = Math.max(0.001, Math.min(1, volume));
-    const osc = context.createOscillator();
-    const gain = context.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(190, now);
-    osc.frequency.exponentialRampToValueAtTime(340, now + 0.07);
-    osc.frequency.exponentialRampToValueAtTime(160, now + 0.19);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.2 * gainScale, now + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-    osc.connect(gain).connect(this.master);
-    osc.start(now);
-    osc.stop(now + 0.24);
-  }
-
-  /** Light wooden/cup clatter for falling tower pieces. */
-  clatter(volume = 1): void {
-    if (!SaveManager.getSettings().sfx) {
-      return;
-    }
-    const context = this.ensureContext();
-    if (!context || !this.master) {
-      return;
-    }
-    const now = context.currentTime;
-    const gainScale = Math.max(0.001, Math.min(1, volume));
-    const osc = context.createOscillator();
-    const gain = context.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(420, now);
-    osc.frequency.exponentialRampToValueAtTime(240, now + 0.055);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.14 * gainScale, now + 0.003);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
-    osc.connect(gain).connect(this.master);
-    osc.start(now);
-    osc.stop(now + 0.09);
-
-    if (this.noise) {
-      const source = context.createBufferSource();
-      source.buffer = this.noise;
-      const filter = context.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 1100;
-      filter.Q.value = 1.1;
-      const clickGain = context.createGain();
-      clickGain.gain.setValueAtTime(0.0001, now);
-      clickGain.gain.exponentialRampToValueAtTime(0.12 * gainScale, now + 0.002);
-      clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
-      source.connect(filter).connect(clickGain).connect(this.master);
-      source.start(now);
-      source.stop(now + 0.06);
-    }
-  }
-
   /** Soft feathery puff. */
   feather(volume = 1): void {
     if (!SaveManager.getSettings().sfx || !this.noise) {
@@ -504,30 +290,6 @@ class WebAudioBusImpl {
     source.connect(filter).connect(gain).connect(this.master);
     source.start(now);
     source.stop(now + 0.26);
-  }
-
-  /** Bowling ball rumble rolling toward the tower. */
-  roll(volume = 1): void {
-    if (!SaveManager.getSettings().sfx) {
-      return;
-    }
-    const context = this.ensureContext();
-    if (!context || !this.master) {
-      return;
-    }
-    const now = context.currentTime;
-    const gainScale = Math.max(0.001, Math.min(1, volume));
-    const osc = context.createOscillator();
-    const gain = context.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(72, now);
-    osc.frequency.exponentialRampToValueAtTime(128, now + 0.42);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.16 * gainScale, now + 0.1);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
-    osc.connect(gain).connect(this.master);
-    osc.start(now);
-    osc.stop(now + 0.48);
   }
 
   /** Two soft heartbeats for the toy stethoscope. */

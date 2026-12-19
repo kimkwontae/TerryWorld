@@ -14,7 +14,5 @@ export const SCENE_KEYS = {
   PAUSE: 'PauseScene',
   SETTINGS: 'SettingsScene',
   BUMPER_CARS_3D: 'BumperCars3DScene',
-  IMAGINATION_FACTORY: 'ImaginationFactoryScene',
-  SMASH_KING: 'SmashKingScene',
   ANIMAL_HOSPITAL: 'AnimalHospitalScene',
 } as const;

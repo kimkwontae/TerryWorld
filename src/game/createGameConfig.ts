@@ -10,8 +10,6 @@ import { CookingScene } from '../games/cooking/CookingScene';
 import { BlockStackScene } from '../games/blocks/BlockStackScene';
 import { DrawingScene } from '../games/drawing/DrawingScene';
 import { MusicScene } from '../games/music/MusicScene';
-import { ImaginationFactoryScene } from '../games/imagination-factory/ImaginationFactoryScene';
-import { SmashKingScene } from '../games/smash-king/SmashKingScene';
 import { AnimalHospitalScene } from '../games/animal-hospital/AnimalHospitalScene';
 import { CreditsScene } from '../scenes/CreditsScene';
 import { OpeningScene } from '../scenes/OpeningScene';
@@ -70,8 +68,6 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
       BlockStackScene,
       DrawingScene,
       MusicScene,
-      ImaginationFactoryScene,
-      SmashKingScene,
       AnimalHospitalScene,
       ResultScene,
       PauseScene,
