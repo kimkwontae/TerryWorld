@@ -110,6 +110,26 @@ export const MINI_GAMES: MiniGameDefinition[] = [
     color: 0xffe4e6,
     accent: 0xef4444,
   },
+  {
+    id: 'smash-king',
+    title: '부수기 대왕',
+    sceneKey: 'SmashKingScene',
+    description: '탑을 와르르 무너뜨려요',
+    icon: '💥',
+    iconTexture: 'icon-smash',
+    color: 0xfff0d4,
+    accent: 0xf97316,
+  },
+  {
+    id: 'animal-hospital',
+    title: '동물병원',
+    sceneKey: 'AnimalHospitalScene',
+    description: '아픈 동물을 고쳐줘요',
+    icon: '🩺',
+    iconTexture: 'icon-hospital',
+    color: 0xd7fff7,
+    accent: 0x14b8a6,
+  },
 ];
 
 export function findGameById(id: string): MiniGameDefinition | undefined {

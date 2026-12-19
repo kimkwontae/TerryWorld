@@ -82,6 +82,22 @@ export const STICKERS: StickerDefinition[] = [
     texture: 'icon-factory',
     color: 0xef4444,
   },
+  {
+    id: 'sticker-smash-king',
+    gameId: 'smash-king',
+    label: '와르르 대장',
+    emoji: '💥',
+    texture: 'icon-smash',
+    color: 0xf97316,
+  },
+  {
+    id: 'sticker-animal-hospital',
+    gameId: 'animal-hospital',
+    label: '동물 의사',
+    emoji: '🩺',
+    texture: 'icon-hospital',
+    color: 0x14b8a6,
+  },
 ];
 
 export function getStickerForGame(gameId: string): StickerDefinition | undefined {

@@ -1,6 +1,6 @@
 # 와르르! 부수기 대왕 — 구현 계획
 
-> 상태: 기획 완료, 구현 전  
+> 상태: 구현 완료 (2026-12-19)
 > 대상 연령: 만 3세  
 > 핵심 동기: **큰 버튼 하나로 탑을 와르르 무너뜨리는 즉각적인 쾌감과 반복 놀이**
 
@@ -79,9 +79,10 @@
 ## 6. 물리·연출 설계
 
 - **물리 엔진**: Phaser Matter Physics 사용(이미 게임 설정에 포함).
-  - 탑을 쌓을 때는 바디를 `isStatic: true`로 생성해 무너지지 않게
-    유지하고, 충격 순간 모든 바디를 `setStatic(false)` + `setAwake()`
-    한 뒤 충격점에서 바깥 방향 속도를 준다.
+  - 탑 바디는 동적으로 생성한 직후 `setStatic(true)`로 고정한다.
+    (처음부터 `isStatic: true`로 만들면 Matter의 `_original` 질량이 없어
+    `setStatic(false)` 시 질량이 Infinity로 남는다.) 충격 순간 모든 바디를
+    `setStatic(false)` + `setAwake()` 한 뒤 충격점에서 바깥 방향 속도를 준다.
   - 각 조각은 완전히 정확한 적층 대신 시각적으로 살짝 겹치고
     마찰을 높여(wobble) 안정적으로 서 있게 한다.
   - 2.4초 후 남은 바디를 잠들게 하고, 다음 탑 시작 시 월드에서
@@ -118,10 +119,9 @@
 
 ```
 src/games/smash-king/
-  SmashKingScene.ts   # 무대, 버튼, 선택 로직, 보상, 수명주기
-  smashThemes.ts      # 탑 6종·도구 5종 데이터와 조립 함수
-  smashArt.ts         # 벡터 텍스처/아이콘/도구 드로잉
-  smashPhysics.ts     # Matter 바디 생성·충격·정리 헬퍼
+  SmashKingScene.ts   # 무대, 버튼, 선택 로직, Matter 충격, 보상, 수명주기
+  smashThemes.ts      # 탑 6종·도구 5종 데이터와 행 레이아웃
+  smashArt.ts         # 텍스처/배경/도구 벡터 드로잉
 ```
 
 수정 파일:
