@@ -8,7 +8,7 @@ const LOCAL_STORAGE_KEY = 'terri-amusement-save-v1';
 
 const DEFAULT_SAVE: SaveData = {
   version: 1,
-  settings: { music: true, sfx: true },
+  settings: { language: 'ko', music: true, sfx: true },
   playedGames: {},
   stickers: [],
 };
@@ -46,6 +46,7 @@ function normalizeSave(raw: unknown): SaveData {
   return {
     version: typeof value.version === 'number' ? value.version : 1,
     settings: {
+      language: settings?.language === 'en' ? 'en' : 'ko',
       music: typeof settings?.music === 'boolean' ? settings.music : true,
       sfx: typeof settings?.sfx === 'boolean' ? settings.sfx : true,
     },

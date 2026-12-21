@@ -1,3 +1,4 @@
+import { gameText } from '../ui/gameText';
 import { bakeSceneGraphics } from '../ui/bakeGraphics';
 import { showSet } from '../game/toySets';
 import { FONT } from '../ui/theme';
@@ -42,8 +43,7 @@ export class ResultScene extends Phaser.Scene {
 
     this.add.image(640, 150, game?.iconTexture ?? 'star').setDisplaySize(152, 152);
 
-    this.add
-      .text(640, 278, this.result.title, {
+    gameText(this, 640, 278, this.result.title, {
         fontFamily: FONT,
         fontSize: '52px',
         color: '#14507a',
@@ -53,13 +53,12 @@ export class ResultScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setShadow(0, 4, 'rgba(15, 23, 42, 0.18)', 6, true, true);
 
-    this.add
-      .text(640, 342, this.result.message, {
+    gameText(this, 640, 342, this.result.message, {
         fontFamily: FONT,
         fontSize: '27px',
         color: '#2f6f95',
         align: 'center',
-        wordWrap: { width: 900 },
+        wordWrap: { width: 624 },
       })
       .setOrigin(0.5);
 
@@ -169,16 +168,14 @@ export class ResultScene extends Phaser.Scene {
       .setDisplaySize(62, 62)
       .setOrigin(0.5);
 
-    const title = this.add
-      .text(-100, -14, label, {
+    const title = gameText(this, -100, -14, label, {
         fontFamily: FONT,
         fontSize: '26px',
         color: '#1e293b',
       })
       .setOrigin(0, 0.5);
 
-    const subtitle = this.add
-      .text(-100, 22, isNew ? '새 스티커를 받았어요!' : '스티커를 또 만났어요!', {
+    const subtitle = gameText(this, -100, 22, isNew ? '새 스티커를 받았어요!' : '스티커를 또 만났어요!', {
         fontFamily: FONT,
         fontSize: '18px',
         color: '#64748b',

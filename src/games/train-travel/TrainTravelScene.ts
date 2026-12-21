@@ -1,3 +1,4 @@
+import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
@@ -106,8 +107,7 @@ export class TrainTravelScene extends BaseGameScene {
     this.drawTrain();
     this.setupCommonUi('기차여행');
 
-    this.add
-      .text(640, 198, '사람을 원하는 칸에 태우고, 창문 사람을 끌어내려요!', {
+    gameText(this, 640, 198, '승객을 기차에 태워요. 내릴 때는 창문을 눌러요!', {
         fontFamily: FONT,
         fontSize: '23px',
         color: '#14507a',
@@ -117,8 +117,7 @@ export class TrainTravelScene extends BaseGameScene {
       .setOrigin(0.5)
       .setDepth(1000);
 
-    this.countText = this.add
-      .text(640, 236, `승객 0/${TRAVELERS.length}`, {
+    this.countText = gameText(this, 640, 236, `승객 0/${TRAVELERS.length}`, {
         fontFamily: FONT,
         fontSize: '24px',
         color: '#1e3a8a',
@@ -219,8 +218,7 @@ export class TrainTravelScene extends BaseGameScene {
   private drawProgress(): void {
     const stage = this.stageSystem.current;
 
-    this.stageText = this.add
-      .text(640, 112, this.stageLabel(), {
+    this.stageText = gameText(this, 640, 112, this.stageLabel(), {
         fontFamily: FONT,
         fontSize: '26px',
         color: '#14507a',
@@ -300,8 +298,7 @@ export class TrainTravelScene extends BaseGameScene {
       const badge = this.add.circle(left + carWidth / 2, -9, 19, 0xfff7da)
         .setStrokeStyle(4, 0xeea843);
       train.add(badge);
-      const carNumber = this.add
-        .text(left + carWidth / 2, -9, `${carIndex + 1}`, {
+      const carNumber = gameText(this, left + carWidth / 2, -9, `${carIndex + 1}`, {
           fontFamily: FONT,
           fontSize: '26px',
           color: '#173955',
@@ -492,7 +489,7 @@ export class TrainTravelScene extends BaseGameScene {
     );
 
     if (!slot) {
-      this.showToast('이 칸은 자리가 없어요');
+      this.showToast('이 칸에는 빈자리가 없어요');
       AudioManager.sfx('neutral');
       return false;
     }
@@ -759,15 +756,13 @@ export class TrainTravelScene extends BaseGameScene {
     panel.fillRoundedRect(-88, -62, 176, 124, 28);
     panel.lineStyle(5, accent, 0.7);
     panel.strokeRoundedRect(-82, -56, 164, 112, 24);
-    const number = this.add
-      .text(0, -12, `${count}`, {
+    const number = gameText(this, 0, -12, `${count}`, {
         fontFamily: FONT,
         fontSize: '58px',
         color: delta > 0 ? '#1d4ed8' : '#b45309',
       })
       .setOrigin(0.5);
-    const word = this.add
-      .text(0, 38, NUMBER_WORDS[count] ?? `${count}`, {
+    const word = gameText(this, 0, 38, NUMBER_WORDS[count] ?? `${count}`, {
         fontFamily: FONT,
         fontSize: '24px',
         color: '#14507a',
@@ -806,8 +801,7 @@ export class TrainTravelScene extends BaseGameScene {
   }
 
   private showToast(message: string): void {
-    const toast = this.add
-      .text(640, 300, message, {
+    const toast = gameText(this, 640, 300, message, {
         fontFamily: FONT,
         fontSize: '24px',
         color: '#7c2d12',
@@ -844,8 +838,7 @@ export class TrainTravelScene extends BaseGameScene {
     text: string,
     accent: number,
   ): void {
-    const label = this.add
-      .text(0, 0, text, {
+    const label = gameText(this, 0, 0, text, {
         fontFamily: FONT,
         fontSize: '20px',
         color: '#14507a',
@@ -959,8 +952,7 @@ export class TrainTravelScene extends BaseGameScene {
     this.progressFill.setFillStyle(stage.accent, 1);
     AudioManager.sfx('pop');
 
-    const banner = this.add
-      .text(640, 300, `${stage.name}`, {
+    const banner = gameText(this, 640, 300, `${stage.name}`, {
         fontFamily: FONT,
         fontSize: '58px',
         color: '#ffffff',
@@ -1011,16 +1003,14 @@ export class TrainTravelScene extends BaseGameScene {
 
     const icon = this.add.image(0, -44, 'train-locomotive').setDisplaySize(98, 74);
 
-    const title = this.add
-      .text(0, 18, '승객 모두 탑승했어요!', {
+    const title = gameText(this, 0, 18, '모두 기차에 탔어요!', {
         fontFamily: FONT,
         fontSize: '38px',
         color: '#14507a',
       })
       .setOrigin(0.5);
 
-    const subtitle = this.add
-      .text(0, 62, '기차여행을 떠나 볼까요?', {
+    const subtitle = gameText(this, 0, 62, '기차여행을 떠나 볼까요?', {
         fontFamily: FONT,
         fontSize: '20px',
         color: '#1d4ed8',

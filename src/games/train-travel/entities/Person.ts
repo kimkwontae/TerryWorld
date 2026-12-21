@@ -1,3 +1,4 @@
+import { gameText } from '../../../ui/gameText';
 import { FONT } from '../../../ui/theme';
 import Phaser from 'phaser';
 import { IDLE_FRAME, passengerKey, type PersonDefinition } from '../data/travelers';
@@ -30,8 +31,7 @@ export class Person extends Phaser.GameObjects.Container {
       .setOrigin(0.5);
     sprite.play(`${passengerKey(definition)}-walk`);
 
-    const name = scene.add
-      .text(0, 72, definition.name, {
+    const name = gameText(scene, 0, 72, definition.name, {
         fontFamily: FONT,
         fontSize: '19px',
         color: '#334155',

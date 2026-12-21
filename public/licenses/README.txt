@@ -1,3 +1,9 @@
+## 글꼴
+
+- NAVER NanumSquareRound Bold (SIL OFL 1.1)
+  - https://hangeul.naver.com/font
+  - NanumSquareRound-OFL.txt
+
 # License Notices
 
 이 폴더는 앱 패키지에 포함되는 제3자 라이선스 고지입니다.

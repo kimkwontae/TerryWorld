@@ -1,3 +1,4 @@
+import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../../game/events';
@@ -62,8 +63,7 @@ export class AquariumScene extends BaseGameScene {
     this.drawTank();
     this.setupCommonUi('아쿠아리움');
 
-    this.add
-      .text(640, 126, '먹이를 물고기에게 끌어다 주세요', {
+    gameText(this, 640, 126, '먹이를 물고기에게 끌어다 주세요', {
         fontFamily: FONT,
         fontSize: '25px',
         color: '#0c4a6e',
@@ -246,8 +246,7 @@ export class AquariumScene extends BaseGameScene {
       .setDisplaySize(46, 46)
       .setOrigin(0.5);
 
-    const label = this.add
-      .text(0, 48, '먹이', {
+    const label = gameText(this, 0, 48, '먹이', {
         fontFamily: FONT,
         fontSize: '17px',
         color: '#0c4a6e',
@@ -458,8 +457,7 @@ export class AquariumScene extends BaseGameScene {
       ease: 'Cubic.easeInOut',
     });
 
-    const banner = this.add
-      .text(640, 210, '물고기가 아주 커졌어요!', {
+    const banner = gameText(this, 640, 210, '물고기가 아주 커졌어요!', {
         fontFamily: FONT,
         fontSize: '48px',
         color: '#ffffff',
@@ -500,8 +498,7 @@ export class AquariumScene extends BaseGameScene {
     panel.lineStyle(3, 0xfacc15, 0.8);
     panel.strokeRoundedRect(-235, -154, 470, 70, 20);
 
-    const text = this.add
-      .text(0, -119, '먹이를 잡아서 물고기 위에 놓아요!', {
+    const text = gameText(this, 0, -119, '먹이를 물고기 위에 놓아요!', {
         fontFamily: FONT,
         fontSize: '22px',
         color: '#0c4a6e',
@@ -518,7 +515,7 @@ export class AquariumScene extends BaseGameScene {
     hand.fillStyle(0xffbf78).fillRoundedRect(-10, -3, 29, 24, 8)
       .fillRoundedRect(-8, -23, 7, 30, 3).fillCircle(-12, 6, 6);
 
-    tutorial.add([panel, text, ring, hand]);
+    tutorial.add([panel, ring, hand, text]);
     this.tutorial = tutorial;
 
     this.tweens.add({
@@ -533,7 +530,7 @@ export class AquariumScene extends BaseGameScene {
 
     this.tweens.add({
       targets: hand,
-      x: -125,
+      x: -172,
       y: -145,
       alpha: 0.8,
       duration: 1200,
@@ -645,8 +642,7 @@ export class AquariumScene extends BaseGameScene {
   }
 
   private showEatBubble(x: number, y: number): void {
-    const label = this.add
-      .text(0, 0, '냠냠!', {
+    const label = gameText(this, 0, 0, '냠냠!', {
         fontFamily: FONT,
         fontSize: '22px',
         color: '#0c4a6e',
@@ -747,8 +743,7 @@ export class AquariumScene extends BaseGameScene {
   }
 
   private showFoodMiss(): void {
-    const bubble = this.add
-      .text(this.food.x, this.food.y - 20, '냠냠?', {
+    const bubble = gameText(this, this.food.x, this.food.y - 20, '냠냠?', {
         fontFamily: FONT,
         fontSize: '22px',
         color: '#0c4a6e',

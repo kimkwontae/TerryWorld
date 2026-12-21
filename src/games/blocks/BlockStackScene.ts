@@ -1,3 +1,4 @@
+import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
@@ -91,10 +92,9 @@ export class BlockStackScene extends BaseGameScene {
     this.stageStars = [];
     this.lastBumpAt = 0;
 
-    this.setupCommonUi('블럭 쌓기');
+    this.setupCommonUi('블록 쌓기');
 
-    this.add
-      .text(640, 112, '아래 블럭을 끌어 별까지 쌓아요!', {
+    gameText(this, 640, 112, '아래 블록을 끌어 별까지 쌓아요!', {
         fontFamily: FONT,
         fontSize: '22px',
         color: '#14507a',
@@ -197,7 +197,8 @@ export class BlockStackScene extends BaseGameScene {
   }
 
   private createStageIndicator(): void {
-    this.stageText = this.add.text(1118, 238, '', {
+    this.stageText = gameText(this, 1118, 238, '', {
+      stroke: '#ffffff', strokeThickness: 4,
       fontFamily: FONT,
       fontSize: '22px',
       color: '#14507a',
@@ -258,7 +259,7 @@ export class BlockStackScene extends BaseGameScene {
     drawToyPanel(g, -250, -52, 500, 104, 28, PASTEL.cream);
     g.lineStyle(4, 0xfacc15, 0.65);
     g.strokeRoundedRect(-240, -42, 480, 84, 22);
-    const label = this.add.text(0, 0, `${stage}단계 성공!`, {
+    const label = gameText(this, 0, 0, `${stage}단계 성공!`, {
       fontFamily: FONT,
       fontSize: '30px',
       color: '#14507a',
@@ -296,7 +297,7 @@ export class BlockStackScene extends BaseGameScene {
       const block = this.add
         .image(0, -10, texture)
         .setDisplaySize(width * fit, height * fit);
-      const name = this.add.text(0, 24, label, {
+      const name = gameText(this, 0, 24, label, {
         fontFamily: FONT,
         fontSize: '14px',
         color: '#475569',
@@ -430,8 +431,7 @@ export class BlockStackScene extends BaseGameScene {
     drawToyPanel(g, -260, -62, 520, 124, 28, PASTEL.cream);
     g.lineStyle(5, 0x8b5cf6, 0.5);
     g.strokeRoundedRect(-250, -52, 500, 104, 22);
-    const text = this.add
-      .text(0, 0, '토끼를 만났어요!', {
+    const text = gameText(this, 0, 0, '토끼를 만났어요!', {
         fontFamily: FONT,
         fontSize: '32px',
         color: '#4c1d95',
@@ -443,8 +443,8 @@ export class BlockStackScene extends BaseGameScene {
     this.time.delayedCall(1500, () => {
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'blocks',
-        title: '블럭 쌓기',
-        message: '5단계를 모두 성공했어요!',
+        title: '블록 쌓기',
+        message: '다섯 단계를 모두 통과했어요!',
         emoji: '🧱',
         accent: 0x8b5cf6,
       });

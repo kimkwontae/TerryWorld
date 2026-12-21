@@ -1,3 +1,4 @@
+import { gameText } from '../ui/gameText';
 import { loadSet, showSet } from '../game/toySets';
 import { CHEER_FRAME, IDLE_FRAME, TRAVELERS, passengerKey } from '../games/train-travel/data/travelers';
 import { FONT } from '../ui/theme';
@@ -68,8 +69,7 @@ export class PreloadScene extends Phaser.Scene {
     showSet(this, 'scene-park');
     this.add.rectangle(640, 360, 620, 260, 0xfffaf2, 0.92);
 
-    this.add
-      .text(640, 280, '태리월드', {
+    gameText(this, 640, 280, '태리월드', {
         fontFamily: FONT,
         fontSize: '58px',
         color: '#14507a',
@@ -78,8 +78,7 @@ export class PreloadScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    this.add
-      .text(640, 350, '놀이기구를 준비하고 있어요', {
+    gameText(this, 640, 350, '놀이기구를 준비하고 있어요', {
         fontFamily: FONT,
         fontSize: '24px',
         color: '#2f6f95',

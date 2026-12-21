@@ -1,3 +1,4 @@
+import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
@@ -158,7 +159,7 @@ export class AnimalHospitalScene extends BaseGameScene {
       634,
       380,
       88,
-      '다음 친구 🐾',
+      '다음 친구',
       () => this.handleNextFriend(),
       {
         fill: 0x99f6e4,
@@ -248,7 +249,7 @@ export class AnimalHospitalScene extends BaseGameScene {
     this.guideToolId = null;
 
     this.patientRoot.removeAll(true);
-    const shadow = this.add.ellipse(0, 106, 198, 30, 0x50617d, 0.15);
+    const shadow = this.add.ellipse(0, patient.displaySize * 0.39, 152, 24, 0x50617d, 0.15);
     this.patientImage = this.add
       .image(0, 0, patient.animalKey)
       .setDisplaySize(patient.displaySize, patient.displaySize);
@@ -700,8 +701,7 @@ export class AnimalHospitalScene extends BaseGameScene {
     graphics.lineStyle(6, 0x14b8a6, 0.7);
     graphics.strokeRoundedRect(-314, -212, 628, 424, 30);
 
-    const title = this.add
-      .text(0, -168, '🎉 동물 의사 선생님!', {
+    const title = gameText(this, 0, -168, '동물 의사 선생님!', {
         fontFamily: FONT,
         fontSize: '38px',
         color: '#14507a',
@@ -717,15 +717,13 @@ export class AnimalHospitalScene extends BaseGameScene {
     stickerBg.fillCircle(-18, -102, 20);
 
     const icon = this.add.image(0, -82, 'icon-hospital').setDisplaySize(94, 94);
-    const label = this.add
-      .text(0, -4, '동물 의사 스티커를 받았어요!', {
+    const label = gameText(this, 0, -4, '동물 의사 스티커를 받았어요!', {
         fontFamily: FONT,
         fontSize: '22px',
         color: '#0f766e',
       })
       .setOrigin(0.5);
-    const message = this.add
-      .text(0, 30, '6마리 동물 친구를 모두 고쳤어요!', {
+    const message = gameText(this, 0, 30, '동물 친구 여섯 마리를 모두 돌봤어요!', {
         fontFamily: FONT,
         fontSize: '21px',
         color: '#475569',
@@ -756,7 +754,7 @@ export class AnimalHospitalScene extends BaseGameScene {
       128,
       200,
       68,
-      '집에 가기',
+      '놀이동산으로',
       () => this.goHome(),
       {
         fill: 0xbfdbfe,

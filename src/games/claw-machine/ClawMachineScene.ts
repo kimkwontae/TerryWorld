@@ -1,3 +1,4 @@
+import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
@@ -156,8 +157,7 @@ export class ClawMachineScene extends BaseGameScene {
     this.drawTargetPanel();
     this.drawClaw();
 
-    this.categoryText = this.add
-      .text(640, 105, '', {
+    this.categoryText = gameText(this, 640, 105, '', {
         fontFamily: FONT,
         fontSize: '26px',
         color: '#14507a',
@@ -167,8 +167,7 @@ export class ClawMachineScene extends BaseGameScene {
       .setOrigin(0.5)
       .setDepth(1000);
 
-    this.add
-      .text(640, 570, '그림과 같은 단어를 골라요!', {
+    gameText(this, 640, 570, '그림에 맞는 낱말을 골라요!', {
         fontFamily: FONT,
         fontSize: '21px',
         color: '#7c2d12',
@@ -389,7 +388,7 @@ export class ClawMachineScene extends BaseGameScene {
     await this.openClaw();
     this.heldItem = null;
     view.setDepth(20);
-    this.showBanner('앗, 놓쳤어요! 다시 해볼까요?');
+    this.showBanner('앗, 놓쳤어요! 다시 해 볼까요?');
     AudioManager.sfx('reject');
 
     this.tweens.add({
@@ -549,8 +548,7 @@ export class ClawMachineScene extends BaseGameScene {
   private showBanner(text: string): void {
     this.banner?.destroy();
 
-    const banner = this.add
-      .text(640, 360, text, {
+    const banner = gameText(this, 640, 360, text, {
         fontFamily: FONT,
         fontSize: '30px',
         color: '#ffffff',
@@ -607,7 +605,7 @@ export class ClawMachineScene extends BaseGameScene {
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'claw-machine',
         title: '인형뽑기',
-        message: '모든 친구를 뽑았어요!',
+        message: '인형을 모두 뽑았어요!',
         emoji: '🧸',
         accent: 0xf59e0b,
       });

@@ -64,14 +64,7 @@ public class TerriNativePlugin extends Plugin {
                     rejectPendingSpeech();
                     return;
                 }
-                int language = tts.setLanguage(Locale.KOREAN);
-                ttsReady = language != TextToSpeech.LANG_MISSING_DATA
-                    && language != TextToSpeech.LANG_NOT_SUPPORTED;
-                if (!ttsReady) {
-                    ttsFailed = true;
-                    rejectPendingSpeech();
-                    return;
-                }
+                ttsReady = true;
                 tts.setSpeechRate(0.9f);
                 tts.setPitch(1.15f);
                 speakPendingSpeech();
@@ -91,7 +84,7 @@ public class TerriNativePlugin extends Plugin {
             pendingSpeech = null;
         }
         if (call != null) {
-            call.reject("Korean text-to-speech is not available");
+            call.reject("Text-to-speech is not available");
         }
     }
 
@@ -104,11 +97,8 @@ public class TerriNativePlugin extends Plugin {
             pendingSpeech = null;
             pendingCall = null;
         }
-        if (speech != null) {
-            speakNow(speech);
-        }
-        if (call != null) {
-            call.resolve();
+        if (speech != null && call != null) {
+            speakNow(speech, call);
         }
     }
 
@@ -120,12 +110,11 @@ public class TerriNativePlugin extends Plugin {
             return;
         }
         if (ttsReady) {
-            speakNow(text);
-            call.resolve();
+            speakNow(text, call);
             return;
         }
         if (ttsFailed) {
-            call.reject("Korean text-to-speech is not available");
+            call.reject("Text-to-speech is not available");
             return;
         }
         PluginCall previousCall;
@@ -142,11 +131,14 @@ public class TerriNativePlugin extends Plugin {
         ensureTts();
     }
 
-    private void speakNow(String text) {
-        if (tts == null) {
+    private void speakNow(String text, PluginCall call) {
+        Locale locale = "en-US".equals(call.getString("locale")) ? Locale.US : Locale.KOREA;
+        if (tts == null || tts.setLanguage(locale) < 0 ||
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "terri-count") == TextToSpeech.ERROR) {
+            call.reject("Voice not available for " + locale);
             return;
         }
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "terri-count");
+        call.resolve();
     }
 
     @Override

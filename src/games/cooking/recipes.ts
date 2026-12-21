@@ -62,7 +62,7 @@ export const RECIPES: readonly Recipe[] = [
     ingredients: ['food-fish', 'food-carrot', 'food-lemon'],
   },
   {
-    id: 'stewedApple', label: '사과 조림', accent: 0xdd9474,
+    id: 'stewedApple', label: '사과조림', accent: 0xdd9474,
     ingredients: ['food-apple', 'food-peach', 'food-lemon'],
   },
   {

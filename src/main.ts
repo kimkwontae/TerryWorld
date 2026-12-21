@@ -1,3 +1,4 @@
+import { updateDocumentLanguage } from './i18n/language';
 import Phaser from 'phaser';
 import './style.css';
 import { createGameConfig } from './game/createGameConfig';
@@ -42,11 +43,12 @@ function waitForStableViewport(): Promise<void> {
 
 async function start(): Promise<void> {
   await SaveManager.init();
+  updateDocumentLanguage();
   AudioManager.init(SaveManager.getSettings());
   // Phaser rasterizes labels once, so wait for the bundled Korean font.
   await Promise.all([
     waitForStableViewport(),
-    document.fonts.load('32px Jua').catch(() => []),
+    document.fonts.load('32px NanumSquareRound').catch(() => []),
   ]);
   refreshViewport();
 

@@ -1,3 +1,4 @@
+import { gameText } from './gameText';
 import { FONT } from './theme';
 import Phaser from 'phaser';
 import { Button } from './Button';
@@ -17,17 +18,14 @@ export class PausePanel extends Phaser.GameObjects.Container {
     const panel = scene.add.graphics();
     drawToyPanel(panel, -270, -262, 540, 500, 34);
 
-    const title = scene.add
-      .text(0, -190, '잠깐 쉬는 중', {
+    const title = gameText(scene, 0, -190, '잠깐 쉬는 중', {
         fontFamily: FONT,
         fontSize: '42px',
         color: '#14507a',
       })
       .setOrigin(0.5);
 
-    const subtitle = scene.add
-      .text(
-        0,
+    const subtitle = gameText(scene, 0,
         -128,
         options.autoPaused
           ? '앱이 잠시 멈췄어요.\n준비되면 계속 놀아요!'
@@ -52,7 +50,7 @@ export class PausePanel extends Phaser.GameObjects.Container {
       strokeWidth: 4,
     });
 
-    const settingsButton = new Button(scene, 0, 68, 300, 76, '소리 설정', options.onSettings, {
+    const settingsButton = new Button(scene, 0, 68, 300, 76, '설정', options.onSettings, {
       icon: 'sound',
       fill: 0xffe5a6,
       hoverFill: 0xfff2ce,

@@ -1,3 +1,4 @@
+import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
@@ -56,8 +57,7 @@ export class CookingScene extends BaseGameScene {
 
     this.setupCommonUi('요리교실');
 
-    this.add
-      .text(640, 112, '재료를 톡 누르거나 냄비로 끌어다 놓아요', {
+    gameText(this, 640, 112, '재료를 톡 누르거나 냄비로 끌어다 놓아요', {
         fontFamily: FONT,
         fontSize: '22px',
         color: '#7c2d12',
@@ -144,15 +144,13 @@ export class CookingScene extends BaseGameScene {
     g.lineStyle(4, recipe.accent, 0.5);
     g.strokeRoundedRect(-370, -56, 740, 112, 20);
 
-    const progress = this.add
-      .text(-346, -42, `레시피 ${this.recipeIndex + 1}/${RECIPES.length}`, {
+    const progress = gameText(this, -346, -42, `레시피 ${this.recipeIndex + 1}/${RECIPES.length}`, {
         fontFamily: FONT,
         fontSize: '18px',
         color: '#14507a',
       })
       .setOrigin(0, 0.5);
-    const name = this.add
-      .text(-346, 8, recipe.label, {
+    const name = gameText(this, -346, 8, recipe.label, {
         fontFamily: FONT,
         fontSize: '20px',
         color: '#7c2d12',
@@ -173,8 +171,7 @@ export class CookingScene extends BaseGameScene {
       this.recipeChecks.push(check);
 
       if (index < recipe.ingredients.length - 1) {
-        const plus = this.add
-          .text(x + 60, -2, '+', {
+        const plus = gameText(this, x + 60, -2, '+', {
             fontFamily: FONT,
             fontSize: '26px',
             color: '#94a3b8',
@@ -184,8 +181,7 @@ export class CookingScene extends BaseGameScene {
       }
     });
 
-    const arrow = this.add
-      .text(228, -2, '→', {
+    const arrow = gameText(this, 228, -2, '→', {
         fontFamily: FONT,
         fontSize: '28px',
         color: '#94a3b8',
@@ -219,8 +215,7 @@ export class CookingScene extends BaseGameScene {
       card.strokeRoundedRect(x - 72, -54, 144, 108, 22);
       const tile = this.add.rectangle(x, 0, 144, 108, 0xffffff, 0).setInteractive();
       const image = this.add.image(x, -10, key).setDisplaySize(72, 72);
-      const label = this.add
-        .text(x, 36, FOOD_LABELS[key], {
+      const label = gameText(this, x, 36, FOOD_LABELS[key], {
           fontFamily: FONT,
           fontSize: '18px',
           color: '#475569',
@@ -334,7 +329,7 @@ export class CookingScene extends BaseGameScene {
 
     this.phase = 'cooking';
     this.stoveButton.setEnabled(false);
-    this.stoveButton.setLabel('요리 중...');
+    this.stoveButton.setLabel('요리 중…');
     AudioManager.sfx('whoosh');
     this.fire.setAlpha(1);
     this.steam.setAlpha(0.9);
@@ -400,8 +395,7 @@ export class CookingScene extends BaseGameScene {
     g.strokeRoundedRect(-288, -188, 576, 376, 28);
     panel.add(g);
 
-    const title = this.add
-      .text(0, -150, success ? '맛있겠다!' : '이상한 맛이야...', {
+    const title = gameText(this, 0, -150, success ? '맛있겠다!' : '맛이 조금 이상해요.', {
         fontFamily: FONT,
         fontSize: '34px',
         color: success ? '#14532d' : '#9a3412',
@@ -413,8 +407,7 @@ export class CookingScene extends BaseGameScene {
       const recipe = RECIPES[this.recipeIndex];
       const dish = this.add.image(0, -20, `dish-${recipe.id}`).setDisplaySize(224, 224);
       panel.add(dish);
-      const name = this.add
-        .text(0, 100, recipe.label, {
+      const name = gameText(this, 0, 100, recipe.label, {
           fontFamily: FONT,
           fontSize: '20px',
           color: '#7c2d12',
@@ -451,8 +444,7 @@ export class CookingScene extends BaseGameScene {
       blob.fillCircle(-42, -34, 12);
       blob.fillCircle(38, 34, 10);
       panel.add(blob);
-      const wobble = this.add
-        .text(0, 96, '우웩~', {
+      const wobble = gameText(this, 0, 96, '다시 해 봐요!', {
           fontFamily: FONT,
           fontSize: '22px',
           color: '#9a3412',
@@ -462,7 +454,7 @@ export class CookingScene extends BaseGameScene {
     }
 
     const successLabel = this.recipeIndex === RECIPES.length - 1 ? '완성!' : '다음 요리';
-    const button = new Button(this, 640, 482, 220, 62, success ? successLabel : '다시 해볼까?', () => {
+    const button = new Button(this, 640, 482, 220, 62, success ? successLabel : '다시 해 볼까?', () => {
       if (success) {
         this.nextRecipe();
       } else {
@@ -500,8 +492,7 @@ export class CookingScene extends BaseGameScene {
 
   private showHint(text: string): void {
     const bubble = this.add.container(700, 286).setDepth(3200);
-    const label = this.add
-      .text(0, 0, text, {
+    const label = gameText(this, 0, 0, text, {
         fontFamily: FONT,
         fontSize: '19px',
         color: '#7c2d12',

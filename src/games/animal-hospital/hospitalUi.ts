@@ -1,3 +1,4 @@
+import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { drawToyPanel } from '../../ui/toyPanel';
@@ -122,8 +123,7 @@ export class HospitalTray {
       icon.setPosition(0, -10);
       const baseScale = icon.scaleX;
 
-      const label = scene.add
-        .text(0, 39, tool.label, {
+      const label = gameText(scene, 0, 39, tool.label, {
           fontFamily: FONT,
           fontSize: '17px',
           color: '#1e3a5f',
@@ -153,8 +153,7 @@ export class HospitalTray {
     });
 
     this.promptBackground = scene.add.graphics();
-    this.promptText = scene.add
-      .text(0, 0, '', {
+    this.promptText = gameText(scene, 0, 0, '', {
         fontFamily: FONT,
         fontSize: '21px',
         color: '#14507a',
@@ -177,7 +176,7 @@ export class HospitalTray {
           ? '#0f766e'
           : '#14507a',
     );
-    const width = Math.max(360, Math.min(660, this.promptText.width + 76));
+    const width = 514;
     const left = -width / 2;
     const background = this.promptBackground;
     background.clear();

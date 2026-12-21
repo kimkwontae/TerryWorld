@@ -1,3 +1,4 @@
+import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { AudioManager } from '../../systems/AudioManager';
@@ -276,8 +277,7 @@ export class HospitalFx {
     g.strokeRoundedRect(-110, -39, 220, 82, 24);
     g.lineStyle(2, 0xef4444, 0.45);
     g.strokeRoundedRect(-99, -28, 198, 60, 17);
-    const text = this.scene.add
-      .text(0, 0, '❤ 낫았어요!', {
+    const text = gameText(this.scene, 0, 0, '다 나았어요!', {
         fontFamily: FONT,
         fontSize: '28px',
         color: '#e11d48',

@@ -1,9 +1,10 @@
+import { translate } from '../i18n/language';
 import { Capacitor } from '@capacitor/core';
 import { TerriNative } from './TerriNative';
 
 const DOUBLE_BACK_WINDOW_MS = 2200;
 const TOAST_DURATION_MS = 2400;
-const DEFAULT_TOAST = '한 번 더 누르면 게임을 종료할 수 있어요';
+const DEFAULT_TOAST = '한 번 더 누르면 게임을 끝낼 수 있어요';
 
 export interface ExitGuardOptions {
   onPause?: () => void;
@@ -36,7 +37,7 @@ export function installExitGuard(options: ExitGuardOptions = {}): ExitGuardHandl
   toast.className = 'exit-toast';
   toast.setAttribute('role', 'status');
   toast.setAttribute('aria-live', 'polite');
-  toast.textContent = DEFAULT_TOAST;
+  toast.textContent = translate(DEFAULT_TOAST);
 
   const overlay = document.createElement('div');
   overlay.className = 'exit-overlay';
@@ -57,12 +58,10 @@ export function installExitGuard(options: ExitGuardOptions = {}): ExitGuardHandl
   const title = document.createElement('h2');
   title.id = 'exit-dialog-title';
   title.className = 'exit-title';
-  title.textContent = '게임을 종료할까요?';
 
   const description = document.createElement('p');
   description.id = 'exit-dialog-desc';
   description.className = 'exit-desc';
-  description.textContent = '언제든 다시 놀 수 있어요!';
 
   const actions = document.createElement('div');
   actions.className = 'exit-actions';
@@ -70,12 +69,10 @@ export function installExitGuard(options: ExitGuardOptions = {}): ExitGuardHandl
   const continueButton = document.createElement('button');
   continueButton.type = 'button';
   continueButton.className = 'exit-button exit-continue';
-  continueButton.textContent = '계속 놀기';
 
   const confirmButton = document.createElement('button');
   confirmButton.type = 'button';
   confirmButton.className = 'exit-button exit-confirm';
-  confirmButton.textContent = '종료하기';
 
   actions.append(continueButton, confirmButton);
   card.append(emoji, title, description, actions);
@@ -96,7 +93,7 @@ export function installExitGuard(options: ExitGuardOptions = {}): ExitGuardHandl
 
   const showToast = (message = DEFAULT_TOAST): void => {
     hideToast();
-    toast.textContent = message;
+    toast.textContent = translate(message);
     toast.classList.add('visible');
     toastTimer = window.setTimeout(hideToast, TOAST_DURATION_MS);
   };
@@ -119,6 +116,10 @@ export function installExitGuard(options: ExitGuardOptions = {}): ExitGuardHandl
     if (dialogOpen) {
       return;
     }
+    title.textContent = translate('게임을 종료할까요?');
+    description.textContent = translate('언제든 다시 놀 수 있어요!');
+    continueButton.textContent = translate('계속 놀기');
+    confirmButton.textContent = translate('종료하기');
     dialogOpen = true;
     overlay.hidden = false;
     pauseGameLoop();

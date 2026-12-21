@@ -1,3 +1,4 @@
+import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { createToolIcon } from './hospitalArt';
@@ -50,11 +51,9 @@ export function createSymptomBubble(
   g.lineStyle(4, 0x8edfd2, 0.9);
   g.strokeRoundedRect(-125, -39, 250, 78, 24);
 
-  const emoji = scene.add
-    .text(-94, 0, patient.symptomEmoji, { fontSize: '32px' })
+  const emoji = gameText(scene, -94, 0, patient.symptomEmoji, { fontSize: '32px' })
     .setOrigin(0.5);
-  const text = scene.add
-    .text(-68, 0, patient.symptomText, {
+  const text = gameText(scene, -68, 0, patient.symptomText, {
       fontFamily: FONT,
       fontSize: '20px',
       color: '#14507a',
@@ -98,8 +97,7 @@ export function createNeedToolBubble(
 
   const icon = createToolIcon(scene, toolId, 60);
   icon.setPosition(2, -5);
-  const spark = scene.add
-    .text(52, -36, '✨', { fontSize: '20px' })
+  const spark = gameText(scene, 52, -36, '✨', { fontSize: '20px' })
     .setOrigin(0.5);
 
   bubble.add([g, icon, spark]);

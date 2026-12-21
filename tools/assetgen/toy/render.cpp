@@ -75,13 +75,30 @@ void model(){
         last.swap(row);
     }
 }
+void surface(){
+    int rows,cols;
+    if(scanf("%d%d",&rows,&cols)!=2)exit(2);
+    V color=readV();
+    vector<Vertex> row(cols),last(cols);
+    for(int j=0;j<rows;j++){
+        for(int i=0;i<cols;i++){
+            row[i]={readV()*float(aa),readV()};
+            if(i&&j){
+                triangle(last[i-1],last[i],row[i-1],color);
+                triangle(row[i-1],last[i],row[i],color);
+            }
+        }
+        last.swap(row);
+    }
+}
 int main(){
-    int count;
+    int count,surfaces;
     float radius;
-    if(scanf("%d%d%d%d%f",&w,&h,&aa,&count,&radius)!=5)return 1;
+    if(scanf("%d%d%d%d%f%d",&w,&h,&aa,&count,&radius,&surfaces)!=6)return 1;
     w*=aa;h*=aa;radius*=aa;
     pixels.resize(w*h);
     while(count--)model();
+    while(surfaces--)surface();
     V light=V{-.48f,-.78f,.62f}.unit(),halfway=(light+V{0,0,1}).unit();
     V samples[32];
     for(int i=0;i<32;i++){

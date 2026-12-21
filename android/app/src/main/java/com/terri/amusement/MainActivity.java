@@ -44,6 +44,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
+        enterImmersiveMode();
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().requestFocus();
             // The WebView does not always emit a visibility/focus event after
@@ -56,6 +57,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        enterImmersiveMode();
         if (getBridge() != null && getBridge().getWebView() != null) {
             // Fold/unfold and multi-window changes do not always produce a
             // prompt WebView resize event. Nudge the web viewport handler.
@@ -90,6 +92,8 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void enterImmersiveMode() {
+        if (getSupportActionBar() != null) getSupportActionBar().hide();
+        if (getActionBar() != null) getActionBar().hide();
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         WindowInsetsControllerCompat controller =
             WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());

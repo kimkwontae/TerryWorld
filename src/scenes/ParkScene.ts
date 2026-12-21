@@ -1,3 +1,4 @@
+import { gameText } from '../ui/gameText';
 import { showSet } from '../game/toySets';
 import { Capacitor } from '@capacitor/core';
 import Phaser from 'phaser';
@@ -120,7 +121,7 @@ export class ParkScene extends Phaser.Scene {
           indicator.fillStyle(i === this.page ? TEAL : 0xb8d1da).fillCircle(x, 665, i === this.page ? 10 : 7);
         }
       } else {
-        this.cards.add(this.add.text(640, 665, `${this.page + 1} / ${this.pages}`,
+        this.cards.add(gameText(this, 640, 665, `${this.page + 1} / ${this.pages}`,
           { fontFamily: FONT, fontSize: '26px', color: INK }).setOrigin(0.5));
       }
     }
@@ -168,7 +169,7 @@ export class ParkScene extends Phaser.Scene {
     const bg = this.add.graphics();
     drawToyPanel(bg, -470, -268, 940, 536, 45, CREAM);
     const slots = this.add.container();
-    const title = this.add.text(0, -207, '', { fontFamily: FONT, fontSize: '38px', color: INK }).setOrigin(0.5);
+    const title = gameText(this, 0, -207, '', { fontFamily: FONT, fontSize: '38px', color: INK }).setOrigin(0.5);
     album.add([overlay, bg, this.add.rectangle(0, 0, 940, 536, 0, 0).setInteractive(), title, slots]);
     const owned = new Set(getEarnedStickers().map(s => s.id));
     const pages = Math.ceil(STICKERS.length / ALBUM_SIZE);
@@ -184,7 +185,7 @@ export class ParkScene extends Phaser.Scene {
         const frame = this.add.graphics();
         frame.fillStyle(s.color, got ? 0.21 : 0.07).fillRoundedRect(x - 76, y - 72, 152, 142, 30);
         slots.add([frame, this.add.image(x, y - 16, s.texture).setDisplaySize(94, 94).setAlpha(got ? 1 : 0.2),
-          this.add.text(x, y + 44, s.label, { fontFamily: FONT, fontSize: '22px', color: INK }).setOrigin(0.5)]);
+          gameText(this, x, y + 44, s.label, { fontFamily: FONT, fontSize: '22px', color: INK }).setOrigin(0.5).fitTo(144)]);
       });
     };
     render();

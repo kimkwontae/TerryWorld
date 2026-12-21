@@ -1,3 +1,4 @@
+import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
@@ -56,8 +57,7 @@ export class AnimalFarmScene extends BaseGameScene {
     this.completed = false;
     this.setupCommonUi('동물농장');
 
-    this.add
-      .text(640, 124, '먹이를 동물에게 끌어다 주세요', {
+    gameText(this, 640, 124, '먹이를 동물에게 끌어다 주세요', {
         fontFamily: FONT,
         fontSize: '26px',
         color: '#3f6212',
@@ -141,8 +141,7 @@ export class AnimalFarmScene extends BaseGameScene {
         .setOrigin(0.5);
       sprite.play(`${definition.texture}-walk`);
 
-      const name = this.add
-        .text(0, 55, definition.name, {
+      const name = gameText(this, 0, 55, definition.name, {
           fontFamily: FONT,
           fontSize: '24px',
           color: '#365314',
@@ -171,8 +170,7 @@ export class AnimalFarmScene extends BaseGameScene {
   }
 
   private createFoodTray(): void {
-    this.add
-      .text(640, 525, '먹이', {
+    gameText(this, 640, 525, '먹이', {
         fontFamily: FONT,
         fontSize: '18px',
         color: '#3f6212',
@@ -204,12 +202,11 @@ export class AnimalFarmScene extends BaseGameScene {
     background.strokeCircle(0, 0, 48);
 
     const image = this.add
-      .image(0, -8, definition.texture)
+      .image(0, -12, definition.texture)
       .setDisplaySize(58, 58)
       .setOrigin(0.5);
 
-    const label = this.add
-      .text(0, 38, definition.label, {
+    const label = gameText(this, 0, 30, definition.label, {
         fontFamily: FONT,
         fontSize: '18px',
         color: '#334155',
@@ -565,14 +562,13 @@ export class AnimalFarmScene extends BaseGameScene {
     this.showSpeech(
       view.container.x,
       view.container.y - 108,
-      `어? ${view.definition.voice}?`,
+      '어라?',
       0xfde68a,
     );
   }
 
   private showSpeech(x: number, y: number, text: string, accent: number): void {
-    const label = this.add
-      .text(0, 0, text, {
+    const label = gameText(this, 0, 0, text, {
         fontFamily: FONT,
         fontSize: '22px',
         color: '#365314',
@@ -731,17 +727,14 @@ export class AnimalFarmScene extends BaseGameScene {
     background.lineStyle(5, 0x7bc96f, 0.6);
     background.strokeRoundedRect(-290, -58, 580, 116, 28);
 
-    const text = this.add
-      .text(0, -14, '모든 동물을 만났어요!', {
+    const text = gameText(this, 0, -14, '모든 동물을 만났어요!', {
         fontFamily: FONT,
         fontSize: '30px',
         color: '#14532d',
       })
       .setOrigin(0.5);
 
-    const subtitle = this.add
-      .text(
-        0,
+    const subtitle = gameText(this, 0,
         28,
         reward.isNew ? '새 스티커를 받았어요!' : '스티커를 또 만났어요!',
         {

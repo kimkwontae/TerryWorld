@@ -1,3 +1,5 @@
+import { LANGUAGE_CHANGED, language } from '../i18n/language';
+import { gameText } from './gameText';
 import Phaser from 'phaser';
 import type { MiniGameDefinition } from '../game/GameRegistry';
 import { Button } from './Button';
@@ -6,14 +8,29 @@ import { CREAM, FONT, INK, TEAL } from './theme';
 export function parkLogo(scene: Phaser.Scene): Phaser.GameObjects.Container {
   const logo = scene.add.container(640, 70);
   const colors = ['#ff586e', '#ff9a28', '#0bb198', '#7162dc'];
-  Array.from('태리월드').forEach((letter, i) => {
-    const edge = i === 0 || i === 3;
-    logo.add(scene.add.text(-120 + i * 80, edge ? 6 : -5, letter, {
-      fontFamily: FONT, fontSize: '96px', color: colors[i],
-      stroke: '#fffdfa', strokeThickness: 10, padding: { y: 9 },
-      shadow: { offsetY: 6, color: '#4493bd', fill: true, stroke: true },
-    }).setOrigin(0.5).setAngle((i - 1.5) * 6));
-  });
+  const korean = scene.add.container();
+  const english = scene.add.container();
+  for (const [group, parts, spacing, size] of [
+    [korean, ['태', '리', '월', '드'], 83, 89],
+    [english, ['Terri', 'World'], 175, 65],
+  ] as const) {
+    parts.forEach((part, i) => {
+      const offset = i - (parts.length - 1) / 2;
+      group.add(gameText(scene, offset * spacing, Math.abs(offset) * 8 - 6, part, {
+        fontFamily: FONT, fontSize: `${size}px`, color: colors[i * (group === english ? 2 : 1)],
+        stroke: '#fffdfa', strokeThickness: 9, padding: { y: 9 },
+        shadow: { offsetY: 5, color: '#4493bd', fill: true, stroke: true },
+      }).setOrigin(0.5).setAngle(offset * 5).fitTo(spacing + 8));
+    });
+  }
+  logo.add([korean, english]);
+  const refresh = () => {
+    korean.setVisible(language() === 'ko');
+    english.setVisible(language() === 'en');
+  };
+  refresh();
+  scene.game.events.on(LANGUAGE_CHANGED, refresh);
+  logo.once(Phaser.GameObjects.Events.DESTROY, () => scene.game.events.off(LANGUAGE_CHANGED, refresh));
   for (const side of [-1, 1]) {
     logo.add(scene.add.image(side * 204, 8, 'star').setAngle(side * 18).setDisplaySize(46, 46));
   }
@@ -45,10 +62,10 @@ export function attraction(scene: Phaser.Scene, game: MiniGameDefinition, x: num
   g.fillStyle(0x234465, 0.13).fillEllipse(0, 39, 137, 20);
   g.fillStyle(game.accent).fillCircle(-94, 73, 6).fillCircle(94, 73, 6);
   const icon = scene.add.image(0, -30, game.iconTexture).setDisplaySize(152, 152);
-  const name = scene.add.text(0, 74, game.title, {
+  const name = gameText(scene, 0, 74, game.title, {
     fontFamily: FONT, fontSize: '35px', color: INK,
   }).setOrigin(0.5);
-  if (name.width > 168) name.setScale(168 / name.width);
+  name.fitTo(168);
   card.add([g, icon, name]);
   if (earned) {
     g.fillStyle(CREAM).fillCircle(101, -75, 29);

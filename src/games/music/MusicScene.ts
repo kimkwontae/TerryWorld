@@ -1,3 +1,4 @@
+import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
@@ -25,7 +26,7 @@ interface Bar {
 interface NoteChip {
   root: Phaser.GameObjects.Container;
   bg: Phaser.GameObjects.Graphics;
-  label: Phaser.GameObjects.Text;
+  label: Phaser.GameObjects.Text | Phaser.GameObjects.Image;
 }
 
 type SongStep = number | 'drum' | 'tambourine';
@@ -41,7 +42,7 @@ interface SongDefinition {
 const SONGS: SongDefinition[] = [
   {
     id: 'twinkle',
-    title: '반짝반짝 작은별',
+    title: '반짝반짝 작은 별',
     texture: 'star',
     color: 0xfacc15,
     steps: [0, 0, 4, 4, 5, 5, 4],
@@ -129,8 +130,7 @@ export class MusicScene extends BaseGameScene {
 
     this.setupCommonUi('연주회');
 
-    this.songTitle = this.add
-      .text(640, 234, '', {
+    this.songTitle = gameText(this, 640, 234, '', {
         fontFamily: FONT,
         fontSize: '27px',
         color: '#14507a',
@@ -140,8 +140,7 @@ export class MusicScene extends BaseGameScene {
       .setOrigin(0.5)
       .setDepth(1000);
 
-    this.prompt = this.add
-      .text(640, 266, '', {
+    this.prompt = gameText(this, 640, 266, '', {
         fontFamily: FONT,
         fontSize: '19px',
         color: '#14507a',
@@ -212,8 +211,7 @@ export class MusicScene extends BaseGameScene {
         .setInteractive();
       hit.on('pointerdown', () => this.playBar(index));
 
-      this.add
-        .text(x, 536, NOTE_LABELS[index], {
+      gameText(this, x, 536, NOTE_LABELS[index], {
           fontFamily: FONT,
           fontSize: '20px',
           color: '#ffffff',
@@ -229,8 +227,7 @@ export class MusicScene extends BaseGameScene {
 
   private createSideInstruments(): void {
     this.add.image(150, 508, 'music-drum').setDisplaySize(172, 172).setDepth(22);
-    this.add
-      .text(150, 600, '북', {
+    gameText(this, 150, 600, '북', {
         fontFamily: FONT,
         fontSize: '20px',
         color: '#7c2d12',
@@ -247,8 +244,7 @@ export class MusicScene extends BaseGameScene {
     drumHit.on('pointerdown', () => this.playDrum());
 
     this.add.image(1090, 512, 'music-bells').setDisplaySize(190, 190).setDepth(22);
-    this.add
-      .text(1090, 618, '탬버린', {
+    gameText(this, 1090, 618, '탬버린', {
         fontFamily: FONT,
         fontSize: '18px',
         color: '#7c2d12',
@@ -279,8 +275,7 @@ export class MusicScene extends BaseGameScene {
 
   private createTargetHelpers(): void {
     this.targetHalo = this.add.graphics().setDepth(28);
-    this.targetArrow = this.add
-      .text(0, 0, '▼', {
+    this.targetArrow = gameText(this, 0, 0, '▼', {
         fontFamily: FONT,
         fontSize: '26px',
         color: '#14507a',
@@ -325,7 +320,7 @@ export class MusicScene extends BaseGameScene {
   }
 
   private updateFreeButton(): void {
-    this.freeButton?.setLabel(this.songMode ? '자유 연주' : '노래 하기');
+    this.freeButton?.setLabel(this.songMode ? '자유 연주' : '노래 따라 하기');
   }
 
   private stepColor(step: SongStep): number {
@@ -333,13 +328,6 @@ export class MusicScene extends BaseGameScene {
       return BAR_COLORS[step] ?? 0xfacc15;
     }
     return step === 'drum' ? 0xf87171 : 0xf5c242;
-  }
-
-  private stepGlyph(step: SongStep): string {
-    if (typeof step === 'number') {
-      return NOTE_LABELS[step] ?? '';
-    }
-    return step === 'drum' ? '북' : '탬버린';
   }
 
   private renderSongChips(): void {
@@ -357,13 +345,12 @@ export class MusicScene extends BaseGameScene {
       const x = startX + index * (CHIP_SIZE + CHIP_GAP);
       const root = this.add.container(x, 0);
       const bg = this.add.graphics();
-      const label = this.add
-        .text(0, 0, this.stepGlyph(step), {
-          fontFamily: FONT,
-          fontSize: step === 'tambourine' ? '14px' : '21px',
-          color: '#475569',
-        })
-        .setOrigin(0.5);
+      const label = typeof step === 'number'
+        ? gameText(this, 0, 0, NOTE_LABELS[step], {
+          fontFamily: FONT, fontSize: '21px', color: '#475569',
+        }).setOrigin(0.5).fitTo(CHIP_SIZE - 6)
+        : this.add.image(0, 0, step === 'drum' ? 'music-drum' : 'music-bells')
+          .setDisplaySize(36, 36);
       root.add([bg, label]);
       this.noteChipLayer.add(root);
       this.noteChips.push({ root, bg, label });
@@ -405,7 +392,8 @@ export class MusicScene extends BaseGameScene {
           CHIP_HEIGHT,
           13,
         );
-        chip.label.setColor('#15803d').setAlpha(0.8);
+        if (chip.label instanceof Phaser.GameObjects.Text) chip.label.setColor('#15803d');
+        chip.label.setAlpha(0.8);
       } else if (current) {
         chip.bg.fillStyle(color, 1);
         chip.bg.fillRoundedRect(
@@ -423,7 +411,8 @@ export class MusicScene extends BaseGameScene {
           CHIP_HEIGHT,
           13,
         );
-        chip.label.setColor('#ffffff').setAlpha(1);
+        if (chip.label instanceof Phaser.GameObjects.Text) chip.label.setColor('#ffffff');
+        chip.label.setAlpha(1);
         chip.root.setScale(1.08);
         this.tweens.add({
           targets: chip.root,
@@ -451,7 +440,8 @@ export class MusicScene extends BaseGameScene {
           CHIP_HEIGHT,
           13,
         );
-        chip.label.setColor('#475569').setAlpha(1);
+        if (chip.label instanceof Phaser.GameObjects.Text) chip.label.setColor('#475569');
+        chip.label.setAlpha(1);
       }
     });
   }
@@ -628,8 +618,7 @@ export class MusicScene extends BaseGameScene {
     drawToyPanel(bg, -430, -240, 860, 480, 34, PASTEL.cream);
     bg.lineStyle(5, 0xbfe3f7, 0.9);
     bg.strokeRoundedRect(-418, -228, 836, 456, 26);
-    const title = this.add
-      .text(0, -188, '노래를 골라요!', {
+    const title = gameText(this, 0, -188, '노래를 골라요!', {
         fontFamily: FONT,
         fontSize: '34px',
         color: '#14507a',
@@ -649,8 +638,7 @@ export class MusicScene extends BaseGameScene {
       const cover = this.add
         .image(0, -90, song.texture).setDisplaySize(56, 56)
         .setOrigin(0.5);
-      const name = this.add
-        .text(0, -8, song.title, {
+      const name = gameText(this, 0, -8, song.title, {
           fontFamily: FONT,
           fontSize: '22px',
           color: '#14507a',
@@ -658,9 +646,7 @@ export class MusicScene extends BaseGameScene {
           wordWrap: { width: 196 },
         })
         .setOrigin(0.5);
-      const info = this.add
-        .text(
-          0,
+      const info = gameText(this, 0,
           66,
           this.completedSongs[index] ? '완료' : `${song.steps.length}개 음`,
           {
@@ -709,7 +695,7 @@ export class MusicScene extends BaseGameScene {
   }
 
   private handleWrongStep(): void {
-    this.prompt.setText('빛나는 곳을 눌러봐요!');
+    this.prompt.setText('빛나는 곳을 눌러요!');
     if (this.targetArrow.visible) {
       this.tweens.add({
         targets: this.targetArrow,
@@ -854,15 +840,13 @@ export class MusicScene extends BaseGameScene {
     drawToyPanel(bg, -290, -105, 580, 210, 30, PASTEL.cream);
     bg.lineStyle(5, allDone ? 0xfacc15 : 0x86efac, 0.65);
     bg.strokeRoundedRect(-278, -93, 556, 186, 24);
-    const title = this.add
-      .text(0, -52, allDone ? '연주회 완성!' : '곡 완성!', {
+    const title = gameText(this, 0, -52, allDone ? '연주회 완성!' : '곡 완성!', {
         fontFamily: FONT,
         fontSize: '34px',
         color: '#14507a',
       })
       .setOrigin(0.5);
-    const subtitle = this.add
-      .text(0, -6, song.title, {
+    const subtitle = gameText(this, 0, -6, song.title, {
         fontFamily: FONT,
         fontSize: '22px',
         color: '#2f6f95',
@@ -1015,8 +999,7 @@ export class MusicScene extends BaseGameScene {
   }
 
   private popNote(x: number, y: number, color: number, glyph: string): void {
-    const note = this.add
-      .text(x, y, glyph, {
+    const note = gameText(this, x, y, glyph, {
         fontFamily: FONT,
         fontSize: '32px',
         color: `#${color.toString(16).padStart(6, '0')}`,

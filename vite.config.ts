@@ -18,7 +18,7 @@ export default defineConfig({
     apply: 'build',
     writeBundle({ dir }) {
       // Keep source art, generation drafts and old packs out of the offline APK.
-      for (const path of ['assets/toy', 'assets/audio', 'assets/park/Jua.ttf', 'licenses']) {
+      for (const path of ['assets/toy', 'assets/audio', 'assets/park/NanumSquareRoundB.woff2', 'licenses']) {
         cpSync(resolve('public', path), resolve(dir ?? 'dist', path), { recursive: true });
       }
     },

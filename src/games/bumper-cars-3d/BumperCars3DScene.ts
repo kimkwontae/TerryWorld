@@ -1,3 +1,4 @@
+import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../../game/events';
@@ -73,7 +74,7 @@ export class BumperCars3DScene extends BaseGameScene {
     this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
     this.scene.setVisible(false, 'BackdropScene');
 
-    this.setupCommonUi('범버카');
+    this.setupCommonUi('범퍼카');
     this.createHud();
     this.bindInput();
     this.createLoadingText();
@@ -149,8 +150,7 @@ export class BumperCars3DScene extends BaseGameScene {
     counterBackground.lineStyle(3, 0xbfe3f7, 0.95);
     counterBackground.strokeRoundedRect(-120, -31, 240, 62, 31);
     const starIcon = this.add.image(-80, 0, 'star').setDisplaySize(42, 42);
-    this.starText = this.add
-      .text(16, 0, `0 / ${this.starsTotal}`, {
+    this.starText = gameText(this, 16, 0, `0 / ${this.starsTotal}`, {
         fontFamily: FONT,
         fontSize: '31px',
         color: '#14507a',
@@ -158,8 +158,7 @@ export class BumperCars3DScene extends BaseGameScene {
       .setOrigin(0.5);
     counter.add([counterBackground, starIcon, this.starText]);
 
-    this.hintText = this.add
-      .text(640, 190, '화면을 누르고 좌우로 움직여요!', {
+    this.hintText = gameText(this, 640, 190, '화면을 누른 채 좌우로 움직여요!', {
         fontFamily: FONT,
         fontSize: '22px',
         color: '#ffffff',
@@ -182,8 +181,7 @@ export class BumperCars3DScene extends BaseGameScene {
       .circle(640, steerY, 12, 0xffd166, 1)
       .setStrokeStyle(3, 0xffffff, 0.95)
       .setDepth(902);
-    this.add
-      .text(640, steerY - 24, '핸들', {
+    gameText(this, 640, steerY - 24, '핸들', {
         fontFamily: FONT,
         fontSize: '16px',
         color: '#ffffff',
@@ -209,8 +207,7 @@ export class BumperCars3DScene extends BaseGameScene {
       )
       .setOrigin(0, 0.5)
       .setDepth(901);
-    this.add
-      .text(640, bottomY - 22, '속도', {
+    gameText(this, 640, bottomY - 22, '속도', {
         fontFamily: FONT,
         fontSize: '16px',
         color: '#ffffff',
@@ -222,8 +219,7 @@ export class BumperCars3DScene extends BaseGameScene {
   }
 
   private createLoadingText(): void {
-    this.loadingText = this.add
-      .text(640, 360, '범버카를 불러오는 중...', {
+    this.loadingText = gameText(this, 640, 360, '범퍼카를 불러오는 중…', {
         fontFamily: FONT,
         fontSize: '28px',
         color: '#14507a',
@@ -386,15 +382,13 @@ export class BumperCars3DScene extends BaseGameScene {
     panel.fillRoundedRect(-270, -76, 540, 152, 32);
     panel.lineStyle(5, 0x60a5fa, 0.55);
     panel.strokeRoundedRect(-258, -64, 516, 128, 24);
-    const title = this.add
-      .text(0, -16, '별을 모두 모았어요!', {
+    const title = gameText(this, 0, -16, '별을 모두 모았어요!', {
         fontFamily: FONT,
         fontSize: '40px',
         color: '#14507a',
       })
       .setOrigin(0.5);
-    const subtitle = this.add
-      .text(0, 38, '멋진 범버카 운전자!', {
+    const subtitle = gameText(this, 0, 38, '멋진 범퍼카 운전자!', {
         fontFamily: FONT,
         fontSize: '22px',
         color: '#2f6f95',
@@ -438,7 +432,7 @@ export class BumperCars3DScene extends BaseGameScene {
     this.time.delayedCall(1350, () => {
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'bumper-cars',
-        title: '범버카',
+        title: '범퍼카',
         message: '별 8개를 모두 모았어요!',
         emoji: '⭐',
         accent: 0x2563eb,
@@ -472,8 +466,7 @@ export class BumperCars3DScene extends BaseGameScene {
     this.world = null;
     world?.dispose();
     this.scene.setVisible(true, 'BackdropScene');
-    this.add
-      .text(640, 360, '이 기기에서는 범버카를 열 수 없어요', {
+    gameText(this, 640, 360, '이 기기에서는 범퍼카를 열 수 없어요', {
         fontFamily: FONT,
         fontSize: '30px',
         color: '#14507a',

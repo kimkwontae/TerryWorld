@@ -1,4 +1,5 @@
 from studio import *
+from fruit import FRUITS, draw as draw_fruit
 
 FOOD='apple peach orange tomato lemon corn carrot grass hay banana pineapple strawberry bread grapes watermelon shrimp fish'.split()
 FISH='blue tropical blowfish shark dolphin'.split()
@@ -10,19 +11,8 @@ def leaf(a,x,y,z,angle,size=60,c=GREEN):
 
 def fruit(a,k):
     b=a.ball
-    if k in ('apple','peach','orange','tomato','lemon'):
-        c=dict(apple='ed3446',peach='ff8a7b',orange='ff941c',tomato='ff513e',lemon='ffdf29')[k]
-        if k in ('apple','peach'):
-            for i in (-1,1):b(i*29,24,0,130,161,148,c,t=-.13,rz=i*13)
-        else:b(0,20,0,192,164,174,c)
-        if k=='lemon':
-            b(-90,20,0,37,48,42,c)
-            b(90,20,0,37,48,42,c)
-        if k=='tomato':
-            for i in range(6):
-                with a.at(0,-57,0,ry=60*i):b(0,0,27,32,18,77,LEAF,rx=-16)
-        a.rod((0,-46,0),(8,-89,0),12,COCOA if k!='tomato' else LEAF)
-        leaf(a,5,-72,0,74 if k!='tomato' else 64,74 if k!='tomato' else 28)
+    if k in FRUITS:
+        draw_fruit(a,k)
     elif k=='corn':
         b(0,-10,0,98,192,97,GOLD)
         for j in range(8):
@@ -48,39 +38,6 @@ def fruit(a,k):
                 a.box(0,0,0,186,53,135,GOLD,17)
                 for j in (-1,1):a.rod((-74,j*10,66),(74,j*10,66),7,CREAM)
         for i in (-1,1):a.box(i*54,0,0,19,167,144,OAK,8)
-    elif k=='banana':
-        for i in (-1,1):
-            with a.at(0,i*9,i*18,rz=i*7,s=.81):
-                for j in range(19):
-                    with a.at(0,-100,0,rz=-65+j*7):
-                        b(0,144,0,72,66-abs(j-9)*4,60-abs(j-9)*3,SUN if i==1 else GOLD,rz=0)
-        a.rod((-100,-34,0),(-96,-56,0),23,LIME)
-        b(-96,-60,0,25,15,23,COCOA)
-    elif k in ('pineapple','strawberry'):
-        pine=k=='pineapple'
-        c=GOLD if pine else RED
-        b(0,20,0,150 if pine else 172,171,147,c,t=0 if pine else -.29)
-        for j in range(4):
-            for i in range(-2,3):
-                x=(i+.28*(j%2))*26
-                y=-24+j*33
-                v=1-((y-20)/86)**2-(x/(75 if pine else 86-(y-20)*.29))**2
-                if v>.11:b(x,y,74*v**.5,19 if pine else 7,22 if pine else 12,9,ORANGE if pine else SUN,rz=i*-10)
-        for i in range(-2,3):leaf(a,0,-48,0,i*(23 if pine else 48),65-abs(i)*5 if pine else 52,LEAF if i%2 else GREEN)
-    elif k=='grapes':
-        a.rod((0,-64,0),(10,-96,0),14,COCOA)
-        leaf(a,5,-80,0,84,74)
-        for j in range(4):
-            for i in range(4-j):
-                b((i-(3-j)/2)*43,-36+j*42,8+(-1)**i*8,62,62,64,PURPLE if (i+j)%3 else 'ac72e3')
-    elif k=='watermelon':
-        # Hemisphere of rind and a flat cut face.
-        for i in range(65):
-            with a.at(0,-42,0,rz=-77+i*154/64):
-                b(0,95,0,34,90,82,LEAF if i%8<4 else GREEN)
-                b(0,73,20,34,100,72,MILK)
-                b(0,51,34,58,121,65,RED)
-        for j in range(-2,3):b(j*34,18-abs(j)*12,67,10,19,5,INK,rz=j*-15)
     elif k=='bread':
         a.box(0,15,0,148,156,80,OAK,22)
         a.box(0,-45,0,189,83,83,OAK,36)

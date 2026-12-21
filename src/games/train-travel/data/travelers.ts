@@ -27,7 +27,7 @@ export const TRAVELERS: PersonDefinition[] = [
     id: 'grandma',
     name: '솔',
     scale: 0.84,
-    cheer: '어여 가자~',
+    cheer: '어서 가자!',
     shirtColor: 0xa78bfa,
   },
   {
@@ -65,7 +65,7 @@ export const TRAVELERS: PersonDefinition[] = [
   {
     id: 'doctor',
     name: '라온',
-    cheer: '건강하게 출발!',
+    cheer: '힘차게 출발!',
     shirtColor: 0xf8fafc,
   },
   {

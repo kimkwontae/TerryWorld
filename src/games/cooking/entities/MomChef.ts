@@ -1,3 +1,4 @@
+import { gameText } from '../../../ui/gameText';
 import Phaser from 'phaser';
 
 export type ChefMood = 'idle' | 'happy' | 'sad';
@@ -31,13 +32,11 @@ export class MomChef extends Phaser.GameObjects.Container {
     this.moodMark = null;
 
     if (mood === 'happy') {
-      this.moodMark = this.scene.add
-        .text(68, -108, '💖', { fontSize: '32px' })
+      this.moodMark = gameText(this.scene, 68, -108, '💖', { fontSize: '32px' })
         .setOrigin(0.5);
       this.add(this.moodMark);
     } else if (mood === 'sad') {
-      this.moodMark = this.scene.add
-        .text(34, -54, '💧', { fontSize: '26px' })
+      this.moodMark = gameText(this.scene, 34, -54, '💧', { fontSize: '26px' })
         .setOrigin(0.5);
       this.add(this.moodMark);
     }

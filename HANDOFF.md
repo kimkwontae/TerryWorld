@@ -19,7 +19,7 @@
   요리교실, 블럭 쌓기, 그림그리기, 연주회, 동물병원
 - 공통: 놀이동산 허브, 설정, 일시정지, 결과, 스티커 보상, 저장
 - 비주얼: 입체 장난감 모형 WebP 배경/그림, Three.js 범버카, 둥근 UI
-- 현재 그림은 `tools/assetgen/toy/build.py`로 생성한 `public/assets/toy/*.webp`를 쓴다. 아래의 이전 그림 제작 기록보다 [현재 가이드](docs/ASSET_GUIDE.md)를 우선한다. Vite는 `assets/toy`, `assets/audio`, `assets/park/Jua.ttf`, `licenses`만 배포본에 복사한다.
+- 현재 그림은 `tools/assetgen/toy/build.py`로 생성한 `public/assets/toy/*.webp`를 쓴다. 아래의 이전 그림 제작 기록보다 [현재 가이드](docs/ASSET_GUIDE.md)를 우선한다. Vite는 `assets/toy`, `assets/audio`, `assets/park/NanumSquareRoundB.woff2`, `licenses`만 배포본에 복사한다.
 - 현재 상태 (2026-12-21 재검증):
   - `npm run typecheck` 통과 (TypeScript 5.9.3, strict)
   - `npm run build` 통과 — 메인 JS `index-*.js` 1,690.34 kB / gzip 399.34 kB,
@@ -597,7 +597,7 @@ python tools/assetgen/openrouter/scripts/phaser_register.py \
 > 2026-12-21 Phase 20부터 런타임 그림은 `public/assets/toy/*.webp`(157개, 약 3.1MB)와
 > `tools/assetgen/toy` C++/Python 렌더러로 자체 제작한 입체 장난감 모형입니다.
 > 아래 7.1~7.3의 Fluent/Kenney/OpenRouter 표는 이전 버전의 기록이며, 현재
-> 배포본에는 `public/assets/toy`, `public/assets/audio`, `public/assets/park/Jua.ttf`,
+> 배포본에는 `public/assets/toy`, `public/assets/audio`, `public/assets/park/NanumSquareRoundB.woff2`,
 > `public/licenses`만 포함됩니다. 범퍼카는 GLB 대신 `toyCar.ts`의 실시간
 > Three.js 모형을 사용합니다.
 
@@ -702,7 +702,7 @@ Termux에서 Vite 개발 서버를 띄우고, 같은 Android 기기의 headless 
 - 저사양 태블릿 실기기 FPS/메모리와 30fps 체감
 - Android 13+ 제스처/3버튼 뒤로가기 두 번 종료 팝업, 화면 고정 중 종료
 - 실기기 WebGL에서 Phase 20 3D 범버카(둥근 차량·운전자·아레나) 시각/주행 확인
-- Phase 20 전체 UI의 Android WebView 터치·폰트(Jua)·오디오·성능 확인
+- Phase 20 전체 UI의 Android WebView 터치·폰트(나눔스퀘어라운드 Bold)·오디오·성능 확인
 
 ---
 

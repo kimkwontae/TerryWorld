@@ -27,6 +27,7 @@ class Scene:
         self.rot=I
         self.scale=1
         self.parts=[]
+        self.surfaces=[]
 
     @contextmanager
     def at(self,x=0,y=0,z=0,rx=0,ry=0,rz=0,s=1):
@@ -66,8 +67,11 @@ class Scene:
         for a,b in zip(points,points[1:]): self.rod(a,b,w,c)
 
     def image(self,aa=2,radius=25):
-        head=f'{self.w} {self.h} {aa} {len(self.parts)} {radius}\n'
+        head=f'{self.w} {self.h} {aa} {len(self.parts)} {radius} {len(self.surfaces)}\n'
         raw=head+'\n'.join(' '.join(f'{v:.5f}' for v in p) for p in self.parts)
+        for grid,color in self.surfaces:
+            raw+=f'\n{grid.shape[0]} {grid.shape[1]} '+' '.join(map(str,bytes.fromhex(color)))+'\n'
+            raw+=' '.join(f'{v:.6f}' for v in grid.ravel())
         data=subprocess.run([str(EXE)],input=raw.encode(),stdout=subprocess.PIPE,check=True).stdout
         return Image.frombytes('RGBA',(self.w,self.h),data)
 

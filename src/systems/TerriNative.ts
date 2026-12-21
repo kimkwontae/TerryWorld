@@ -5,7 +5,7 @@ interface TerriNativePlugin {
   stopPin(): Promise<{ pinned: boolean }>;
   isPinned(): Promise<{ pinned: boolean }>;
   exitApp(): Promise<void>;
-  speak(options: { text: string }): Promise<void>;
+  speak(options: { text: string; locale: string }): Promise<void>;
 }
 
 export const TerriNative = registerPlugin<TerriNativePlugin>('TerriNative');

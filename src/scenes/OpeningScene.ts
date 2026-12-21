@@ -1,3 +1,4 @@
+import { gameText } from '../ui/gameText';
 import { loadSet, showSet } from '../game/toySets';
 import { parkLogo } from '../ui/parkArt';
 import { FONT } from '../ui/theme';
@@ -40,9 +41,9 @@ export class OpeningScene extends Phaser.Scene {
   private createFamily(): void {
     const shadow = this.add.graphics().setDepth(5);
     shadow.fillStyle(0x2f5e45, 0.12);
-    shadow.fillEllipse(330, 650, 250, 44);
-    shadow.fillEllipse(950, 650, 270, 46);
-    shadow.fillEllipse(640, 560, 200, 34);
+    shadow.fillEllipse(330, 620, 194, 32);
+    shadow.fillEllipse(950, 626, 216, 36);
+    shadow.fillEllipse(640, 523, 158, 28);
 
     this.dad = this.add
       .image(640, 430, 'character-dad')
@@ -93,8 +94,7 @@ export class OpeningScene extends Phaser.Scene {
 
   private createTitle(): void {
     parkLogo(this).setScale(0.8).setDepth(30);
-    this.add
-      .text(650, 132, '우리 가족의 신나는 놀이동산', {
+    gameText(this, 650, 132, '우리 가족의 신나는 놀이동산', {
         fontFamily: FONT,
         fontSize: '23px',
         color: '#2f6f95',
@@ -128,7 +128,7 @@ export class OpeningScene extends Phaser.Scene {
       return;
     }
     this.pulseCharacter(this.terri);
-    this.showBubble(330, 292, '엄마, 오늘은 어디가?', 0xf472b6);
+    this.showBubble(330, 292, '엄마, 오늘은 어디 가?', 0xf472b6);
   }
 
   private answerWhere(): void {
@@ -136,7 +136,7 @@ export class OpeningScene extends Phaser.Scene {
       return;
     }
     this.pulseCharacter(this.mom);
-    this.showBubble(950, 282, '오늘은 태리월드 가자!', 0x60a5fa);
+    this.showBubble(950, 282, '오늘은 태리월드에 가자!', 0x60a5fa);
   }
 
   private pulseCharacter(character: Phaser.GameObjects.Image): void {
@@ -160,8 +160,7 @@ export class OpeningScene extends Phaser.Scene {
     message: string,
     accent: number,
   ): void {
-    const label = this.add
-      .text(0, 0, message, {
+    const label = gameText(this, 0, 0, message, {
         fontFamily: FONT,
         fontSize: '27px',
         color: '#14507a',

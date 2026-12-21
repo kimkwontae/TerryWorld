@@ -17,6 +17,7 @@ export interface StickerDefinition {
 }
 
 export interface SaveSettings {
+  language: 'ko' | 'en';
   music: boolean;
   sfx: boolean;
 }

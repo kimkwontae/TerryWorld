@@ -93,7 +93,7 @@ export const HOSPITAL_PATIENTS: PatientDef[] = [
     booBooRadius: 36,
     symptomEmoji: '🧶',
     symptomText: '갈기가 엉켰어요!',
-    steps: [{ tool: 'comb', action: '빗으로 갈기를 빗겨요' }],
+    steps: [{ tool: 'comb', action: '갈기를 빗어 줘요' }],
   },
   {
     id: 'tiger',

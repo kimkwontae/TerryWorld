@@ -1,3 +1,4 @@
+import { gameText } from '../ui/gameText';
 import { FONT } from '../ui/theme';
 import Phaser from 'phaser';
 import { GAME_EVENTS, SCENE_KEYS } from '../game/events';
@@ -44,21 +45,18 @@ export class CreditsScene extends Phaser.Scene {
     const panel = this.add.graphics();
     drawToyPanel(panel, 150, 70, 980, 580, 34);
 
-    this.add
-      .text(640, 120, '라이선스', {
+    gameText(this, 640, 120, '라이선스', {
         fontFamily: FONT,
         fontSize: '40px',
         color: '#14507a',
       })
       .setOrigin(0.5);
 
-    this.add
-      .text(
-        640,
-        180,
+    gameText(this, 640,
+        160,
         '그래픽\n' +
           '• 태리월드 장난감 모형과 배경 · 자체 제작\n' +
-          '• 태리월드 원본 그래픽 · Jua 글꼴 (SIL OFL 1.1)\n\n' +
+          '• 네이버 나눔스퀘어라운드 Bold (SIL OFL 1.1)\n\n' +
           '음악/효과음\n' +
           '• 배경음: OpenGameArt CC0 5종\n' +
           '• 효과음: Kenney Interface Sounds — CC0\n' +
@@ -68,14 +66,14 @@ export class CreditsScene extends Phaser.Scene {
           '• Three.js — MIT\n' +
           '• Capacitor — MIT\n' +
           '• Vite — MIT\n' +
-          '• TypeScript — Apache-2.0\n\n' +
+          '• TypeScript — Apache-2.0\n' +
           '전체 라이선스 원문은 앱 패키지의 public/licenses 폴더에 포함되어 있습니다.',
         {
           fontFamily: FONT,
           fontSize: '18px',
           color: '#334155',
           align: 'left',
-          lineSpacing: 3,
+          lineSpacing: 1,
           wordWrap: { width: 820 },
         },
       )

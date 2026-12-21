@@ -1,3 +1,5 @@
+import { LANGUAGE_CHANGED } from '../i18n/language';
+import { gameText } from './gameText';
 import { findGameByScene } from '../game/GameRegistry';
 import { drawToyPanel } from './toyPanel';
 import { FONT, INK, TEAL } from './theme';
@@ -30,15 +32,19 @@ export class Hud {
     pauseButton.setDepth(1000);
 
     const game = findGameByScene(scene.scene.key);
-    const label = scene.add.text(668, 54, title, {
+    const label = gameText(scene, 668, 54, title, {
       fontFamily: FONT, fontSize: '36px', color: INK,
     }).setOrigin(0.5).setDepth(1000);
     const panel = scene.add.graphics().setDepth(999);
-    const width = label.width + 114;
-    drawToyPanel(panel, 640 - width / 2, 23, width, 62, 31, game?.color);
-    if (game) {
-      scene.add.image(680 - width / 2, 53, game.iconTexture)
-        .setDisplaySize(52, 52).setDepth(1000);
-    }
+    const icon = game && scene.add.image(0, 53, game.iconTexture)
+      .setDisplaySize(52, 52).setDepth(1000);
+    const layout = () => {
+      const width = label.width + 114;
+      drawToyPanel(panel.clear(), 640 - width / 2, 23, width, 62, 31, game?.color);
+      icon?.setX(680 - width / 2);
+    };
+    layout();
+    scene.game.events.on(LANGUAGE_CHANGED, layout);
+    panel.once(Phaser.GameObjects.Events.DESTROY, () => scene.game.events.off(LANGUAGE_CHANGED, layout));
   }
 }

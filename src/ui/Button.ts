@@ -1,3 +1,4 @@
+import { gameText } from './gameText';
 import { actionIcon, type ActionIcon } from './actionIcon';
 import { FONT, INK } from './theme';
 import Phaser from 'phaser';
@@ -47,14 +48,14 @@ export class Button extends Phaser.GameObjects.Container {
     this.currentFill = this.options.fill;
 
     this.background = scene.add.graphics();
-    this.labelText = scene.add
-      .text(0, 0, label, {
+    this.labelText = gameText(scene, 0, 0, label, {
         fontFamily: FONT,
         fontSize: `${this.options.fontSize}px`,
         color: this.options.textColor,
         align: 'center',
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .fitTo(width - (options.icon ? 100 : 22));
 
     this.add([this.background, this.labelText]);
     if (options.icon) {
