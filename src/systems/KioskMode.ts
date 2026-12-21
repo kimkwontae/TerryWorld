@@ -1,12 +1,5 @@
-import { Capacitor, registerPlugin } from '@capacitor/core';
-
-interface TerriNativePlugin {
-  startPin(): Promise<{ pinned: boolean }>;
-  stopPin(): Promise<{ pinned: boolean }>;
-  isPinned(): Promise<{ pinned: boolean }>;
-}
-
-const TerriNative = registerPlugin<TerriNativePlugin>('TerriNative');
+import { Capacitor } from '@capacitor/core';
+import { TerriNative } from './TerriNative';
 
 function supported(): boolean {
   return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';

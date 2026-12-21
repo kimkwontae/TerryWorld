@@ -1,3 +1,4 @@
+import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
 import { SCENE_KEYS } from '../../game/events';
@@ -58,9 +59,8 @@ export class CookingScene extends BaseGameScene {
 
     this.add
       .text(640, 112, '재료를 톡 누르거나 냄비로 끌어다 놓아요', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '22px',
-        fontStyle: 'bold',
         color: '#7c2d12',
         stroke: '#ffffff',
         strokeThickness: 6,
@@ -70,9 +70,10 @@ export class CookingScene extends BaseGameScene {
 
     this.createPot();
     this.chef = new MomChef(this, 1090, 392).setDepth(80);
-    this.stoveButton = new Button(this, 930, 496, 216, 64, '🔥 불 켜기', () => {
+    this.stoveButton = new Button(this, 930, 496, 216, 64, '불 켜기', () => {
       this.cook();
     }, {
+      icon: 'flame',
       fill: 0xffb36b,
       hoverFill: 0xffd0a0,
       textColor: '#7c2d12',
@@ -252,7 +253,7 @@ export class CookingScene extends BaseGameScene {
     this.chef.setDepth(80);
     this.chef.resetPose();
     this.stoveButton.setEnabled(true);
-    this.stoveButton.setLabel('🔥 불 켜기');
+    this.stoveButton.setLabel('불 켜기');
     this.fire.setAlpha(0.25);
     this.steam.setAlpha(0);
 
@@ -272,17 +273,15 @@ export class CookingScene extends BaseGameScene {
 
     const progress = this.add
       .text(-346, -42, `레시피 ${this.recipeIndex + 1}/${RECIPES.length}`, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '18px',
-        fontStyle: 'bold',
         color: '#14507a',
       })
       .setOrigin(0, 0.5);
     const name = this.add
       .text(-346, 8, recipe.label, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '20px',
-        fontStyle: 'bold',
         color: '#7c2d12',
         wordWrap: { width: 170 },
       })
@@ -303,9 +302,8 @@ export class CookingScene extends BaseGameScene {
       if (index < recipe.ingredients.length - 1) {
         const plus = this.add
           .text(x + 60, -2, '+', {
-            fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+            fontFamily: FONT,
             fontSize: '26px',
-            fontStyle: 'bold',
             color: '#94a3b8',
           })
           .setOrigin(0.5);
@@ -315,9 +313,8 @@ export class CookingScene extends BaseGameScene {
 
     const arrow = this.add
       .text(228, -2, '→', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '28px',
-        fontStyle: 'bold',
         color: '#94a3b8',
       })
       .setOrigin(0.5);
@@ -352,9 +349,8 @@ export class CookingScene extends BaseGameScene {
       const image = this.add.image(x, -10, key).setDisplaySize(72, 72);
       const label = this.add
         .text(x, 36, FOOD_LABELS[key], {
-          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+          fontFamily: FONT,
           fontSize: '18px',
-          fontStyle: 'bold',
           color: '#475569',
         })
         .setOrigin(0.5);
@@ -534,9 +530,8 @@ export class CookingScene extends BaseGameScene {
 
     const title = this.add
       .text(0, -150, success ? '맛있겠다!' : '이상한 맛이야...', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '34px',
-        fontStyle: 'bold',
         color: success ? '#14532d' : '#9a3412',
       })
       .setOrigin(0.5);
@@ -549,9 +544,8 @@ export class CookingScene extends BaseGameScene {
       panel.add(dish);
       const name = this.add
         .text(0, 100, recipe.label, {
-          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+          fontFamily: FONT,
           fontSize: '20px',
-          fontStyle: 'bold',
           color: '#7c2d12',
         })
         .setOrigin(0.5);
@@ -588,9 +582,8 @@ export class CookingScene extends BaseGameScene {
       panel.add(blob);
       const wobble = this.add
         .text(0, 96, '우웩~', {
-          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+          fontFamily: FONT,
           fontSize: '22px',
-          fontStyle: 'bold',
           color: '#9a3412',
         })
         .setOrigin(0.5);
@@ -638,9 +631,8 @@ export class CookingScene extends BaseGameScene {
     const bubble = this.add.container(700, 286).setDepth(3200);
     const label = this.add
       .text(0, 0, text, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '19px',
-        fontStyle: 'bold',
         color: '#7c2d12',
       })
       .setOrigin(0.5);

@@ -1,10 +1,5 @@
-import { Capacitor, registerPlugin } from '@capacitor/core';
-
-interface TerriExitNativePlugin {
-  exitApp(): Promise<void>;
-}
-
-const TerriNative = registerPlugin<TerriExitNativePlugin>('TerriNative');
+import { Capacitor } from '@capacitor/core';
+import { TerriNative } from './TerriNative';
 
 const DOUBLE_BACK_WINDOW_MS = 2200;
 const TOAST_DURATION_MS = 2400;

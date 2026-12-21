@@ -1,3 +1,4 @@
+import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
@@ -227,9 +228,8 @@ export class TrainTravelScene extends BaseGameScene {
 
     this.add
       .text(640, 198, '사람을 원하는 칸에 태우고, 창문 사람을 끌어내려요!', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '23px',
-        fontStyle: 'bold',
         color: '#14507a',
         stroke: '#ffffff',
         strokeThickness: 6,
@@ -239,9 +239,8 @@ export class TrainTravelScene extends BaseGameScene {
 
     this.countText = this.add
       .text(640, 236, `승객 0/${TRAVELERS.length}`, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '24px',
-        fontStyle: 'bold',
         color: '#1e3a8a',
         stroke: '#ffffff',
         strokeThickness: 5,
@@ -417,9 +416,8 @@ export class TrainTravelScene extends BaseGameScene {
 
     this.stageText = this.add
       .text(640, 112, this.stageLabel(), {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '26px',
-        fontStyle: 'bold',
         color: '#14507a',
         stroke: '#ffffff',
         strokeThickness: 7,
@@ -506,9 +504,8 @@ export class TrainTravelScene extends BaseGameScene {
 
       const carNumber = this.add
         .text(left + carWidth / 2, -12, `${carIndex + 1}`, {
-          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+          fontFamily: FONT,
           fontSize: '22px',
-          fontStyle: 'bold',
           color: '#14507a',
           stroke: '#ffffff',
           strokeThickness: 6,
@@ -534,7 +531,7 @@ export class TrainTravelScene extends BaseGameScene {
 
   private stageLabel(): string {
     const stage = this.stageSystem.current;
-    return `${stage.emoji} ${stage.name}  ·  ${this.stageSystem.stageIndex + 1}/${this.stageSystem.stageCount}`;
+    return `${stage.name}  ·  ${this.stageSystem.stageIndex + 1}/${this.stageSystem.stageCount}`;
   }
 
   private spawnPerson(): void {
@@ -969,17 +966,15 @@ export class TrainTravelScene extends BaseGameScene {
     panel.strokeRoundedRect(-82, -56, 164, 112, 24);
     const number = this.add
       .text(0, -12, `${count}`, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '58px',
-        fontStyle: 'bold',
         color: delta > 0 ? '#1d4ed8' : '#b45309',
       })
       .setOrigin(0.5);
     const word = this.add
       .text(0, 38, NUMBER_WORDS[count] ?? `${count}`, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '24px',
-        fontStyle: 'bold',
         color: '#14507a',
       })
       .setOrigin(0.5);
@@ -1018,9 +1013,8 @@ export class TrainTravelScene extends BaseGameScene {
   private showToast(message: string): void {
     const toast = this.add
       .text(640, 300, message, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '24px',
-        fontStyle: 'bold',
         color: '#7c2d12',
         stroke: '#ffffff',
         strokeThickness: 7,
@@ -1057,9 +1051,8 @@ export class TrainTravelScene extends BaseGameScene {
   ): void {
     const label = this.add
       .text(0, 0, text, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '20px',
-        fontStyle: 'bold',
         color: '#14507a',
       })
       .setOrigin(0.5);
@@ -1182,10 +1175,9 @@ export class TrainTravelScene extends BaseGameScene {
     AudioManager.sfx('pop');
 
     const banner = this.add
-      .text(640, 300, `${stage.emoji} ${stage.name}`, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+      .text(640, 300, `${stage.name}`, {
+        fontFamily: FONT,
         fontSize: '58px',
-        fontStyle: 'bold',
         color: '#ffffff',
         stroke: '#14507a',
         strokeThickness: 12,
@@ -1238,16 +1230,15 @@ export class TrainTravelScene extends BaseGameScene {
 
     const title = this.add
       .text(0, 18, '승객 모두 탑승했어요!', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '38px',
-        fontStyle: 'bold',
         color: '#14507a',
       })
       .setOrigin(0.5);
 
     const subtitle = this.add
       .text(0, 62, '기차여행을 떠나 볼까요?', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '20px',
         color: '#1d4ed8',
       })

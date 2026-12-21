@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+  <linearGradient id="gloss"><stop stop-color="#fff" stop-opacity=".1"/><stop offset=".27" stop-color="#fff" stop-opacity=".45"/><stop offset=".65" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#401543" stop-opacity=".23"/></linearGradient>
+  <radialGradient id="ball" cx=".25" cy=".2" r=".85"><stop stop-color="#fff6b1"/><stop offset=".7" stop-color="#ffb423"/><stop offset="1" stop-color="#e56724"/></radialGradient>
+  <path id="bars" d="M16 58h39v150H16zM62 69h39v128H62zM108 80h39v106h-39zM154 91h39v84h-39zM200 100h39v65h-39z"/>
+</defs>
+<g transform="rotate(-10 128 128)" stroke-linecap="round" fill="none">
+  <path d="M22 103H232M22 164H232" stroke="#a35442" stroke-width="24"/>
+  <path d="M35 55V213" stroke="#ff5268" stroke-width="39"/>
+  <path d="M81 66V202" stroke="#ffb12a" stroke-width="39"/>
+  <path d="M127 77V191" stroke="#33d09e" stroke-width="39"/>
+  <path d="M173 88V180" stroke="#36a7ef" stroke-width="39"/>
+  <path d="M219 99V169" stroke="#9856da" stroke-width="39"/>
+  <use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#bars" fill="url(#gloss)"/>
+  <path d="M35 84h.1M81 93h.1M127 102h.1M173 111h.1M219 120h.1" stroke="#fff6d4" stroke-width="12"/>
+</g>
+<path d="M195 41 85 224" stroke-linecap="round" stroke="#924355" stroke-width="16"/>
+<circle cx="195" cy="41" r="30" fill="url(#ball)"/></svg>

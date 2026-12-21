@@ -1,3 +1,5 @@
+import { parkLogo } from '../ui/parkArt';
+import { FONT } from '../ui/theme';
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../game/events';
 import { applyViewportCamera, VIEW } from '../game/viewport';
@@ -221,27 +223,11 @@ export class OpeningScene extends Phaser.Scene {
   }
 
   private createTitle(): void {
-    this.add
-      .image(468, 78, 'icon-park')
-      .setDisplaySize(86, 86)
-      .setDepth(30);
-    this.add
-      .text(650, 70, '태리월드', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '62px',
-        fontStyle: 'bold',
-        color: '#14507a',
-        stroke: '#ffffff',
-        strokeThickness: 11,
-      })
-      .setOrigin(0.5)
-      .setDepth(30)
-      .setShadow(0, 5, 'rgba(15, 23, 42, 0.16)', 7, true, true);
+    parkLogo(this).setScale(0.8).setDepth(30);
     this.add
       .text(650, 132, '우리 가족의 신나는 놀이동산', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '23px',
-        fontStyle: 'bold',
         color: '#2f6f95',
         stroke: '#ffffff',
         strokeThickness: 6,
@@ -307,9 +293,8 @@ export class OpeningScene extends Phaser.Scene {
   ): void {
     const label = this.add
       .text(0, 0, message, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '27px',
-        fontStyle: 'bold',
         color: '#14507a',
         align: 'center',
         wordWrap: { width: 290 },

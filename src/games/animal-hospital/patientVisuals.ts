@@ -1,3 +1,4 @@
+import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { createToolIcon } from './hospitalArt';
 import type { PatientDef, ToolId } from './patients';
@@ -54,9 +55,8 @@ export function createSymptomBubble(
     .setOrigin(0.5);
   const text = scene.add
     .text(-68, 0, patient.symptomText, {
-      fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+      fontFamily: FONT,
       fontSize: '20px',
-      fontStyle: 'bold',
       color: '#14507a',
       lineSpacing: 2,
       wordWrap: { width: 172 },

@@ -1,0 +1,11 @@
+import { registerPlugin } from '@capacitor/core';
+
+interface TerriNativePlugin {
+  startPin(): Promise<{ pinned: boolean }>;
+  stopPin(): Promise<{ pinned: boolean }>;
+  isPinned(): Promise<{ pinned: boolean }>;
+  exitApp(): Promise<void>;
+  speak(options: { text: string }): Promise<void>;
+}
+
+export const TerriNative = registerPlugin<TerriNativePlugin>('TerriNative');

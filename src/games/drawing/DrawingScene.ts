@@ -1,3 +1,4 @@
+import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
 import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
@@ -26,7 +27,6 @@ const STAMPS = [
   { key: 'heart', size: 90 },
   { key: 'fish-tropical', size: 120 },
 ];
-const FONT = 'system-ui, -apple-system, "Noto Sans KR", sans-serif';
 
 export class DrawingScene extends BaseGameScene {
   private texture!: Phaser.Textures.CanvasTexture;
@@ -63,7 +63,6 @@ export class DrawingScene extends BaseGameScene {
     this.add.text(640, 109, '좋아하는 색으로 그려요!', {
       fontFamily: FONT,
       fontSize: '22px',
-      fontStyle: 'bold',
       color: '#9d174d',
     }).setOrigin(0.5);
 
@@ -183,7 +182,7 @@ export class DrawingScene extends BaseGameScene {
     const frame = this.add.graphics();
     drawToyPanel(frame, -260, -115, 520, 230, 34, PASTEL.cream);
     const heading = this.add.text(0, -65, '그림을 모두 지울까요?', {
-      fontFamily: FONT, fontSize: '31px', fontStyle: 'bold', color: '#14507a',
+      fontFamily: FONT, fontSize: '31px', color: '#14507a',
     }).setOrigin(0.5);
     card.add([frame, heading]);
     layer.add([overlay, card]);

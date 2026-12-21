@@ -1,3 +1,4 @@
+import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../../game/events';
 import { VIEW, applyViewportCamera } from '../../game/viewport';
@@ -150,9 +151,8 @@ export class BumperCars3DScene extends BaseGameScene {
     const starIcon = this.add.image(-80, 0, 'star').setDisplaySize(42, 42);
     this.starText = this.add
       .text(16, 0, `0 / ${this.starsTotal}`, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '31px',
-        fontStyle: 'bold',
         color: '#14507a',
       })
       .setOrigin(0.5);
@@ -160,9 +160,8 @@ export class BumperCars3DScene extends BaseGameScene {
 
     this.hintText = this.add
       .text(640, 190, '화면을 누르고 좌우로 움직여요!', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '22px',
-        fontStyle: 'bold',
         color: '#ffffff',
         stroke: '#14507a',
         strokeThickness: 6,
@@ -185,9 +184,8 @@ export class BumperCars3DScene extends BaseGameScene {
       .setDepth(902);
     this.add
       .text(640, steerY - 24, '핸들', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '16px',
-        fontStyle: 'bold',
         color: '#ffffff',
         stroke: '#14507a',
         strokeThickness: 4,
@@ -213,9 +211,8 @@ export class BumperCars3DScene extends BaseGameScene {
       .setDepth(901);
     this.add
       .text(640, bottomY - 22, '속도', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '16px',
-        fontStyle: 'bold',
         color: '#ffffff',
         stroke: '#14507a',
         strokeThickness: 4,
@@ -227,9 +224,8 @@ export class BumperCars3DScene extends BaseGameScene {
   private createLoadingText(): void {
     this.loadingText = this.add
       .text(640, 360, '범버카를 불러오는 중...', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '28px',
-        fontStyle: 'bold',
         color: '#14507a',
         stroke: '#ffffff',
         strokeThickness: 7,
@@ -392,17 +388,15 @@ export class BumperCars3DScene extends BaseGameScene {
     panel.strokeRoundedRect(-258, -64, 516, 128, 24);
     const title = this.add
       .text(0, -16, '별을 모두 모았어요!', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '40px',
-        fontStyle: 'bold',
         color: '#14507a',
       })
       .setOrigin(0.5);
     const subtitle = this.add
       .text(0, 38, '멋진 범버카 운전자!', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '22px',
-        fontStyle: 'bold',
         color: '#2f6f95',
       })
       .setOrigin(0.5);
@@ -480,9 +474,8 @@ export class BumperCars3DScene extends BaseGameScene {
     this.scene.setVisible(true, 'BackdropScene');
     this.add
       .text(640, 360, '이 기기에서는 범버카를 열 수 없어요', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '30px',
-        fontStyle: 'bold',
         color: '#14507a',
         stroke: '#ffffff',
         strokeThickness: 7,

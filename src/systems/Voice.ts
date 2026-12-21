@@ -1,10 +1,7 @@
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { SaveManager } from './SaveManager';
+import { Capacitor } from '@capacitor/core';
+import { TerriNative } from './TerriNative';
 
-interface TerriVoicePlugin {
-  speak(options: { text: string }): Promise<void>;
-}
-
-const TerriVoice = registerPlugin<TerriVoicePlugin>('TerriNative');
 let nativeUnavailable = false;
 
 function speakWithWeb(text: string): void {
@@ -40,12 +37,13 @@ function speakWithWeb(text: string): void {
  */
 export const Voice = {
   speak(text: string): void {
+    if (!SaveManager.getSettings().sfx) return;
     if (
       Capacitor.isNativePlatform() &&
       Capacitor.getPlatform() === 'android' &&
       !nativeUnavailable
     ) {
-      void TerriVoice.speak({ text }).catch(() => {
+      void TerriNative.speak({ text }).catch(() => {
         nativeUnavailable = true;
         speakWithWeb(text);
       });

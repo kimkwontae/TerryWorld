@@ -1,3 +1,4 @@
+import { FONT } from '../../../ui/theme';
 import Phaser from 'phaser';
 
 export interface PersonDefinition {
@@ -42,9 +43,8 @@ export class Person extends Phaser.GameObjects.Container {
 
     const name = scene.add
       .text(0, 72, definition.name, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '19px',
-        fontStyle: 'bold',
         color: '#334155',
         stroke: '#ffffff',
         strokeThickness: 4,

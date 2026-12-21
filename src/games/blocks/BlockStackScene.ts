@@ -1,3 +1,4 @@
+import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
 import { SCENE_KEYS } from '../../game/events';
@@ -97,9 +98,8 @@ export class BlockStackScene extends BaseGameScene {
 
     this.add
       .text(640, 112, '아래 블럭을 끌어 별까지 쌓아요!', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '22px',
-        fontStyle: 'bold',
         color: '#14507a',
         stroke: '#ffffff',
         strokeThickness: 6,
@@ -233,9 +233,8 @@ export class BlockStackScene extends BaseGameScene {
 
   private createStageIndicator(): void {
     this.stageText = this.add.text(1118, 238, '', {
-      fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+      fontFamily: FONT,
       fontSize: '22px',
-      fontStyle: 'bold',
       color: '#14507a',
     }).setOrigin(0.5).setDepth(50);
     for (let index = 0; index < STACK_GOALS.length; index += 1) {
@@ -295,9 +294,8 @@ export class BlockStackScene extends BaseGameScene {
     g.lineStyle(4, 0xfacc15, 0.65);
     g.strokeRoundedRect(-240, -42, 480, 84, 22);
     const label = this.add.text(0, 0, `${stage}단계 성공!`, {
-      fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+      fontFamily: FONT,
       fontSize: '30px',
-      fontStyle: 'bold',
       color: '#14507a',
     }).setOrigin(0.5);
     banner.add([g, label]);
@@ -358,7 +356,7 @@ export class BlockStackScene extends BaseGameScene {
         .image(0, -10, texture)
         .setDisplaySize(width * fit, height * fit);
       const name = this.add.text(0, 24, label, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '14px',
         color: '#475569',
       }).setOrigin(0.5);
@@ -493,9 +491,8 @@ export class BlockStackScene extends BaseGameScene {
     g.strokeRoundedRect(-250, -52, 500, 104, 22);
     const text = this.add
       .text(0, 0, '토끼를 만났어요!', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '32px',
-        fontStyle: 'bold',
         color: '#4c1d95',
       })
       .setOrigin(0.5);

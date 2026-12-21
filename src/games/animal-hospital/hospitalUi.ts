@@ -1,3 +1,4 @@
+import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { drawToyPanel } from '../../ui/toyPanel';
 import {
@@ -123,9 +124,8 @@ export class HospitalTray {
 
       const label = scene.add
         .text(0, 39, tool.label, {
-          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+          fontFamily: FONT,
           fontSize: '17px',
-          fontStyle: 'bold',
           color: '#1e3a5f',
         })
         .setOrigin(0.5);
@@ -155,9 +155,8 @@ export class HospitalTray {
     this.promptBackground = scene.add.graphics();
     this.promptText = scene.add
       .text(0, 0, '', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '21px',
-        fontStyle: 'bold',
         color: '#14507a',
       })
       .setOrigin(0.5);

@@ -1,3 +1,4 @@
+import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { AudioManager } from '../../systems/AudioManager';
 import { WebAudioBus } from '../../systems/WebAudioBus';
@@ -277,9 +278,8 @@ export class HospitalFx {
     g.strokeRoundedRect(-99, -28, 198, 60, 17);
     const text = this.scene.add
       .text(0, 0, '❤ 낫았어요!', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '28px',
-        fontStyle: 'bold',
         color: '#e11d48',
       })
       .setOrigin(0.5);

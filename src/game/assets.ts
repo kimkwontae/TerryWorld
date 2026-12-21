@@ -78,11 +78,12 @@ export const IMAGE_ASSETS: ImageAsset[] = [
 
 
   { key: 'icon-park', path: 'assets/fluent/icon-park.png' },
-  { key: 'icon-cooking', path: 'assets/fluent/icon-cooking.png' },
-  { key: 'icon-blocks', path: 'assets/fluent/icon-blocks.png' },
-  { key: 'icon-drawing', path: 'assets/fluent/icon-drawing.png' },
-  { key: 'icon-music', path: 'assets/fluent/icon-music.png' },
-  { key: 'icon-hospital', path: 'assets/fluent/icon-hospital.png' },
+  // Original park illustrations
+  { key: 'icon-cooking', path: 'assets/park/cooking.svg' },
+  { key: 'icon-blocks', path: 'assets/park/blocks.svg' },
+  { key: 'icon-drawing', path: 'assets/park/drawing.svg' },
+  { key: 'icon-music', path: 'assets/park/music.svg' },
+  { key: 'icon-hospital', path: 'assets/park/hospital.svg' },
   { key: 'automobile', path: 'assets/fluent/automobile.png' },
   { key: 'bg-tree', path: 'assets/fluent/bg-tree.png' },
   { key: 'bg-pine', path: 'assets/fluent/bg-pine.png' },

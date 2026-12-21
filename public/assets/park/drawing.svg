@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+  <radialGradient id="wood" cx=".35" cy=".28" r=".8"><stop stop-color="#fff5cc"/><stop offset=".75" stop-color="#ffc575"/><stop offset="1" stop-color="#df8841"/></radialGradient>
+  <linearGradient id="brush"><stop stop-color="#128eae"/><stop offset=".4" stop-color="#6aefed"/><stop offset="1" stop-color="#1489b8"/></linearGradient>
+</defs>
+<path d="M210 68C172 0 31 19 16 122C1 220 104 258 148 209Q166 187 138 165Q109 126 168 128Q243 131 210 68" fill="#c97543"/>
+<path d="M210 57C172-11 31 8 16 111C1 209 104 247 148 198Q166 176 138 154Q109 115 168 117Q243 120 210 57" fill="url(#wood)"/>
+<circle cx="151" cy="64" r="23" fill="#9366ec"/><circle cx="92" cy="74" r="23" fill="#ff4f64"/><circle cx="57" cy="126" r="23" fill="#39afd6"/><circle cx="88" cy="177" r="23" fill="#39c585"/>
+<path d="M140 56l5-4M80 66l5-4M46 119l5-4M77 170l5-4" stroke="#fff" opacity=".7" stroke-width="8" stroke-linecap="round"/>
+<g transform="translate(191 157) rotate(28)">
+  <rect x="-13" y="-114" width="26" height="142" rx="13" fill="url(#brush)"/>
+  <path d="M-18 18Q-39 48-4 103Q-2 78 16 66Q40 41 18 18" fill="#764065"/>
+  <path d="M-23 55Q-22 81-4 103Q-2 78 16 66Q28 53 25 44Q15 68 2 54Q-15 38-23 55" fill="#ff5379"/>
+  <rect x="-22" y="-4" width="44" height="31" rx="6" fill="#ffb833"/><path d="M-12 4v15" stroke="#fff4c1" stroke-width="8"/>
+</g></svg>

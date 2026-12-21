@@ -76,3 +76,8 @@ Android 의존성의 전체 라이선스는 Android Gradle 빌드 시 생성되�
 ## 5. 문의
 
 라이선스 관련 문의: 프로젝트 소유자에게 문의한다.
+
+## Jua
+
+Copyright 2018 The Jua Project Authors. Distributed under the SIL Open Font License 1.1.
+[Source](https://github.com/google/fonts/tree/main/ofl/jua) · [License](licenses/Jua-OFL.txt)

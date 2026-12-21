@@ -1,3 +1,4 @@
+import { FONT } from '../ui/theme';
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../game/events';
 import { applyViewportCamera } from '../game/viewport';
@@ -23,8 +24,10 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload(): void {
+    this.load.svg('park-meadow', 'assets/park/meadow.svg');
     IMAGE_ASSETS.forEach((asset) => {
-      this.load.image(asset.key, asset.path);
+      if (asset.path.endsWith('.svg')) this.load.svg(asset.key, asset.path);
+      else this.load.image(asset.key, asset.path);
     });
 
     TOON_ATLASES.forEach((key) => {
@@ -98,9 +101,8 @@ export class PreloadScene extends Phaser.Scene {
 
     this.add
       .text(640, 280, '태리월드', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '58px',
-        fontStyle: 'bold',
         color: '#14507a',
         stroke: '#ffffff',
         strokeThickness: 10,
@@ -109,7 +111,7 @@ export class PreloadScene extends Phaser.Scene {
 
     this.add
       .text(640, 350, '놀이기구를 준비하고 있어요', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '24px',
         color: '#2f6f95',
       })

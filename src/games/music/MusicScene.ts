@@ -1,3 +1,4 @@
+import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
 import { SCENE_KEYS } from '../../game/events';
@@ -33,7 +34,7 @@ type SongStep = number | 'drum' | 'tambourine';
 interface SongDefinition {
   id: string;
   title: string;
-  emoji: string;
+  texture: string;
   color: number;
   steps: SongStep[];
 }
@@ -42,21 +43,21 @@ const SONGS: SongDefinition[] = [
   {
     id: 'twinkle',
     title: '반짝반짝 작은별',
-    emoji: '⭐',
+    texture: 'star',
     color: 0xfacc15,
     steps: [0, 0, 4, 4, 5, 5, 4],
   },
   {
     id: 'animal-march',
     title: '동물 행진곡',
-    emoji: '🐾',
+    texture: 'animal-bear',
     color: 0xfb923c,
     steps: [0, 2, 4, 2, 3, 1, 0, 'drum'],
   },
   {
     id: 'rainbow-song',
     title: '무지개 노래',
-    emoji: '🌈',
+    texture: 'icon-music',
     color: 0xec4899,
     steps: [4, 4, 5, 4, 2, 0, 1, 2, 'tambourine'],
   },
@@ -130,9 +131,8 @@ export class MusicScene extends BaseGameScene {
 
     this.songTitle = this.add
       .text(640, 234, '', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '27px',
-        fontStyle: 'bold',
         color: '#14507a',
         stroke: '#ffffff',
         strokeThickness: 6,
@@ -142,9 +142,8 @@ export class MusicScene extends BaseGameScene {
 
     this.prompt = this.add
       .text(640, 266, '', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '19px',
-        fontStyle: 'bold',
         color: '#14507a',
         stroke: '#ffffff',
         strokeThickness: 6,
@@ -209,7 +208,7 @@ export class MusicScene extends BaseGameScene {
     notes.forEach(([x, y, angle]) => {
       this.add
         .text(x, y, '♪', {
-          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+          fontFamily: FONT,
           fontSize: '42px',
           color: '#ffffff',
         })
@@ -280,9 +279,8 @@ export class MusicScene extends BaseGameScene {
 
       this.add
         .text(x, 536, NOTE_LABELS[index], {
-          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+          fontFamily: FONT,
           fontSize: '20px',
-          fontStyle: 'bold',
           color: '#ffffff',
           stroke: '#14507a',
           strokeThickness: 4,
@@ -320,9 +318,8 @@ export class MusicScene extends BaseGameScene {
     drum.fillCircle(196, 450, 9);
     this.add
       .text(150, 600, '북', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '20px',
-        fontStyle: 'bold',
         color: '#7c2d12',
         stroke: '#ffffff',
         strokeThickness: 5,
@@ -358,9 +355,8 @@ export class MusicScene extends BaseGameScene {
     }
     this.add
       .text(1090, 618, '탬버린', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '18px',
-        fontStyle: 'bold',
         color: '#7c2d12',
         stroke: '#ffffff',
         strokeThickness: 5,
@@ -391,9 +387,8 @@ export class MusicScene extends BaseGameScene {
     this.targetHalo = this.add.graphics().setDepth(28);
     this.targetArrow = this.add
       .text(0, 0, '▼', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '26px',
-        fontStyle: 'bold',
         color: '#14507a',
         stroke: '#ffffff',
         strokeThickness: 6,
@@ -409,7 +404,7 @@ export class MusicScene extends BaseGameScene {
   }
 
   private createHudButtons(): void {
-    new Button(this, 1100, 144, 210, 58, '🎼 다른 노래', () => {
+    new Button(this, 1100, 144, 210, 58, '다른 노래', () => {
       this.openSongbookPanel();
     }, {
       fill: 0xffffff,
@@ -421,7 +416,7 @@ export class MusicScene extends BaseGameScene {
       radius: 20,
     }).setDepth(100);
 
-    this.freeButton = new Button(this, 1100, 214, 210, 58, '🎹 자유 연주', () => {
+    this.freeButton = new Button(this, 1100, 214, 210, 58, '자유 연주', () => {
       this.toggleFreeMode();
     }, {
       fill: 0xffffff,
@@ -436,7 +431,7 @@ export class MusicScene extends BaseGameScene {
   }
 
   private updateFreeButton(): void {
-    this.freeButton?.setLabel(this.songMode ? '🎹 자유 연주' : '🎼 노래 하기');
+    this.freeButton?.setLabel(this.songMode ? '자유 연주' : '노래 하기');
   }
 
   private stepColor(step: SongStep): number {
@@ -450,7 +445,7 @@ export class MusicScene extends BaseGameScene {
     if (typeof step === 'number') {
       return NOTE_LABELS[step] ?? '';
     }
-    return step === 'drum' ? '🥁' : '✨';
+    return step === 'drum' ? '북' : '탬버린';
   }
 
   private renderSongChips(): void {
@@ -470,9 +465,8 @@ export class MusicScene extends BaseGameScene {
       const bg = this.add.graphics();
       const label = this.add
         .text(0, 0, this.stepGlyph(step), {
-          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-          fontSize: typeof step === 'number' ? '21px' : '23px',
-          fontStyle: 'bold',
+          fontFamily: FONT,
+          fontSize: step === 'tambourine' ? '14px' : '21px',
           color: '#475569',
         })
         .setOrigin(0.5);
@@ -685,7 +679,7 @@ export class MusicScene extends BaseGameScene {
     this.songIndex = Phaser.Math.Clamp(index, 0, SONGS.length - 1);
     this.songStep = 0;
     const song = SONGS[this.songIndex];
-    this.songTitle.setText(`${song.emoji} ${song.title}`);
+    this.songTitle.setText(song.title);
     this.prompt.setText('빛나는 곳을 눌러요!');
     this.noteChipLayer.setVisible(true);
     this.renderSongChips();
@@ -707,13 +701,13 @@ export class MusicScene extends BaseGameScene {
       this.cancelStepPreview();
       this.clearTargetHighlight();
       this.noteChipLayer.setVisible(false);
-      this.songTitle.setText('🎹 자유 연주');
+      this.songTitle.setText('자유 연주');
       this.prompt.setText('마음대로 악기를 눌러요!');
       this.updateProgressStars();
     } else {
       this.songMode = true;
       const song = SONGS[this.songIndex];
-      this.songTitle.setText(`${song.emoji} ${song.title}`);
+      this.songTitle.setText(song.title);
       this.prompt.setText('빛나는 곳을 눌러요!');
       this.noteChipLayer.setVisible(true);
       this.renderSongChips();
@@ -742,9 +736,8 @@ export class MusicScene extends BaseGameScene {
     bg.strokeRoundedRect(-418, -228, 836, 456, 26);
     const title = this.add
       .text(0, -188, '노래를 골라요!', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '34px',
-        fontStyle: 'bold',
         color: '#14507a',
       })
       .setOrigin(0.5);
@@ -759,14 +752,13 @@ export class MusicScene extends BaseGameScene {
       cg.strokeRoundedRect(-116, -130, 232, 260, 24);
       cg.fillStyle(song.color, 0.16);
       cg.fillRoundedRect(-104, -118, 208, 58, 18);
-      const emoji = this.add
-        .text(0, -90, song.emoji, { fontSize: '44px' })
+      const cover = this.add
+        .image(0, -90, song.texture).setDisplaySize(56, 56)
         .setOrigin(0.5);
       const name = this.add
         .text(0, -8, song.title, {
-          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+          fontFamily: FONT,
           fontSize: '22px',
-          fontStyle: 'bold',
           color: '#14507a',
           align: 'center',
           wordWrap: { width: 196 },
@@ -776,11 +768,10 @@ export class MusicScene extends BaseGameScene {
         .text(
           0,
           66,
-          this.completedSongs[index] ? '완료 ⭐' : `${song.steps.length}개 음`,
+          this.completedSongs[index] ? '완료' : `${song.steps.length}개 음`,
           {
-            fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+            fontFamily: FONT,
             fontSize: '18px',
-            fontStyle: 'bold',
             color: this.completedSongs[index] ? '#15803d' : '#64748b',
           },
         )
@@ -792,7 +783,7 @@ export class MusicScene extends BaseGameScene {
         AudioManager.sfx('click');
         this.startSong(index);
       });
-      songCard.add([cg, emoji, name, info, hit]);
+      songCard.add([cg, cover, name, info, hit]);
       card.add(songCard);
     });
 
@@ -901,7 +892,7 @@ export class MusicScene extends BaseGameScene {
     }
     this.synth.drum();
     this.danceAnimals();
-    this.popNote(150, 440, 0xef4444, '🥁');
+    this.popNote(150, 440, 0xef4444, '북');
     this.checkGuidedInput('drum');
   }
 
@@ -911,7 +902,7 @@ export class MusicScene extends BaseGameScene {
     }
     this.synth.tambourine();
     this.danceAnimals();
-    this.popNote(1090, 420, 0xf5c242, '✨');
+    this.popNote(1090, 420, 0xf5c242, '탬버린');
     this.checkGuidedInput('tambourine');
   }
 
@@ -970,18 +961,16 @@ export class MusicScene extends BaseGameScene {
     bg.lineStyle(5, allDone ? 0xfacc15 : 0x86efac, 0.65);
     bg.strokeRoundedRect(-278, -93, 556, 186, 24);
     const title = this.add
-      .text(0, -52, allDone ? '🎉 연주회 완성!' : '🎉 곡 완성!', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+      .text(0, -52, allDone ? '연주회 완성!' : '곡 완성!', {
+        fontFamily: FONT,
         fontSize: '34px',
-        fontStyle: 'bold',
         color: '#14507a',
       })
       .setOrigin(0.5);
     const subtitle = this.add
-      .text(0, -6, `${song.emoji} ${song.title}`, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+      .text(0, -6, song.title, {
+        fontFamily: FONT,
         fontSize: '22px',
-        fontStyle: 'bold',
         color: '#2f6f95',
       })
       .setOrigin(0.5);
@@ -991,7 +980,7 @@ export class MusicScene extends BaseGameScene {
       52,
       290,
       62,
-      allDone ? '🎉 연주회 마치기' : '🎵 다음 곡',
+      allDone ? '연주회 마치기' : '다음 곡',
       () => this.handleCompletionNext(),
       {
         fill: allDone ? 0xffe2a0 : 0xa9e3bd,
@@ -1085,7 +1074,7 @@ export class MusicScene extends BaseGameScene {
     if (SaveManager.getSettings().sfx) {
       return;
     }
-    const hint = new Button(this, 1100, 284, 210, 56, '🔇 소리 켜기', () => {
+    const hint = new Button(this, 1100, 284, 210, 56, '소리 켜기', () => {
       SaveManager.setSettings({ sfx: true });
       AudioManager.setSfxMuted(false);
       WebAudioBus.unlock();
@@ -1134,9 +1123,8 @@ export class MusicScene extends BaseGameScene {
   private popNote(x: number, y: number, color: number, glyph: string): void {
     const note = this.add
       .text(x, y, glyph, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '32px',
-        fontStyle: 'bold',
         color: `#${color.toString(16).padStart(6, '0')}`,
         stroke: '#ffffff',
         strokeThickness: 4,

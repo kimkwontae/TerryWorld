@@ -43,7 +43,11 @@ function waitForStableViewport(): Promise<void> {
 async function start(): Promise<void> {
   await SaveManager.init();
   AudioManager.init(SaveManager.getSettings());
-  await waitForStableViewport();
+  // Phaser rasterizes labels once, so wait for the bundled Korean font.
+  await Promise.all([
+    waitForStableViewport(),
+    document.fonts.load('32px Jua').catch(() => []),
+  ]);
   refreshViewport();
 
   const game = new Phaser.Game(createGameConfig('game-container'));

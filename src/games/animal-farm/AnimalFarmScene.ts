@@ -1,10 +1,12 @@
+import { Voice } from '../../systems/Voice';
+import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
 import { applyViewportCamera } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
 import { AudioManager } from '../../systems/AudioManager';
 import { completeGame } from '../../systems/RewardManager';
-import { PASTEL, drawSoftShadow } from '../../ui/isometric';
+import { PASTEL, drawIsoFlower, drawSoftShadow } from '../../ui/isometric';
 import { addSkyCloud, addSkySun } from '../../ui/sky';
 import { bakeSceneGraphics } from '../../ui/bakeGraphics';
 import {
@@ -22,7 +24,7 @@ interface AnimalView {
   definition: AnimalDefinition;
   container: Phaser.GameObjects.Container;
   sprite: Phaser.GameObjects.Sprite;
-  name: Phaser.GameObjects.Text;
+  marker: Phaser.GameObjects.Image;
   homeX: number;
   homeY: number;
   targetX: number;
@@ -32,7 +34,7 @@ interface AnimalView {
   phase: number;
 }
 
-const FOOD_ORIGIN_Y = 560;
+const FOOD_ORIGIN_Y = 589;
 const WALK_SPEED = 42;
 
 export class AnimalFarmScene extends BaseGameScene {
@@ -40,6 +42,9 @@ export class AnimalFarmScene extends BaseGameScene {
   private foodItems: Phaser.GameObjects.Container[] = [];
   private fedAnimals = new Set<string>();
   private completed = false;
+  private guest?: AnimalView;
+  private order!: Phaser.GameObjects.Container;
+  private request!: Phaser.GameObjects.Image;
 
   constructor() {
     super('AnimalFarmScene');
@@ -57,10 +62,9 @@ export class AnimalFarmScene extends BaseGameScene {
     this.setupCommonUi('동물농장');
 
     this.add
-      .text(640, 124, '먹이를 동물에게 끌어다 주세요', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+      .text(640, 124, '친구가 먹고 싶은 먹이를 눌러요', {
+        fontFamily: FONT,
         fontSize: '26px',
-        fontStyle: 'bold',
         color: '#3f6212',
         stroke: '#ffffff',
         strokeThickness: 7,
@@ -69,6 +73,14 @@ export class AnimalFarmScene extends BaseGameScene {
 
     this.createAnimals();
     this.createFoodTray();
+    this.order = this.add.container().setDepth(800);
+    this.request = this.add.image(0, 0, 'food-grass').setDisplaySize(58, 58);
+    this.order.add([
+      this.add.circle(0, 4, 37, 0x335a65, 0.2),
+      this.add.circle(0, 0, 37, 0xfffef5).setStrokeStyle(5, 0xffbf3f),
+      this.request,
+    ]);
+    this.selectGuest(this.animalViews[0]);
 
     this.input.on('dragstart', this.handleDragStart, this);
     this.input.on('drag', this.handleDrag, this);
@@ -89,7 +101,7 @@ export class AnimalFarmScene extends BaseGameScene {
   }
 
   private updateAnimal(view: AnimalView, time: number, step: number): void {
-    if (view.state === 'reacting') {
+    if (view.state === 'reacting' || view === this.guest) {
       return;
     }
 
@@ -158,14 +170,12 @@ export class AnimalFarmScene extends BaseGameScene {
     graphics.fillStyle(0xbbf7d0, 1);
     graphics.fillRect(0, 500, 1280, 220);
 
-    graphics.fillStyle(0xffffff, 0.55);
-    graphics.fillRoundedRect(64, 210, 170, 120, 18);
-    graphics.fillStyle(0xef4444, 1);
-    graphics.fillTriangle(50, 212, 248, 212, 149, 130);
-    graphics.fillStyle(0xffffff, 0.9);
-    graphics.fillRoundedRect(120, 260, 56, 70, 8);
-    graphics.fillStyle(0x7c2d12, 1);
-    graphics.fillRoundedRect(132, 282, 32, 48, 6);
+    // A small barn behind the pasture, clear of the animals.
+    graphics.fillStyle(0xff8266).fillRoundedRect(40, 173, 90, 65, 10);
+    graphics.fillStyle(0xd54751).fillTriangle(26, 177, 144, 177, 85, 129);
+    graphics.fillStyle(0xfff7d6).fillRoundedRect(65, 191, 40, 47, 5);
+    graphics.fillStyle(0x93504a).fillRoundedRect(72, 198, 26, 40, 3);
+    graphics.fillStyle(0xfff7d6).fillCircle(85, 160, 8);
 
     graphics.lineStyle(8, 0xfcd34d, 1);
     for (let x = 20; x <= 1260; x += 80) {
@@ -173,16 +183,21 @@ export class AnimalFarmScene extends BaseGameScene {
     }
     graphics.lineStyle(10, 0xfbbf24, 1);
     graphics.lineBetween(0, 500, 1280, 500);
-    bakeSceneGraphics(this, graphics, 'background');
-
-    const flowerPositions = [90, 330, 590, 840, 1120, 1230];
-    flowerPositions.forEach((x, index) => {
-      this.add
-        .text(x, 690 - (index % 2) * 18, index % 2 === 0 ? '🌼' : '🌷', {
-          fontSize: '30px',
-        })
-        .setAlpha(0.9);
+    [70, 316, 558, 824, 1100, 1210].forEach((x, i) => {
+      drawIsoFlower(graphics, x, 705 - (i % 2) * 14, i % 2 ? 0xff8190 : 0xfff4a4, 1.3);
     });
+    bakeSceneGraphics(this, graphics, 'background');
+  }
+
+  private selectGuest(view?: AnimalView): void {
+    this.guest = view;
+    this.order.setVisible(!!view);
+    if (!view) return;
+    const food = FOODS.find(f => f.id === view.definition.liked[0]);
+    if (!food) return;
+    this.request.setTexture(food.texture).setDisplaySize(58, 58);
+    this.order.setPosition(view.container.x + 71, view.container.y - 67);
+    Voice.speak(view.definition.name + ' 친구에게 ' + food.label + ' 주세요');
   }
 
   private createAnimals(): void {
@@ -199,24 +214,30 @@ export class AnimalFarmScene extends BaseGameScene {
       sprite.play(`${definition.texture}-walk`);
 
       const name = this.add
-        .text(0, 74, definition.name, {
-          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        .text(0, 55, definition.name, {
+          fontFamily: FONT,
           fontSize: '24px',
-          fontStyle: 'bold',
           color: '#365314',
           stroke: '#ffffff',
           strokeThickness: 5,
         })
         .setOrigin(0.5);
 
-      container.add([shadow, sprite, name]);
+      const marker = this.add.image(-55, -58, 'star').setDisplaySize(45, 45).setVisible(false);
+      container.add([shadow, sprite, name, marker]);
+      container.setSize(160, 144).setInteractive(
+        new Phaser.Geom.Rectangle(0, 0, 160, 144), Phaser.Geom.Rectangle.Contains,
+      ).on('pointerdown', () => {
+        const view = this.animalViews.find(v => v.container === container);
+        if (view && view.state !== 'reacting') this.selectGuest(view);
+      });
       container.setDepth(definition.y);
 
       return {
         definition,
         container,
         sprite,
-        name,
+        marker,
         homeX: definition.x,
         homeY: definition.y,
         targetX: definition.x,
@@ -229,7 +250,7 @@ export class AnimalFarmScene extends BaseGameScene {
   }
 
   private createFoodTray(): void {
-    const tray = this.add.graphics();
+    const tray = this.add.graphics().setY(29);
     drawSoftShadow(tray, 640, 622, 960, 110, 0.13);
     tray.fillStyle(PASTEL.creamDeep, 0.75);
     tray.fillRoundedRect(146, 508, 1000, 128, 32);
@@ -241,10 +262,9 @@ export class AnimalFarmScene extends BaseGameScene {
     tray.strokeRoundedRect(140, 498, 1000, 124, 30);
 
     this.add
-      .text(640, 496, '먹이', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+      .text(640, 525, '먹이', {
+        fontFamily: FONT,
         fontSize: '18px',
-        fontStyle: 'bold',
         color: '#3f6212',
         stroke: '#ffffff',
         strokeThickness: 4,
@@ -280,9 +300,8 @@ export class AnimalFarmScene extends BaseGameScene {
 
     const label = this.add
       .text(0, 38, definition.label, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '18px',
-        fontStyle: 'bold',
         color: '#334155',
       })
       .setOrigin(0.5);
@@ -305,6 +324,8 @@ export class AnimalFarmScene extends BaseGameScene {
 
   private resetDragState(): void {
     this.foodItems.forEach((food) => {
+      // A meal already on its way resumes with the scene.
+      if (food.getData('busy')) return;
       this.tweens.killTweensOf(food);
       food.setPosition(
         food.getData('originX') as number,
@@ -346,7 +367,7 @@ export class AnimalFarmScene extends BaseGameScene {
   }
 
   private handleDragEnd(
-    _pointer: Phaser.Input.Pointer,
+    pointer: Phaser.Input.Pointer,
     gameObject: Phaser.GameObjects.GameObject,
   ): void {
     const food = gameObject as Phaser.GameObjects.Container;
@@ -355,9 +376,10 @@ export class AnimalFarmScene extends BaseGameScene {
     }
 
     food.setScale(1);
-    const target = this.findAnimalAt(food.x, food.y);
+    const tap = pointer.getDistance() < 28 && !pointer.wasCanceled;
+    const target = tap ? this.guest : this.findAnimalAt(food.x, food.y);
 
-    if (target) {
+    if (target && target.state !== 'reacting' && !pointer.wasCanceled) {
       this.feedAnimal(target, food);
     } else {
       this.returnFood(food);
@@ -365,9 +387,16 @@ export class AnimalFarmScene extends BaseGameScene {
   }
 
   private findAnimalAt(x: number, y: number): AnimalView | undefined {
-    return this.animalViews.find((view) => {
-      return Phaser.Math.Distance.Between(x, y, view.container.x, view.container.y) <= 125;
-    });
+    let closest: AnimalView | undefined;
+    let distance = 116;
+    for (const view of this.animalViews) {
+      const d = Math.hypot(x - view.container.x, y - view.container.y + 18);
+      if (d < distance) {
+        closest = view;
+        distance = d;
+      }
+    }
+    return closest;
   }
 
   private feedAnimal(view: AnimalView, food: Phaser.GameObjects.Container): void {
@@ -404,7 +433,11 @@ export class AnimalFarmScene extends BaseGameScene {
 
     if (reaction === 'like') {
       this.playHappyReaction(view);
+      view.marker.setVisible(true);
       this.fedAnimals.add(view.definition.id);
+      if (view === this.guest || this.fedAnimals.size === ANIMALS.length) {
+        this.selectGuest(this.animalViews.find(v => !this.fedAnimals.has(v.definition.id)));
+      }
       this.checkAllAnimalsMet();
     } else if (reaction === 'dislike') {
       this.playDislikeReaction(view);
@@ -438,11 +471,11 @@ export class AnimalFarmScene extends BaseGameScene {
           ease: 'Quad.easeOut',
         });
         this.spawnHearts(view.container.x, view.container.y - 30);
-        this.spawnEmojiBurst(view.container.x, view.container.y - 50, '🥛', 2);
+        this.spawnBurst(view.container.x, view.container.y - 50, 'heart', 2);
         this.showSpeech(
           view.container.x,
           view.container.y - 108,
-          `${view.definition.voice} ❤️`,
+          view.definition.voice,
           0x86efac,
         );
         break;
@@ -456,11 +489,11 @@ export class AnimalFarmScene extends BaseGameScene {
           onComplete: () => view.container.setAngle(0),
         });
         this.spawnPuffs(view.container.x, view.container.y + 24, 0x92400e, 10);
-        this.spawnEmojiBurst(view.container.x, view.container.y - 40, '🍎', 2);
+        this.spawnBurst(view.container.x, view.container.y - 40, 'food-apple', 2);
         this.showSpeech(
           view.container.x,
           view.container.y - 108,
-          `${view.definition.voice} 🍎`,
+          view.definition.voice,
           0xfca5a5,
         );
         break;
@@ -475,11 +508,11 @@ export class AnimalFarmScene extends BaseGameScene {
           ease: 'Quad.easeOut',
         });
         this.spawnPuffs(view.container.x, view.container.y - 10, 0xffffff, 10);
-        this.spawnEmojiBurst(view.container.x, view.container.y - 50, '☁️', 2);
+        this.spawnBurst(view.container.x, view.container.y - 50, 'star', 2);
         this.showSpeech(
           view.container.x,
           view.container.y - 108,
-          `${view.definition.voice} ☁️`,
+          view.definition.voice,
           0xbfdbfe,
         );
         break;
@@ -503,11 +536,11 @@ export class AnimalFarmScene extends BaseGameScene {
           onComplete: () => view.sprite.setAngle(0),
         });
         this.spawnPuffs(view.container.x, view.container.y + 10, 0xfef3c7, 7);
-        this.spawnEmojiBurst(view.container.x, view.container.y - 46, '🥚', 2);
+        this.spawnBurst(view.container.x, view.container.y - 46, 'heart', 2);
         this.showSpeech(
           view.container.x,
           view.container.y - 108,
-          `${view.definition.voice} 🥚`,
+          view.definition.voice,
           0xfde68a,
         );
         break;
@@ -522,11 +555,11 @@ export class AnimalFarmScene extends BaseGameScene {
           ease: 'Quad.easeOut',
         });
         this.spawnHearts(view.container.x, view.container.y - 40);
-        this.spawnEmojiBurst(view.container.x, view.container.y - 50, '🥕', 2);
+        this.spawnBurst(view.container.x, view.container.y - 50, 'food-carrot', 2);
         this.showSpeech(
           view.container.x,
           view.container.y - 108,
-          `${view.definition.voice} 🥕`,
+          view.definition.voice,
           0xf9a8d4,
         );
         break;
@@ -550,11 +583,11 @@ export class AnimalFarmScene extends BaseGameScene {
           onComplete: () => view.sprite.setAngle(0),
         });
         this.spawnPuffs(view.container.x, view.container.y + 10, 0x38bdf8, 9);
-        this.spawnEmojiBurst(view.container.x, view.container.y - 46, '💧', 2);
+        this.spawnBurst(view.container.x, view.container.y - 46, 'star', 2);
         this.showSpeech(
           view.container.x,
           view.container.y - 108,
-          `${view.definition.voice} 💧`,
+          view.definition.voice,
           0x7dd3fc,
         );
         break;
@@ -569,11 +602,11 @@ export class AnimalFarmScene extends BaseGameScene {
           ease: 'Quad.easeOut',
         });
         this.spawnPuffs(view.container.x, view.container.y + 26, 0xd6d3d1, 6);
-        this.spawnEmojiBurst(view.container.x, view.container.y - 46, '🌿', 2);
+        this.spawnBurst(view.container.x, view.container.y - 46, 'food-grass', 2);
         this.showSpeech(
           view.container.x,
           view.container.y - 108,
-          `${view.definition.voice} 🌿`,
+          view.definition.voice,
           0xd6d3d1,
         );
         break;
@@ -588,11 +621,11 @@ export class AnimalFarmScene extends BaseGameScene {
           ease: 'Quad.easeOut',
         });
         this.spawnPuffs(view.container.x, view.container.y + 30, 0xd97706, 8);
-        this.spawnEmojiBurst(view.container.x, view.container.y - 50, '🌾', 3);
+        this.spawnBurst(view.container.x, view.container.y - 50, 'food-hay', 3);
         this.showSpeech(
           view.container.x,
           view.container.y - 108,
-          `${view.definition.voice} 🌾`,
+          view.definition.voice,
           0xfcd34d,
         );
         break;
@@ -615,7 +648,7 @@ export class AnimalFarmScene extends BaseGameScene {
     this.showSpeech(
       view.container.x,
       view.container.y - 108,
-      `${view.definition.voice} 😖`,
+      view.definition.voice,
       0xfca5a5,
     );
   }
@@ -644,9 +677,8 @@ export class AnimalFarmScene extends BaseGameScene {
   private showSpeech(x: number, y: number, text: string, accent: number): void {
     const label = this.add
       .text(0, 0, text, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '22px',
-        fontStyle: 'bold',
         color: '#365314',
       })
       .setOrigin(0.5);
@@ -708,20 +740,19 @@ export class AnimalFarmScene extends BaseGameScene {
     }
   }
 
-  private spawnEmojiBurst(
+  private spawnBurst(
     x: number,
     y: number,
-    emoji: string,
+    texture: string,
     count: number,
   ): void {
     for (let index = 0; index < count; index += 1) {
       const item = this.add
-        .text(
+        .image(
           x + Phaser.Math.Between(-30, 30),
           y + Phaser.Math.Between(-10, 20),
-          emoji,
-          { fontSize: '38px' },
-        )
+          texture,
+        ).setDisplaySize(38, 38)
         .setOrigin(0.5)
         .setDepth(1900);
 
@@ -806,9 +837,8 @@ export class AnimalFarmScene extends BaseGameScene {
 
     const text = this.add
       .text(0, -14, '모든 동물을 만났어요!', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '30px',
-        fontStyle: 'bold',
         color: '#14532d',
       })
       .setOrigin(0.5);
@@ -817,9 +847,9 @@ export class AnimalFarmScene extends BaseGameScene {
       .text(
         0,
         28,
-        reward.isNew ? '새 스티커를 받았어요! 🏅' : '스티커를 또 만났어요! 🏅',
+        reward.isNew ? '새 스티커를 받았어요!' : '스티커를 또 만났어요!',
         {
-          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+          fontFamily: FONT,
           fontSize: '20px',
           color: '#3f6212',
         },

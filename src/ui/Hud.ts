@@ -1,3 +1,6 @@
+import { findGameByScene } from '../game/GameRegistry';
+import { drawToyPanel } from './toyPanel';
+import { FONT, INK, TEAL } from './theme';
 import Phaser from 'phaser';
 import { Button } from './Button';
 import { HomeButton } from './HomeButton';
@@ -17,26 +20,25 @@ export class Hud {
       fontSize: 34,
       strokeColor: 0xbfe3f7,
       strokeWidth: 3,
-      radius: 26,
+      radius: 36,
     });
     const pauseIcon = scene.add.graphics();
-    pauseIcon.fillStyle(0xf4a63c, 1);
+    pauseIcon.fillStyle(TEAL, 1);
     pauseIcon.fillRoundedRect(-12, -15, 9, 30, 4);
     pauseIcon.fillRoundedRect(3, -15, 9, 30, 4);
-    pauseButton.add(pauseIcon);
+    pauseButton.add(pauseIcon.setScale(1.18));
     pauseButton.setDepth(1000);
 
-    scene.add
-      .text(640, 54, title, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '36px',
-        fontStyle: 'bold',
-        color: '#14507a',
-        stroke: '#ffffff',
-        strokeThickness: 7,
-      })
-      .setOrigin(0.5)
-      .setDepth(1000)
-      .setShadow(0, 3, 'rgba(15, 23, 42, 0.18)', 4, true, true);
+    const game = findGameByScene(scene.scene.key);
+    const label = scene.add.text(668, 54, title, {
+      fontFamily: FONT, fontSize: '36px', color: INK,
+    }).setOrigin(0.5).setDepth(1000);
+    const panel = scene.add.graphics().setDepth(999);
+    const width = label.width + 114;
+    drawToyPanel(panel, 640 - width / 2, 23, width, 62, 31, game?.color);
+    if (game) {
+      scene.add.image(680 - width / 2, 53, game.iconTexture)
+        .setDisplaySize(52, 52).setDepth(1000);
+    }
   }
 }

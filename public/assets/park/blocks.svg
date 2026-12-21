@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+  <linearGradient id="roof" x2=".3" y2="1"><stop stop-color="#ffada7"/><stop offset="1" stop-color="#fc4362"/></linearGradient>
+  <linearGradient id="a" x2=".4" y2="1"><stop stop-color="#7be4ff"/><stop offset="1" stop-color="#3481ed"/></linearGradient>
+  <linearGradient id="b" x2=".4" y2="1"><stop stop-color="#fff480"/><stop offset="1" stop-color="#ff9b22"/></linearGradient>
+</defs>
+<g transform="rotate(-5 128 128)">
+  <rect x="24" y="130" width="99" height="102" rx="17" fill="#315aba"/>
+  <rect x="24" y="130" width="93" height="92" rx="16" fill="url(#a)"/>
+  <rect x="129" y="130" width="99" height="102" rx="17" fill="#de6420"/>
+  <rect x="129" y="130" width="93" height="92" rx="16" fill="url(#b)"/>
+  <path d="M24 113Q22 105 33 94L113 21Q124 10 138 21L223 97Q242 120 219 126H38Q24 126 24 113" fill="#bb3454"/>
+  <path d="M25 100 113 19Q124 8 136 19L219 95Q235 114 212 115H39Q18 116 25 100" fill="url(#roof)"/>
+  <path d="M42 176v-17q0-12 15-12h18M147 176v-17q0-12 15-12h18M63 86l50-46" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".58"/>
+  <circle cx="126" cy="72" r="23" fill="#ffefbb"/><circle cx="126" cy="72" r="15" fill="#ffbe50"/>
+</g></svg>

@@ -1,6 +1,7 @@
 export interface MiniGameDefinition {
   id: string;
   title: string;
+  stickerLabel: string;
   sceneKey: string;
   description: string;
   icon: string;
@@ -12,6 +13,7 @@ export interface MiniGameDefinition {
 export const MINI_GAMES: MiniGameDefinition[] = [
   {
     id: 'animal-farm',
+    stickerLabel: '동물 친구',
     title: '동물농장',
     sceneKey: 'AnimalFarmScene',
     description: '동물들에게 먹이를 주세요',
@@ -22,6 +24,7 @@ export const MINI_GAMES: MiniGameDefinition[] = [
   },
   {
     id: 'bumper-cars',
+    stickerLabel: '범버카 달인',
     title: '범버카',
     sceneKey: 'BumperCars3DScene',
     description: '화면을 눌러 달려요',
@@ -32,6 +35,7 @@ export const MINI_GAMES: MiniGameDefinition[] = [
   },
   {
     id: 'train-travel',
+    stickerLabel: '기차 친구',
     title: '기차여행',
     sceneKey: 'TrainTravelScene',
     description: '사람들을 기차에 태워요',
@@ -42,9 +46,10 @@ export const MINI_GAMES: MiniGameDefinition[] = [
   },
   {
     id: 'aquarium',
+    stickerLabel: '물고기 친구',
     title: '아쿠아리움',
     sceneKey: 'AquariumScene',
-    description: '물고기에게 먹이를 주세요',
+    description: '바다 친구들에게 하나씩 먹이를 줘요',
     icon: '🐠',
     iconTexture: 'fish-tropical',
     color: 0xcffafe,
@@ -52,9 +57,10 @@ export const MINI_GAMES: MiniGameDefinition[] = [
   },
   {
     id: 'claw-machine',
+    stickerLabel: '뽑기 달인',
     title: '인형뽑기',
     sceneKey: 'ClawMachineScene',
-    description: '그림에 맞는 단어를 골라요',
+    description: '같은 그림의 인형을 찾아요',
     icon: '🧸',
     iconTexture: 'teddy-bear',
     color: 0xffe4c4,
@@ -62,6 +68,7 @@ export const MINI_GAMES: MiniGameDefinition[] = [
   },
   {
     id: 'cooking',
+    stickerLabel: '요리사',
     title: '요리교실',
     sceneKey: 'CookingScene',
     description: '레시피대로 요리해요',
@@ -72,6 +79,7 @@ export const MINI_GAMES: MiniGameDefinition[] = [
   },
   {
     id: 'blocks',
+    stickerLabel: '블럭 달인',
     title: '블럭 쌓기',
     sceneKey: 'BlockStackScene',
     description: '블럭을 높이 쌓아요',
@@ -82,6 +90,7 @@ export const MINI_GAMES: MiniGameDefinition[] = [
   },
   {
     id: 'drawing',
+    stickerLabel: '그림 작가',
     title: '그림그리기',
     sceneKey: 'DrawingScene',
     description: '색으로 그림을 그려요',
@@ -92,6 +101,7 @@ export const MINI_GAMES: MiniGameDefinition[] = [
   },
   {
     id: 'music',
+    stickerLabel: '음악 친구',
     title: '연주회',
     sceneKey: 'MusicScene',
     description: '악기를 연주해요',
@@ -102,6 +112,7 @@ export const MINI_GAMES: MiniGameDefinition[] = [
   },
   {
     id: 'animal-hospital',
+    stickerLabel: '동물 의사',
     title: '동물병원',
     sceneKey: 'AnimalHospitalScene',
     description: '아픈 동물을 고쳐줘요',

@@ -1,3 +1,4 @@
+import { FONT } from '../ui/theme';
 import Phaser from 'phaser';
 import { findGameById } from '../game/GameRegistry';
 import { SCENE_KEYS } from '../game/events';
@@ -15,22 +16,14 @@ import { bakeSceneGraphics } from '../ui/bakeGraphics';
 const CONFETTI_COLORS = [0xf87171, 0xfbbf24, 0x34d399, 0x60a5fa, 0xa78bfa, 0xfb7185];
 
 export class ResultScene extends Phaser.Scene {
-  private result: GameResultData = {
-    gameId: '',
-    title: '참 잘했어요!',
-    message: '정말 재미있었어요!',
-    emoji: '🌟',
-  };
+  private result!: GameResultData;
 
   constructor() {
     super(SCENE_KEYS.RESULT);
   }
 
   init(data: GameResultData): void {
-    this.result = {
-      ...this.result,
-      ...data,
-    };
+    this.result = data;
   }
 
   create(): void {
@@ -42,18 +35,16 @@ export class ResultScene extends Phaser.Scene {
     const game = findGameById(this.result.gameId);
     const accent = this.result.accent ?? game?.accent ?? 0x60a5fa;
 
+    this.add.image(640, 360, 'park-meadow').setDisplaySize(Math.max(2048, VIEW.width), Math.max(720, VIEW.height));
     this.drawBackground(accent);
     this.spawnConfetti();
 
-    this.add
-      .text(640, 150, this.result.emoji, { fontSize: '112px' })
-      .setOrigin(0.5);
+    this.add.image(640, 150, game?.iconTexture ?? 'star').setDisplaySize(152, 152);
 
     this.add
       .text(640, 278, this.result.title, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '52px',
-        fontStyle: 'bold',
         color: '#14507a',
         stroke: '#ffffff',
         strokeThickness: 10,
@@ -63,9 +54,8 @@ export class ResultScene extends Phaser.Scene {
 
     this.add
       .text(640, 342, this.result.message, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '27px',
-        fontStyle: 'bold',
         color: '#2f6f95',
         align: 'center',
         wordWrap: { width: 900 },
@@ -93,7 +83,8 @@ export class ResultScene extends Phaser.Scene {
       '한 번 더',
       () => this.replay(),
       {
-        fill: 0x4ade80,
+        icon: 'replay',
+        fill: 0x96e6b3,
         hoverFill: 0x86efac,
         textColor: '#14532d',
         fontSize: 32,
@@ -111,6 +102,7 @@ export class ResultScene extends Phaser.Scene {
       '놀이동산으로',
       () => this.goHome(),
       {
+        icon: 'home',
         fill: 0xbfdbfe,
         hoverFill: 0xdbeafe,
         textColor: '#1e3a8a',
@@ -126,13 +118,7 @@ export class ResultScene extends Phaser.Scene {
 
   private drawBackground(accent: number): void {
     const graphics = this.add.graphics();
-    graphics.fillStyle(accent, 0.16);
-    graphics.fillCircle(140, 120, 140);
-    graphics.fillCircle(1160, 170, 180);
-    graphics.fillStyle(0xffffff, 0.28);
-    graphics.fillCircle(1030, 560, 220);
-    graphics.fillCircle(210, 620, 180);
-
+    graphics.fillStyle(0x244869, 0.17).fillRect(VIEW.left, VIEW.top, VIEW.width, VIEW.height);
     drawToyPanel(graphics, 300, 100, 680, 520, 46, 0xffffff);
     graphics.lineStyle(5, accent, 0.22);
     graphics.strokeRoundedRect(312, 112, 656, 496, 38);
@@ -184,16 +170,15 @@ export class ResultScene extends Phaser.Scene {
 
     const title = this.add
       .text(-100, -14, label, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '26px',
-        fontStyle: 'bold',
         color: '#1e293b',
       })
       .setOrigin(0, 0.5);
 
     const subtitle = this.add
       .text(-100, 22, isNew ? '새 스티커를 받았어요!' : '스티커를 또 만났어요!', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '18px',
         color: '#64748b',
       })

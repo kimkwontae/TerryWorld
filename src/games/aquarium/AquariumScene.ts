@@ -1,3 +1,5 @@
+import { Voice } from '../../systems/Voice';
+import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
@@ -13,7 +15,6 @@ import { bakeSceneGraphics } from '../../ui/bakeGraphics';
 
 interface FishDefinition {
   id: string;
-  emoji: string;
   texture: string;
   speed: number;
 }
@@ -26,28 +27,27 @@ interface FishView {
   direction: number;
   phase: number;
   size: number;
-  initialSize: number;
-  sinceFedMs: number;
-  eating: boolean;
+  fed: boolean;
 }
 
 const FISH_TYPES: FishDefinition[] = [
-  { id: 'blue-fish', emoji: '🐟', texture: 'fish-blue', speed: 46 },
-  { id: 'clown-fish', emoji: '🐠', texture: 'fish-tropical', speed: 40 },
-  { id: 'puffer-fish', emoji: '🐡', texture: 'fish-blowfish', speed: 34 },
-  { id: 'shark', emoji: '🦈', texture: 'fish-shark', speed: 52 },
-  { id: 'dolphin', emoji: '🐬', texture: 'fish-dolphin', speed: 44 },
+  { id: 'blue-fish', texture: 'fish-blue', speed: 46 },
+  { id: 'clown-fish', texture: 'fish-tropical', speed: 40 },
+  { id: 'puffer-fish', texture: 'fish-blowfish', speed: 34 },
+  { id: 'shark', texture: 'fish-shark', speed: 52 },
+  { id: 'dolphin', texture: 'fish-dolphin', speed: 44 },
 ];
 
 const TANK = new Phaser.Geom.Rectangle(70, 160, 1140, 500);
 const FOOD_ORIGIN = { x: 640, y: 590 };
-const GROW_STEP = 0.33;
-const WIN_SIZE = 3.0;
+const COUNTS = ['하나', '둘', '셋', '넷', '다섯'];
+const slotX = (i: number) => 640 + (i - (FISH_TYPES.length - 1) / 2) * 200;
 
 export class AquariumScene extends BaseGameScene {
   private fishViews: FishView[] = [];
   private food!: Phaser.GameObjects.Container;
-  private tutorial: Phaser.GameObjects.Container | null = null;
+  private count = 0;
+  private feeding = false;
   private completed = false;
 
   constructor() {
@@ -59,6 +59,8 @@ export class AquariumScene extends BaseGameScene {
     applyViewportCamera(this);
     setBackdrop(this, 0xd6efff, 0xf2fdf9);
 
+    this.count = 0;
+    this.feeding = false;
     this.fishViews = [];
     this.completed = false;
 
@@ -66,10 +68,9 @@ export class AquariumScene extends BaseGameScene {
     this.setupCommonUi('아쿠아리움');
 
     this.add
-      .text(640, 126, '먹이를 물고기에게 끌어다 주세요', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+      .text(640, 126, '바다 친구를 눌러 먹이를 하나씩 줘요', {
+        fontFamily: FONT,
         fontSize: '25px',
-        fontStyle: 'bold',
         color: '#0c4a6e',
         stroke: '#ffffff',
         strokeThickness: 7,
@@ -78,7 +79,7 @@ export class AquariumScene extends BaseGameScene {
 
     this.createFish();
     this.createFood();
-    this.showFeedingTutorial();
+    Voice.speak('바다 친구를 눌러 먹이를 하나씩 줘요');
 
     this.time.addEvent({
       delay: 650,
@@ -122,19 +123,7 @@ export class AquariumScene extends BaseGameScene {
     const step = Math.min(delta, 50) / 1000;
 
     for (const fish of this.fishViews) {
-      if (!fish.eating && fish.size > fish.initialSize + 0.0001) {
-        fish.sinceFedMs += Math.min(delta, 100);
-        if (fish.sinceFedMs >= 3000) {
-          fish.sinceFedMs = 0;
-          this.shrinkFish(fish);
-        }
-      } else if (fish.size <= fish.initialSize + 0.0001) {
-        fish.sinceFedMs = 0;
-      }
-
-      if (fish.eating) {
-        continue;
-      }
+      if (fish.fed) continue;
 
       const margin = 80 * fish.size;
       const minX = TANK.left + margin;
@@ -262,16 +251,16 @@ export class AquariumScene extends BaseGameScene {
   }
 
   private createFish(): void {
-    const positions = [
-      { x: 220, y: 330, size: 0.85 },
-      { x: 430, y: 450, size: 0.75 },
-      { x: 650, y: 380, size: 0.9 },
-      { x: 860, y: 520, size: 0.7 },
-      { x: 1040, y: 300, size: 0.8 },
-    ];
+    FISH_TYPES.forEach((_, i) => {
+      this.add.circle(slotX(i), 482, 69, 0xffffff, 0.42)
+        .setStrokeStyle(4, 0xffffff, 0.8).setDepth(4);
+      this.add.text(slotX(i), 482, String(i + 1), {
+        fontFamily: FONT, fontSize: '56px', color: '#4484a7',
+      }).setOrigin(0.5).setDepth(5);
+    });
 
     this.fishViews = FISH_TYPES.map((definition, index) => {
-      const position = positions[index];
+      const position = { x: slotX(index), y: index % 2 ? 350 : 258, size: 1 };
       const container = this.add.container(position.x, position.y);
       const sprite = this.add
         .sprite(0, 0, `${definition.texture}-sheet`, 0)
@@ -284,18 +273,18 @@ export class AquariumScene extends BaseGameScene {
       container.setScale(position.size);
       container.setDepth(position.y);
 
-      return {
-        definition,
-        container,
-        sprite,
+      const fish: FishView = {
+        definition, container, sprite,
         baseY: position.y,
         direction: index % 2 === 0 ? 1 : -1,
         phase: Phaser.Math.FloatBetween(0, Math.PI * 2),
         size: position.size,
-        initialSize: position.size,
-        sinceFedMs: 0,
-        eating: false,
+        fed: false,
       };
+      container.setSize(148, 136).setInteractive(
+        new Phaser.Geom.Rectangle(0, 0, 148, 136), Phaser.Geom.Rectangle.Contains,
+      ).on('pointerdown', () => this.feedFish(fish, FOOD_ORIGIN.x, FOOD_ORIGIN.y));
+      return fish;
     });
   }
 
@@ -315,9 +304,8 @@ export class AquariumScene extends BaseGameScene {
 
     const label = this.add
       .text(0, 48, '먹이', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '17px',
-        fontStyle: 'bold',
         color: '#0c4a6e',
       })
       .setOrigin(0.5);
@@ -404,6 +392,7 @@ export class AquariumScene extends BaseGameScene {
     let nearestDistance = Number.POSITIVE_INFINITY;
 
     for (const fish of this.fishViews) {
+      if (fish.fed) continue;
       const distance = Phaser.Math.Distance.Between(
         x,
         y,
@@ -422,209 +411,59 @@ export class AquariumScene extends BaseGameScene {
   }
 
   private feedFish(fish: FishView, foodX: number, foodY: number): void {
-    this.hideFeedingTutorial();
-
-    const pellet = this.add
-      .text(foodX, foodY, '🦐', { fontSize: '34px' })
-      .setOrigin(0.5)
-      .setDepth(2500);
-
+    if (fish.fed || this.feeding || this.completed) return;
+    this.feeding = true;
+    fish.fed = true;
+    fish.container.disableInteractive();
+    const index = this.count++;
+    const pellet = this.add.image(foodX, foodY, 'food-shrimp').setDisplaySize(54, 54).setDepth(2500);
     this.tweens.add({
-      targets: pellet,
-      x: fish.container.x,
-      y: fish.container.y,
-      scaleX: 0.6,
-      scaleY: 0.6,
-      duration: 230,
+      targets: pellet, x: fish.container.x, y: fish.container.y, duration: 230,
       ease: 'Quad.easeIn',
       onComplete: () => {
         pellet.destroy();
-        if (this.completed) {
-          return;
-        }
-
-        this.tweens.killTweensOf(fish.container);
-        fish.container.setAngle(0);
-        fish.size += GROW_STEP;
-        fish.sinceFedMs = 0;
-        fish.eating = true;
         AudioManager.sfx('happy');
+        Voice.speak(COUNTS[index]);
         this.spawnBubbles(fish.container.x, fish.container.y, 10);
         this.spawnFishGlow(fish);
-        this.showEatBubble(fish.container.x, fish.container.y - 42);
-
+        this.showEatBubble(fish.container.x, fish.container.y - 42, COUNTS[index]);
         this.tweens.add({
-          targets: fish.container,
-          angle: 360,
-          duration: 420,
-          ease: 'Cubic.easeOut',
-          onComplete: () => fish.container.setAngle(0),
+          targets: fish.container, x: slotX(index), y: 482, scale: 1.18, duration: 470,
+          ease: 'Sine.easeInOut',
+          onComplete: () => {
+            this.add.circle(slotX(index) + 51, 441, 24, 0x087f96)
+              .setStrokeStyle(4, 0xffffff).setDepth(500);
+            this.add.text(slotX(index) + 51, 441, String(index + 1), {
+              fontFamily: FONT, fontSize: '32px', color: '#ffffff',
+            }).setOrigin(0.5).setDepth(501);
+            this.feeding = false;
+            if (this.count === this.fishViews.length) this.celebrate();
+          },
         });
-
-        this.tweens.add({
-          targets: fish.container,
-          scaleX: fish.size,
-          scaleY: fish.size,
-          duration: 380,
-          ease: 'Back.easeOut',
-        });
-
-        this.time.delayedCall(480, () => {
-          fish.eating = false;
-        });
-
-        if (fish.size >= WIN_SIZE) {
-          this.time.delayedCall(520, () => this.completeWithFish(fish));
-        }
       },
     });
   }
 
-  private shrinkFish(fish: FishView): void {
-    const nextSize = Math.max(fish.initialSize, fish.size - GROW_STEP);
-    if (nextSize >= fish.size - 0.0001) {
-      fish.size = fish.initialSize;
-      return;
-    }
-    fish.size = nextSize;
-    fish.eating = true;
-    this.tweens.killTweensOf(fish.container);
-    this.tweens.add({
-      targets: fish.container,
-      scaleX: fish.size,
-      scaleY: fish.size,
-      duration: 320,
-      ease: 'Quad.easeOut',
-    });
-    this.time.delayedCall(340, () => {
-      if (fish.container.active) {
-        fish.eating = false;
-      }
-    });
-  }
-
-  private completeWithFish(fish: FishView): void {
-    if (this.completed) {
-      return;
-    }
-
+  private celebrate(): void {
     this.completed = true;
-    fish.eating = true;
     this.food.disableInteractive();
     AudioManager.sfx('success');
-    this.spawnBubbles(fish.container.x, fish.container.y, 24);
-    this.spawnFishGlow(fish);
-
-    this.tweens.add({
-      targets: fish.container,
-      x: 640,
-      y: 390,
-      scaleX: 6,
-      scaleY: 6,
-      duration: 700,
-      ease: 'Cubic.easeInOut',
-    });
-
-    const banner = this.add
-      .text(640, 210, '물고기가 아주 커졌어요!', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '48px',
-        fontStyle: 'bold',
-        color: '#ffffff',
-        stroke: '#0c4a6e',
-        strokeThickness: 12,
-      })
-      .setOrigin(0.5)
-      .setDepth(3000)
-      .setAlpha(0);
-
-    this.tweens.add({
-      targets: banner,
-      alpha: 1,
-      y: 180,
-      duration: 400,
-      ease: 'Back.easeOut',
-    });
-
-    this.time.delayedCall(1900, () => {
-      this.scene.start(SCENE_KEYS.RESULT, {
-        gameId: 'aquarium',
-        title: '아쿠아리움',
-        message: '물고기가 아주 커졌어요!',
-        emoji: '🐠',
-        accent: 0x06b6d4,
+    this.add.text(640, 290, '다섯 친구가 모두 배불러요!', {
+      fontFamily: FONT, fontSize: '48px', color: '#075985',
+      stroke: '#ffffff', strokeThickness: 10,
+    }).setOrigin(0.5).setDepth(3000);
+    this.fishViews.forEach(fish => {
+      this.spawnBubbles(fish.container.x, 470, 6);
+      this.tweens.add({
+        targets: fish.sprite, y: -28, duration: 320, delay: fish.container.x / 2,
+        yoyo: true, ease: 'Sine.easeInOut',
       });
     });
-  }
-
-  private showFeedingTutorial(): void {
-    const tutorial = this.add
-      .container(FOOD_ORIGIN.x, FOOD_ORIGIN.y)
-      .setDepth(2000);
-
-    const panel = this.add.graphics();
-    panel.fillStyle(0xffffff, 0.92);
-    panel.fillRoundedRect(-235, -154, 470, 70, 20);
-    panel.lineStyle(3, 0xfacc15, 0.8);
-    panel.strokeRoundedRect(-235, -154, 470, 70, 20);
-
-    const text = this.add
-      .text(0, -119, '먹이를 잡아서 물고기 위에 놓아요!', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
-        fontSize: '22px',
-        fontStyle: 'bold',
-        color: '#0c4a6e',
-      })
-      .setOrigin(0.5);
-
-    const ring = this.add
-      .circle(0, -6, 40, 0x000000, 0)
-      .setStrokeStyle(4, 0xfacc15, 0.9);
-
-    const hand = this.add
-      .text(58, -12, '👆', { fontSize: '40px' })
-      .setOrigin(0.5);
-
-    tutorial.add([panel, text, ring, hand]);
-    this.tutorial = tutorial;
-
-    this.tweens.add({
-      targets: ring,
-      scaleX: 1.45,
-      scaleY: 1.45,
-      alpha: 0,
-      duration: 1000,
-      repeat: -1,
-      ease: 'Quad.easeOut',
-    });
-
-    this.tweens.add({
-      targets: hand,
-      x: -125,
-      y: -145,
-      alpha: 0.8,
-      duration: 1200,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
-  }
-
-  private hideFeedingTutorial(): void {
-    if (!this.tutorial) {
-      return;
-    }
-
-    this.tweens.add({
-      targets: this.tutorial,
-      alpha: 0,
-      scaleX: 0.9,
-      scaleY: 0.9,
-      duration: 220,
-      onComplete: () => {
-        this.tutorial?.destroy();
-        this.tutorial = null;
-      },
+    this.time.delayedCall(2050, () => {
+      this.scene.start(SCENE_KEYS.RESULT, {
+        gameId: 'aquarium', title: '아쿠아리움', message: '다섯 친구에게 하나씩 먹이를 줬어요!',
+        emoji: '🐠', accent: 0x06b6d4,
+      });
     });
   }
 
@@ -711,12 +550,11 @@ export class AquariumScene extends BaseGameScene {
     }
   }
 
-  private showEatBubble(x: number, y: number): void {
+  private showEatBubble(x: number, y: number, word: string): void {
     const label = this.add
-      .text(0, 0, '냠냠! 😋', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+      .text(0, 0, word + '!', {
+        fontFamily: FONT,
         fontSize: '22px',
-        fontStyle: 'bold',
         color: '#0c4a6e',
       })
       .setOrigin(0.5);
@@ -817,9 +655,8 @@ export class AquariumScene extends BaseGameScene {
   private showFoodMiss(): void {
     const bubble = this.add
       .text(this.food.x, this.food.y - 20, '냠냠?', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '22px',
-        fontStyle: 'bold',
         color: '#0c4a6e',
         backgroundColor: '#ffffff',
         padding: { x: 12, y: 6 },

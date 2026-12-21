@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+  <linearGradient id="case" x2=".18" y2="1"><stop stop-color="#8fffe4"/><stop offset=".62" stop-color="#25cebc"/><stop offset="1" stop-color="#07969e"/></linearGradient>
+  <linearGradient id="heart" x2="0" y2="1"><stop stop-color="#ff92a4"/><stop offset="1" stop-color="#ed355c"/></linearGradient>
+</defs>
+<g transform="rotate(-7 128 128)">
+  <rect x="78" y="31" width="100" height="72" rx="24" stroke="#315574" stroke-width="21" fill="none"/>
+  <rect x="21" y="62" width="220" height="165" rx="39" fill="#147892"/>
+  <rect x="15" y="59" width="216" height="156" rx="37" fill="url(#case)"/>
+  <path d="M15 129H230" stroke="#17979f" stroke-width="8"/>
+  <path d="M31 104Q32 75 60 75H166" stroke="#e7fff2" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <circle cx="122" cy="138" r="57" fill="#0a858e"/><circle cx="122" cy="133" r="57" fill="#fffceb"/>
+  <path d="M122 111C87 76 56 125 122 170C188 125 157 76 122 111" fill="url(#heart)"/>
+  <path d="M99 134h14l8-15 6 26 7-11h11" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+</g></svg>

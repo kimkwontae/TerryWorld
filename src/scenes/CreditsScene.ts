@@ -1,3 +1,4 @@
+import { FONT } from '../ui/theme';
 import Phaser from 'phaser';
 import { GAME_EVENTS, SCENE_KEYS } from '../game/events';
 import { AudioManager } from '../systems/AudioManager';
@@ -45,9 +46,8 @@ export class CreditsScene extends Phaser.Scene {
 
     this.add
       .text(640, 120, '라이선스', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '40px',
-        fontStyle: 'bold',
         color: '#14507a',
       })
       .setOrigin(0.5);
@@ -61,7 +61,7 @@ export class CreditsScene extends Phaser.Scene {
           '• Kenney Fish Pack — CC0 1.0\n' +
           '• Kenney Toon Characters — CC0 1.0\n' +
           '• Kenney Car Kit 3D — CC0 1.0\n' +
-          '• 태리월드 원본 그래픽\n\n' +
+          '• 태리월드 원본 그래픽 · Jua 글꼴 (SIL OFL 1.1)\n\n' +
           '음악/효과음\n' +
           '• 배경음: OpenGameArt CC0 5종\n' +
           '• 효과음: Kenney Interface Sounds — CC0\n' +
@@ -74,11 +74,11 @@ export class CreditsScene extends Phaser.Scene {
           '• TypeScript — Apache-2.0\n\n' +
           '전체 라이선스 원문은 앱 패키지의 public/licenses 폴더에 포함되어 있습니다.',
         {
-          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+          fontFamily: FONT,
           fontSize: '18px',
           color: '#334155',
           align: 'left',
-          lineSpacing: 5,
+          lineSpacing: 3,
           wordWrap: { width: 820 },
         },
       )

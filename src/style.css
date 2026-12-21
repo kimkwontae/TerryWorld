@@ -256,3 +256,8 @@ body {
     transition: none;
   }
 }
+
+@font-face {
+  font-family: Jua;
+  src: url('/assets/park/Jua.ttf') format('truetype');
+}

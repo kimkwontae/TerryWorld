@@ -1,6 +1,9 @@
+import { actionIcon, type ActionIcon } from './actionIcon';
+import { FONT, INK } from './theme';
 import Phaser from 'phaser';
 
 export interface ButtonOptions {
+  icon?: ActionIcon;
   fill?: number;
   hoverFill?: number;
   textColor?: string;
@@ -15,7 +18,7 @@ export class Button extends Phaser.GameObjects.Container {
   private readonly buttonHeight: number;
   private readonly background: Phaser.GameObjects.Graphics;
   private readonly labelText: Phaser.GameObjects.Text;
-  private readonly options: Required<ButtonOptions>;
+  private readonly options: Required<Omit<ButtonOptions, 'icon'>>;
   private currentFill: number;
 
   constructor(
@@ -35,7 +38,7 @@ export class Button extends Phaser.GameObjects.Container {
     this.options = {
       fill: options.fill ?? 0xffffff,
       hoverFill: options.hoverFill ?? 0xf1f5f9,
-      textColor: options.textColor ?? '#1f2937',
+      textColor: options.textColor ?? INK,
       fontSize: options.fontSize ?? 28,
       strokeColor: options.strokeColor ?? 0x0f172a,
       strokeWidth: options.strokeWidth ?? 0,
@@ -46,15 +49,18 @@ export class Button extends Phaser.GameObjects.Container {
     this.background = scene.add.graphics();
     this.labelText = scene.add
       .text(0, 0, label, {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: `${this.options.fontSize}px`,
-        fontStyle: 'bold',
         color: this.options.textColor,
         align: 'center',
       })
       .setOrigin(0.5);
 
     this.add([this.background, this.labelText]);
+    if (options.icon) {
+      this.labelText.setX(20);
+      this.add(actionIcon(scene, options.icon).setX(-width / 2 + 39));
+    }
     this.draw(this.currentFill);
     this.setSize(width, height);
     this.setInteractive(
@@ -102,68 +108,19 @@ export class Button extends Phaser.GameObjects.Container {
   }
 
   private draw(fill: number): void {
-    this.background.clear();
-
-    // Two soft offset layers read as a rounded toy button without the heavy
-    // stacked-shadow look.
-    this.background.fillStyle(0x50617d, 0.06);
-    this.background.fillRoundedRect(
-      -this.buttonWidth / 2 - 1,
-      -this.buttonHeight / 2 + 10,
-      this.buttonWidth + 2,
-      this.buttonHeight,
-      this.options.radius + 1,
-    );
-    this.background.fillStyle(0x50617d, 0.1);
-    this.background.fillRoundedRect(
-      -this.buttonWidth / 2 + 1,
-      -this.buttonHeight / 2 + 6,
-      this.buttonWidth - 2,
-      this.buttonHeight,
-      this.options.radius,
-    );
-
-    this.background.fillStyle(fill, 1);
-    this.background.fillRoundedRect(
-      -this.buttonWidth / 2,
-      -this.buttonHeight / 2,
-      this.buttonWidth,
-      this.buttonHeight,
-      this.options.radius,
-    );
-
-    this.background.fillStyle(0xffffff, 0.34);
-    this.background.fillRoundedRect(
-      -this.buttonWidth / 2 + 10,
-      -this.buttonHeight / 2 + 7,
-      this.buttonWidth - 20,
-      Math.max(10, this.buttonHeight * 0.3),
-      this.options.radius * 0.6,
-    );
-
-    this.background.fillStyle(0xffffff, 0.16);
-    this.background.fillRoundedRect(
-      -this.buttonWidth / 2 + 10,
-      this.buttonHeight / 2 - 11,
-      this.buttonWidth - 20,
-      7,
-      4,
-    );
-
-    if (this.options.strokeWidth > 0) {
-      this.background.lineStyle(
-        this.options.strokeWidth,
-        this.options.strokeColor,
-        0.55,
-      );
-      this.background.strokeRoundedRect(
-        -this.buttonWidth / 2,
-        -this.buttonHeight / 2,
-        this.buttonWidth,
-        this.buttonHeight,
-        this.options.radius,
-      );
+    const { radius, strokeColor, strokeWidth } = this.options;
+    const w = this.buttonWidth;
+    const h = this.buttonHeight;
+    const x = -w / 2;
+    const y = -h / 2;
+    const g = this.background.clear();
+    g.fillStyle(0x244265, 0.13).fillRoundedRect(x, y + 9, w, h, radius);
+    g.fillStyle(fill).fillRoundedRect(x, y + 5, w, h, radius);
+    g.fillStyle(0x234465, 0.17).fillRoundedRect(x, y + 5, w, h, radius);
+    g.fillStyle(fill).fillRoundedRect(x, y, w, h, radius);
+    if (strokeWidth) {
+      g.lineStyle(strokeWidth, strokeColor, 0.65).strokeRoundedRect(x, y, w, h, radius);
     }
+    g.lineStyle(3, 0xffffff, 0.55).strokeRoundedRect(x + 4, y + 4, w - 8, h - 8, radius - 4);
   }
-
 }

@@ -1,3 +1,4 @@
+import { FONT } from './theme';
 import Phaser from 'phaser';
 import { AudioManager } from '../systems/AudioManager';
 import { KioskMode } from '../systems/KioskMode';
@@ -22,27 +23,24 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
 
     const title = scene.add
       .text(0, -178, '설정', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '40px',
-        fontStyle: 'bold',
         color: '#14507a',
       })
       .setOrigin(0.5);
 
     const musicLabel = scene.add
-      .text(-260, -62, '🎵 배경음악', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+      .text(-260, -62, '배경음악', {
+        fontFamily: FONT,
         fontSize: '28px',
-        fontStyle: 'bold',
         color: '#334155',
       })
       .setOrigin(0, 0.5);
 
     const sfxLabel = scene.add
-      .text(-260, 42, '🔔 효과음', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+      .text(-260, 42, '효과음과 목소리', {
+        fontFamily: FONT,
         fontSize: '28px',
-        fontStyle: 'bold',
         color: '#334155',
       })
       .setOrigin(0, 0.5);
@@ -112,7 +110,7 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
           ? '화면 고정은 부모님이 설정해 주세요'
           : '소리는 화면을 처음 누른 뒤에 재생돼요',
         {
-          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+          fontFamily: FONT,
           fontSize: '18px',
           color: '#64748b',
         },

@@ -1,3 +1,4 @@
+import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
 import { SCENE_KEYS } from '../../game/events';
@@ -700,9 +701,8 @@ export class AnimalHospitalScene extends BaseGameScene {
 
     const title = this.add
       .text(0, -168, '🎉 동물 의사 선생님!', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '38px',
-        fontStyle: 'bold',
         color: '#14507a',
       })
       .setOrigin(0.5);
@@ -718,15 +718,14 @@ export class AnimalHospitalScene extends BaseGameScene {
     const icon = this.add.image(0, -82, 'icon-hospital').setDisplaySize(94, 94);
     const label = this.add
       .text(0, -4, '동물 의사 스티커를 받았어요!', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '22px',
-        fontStyle: 'bold',
         color: '#0f766e',
       })
       .setOrigin(0.5);
     const message = this.add
       .text(0, 30, '6마리 동물 친구를 모두 고쳤어요!', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '21px',
         color: '#475569',
       })

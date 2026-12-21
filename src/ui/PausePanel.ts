@@ -1,3 +1,4 @@
+import { FONT } from './theme';
 import Phaser from 'phaser';
 import { Button } from './Button';
 import { drawToyPanel } from './toyPanel';
@@ -18,9 +19,8 @@ export class PausePanel extends Phaser.GameObjects.Container {
 
     const title = scene.add
       .text(0, -190, '잠깐 쉬는 중', {
-        fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+        fontFamily: FONT,
         fontSize: '42px',
-        fontStyle: 'bold',
         color: '#14507a',
       })
       .setOrigin(0.5);
@@ -33,7 +33,7 @@ export class PausePanel extends Phaser.GameObjects.Container {
           ? '앱이 잠시 멈췄어요.\n준비되면 계속 놀아요!'
           : '숨을 고르고 다시 놀아요!',
         {
-          fontFamily: 'system-ui, -apple-system, "Noto Sans KR", sans-serif',
+          fontFamily: FONT,
           fontSize: '22px',
           color: '#475569',
           align: 'center',
@@ -43,6 +43,7 @@ export class PausePanel extends Phaser.GameObjects.Container {
       .setOrigin(0.5);
 
     const resumeButton = new Button(scene, 0, -30, 300, 82, '계속 놀기', options.onResume, {
+      icon: 'play',
       fill: 0xa9e3bd,
       hoverFill: 0xcdf2d8,
       textColor: '#14532d',
@@ -52,6 +53,7 @@ export class PausePanel extends Phaser.GameObjects.Container {
     });
 
     const settingsButton = new Button(scene, 0, 68, 300, 76, '소리 설정', options.onSettings, {
+      icon: 'sound',
       fill: 0xffe5a6,
       hoverFill: 0xfff2ce,
       textColor: '#78350f',
@@ -61,6 +63,7 @@ export class PausePanel extends Phaser.GameObjects.Container {
     });
 
     const homeButton = new Button(scene, 0, 164, 300, 76, '놀이동산으로', options.onHome, {
+      icon: 'home',
       fill: 0xb9daf8,
       hoverFill: 0xd9ecfc,
       textColor: '#1e3a8a',
