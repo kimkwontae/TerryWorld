@@ -1,4 +1,3 @@
-import { Voice } from '../../systems/Voice';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
@@ -24,7 +23,7 @@ interface AnimalView {
   definition: AnimalDefinition;
   container: Phaser.GameObjects.Container;
   sprite: Phaser.GameObjects.Sprite;
-  marker: Phaser.GameObjects.Image;
+  name: Phaser.GameObjects.Text;
   homeX: number;
   homeY: number;
   targetX: number;
@@ -42,9 +41,6 @@ export class AnimalFarmScene extends BaseGameScene {
   private foodItems: Phaser.GameObjects.Container[] = [];
   private fedAnimals = new Set<string>();
   private completed = false;
-  private guest?: AnimalView;
-  private order!: Phaser.GameObjects.Container;
-  private request!: Phaser.GameObjects.Image;
 
   constructor() {
     super('AnimalFarmScene');
@@ -62,7 +58,7 @@ export class AnimalFarmScene extends BaseGameScene {
     this.setupCommonUi('동물농장');
 
     this.add
-      .text(640, 124, '친구가 먹고 싶은 먹이를 눌러요', {
+      .text(640, 124, '먹이를 동물에게 끌어다 주세요', {
         fontFamily: FONT,
         fontSize: '26px',
         color: '#3f6212',
@@ -73,14 +69,6 @@ export class AnimalFarmScene extends BaseGameScene {
 
     this.createAnimals();
     this.createFoodTray();
-    this.order = this.add.container().setDepth(800);
-    this.request = this.add.image(0, 0, 'food-grass').setDisplaySize(58, 58);
-    this.order.add([
-      this.add.circle(0, 4, 37, 0x335a65, 0.2),
-      this.add.circle(0, 0, 37, 0xfffef5).setStrokeStyle(5, 0xffbf3f),
-      this.request,
-    ]);
-    this.selectGuest(this.animalViews[0]);
 
     this.input.on('dragstart', this.handleDragStart, this);
     this.input.on('drag', this.handleDrag, this);
@@ -101,7 +89,7 @@ export class AnimalFarmScene extends BaseGameScene {
   }
 
   private updateAnimal(view: AnimalView, time: number, step: number): void {
-    if (view.state === 'reacting' || view === this.guest) {
+    if (view.state === 'reacting') {
       return;
     }
 
@@ -189,17 +177,6 @@ export class AnimalFarmScene extends BaseGameScene {
     bakeSceneGraphics(this, graphics, 'background');
   }
 
-  private selectGuest(view?: AnimalView): void {
-    this.guest = view;
-    this.order.setVisible(!!view);
-    if (!view) return;
-    const food = FOODS.find(f => f.id === view.definition.liked[0]);
-    if (!food) return;
-    this.request.setTexture(food.texture).setDisplaySize(58, 58);
-    this.order.setPosition(view.container.x + 71, view.container.y - 67);
-    Voice.speak(view.definition.name + ' 친구에게 ' + food.label + ' 주세요');
-  }
-
   private createAnimals(): void {
     this.animalViews = ANIMALS.map((definition) => {
       const container = this.add.container(definition.x, definition.y);
@@ -223,21 +200,14 @@ export class AnimalFarmScene extends BaseGameScene {
         })
         .setOrigin(0.5);
 
-      const marker = this.add.image(-55, -58, 'star').setDisplaySize(45, 45).setVisible(false);
-      container.add([shadow, sprite, name, marker]);
-      container.setSize(160, 144).setInteractive(
-        new Phaser.Geom.Rectangle(0, 0, 160, 144), Phaser.Geom.Rectangle.Contains,
-      ).on('pointerdown', () => {
-        const view = this.animalViews.find(v => v.container === container);
-        if (view && view.state !== 'reacting') this.selectGuest(view);
-      });
+      container.add([shadow, sprite, name]);
       container.setDepth(definition.y);
 
       return {
         definition,
         container,
         sprite,
-        marker,
+        name,
         homeX: definition.x,
         homeY: definition.y,
         targetX: definition.x,
@@ -324,8 +294,6 @@ export class AnimalFarmScene extends BaseGameScene {
 
   private resetDragState(): void {
     this.foodItems.forEach((food) => {
-      // A meal already on its way resumes with the scene.
-      if (food.getData('busy')) return;
       this.tweens.killTweensOf(food);
       food.setPosition(
         food.getData('originX') as number,
@@ -367,7 +335,7 @@ export class AnimalFarmScene extends BaseGameScene {
   }
 
   private handleDragEnd(
-    pointer: Phaser.Input.Pointer,
+    _pointer: Phaser.Input.Pointer,
     gameObject: Phaser.GameObjects.GameObject,
   ): void {
     const food = gameObject as Phaser.GameObjects.Container;
@@ -376,10 +344,9 @@ export class AnimalFarmScene extends BaseGameScene {
     }
 
     food.setScale(1);
-    const tap = pointer.getDistance() < 28 && !pointer.wasCanceled;
-    const target = tap ? this.guest : this.findAnimalAt(food.x, food.y);
+    const target = this.findAnimalAt(food.x, food.y);
 
-    if (target && target.state !== 'reacting' && !pointer.wasCanceled) {
+    if (target) {
       this.feedAnimal(target, food);
     } else {
       this.returnFood(food);
@@ -387,16 +354,9 @@ export class AnimalFarmScene extends BaseGameScene {
   }
 
   private findAnimalAt(x: number, y: number): AnimalView | undefined {
-    let closest: AnimalView | undefined;
-    let distance = 116;
-    for (const view of this.animalViews) {
-      const d = Math.hypot(x - view.container.x, y - view.container.y + 18);
-      if (d < distance) {
-        closest = view;
-        distance = d;
-      }
-    }
-    return closest;
+    return this.animalViews.find((view) => {
+      return Phaser.Math.Distance.Between(x, y, view.container.x, view.container.y) <= 125;
+    });
   }
 
   private feedAnimal(view: AnimalView, food: Phaser.GameObjects.Container): void {
@@ -433,11 +393,7 @@ export class AnimalFarmScene extends BaseGameScene {
 
     if (reaction === 'like') {
       this.playHappyReaction(view);
-      view.marker.setVisible(true);
       this.fedAnimals.add(view.definition.id);
-      if (view === this.guest || this.fedAnimals.size === ANIMALS.length) {
-        this.selectGuest(this.animalViews.find(v => !this.fedAnimals.has(v.definition.id)));
-      }
       this.checkAllAnimalsMet();
     } else if (reaction === 'dislike') {
       this.playDislikeReaction(view);

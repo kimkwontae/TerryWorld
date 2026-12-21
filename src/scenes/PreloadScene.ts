@@ -1,3 +1,4 @@
+import { CHEER_FRAME, IDLE_FRAME, TRAVELERS, passengerKey } from '../games/train-travel/data/travelers';
 import { FONT } from '../ui/theme';
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../game/events';
@@ -8,7 +9,6 @@ import {
   CAR_ASSETS,
   FISH_SPRITE_KEYS,
   IMAGE_ASSETS,
-  TOON_ATLASES,
 } from '../game/assets';
 import {
   createAnimalSpriteSheet,
@@ -30,12 +30,10 @@ export class PreloadScene extends Phaser.Scene {
       else this.load.image(asset.key, asset.path);
     });
 
-    TOON_ATLASES.forEach((key) => {
-      this.load.atlasXML(
-        key,
-        `assets/toon/${key}.png`,
-        `assets/toon/${key}.xml`,
-      );
+    TRAVELERS.forEach(person => {
+      this.load.spritesheet(passengerKey(person), `assets/train/${person.id}.png`, {
+        frameWidth: 96, frameHeight: 128,
+      });
     });
 
     CAR_ASSETS.forEach((asset) => {
@@ -48,28 +46,21 @@ export class PreloadScene extends Phaser.Scene {
     setBackdrop(this, PASTEL.skyTop, PASTEL.skyBottom);
     generatePlaceholderTextures(this);
 
-    TOON_ATLASES.forEach((key) => {
+    TRAVELERS.forEach(person => {
+      const key = passengerKey(person);
       if (!this.anims.exists(`${key}-walk`)) {
         this.anims.create({
           key: `${key}-walk`,
-          frames: this.anims.generateFrameNames(key, {
-            prefix: 'walk',
-            start: 0,
-            end: 7,
-          }),
+          frames: this.anims.generateFrameNumbers(key, { start: 0, end: IDLE_FRAME - 1 }),
           frameRate: 10,
           repeat: -1,
         });
       }
-
       if (!this.anims.exists(`${key}-cheer`)) {
         this.anims.create({
           key: `${key}-cheer`,
-          frames: [
-            { key, frame: 'cheer0' },
-            { key, frame: 'cheer1' },
-          ],
-          frameRate: 4,
+          frames: this.anims.generateFrameNumbers(key, { start: CHEER_FRAME, end: CHEER_FRAME + 1 }),
+          frameRate: 2,
           repeat: -1,
         });
       }

@@ -27,6 +27,7 @@ export const IMAGE_ASSETS: ImageAsset[] = [
   { key: 'fish-shark', path: 'assets/fluent/fish-shark.png' },
   { key: 'fish-dolphin', path: 'assets/fluent/fish-dolphin.png' },
   { key: 'food-shrimp', path: 'assets/fluent/food-shrimp.png' },
+  { key: 'train-badge', path: 'assets/train/engine-badge.png' },
   { key: 'train-locomotive', path: 'assets/fluent/train-locomotive.png' },
   { key: 'train-car-yellow', path: 'assets/fluent/train-car-yellow.png' },
   { key: 'train-car-pink', path: 'assets/fluent/train-car-pink.png' },
@@ -102,13 +103,6 @@ export const IMAGE_ASSETS: ImageAsset[] = [
   { key: 'decor-seaweed-e', path: 'assets/kenney/aquarium/background_seaweed_e.png' },
 ];
 
-
-export const TOON_ATLASES = [
-  'person-male',
-  'person-female',
-  'person-male-adventurer',
-  'person-female-adventurer',
-] as const;
 
 export const ANIMAL_SPRITE_KEYS = [
   'animal-cow',

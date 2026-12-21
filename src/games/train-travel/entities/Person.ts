@@ -1,17 +1,6 @@
 import { FONT } from '../../../ui/theme';
 import Phaser from 'phaser';
-
-export interface PersonDefinition {
-  id: string;
-  name: string;
-  atlasKey: string;
-  cheer: string;
-  cheerEmoji: string;
-  shirtColor: number;
-  pantsColor: number;
-  shoeColor: number;
-  scale?: number;
-}
+import { IDLE_FRAME, passengerKey, type PersonDefinition } from '../data/travelers';
 
 export class Person extends Phaser.GameObjects.Container {
   readonly definition: PersonDefinition;
@@ -36,10 +25,10 @@ export class Person extends Phaser.GameObjects.Container {
     const shadow = scene.add.ellipse(0, 62, 78, 22, 0x2f5e45, 0.1);
     const shadowCore = scene.add.ellipse(0, 61, 58, 14, 0x2f5e45, 0.2);
     const sprite = scene.add
-      .sprite(0, 0, definition.atlasKey, 'idle')
+      .sprite(0, 0, passengerKey(definition), IDLE_FRAME)
       .setDisplaySize(96, 128)
       .setOrigin(0.5);
-    sprite.play(`${definition.atlasKey}-walk`);
+    sprite.play(`${passengerKey(definition)}-walk`);
 
     const name = scene.add
       .text(0, 72, definition.name, {
@@ -60,27 +49,17 @@ export class Person extends Phaser.GameObjects.Container {
     );
   }
 
-  walk(_time: number): void {
-    if (this.dragging) {
-      return;
-    }
-
-    if (!this.sprite.anims.isPlaying) {
-      this.sprite.play(`${this.definition.atlasKey}-walk`);
-    }
-  }
-
   setDragging(dragging: boolean): void {
     this.dragging = dragging;
     this.setDepth(dragging ? 3000 : this.y);
 
     if (dragging) {
       this.sprite.anims.stop();
-      this.sprite.setFrame('idle');
+      this.sprite.setFrame(IDLE_FRAME);
       this.setScale((this.definition.scale ?? 0.9) * 1.06);
     } else {
       this.setScale(this.definition.scale ?? 0.9);
-      this.sprite.play(`${this.definition.atlasKey}-walk`);
+      this.sprite.play(`${passengerKey(this.definition)}-walk`);
     }
   }
 

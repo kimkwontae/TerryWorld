@@ -46,7 +46,7 @@
 | 영역 | 권장 소스 | 비고 |
 | --- | --- | --- |
 | 동물, 물고기, 음식, 배경 소품 | Microsoft Fluent Emoji 3D (MIT) | 3D 토이 카툰 일관성 |
-| 승객 캐릭터 | Kenney Toon Characters (CC0) | 3D 토이 스타일 + 스프라이트 시트 |
+| 승객 캐릭터 | 프로젝트 원본 | 12명 개별 스프라이트 시트 |
 | 범퍼카 | 프로젝트 원본 SVG | 아이 운전자·고무 범퍼 링 포함 |
 | 수조 장식 | Kenney Fish Pack (CC0) | 해초/돌/산호 |
 | 배경 | 직접 벡터 제작 또는 CC0 | AI는 컨셉/시안 단계에서만 |
@@ -133,7 +133,7 @@ AI 생성물은 최종 배포 에셋의 기본값으로 사용하지 않는다.
 - 바퀴/연기/선로 장식
 - 승객 12종 전신: 아빠, 엄마, 할머니, 할아버지, 꼬마, 삼촌,
   이모, 선생님, 의사, 소방관, 경찰관, 요리사
-- 승객별 탑승 반응 이모티콘/말풍선
+- 승객별 탑승 반응과 말풍선
 - 5개 스테이지 배경: 숲, 마을, 사막, 눈밭, 종점
 
 ### 아쿠아리움
@@ -284,12 +284,19 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
   - 인형뽑기: 단계별 10종(과일·동물·탈것·사람), 곰인형 아이콘
   - 파인애플: 몸통 1.38배·잎 0.80배, -32° 대각선으로 재합성
 
-### Kenney Toon Characters (CC0)
+### 기차 승객 (프로젝트 원본)
+
+- `python tools/assetgen/train_passengers.py`를 실행하면 `public/assets/train/`에 승객별 PNG가 만들어진다.
+- 차량과 승객 생성에는 Python 3과 `rsvg-convert`가 필요하다.
+- 96×128 프레임 4열. 0~7은 걷기, 8은 드래그, 9~10은 창문 속 인사다.
+- 승객 ID는 `src/games/train-travel/data/travelers.ts`와 일치해야 한다.
+
+### Kenney Toon Characters (CC0, 이전 버전)
 
 - 출처: https://kenney.nl/assets/toon-characters
 - 라이선스: CC0 1.0 (`licenses/kenney-toon-characters-CC0.txt`)
 - 적용 위치: `public/assets/toon/`
-- 적용 대상: 기차여행 승객 12명의 walk/cheer 스프라이트 시트
+- 이전 기차여행에서 사용한 시트로, 현재는 로드하지 않는다.
 - 애니메이션: `walk0`~`walk7`, `cheer0`~`cheer1` atlas 프레임
 
 ### Kenney Fish Pack (CC0)
@@ -321,15 +328,16 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
 ### 기차 PNG 차량 (프로젝트 원본 SVG 렌더링)
 
 - 소스/생성기: `tools/assetgen/train_side_art.py`
-- 생성일: 2026-12-11
+- 생성일: 2026-12-21
 - 스타일: **정측면(flat side view)**. 3/4 원근 없이 차체가 수평으로
   놓이고, 객차 창문 3개가 모두 같은 크기/간격이다.
 - 적용 위치: `public/assets/fluent/train-{locomotive,car-*}.png`
 - 규격:
-  - 기관차: 512×384 (게임 표시 360×270)
+  - 기관차: 512×384 (게임 표시 335×251)
+  - 허브 및 스티커: `public/assets/train/engine-badge.png` (256×256)
   - 객차: 512×278 (게임 표시 280×152)
 - 창문 좌표: `train_side_art.py`가 `src/games/train-travel/trainLayout.ts`를
-  함께 생성한다. 창문 크기는 `nw=0.1406`, `nh=0.3165`로 모두 동일하다.
+  함께 생성한다. 창문 크기는 `nw=0.1797`, `nh=0.3525`로 모두 동일하다.
 - 배경: `train-background`는 review에만 보관하고 현재 Phaser Graphics
   배경을 유지한다.
 - 이전 OpenRouter 생성 기차 이미지는 git 히스토리와
@@ -429,7 +437,7 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
 
 ### 스프라이트 시트
 
-- 승객: Kenney Toon Characters의 atlas XML/PNG를 `this.load.atlasXML`로
+- 승객: 캐릭터별 PNG를 `this.load.spritesheet`로
   로드하고 Phaser Animation으로 재생한다. 이름은 중립 이름 풀에서
   무작위 순서로 등장한다.
 - 범버카: `public/assets/cars/car-*.png`를 160×160으로 로드하고 이동

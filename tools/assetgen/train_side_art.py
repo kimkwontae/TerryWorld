@@ -22,11 +22,11 @@ ENGINE_W, ENGINE_H = 512, 384
 
 # All three passenger windows share this geometry. The windows are deliberately
 # large so a seated passenger's face is easy to see.
-WIN_X = (170, 270, 370)
-WIN_Y = 82
-WIN_W = 72
-WIN_H = 88
-WIN_R = 14
+WIN_X = (90, 210, 330)
+WIN_Y = 72
+WIN_W = 92
+WIN_H = 98
+WIN_R = 20
 
 CARS = {
     "yellow": {
@@ -55,159 +55,126 @@ CARS = {
     },
 }
 
-ROOF = {"body": "#5cb4e6", "light": "#8fd8f8", "dark": "#3d8fc4"}
-WHEEL = "#2e3438"
-HUB = "#6b7280"
-METAL = "#cbd5e1"
+def gradient(name, *colors, horizontal=False):
+    axis = 'x2="1" y2="0"' if horizontal else 'x2="0" y2="1"'
+    stops = ''.join(
+        f'<stop offset="{i/(len(colors)-1):.3f}" stop-color="{color}"/>'
+        for i, color in enumerate(colors)
+    )
+    return f'<linearGradient id="{name}" {axis}>{stops}</linearGradient>'
+
+
+def finishes():
+    return ''.join([
+        gradient('gold', '#fff1a2', '#ffc44f', '#db7326', '#ffbf49'),
+        gradient('brass', '#b4641e', '#fff2a1', '#ffb532', '#bd551e', horizontal=True),
+        gradient('teal', '#60ced2', '#148997', '#175971', '#123958'),
+        gradient('red', '#ff9876', '#ff5c53', '#df3346', '#9e263f'),
+        gradient('navy', '#456580', '#193753', '#102238'),
+        gradient('glass', '#37889f', '#8ed8df', '#d8f8f0'),
+    ])
+
+
+def wheel(x, y, size):
+    spokes = ''.join(
+        f'<rect x="-2" y="-19" width="4" height="17" rx="2" transform="rotate({angle})"/>'
+        for angle in range(0, 360, 45)
+    )
+    return f"""
+    <g transform="translate({x} {y}) scale({size / 32})">
+      <circle r="32" fill="#102339"/>
+      <circle cy="-1" r="30" fill="url(#navy)"/>
+      <circle r="23" fill="#be3643" stroke="#ffe5a2" stroke-width="3"/>
+      <circle r="19" fill="#78273b"/>
+      <g fill="#ff7660">{spokes}</g>
+      <circle r="10" fill="url(#gold)"/>
+      <circle cy="-1" r="4" fill="#ffedb9"/>
+    </g>"""
 
 
 def car_svg(key: str) -> str:
     c = CARS[key]
-    holes = "".join(
+    holes = ''.join(
         f'<rect x="{x}" y="{WIN_Y}" width="{WIN_W}" height="{WIN_H}" rx="{WIN_R}" fill="black"/>'
         for x in WIN_X
     )
-    wheel_xs = (140, 230, 330, 420)
-    wheels = "".join(
-        f"""
-    <circle cx="{x}" cy="224" r="25" fill="{WHEEL}"/>
-    <circle cx="{x}" cy="224" r="16" fill="#4b5563"/>
-    <circle cx="{x}" cy="224" r="8" fill="{HUB}"/>
-    <circle cx="{x}" cy="224" r="3.5" fill="#e5e7eb"/>
-    <circle cx="{x - 7}" cy="217" r="4" fill="#ffffff" opacity="0.18"/>"""
-        for x in wheel_xs
-    )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{CAR_W}" height="{CAR_H}" viewBox="0 0 {CAR_W} {CAR_H}">
-  <defs>
-    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="{c['light']}"/>
-      <stop offset="0.5" stop-color="{c['body']}"/>
-      <stop offset="1" stop-color="{c['dark']}"/>
-    </linearGradient>
-    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="{ROOF['light']}"/>
-      <stop offset="0.55" stop-color="{ROOF['body']}"/>
-      <stop offset="1" stop-color="{ROOF['dark']}"/>
-    </linearGradient>
-    <mask id="windows">
-      <rect width="{CAR_W}" height="{CAR_H}" fill="white"/>
-      {holes}
-    </mask>
-  </defs>
-
-  <g mask="url(#windows)">
-    <rect x="58" y="64" width="396" height="150" rx="26" fill="url(#body)"/>
-    <rect x="58" y="64" width="396" height="150" rx="26" fill="none" stroke="{c['dark']}" stroke-opacity="0.35" stroke-width="3"/>
-
-    <rect x="48" y="28" width="416" height="50" rx="24" fill="url(#roof)"/>
-    <rect x="54" y="70" width="404" height="10" rx="5" fill="{ROOF['dark']}" opacity="0.35"/>
-    <rect x="64" y="34" width="384" height="12" rx="6" fill="#ffffff" opacity="0.32"/>
-
-    <rect x="72" y="80" width="368" height="36" rx="18" fill="#ffffff" opacity="0.10"/>
-    <rect x="64" y="190" width="384" height="22" rx="11" fill="{c['dark']}" opacity="0.28"/>
-
-    <rect x="74" y="84" width="58" height="116" rx="12" fill="{c['dark']}" opacity="0.22"/>
-    <rect x="79" y="89" width="48" height="106" rx="10" fill="{c['light']}" opacity="0.22"/>
-    <rect x="118" y="130" width="8" height="18" rx="4" fill="{c['dark']}" opacity="0.65"/>
-    <rect x="150" y="76" width="4" height="132" rx="2" fill="{c['dark']}" opacity="0.18"/>
-  </g>
-
-  <rect x="26" y="206" width="34" height="20" rx="8" fill="{WHEEL}"/>
-  <rect x="42" y="211" width="12" height="10" rx="5" fill="{METAL}"/>
-  <rect x="452" y="206" width="34" height="20" rx="8" fill="{WHEEL}"/>
-  <rect x="458" y="211" width="12" height="10" rx="5" fill="{METAL}"/>
-  {wheels}
-</svg>
-"""
+    frames = ''.join(f"""
+      <rect x="{x-8}" y="{WIN_Y-6}" width="{WIN_W+16}" height="{WIN_H+18}" rx="26" fill="{c['dark']}"/>
+      <rect x="{x-7}" y="{WIN_Y-7}" width="{WIN_W+14}" height="{WIN_H+14}" rx="25" fill="#fffae3"/>
+      <rect x="{x-2}" y="{WIN_Y-2}" width="{WIN_W+4}" height="{WIN_H+4}" rx="21" fill="#24627b"/>
+      <rect x="{x-8}" y="{WIN_Y+WIN_H+3}" width="{WIN_W+16}" height="8" rx="4" fill="url(#gold)"/>
+    """ for x in WIN_X)
+    wheels = ''.join(wheel(x, 225, 31) for x in (117, 188, 325, 396))
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{CAR_W}" height="{CAR_H}">
+    <defs>
+      {finishes()}
+      {gradient('paint', c['light'], c['body'], c['body'], c['dark'])}
+      <mask id="windows"><rect width="512" height="278" fill="white"/>{holes}</mask>
+    </defs>
+    <rect x="32" y="206" width="448" height="19" rx="8" fill="url(#navy)"/>
+    <g mask="url(#windows)">
+      <rect x="58" y="40" width="396" height="180" rx="27" fill="url(#paint)"/>
+      <rect x="66" y="54" width="380" height="146" rx="18" fill="none" stroke="{c['trim']}" stroke-width="4"/>
+      <rect x="56" y="197" width="400" height="23" rx="10" fill="url(#navy)"/>
+      <rect x="55" y="192" width="402" height="11" rx="5" fill="url(#gold)"/>
+      <rect x="51" y="45" width="410" height="16" rx="8" fill="#443154" opacity=".22"/>
+      <rect x="48" y="11" width="416" height="42" rx="21" fill="url(#teal)"/>
+      <rect x="65" y="16" width="382" height="7" rx="4" fill="#cbffed" opacity=".65"/>
+      <rect x="49" y="43" width="414" height="9" rx="4" fill="url(#gold)"/>
+      {frames}
+    </g>
+    {wheels}
+    <rect x="218" y="207" width="76" height="24" rx="8" fill="url(#navy)"/>
+    <path d="M227 215h58m-58 8h58" stroke="#7f9aaa" stroke-width="3"/>
+    </svg>"""
 
 
 def engine_svg() -> str:
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{ENGINE_W}" height="{ENGINE_H}" viewBox="0 0 {ENGINE_W} {ENGINE_H}">
-  <defs>
-    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ff6b5f"/>
-      <stop offset="0.55" stop-color="#e8433c"/>
-      <stop offset="1" stop-color="#b92828"/>
-    </linearGradient>
-    <linearGradient id="black" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#4b5259"/>
-      <stop offset="0.5" stop-color="#30363b"/>
-      <stop offset="1" stop-color="#1e2327"/>
-    </linearGradient>
-    <linearGradient id="wheel" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ff7165"/>
-      <stop offset="1" stop-color="#b92828"/>
-    </linearGradient>
-  </defs>
-
-  <!-- wheels first; the chassis covers their tops -->
-  <g>
-    <circle cx="150" cy="330" r="44" fill="{WHEEL}"/>
-    <circle cx="150" cy="330" r="34" fill="url(#wheel)"/>
-    <circle cx="150" cy="330" r="12" fill="#fff1cf"/>
-    <circle cx="150" cy="330" r="5" fill="#b92828"/>
-    <circle cx="250" cy="330" r="44" fill="{WHEEL}"/>
-    <circle cx="250" cy="330" r="34" fill="url(#wheel)"/>
-    <circle cx="250" cy="330" r="12" fill="#fff1cf"/>
-    <circle cx="250" cy="330" r="5" fill="#b92828"/>
-    <circle cx="350" cy="330" r="44" fill="{WHEEL}"/>
-    <circle cx="350" cy="330" r="34" fill="url(#wheel)"/>
-    <circle cx="350" cy="330" r="12" fill="#fff1cf"/>
-    <circle cx="350" cy="330" r="5" fill="#b92828"/>
-    <circle cx="452" cy="338" r="23" fill="{WHEEL}"/>
-    <circle cx="452" cy="338" r="15" fill="url(#wheel)"/>
-    <circle cx="452" cy="338" r="6" fill="#fff1cf"/>
-  </g>
-
-  <!-- chassis and buffer beam -->
-  <rect x="58" y="286" width="418" height="36" rx="16" fill="url(#red)"/>
-  <rect x="58" y="316" width="418" height="10" rx="5" fill="#9e2020" opacity="0.5"/>
-  <rect x="430" y="270" width="62" height="24" rx="10" fill="url(#red)"/>
-  <rect x="438" y="276" width="46" height="8" rx="4" fill="#ffd4c8" opacity="0.55"/>
-
-  <!-- cab -->
-  <rect x="48" y="120" width="128" height="180" rx="18" fill="url(#red)"/>
-  <rect x="38" y="92" width="148" height="42" rx="16" fill="url(#black)"/>
-  <rect x="44" y="88" width="136" height="16" rx="8" fill="#1e2327"/>
-  <rect x="58" y="104" width="108" height="10" rx="5" fill="#ff8c80" opacity="0.55"/>
-  <rect x="68" y="150" width="36" height="62" rx="8" fill="#1f2937"/>
-  <rect x="116" y="150" width="36" height="62" rx="8" fill="#1f2937"/>
-  <rect x="70" y="153" width="32" height="16" rx="6" fill="#8fd8f8" opacity="0.35"/>
-  <rect x="118" y="153" width="32" height="16" rx="6" fill="#8fd8f8" opacity="0.35"/>
-  <rect x="66" y="146" width="40" height="70" rx="10" fill="none" stroke="#fff1cf" stroke-opacity="0.55" stroke-width="3"/>
-  <rect x="114" y="146" width="40" height="70" rx="10" fill="none" stroke="#fff1cf" stroke-opacity="0.55" stroke-width="3"/>
-
-  <!-- boiler -->
-  <rect x="168" y="152" width="270" height="124" rx="62" fill="url(#black)"/>
-  <rect x="220" y="152" width="16" height="124" rx="8" fill="url(#red)"/>
-  <rect x="292" y="152" width="16" height="124" rx="8" fill="url(#red)"/>
-  <rect x="364" y="152" width="16" height="124" rx="8" fill="url(#red)"/>
-  <rect x="186" y="164" width="230" height="26" rx="13" fill="#ffffff" opacity="0.08"/>
-
-  <!-- steam dome and chimney -->
-  <rect x="292" y="112" width="58" height="54" rx="26" fill="url(#black)"/>
-  <rect x="286" y="156" width="70" height="10" rx="5" fill="url(#red)"/>
-  <rect x="394" y="56" width="38" height="112" rx="10" fill="url(#black)"/>
-  <rect x="382" y="48" width="62" height="18" rx="8" fill="#1e2327"/>
-  <rect x="386" y="142" width="54" height="12" rx="6" fill="url(#red)"/>
-
-  <!-- boiler front and headlamp -->
-  <ellipse cx="432" cy="214" rx="24" ry="38" fill="url(#black)"/>
-  <ellipse cx="432" cy="214" rx="18" ry="30" fill="#3c4349"/>
-  <circle cx="438" cy="214" r="11" fill="#fff1cf"/>
-  <circle cx="438" cy="214" r="6" fill="#ffd166"/>
-
-  <!-- cowcatcher -->
-  <path d="M462 300 L506 300 L506 352 L462 344 Z" fill="#1e2327"/>
-  <path d="M470 304 L500 304 M468 314 L502 314 M466 324 L504 324 M465 334 L505 334" stroke="#e8433c" stroke-width="5" stroke-linecap="round"/>
-
-  <!-- connecting rod -->
-  <rect x="118" y="316" width="280" height="12" rx="6" fill="#cbd5e1"/>
-  <circle cx="150" cy="322" r="8" fill="#fff1cf"/>
-  <circle cx="250" cy="322" r="8" fill="#fff1cf"/>
-  <circle cx="350" cy="322" r="8" fill="#fff1cf"/>
-</svg>
-"""
+    wheels = ''.join(wheel(x, 376 - r, r) for x, r in [(112, 56), (240, 56), (353, 38), (435, 38)])
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{ENGINE_W}" height="{ENGINE_H}">
+    <defs>{finishes()}</defs>
+    <!-- Copper bell, whistle and flared stack -->
+    <rect x="118" y="32" width="54" height="74" rx="25" fill="url(#brass)"/>
+    <path d="M218 146v-28q0-36 27-36t27 36v28" fill="url(#brass)"/>
+    <rect x="213" y="129" width="64" height="15" rx="7" fill="url(#gold)"/>
+    <path d="M299 137V91h20v46" fill="url(#brass)"/>
+    <rect x="295" y="83" width="28" height="16" rx="7" fill="url(#gold)"/>
+    <path d="M380 162V99l-17-40h93l-17 40v63" fill="url(#teal)"/>
+    <rect x="354" y="40" width="111" height="29" rx="14" fill="url(#red)"/>
+    <rect x="361" y="39" width="97" height="11" rx="5" fill="url(#gold)"/>
+    <rect x="375" y="95" width="69" height="13" rx="6" fill="url(#gold)"/>
+    <!-- Boiler and brass bands -->
+    <rect x="128" y="142" width="339" height="151" rx="60" fill="url(#teal)"/>
+    <rect x="184" y="156" width="248" height="14" rx="7" fill="#b4fcf1" opacity=".45"/>
+    <rect x="227" y="141" width="17" height="149" rx="7" fill="url(#gold)"/>
+    <rect x="364" y="141" width="17" height="149" rx="7" fill="url(#gold)"/>
+    <rect x="431" y="140" width="36" height="151" rx="18" fill="url(#red)"/>
+    <rect x="426" y="142" width="13" height="145" rx="6" fill="url(#gold)"/>
+    <rect x="451" y="174" width="34" height="58" rx="13" fill="url(#gold)"/>
+    <rect x="473" y="177" width="17" height="50" rx="8" fill="#fffad4"/>
+    <circle cx="303" cy="211" r="47" fill="#102b46"/>
+    <circle cx="303" cy="208" r="45" fill="url(#gold)"/>
+    <circle cx="303" cy="208" r="36" fill="url(#red)"/>
+    <path d="M303 180l8 17 19 3-14 14 4 19-17-10-17 10 4-19-14-14 19-3" fill="#fff6be" stroke="#ffe7a3" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Cab with arched glass and enamel pinstripes -->
+    <rect x="39" y="66" width="161" height="215" rx="18" fill="url(#red)"/>
+    <rect x="53" y="84" width="133" height="181" rx="14" fill="none" stroke="#ffc165" stroke-width="5"/>
+    <path d="M70 204v-54a49 49 0 0 1 98 0v54Z" fill="url(#glass)" stroke="#ffefb6" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M82 159v-11q0-25 24-33" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".65"/>
+    <path d="M119 105v100" stroke="#ffefb6" stroke-width="8"/>
+    <rect x="63" y="201" width="112" height="12" rx="6" fill="url(#gold)"/>
+    <path d="M84 236h70m-57 11h44" stroke="#ffcc75" stroke-width="6" stroke-linecap="round"/>
+    <rect x="17" y="51" width="206" height="38" rx="19" fill="url(#teal)"/>
+    <rect x="26" y="78" width="188" height="11" rx="5" fill="url(#gold)"/>
+    <rect x="34" y="56" width="171" height="7" rx="4" fill="#bafff6" opacity=".62"/>
+    <rect x="13" y="280" width="479" height="39" rx="12" fill="url(#navy)"/>
+    <rect x="25" y="267" width="459" height="27" rx="12" fill="url(#red)"/>
+    <rect x="29" y="267" width="451" height="8" rx="4" fill="#ffbc57"/>
+    <path d="M459 304h19l31 63h-62" fill="url(#red)"/>
+    {wheels}
+    <rect x="86" y="332" width="170" height="14" rx="7" fill="url(#gold)"/>
+    <circle cx="112" cy="339" r="9" fill="#fff3c2"/><circle cx="240" cy="339" r="9" fill="#fff3c2"/>
+    </svg>"""
 
 
 def run() -> None:
@@ -247,6 +214,14 @@ def run() -> None:
         check=True,
     )
     print("wrote", OUT / "train-locomotive.png")
+
+    # Keep the engine proportions when the hub, HUD and stickers use square icons.
+    badge = REPO_ROOT / "public/assets/train/engine-badge.png"
+    badge.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        ["rsvg-convert", "-w", "256", "--page-width", "256", "--page-height", "256",
+         "--top", "26", str(engine), "-o", str(badge)], check=True,
+    )
 
     windows = "\n".join(
         f"  {{ nx: {(x + WIN_W / 2) / CAR_W:.4f}, "

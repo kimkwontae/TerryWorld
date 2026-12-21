@@ -9,147 +9,18 @@ import { setBackdrop } from '../../game/backdrop';
 import { bakeSceneGraphics } from '../../ui/bakeGraphics';
 import {
   PASTEL,
-  drawIsoBlock,
-  drawIsoBush,
-  drawIsoGround,
-  drawIsoTree,
   mixTowardWhite,
 } from '../../ui/isometric';
 import { addSkyCloud, addSkySun } from '../../ui/sky';
 import { StageSystem } from './systems/StageSystem';
-import { Person, type PersonDefinition } from './entities/Person';
+import { Person } from './entities/Person';
+import { CHEER_FRAME, TRAVELERS, passengerKey, type PersonDefinition } from './data/travelers';
 import {
   TRAIN_CAR_DISPLAY,
   TRAIN_CAR_KEYS,
   TRAIN_CAR_LEFTS,
   TRAIN_CAR_WINDOWS,
 } from './trainLayout';
-
-const TRAVELERS: PersonDefinition[] = [
-  {
-    id: 'dad',
-    name: '하늘',
-    atlasKey: 'person-male',
-    cheer: '가자, 출발!',
-    cheerEmoji: '💪',
-    shirtColor: 0x3b82f6,
-    pantsColor: 0x1e3a8a,
-    shoeColor: 0x111827,
-  },
-  {
-    id: 'mom',
-    name: '별',
-    atlasKey: 'person-female',
-    cheer: '고마워~',
-    cheerEmoji: '💕',
-    shirtColor: 0xfb7185,
-    pantsColor: 0x9d174d,
-    shoeColor: 0x111827,
-  },
-  {
-    id: 'grandma',
-    name: '솔',
-    atlasKey: 'person-female-adventurer',
-    scale: 0.84,
-    cheer: '어여 가자~',
-    cheerEmoji: '🌸',
-    shirtColor: 0xa78bfa,
-    pantsColor: 0x6d28d9,
-    shoeColor: 0x111827,
-  },
-  {
-    id: 'grandpa',
-    name: '단비',
-    atlasKey: 'person-male-adventurer',
-    scale: 0.84,
-    cheer: '씩씩하게!',
-    cheerEmoji: '⭐',
-    shirtColor: 0x34d399,
-    pantsColor: 0x047857,
-    shoeColor: 0x111827,
-  },
-  {
-    id: 'kid',
-    name: '나래',
-    atlasKey: 'person-male',
-    scale: 0.72,
-    cheer: '출발~!',
-    cheerEmoji: '🎈',
-    shirtColor: 0xfacc15,
-    pantsColor: 0xb45309,
-    shoeColor: 0x111827,
-  },
-  {
-    id: 'uncle',
-    name: '보라',
-    atlasKey: 'person-male-adventurer',
-    cheer: '멋지다!',
-    cheerEmoji: '👍',
-    shirtColor: 0x0ea5e9,
-    pantsColor: 0x075985,
-    shoeColor: 0x111827,
-  },
-  {
-    id: 'aunt',
-    name: '누리',
-    atlasKey: 'person-female-adventurer',
-    cheer: '신난다!',
-    cheerEmoji: '🌷',
-    shirtColor: 0xf472b6,
-    pantsColor: 0x9d174d,
-    shoeColor: 0x111827,
-  },
-  {
-    id: 'teacher',
-    name: '다온',
-    atlasKey: 'person-female',
-    cheer: '모두 탑승!',
-    cheerEmoji: '📚',
-    shirtColor: 0x8b5cf6,
-    pantsColor: 0x5b21b6,
-    shoeColor: 0x111827,
-  },
-  {
-    id: 'doctor',
-    name: '라온',
-    atlasKey: 'person-female',
-    cheer: '건강하게 출발!',
-    cheerEmoji: '🩺',
-    shirtColor: 0xf8fafc,
-    pantsColor: 0x0e7490,
-    shoeColor: 0x111827,
-  },
-  {
-    id: 'firefighter',
-    name: '새롬',
-    atlasKey: 'person-male',
-    cheer: '출동!',
-    cheerEmoji: '🚒',
-    shirtColor: 0xdc2626,
-    pantsColor: 0x7f1d1d,
-    shoeColor: 0x111827,
-  },
-  {
-    id: 'police',
-    name: '가온',
-    atlasKey: 'person-male-adventurer',
-    cheer: '안전 운행!',
-    cheerEmoji: '🚓',
-    shirtColor: 0x1d4ed8,
-    pantsColor: 0x1e3a8a,
-    shoeColor: 0x111827,
-  },
-  {
-    id: 'chef',
-    name: '온',
-    atlasKey: 'person-male',
-    cheer: '맛있는 여행!',
-    cheerEmoji: '🍳',
-    shirtColor: 0xfef3c7,
-    pantsColor: 0x92400e,
-    shoeColor: 0x111827,
-  },
-];
 
 interface WindowSlot {
   x: number;
@@ -173,7 +44,8 @@ interface SeatedDrag {
   ghost: Phaser.GameObjects.Sprite | null;
 }
 
-const WALK_Y = 610;
+const WALK_Y = 624;
+const WALK_SPEED = 74;
 const TRAIN_X = 770;
 const TRAIN_Y = 420;
 const NUMBER_WORDS = [
@@ -182,6 +54,7 @@ const NUMBER_WORDS = [
 ];
 
 export class TrainTravelScene extends BaseGameScene {
+  private portraitLayerIndex = 0;
   private readonly stageSystem = new StageSystem();
   private train!: Phaser.GameObjects.Container;
   private bgGraphics: Phaser.GameObjects.Image | null = null;
@@ -256,7 +129,7 @@ export class TrainTravelScene extends BaseGameScene {
     });
 
     this.decorTimer = this.time.addEvent({
-      delay: 320,
+      delay: 510,
       loop: true,
       callback: this.spawnDecoration,
       callbackScope: this,
@@ -319,9 +192,7 @@ export class TrainTravelScene extends BaseGameScene {
         continue;
       }
 
-      const speed = person.getData('speed') as number;
-      person.x -= speed * step;
-      person.walk(0);
+      person.x -= WALK_SPEED * step;
 
       if (person.x < -110) {
         person.destroy();
@@ -355,57 +226,20 @@ export class TrainTravelScene extends BaseGameScene {
     graphics.fillStyle(0xffffff, 0.42);
     graphics.fillCircle(1052, 108, 48);
 
-    // Soft pastel hills fade into the isometric toy valley.
-    graphics.fillStyle(mixTowardWhite(stage.hill, 0.35), 0.72);
-    graphics.fillEllipse(160, 548, 720, 260);
-    graphics.fillEllipse(1080, 556, 780, 280);
-
-    drawIsoGround(graphics, {
-      originX: 640,
-      originY: 430,
-      cols: 9,
-      rows: 9,
-      tileW: 176,
-      tileH: 88,
-      thickness: 26,
-      shadowAlpha: 0.1,
-      topColors: [mixTowardWhite(stage.hill, 0.18), stage.ground],
-      sideLight: mixTowardWhite(stage.groundDark, 0.3),
-      sideDark: stage.groundDark,
-      colorAt: (col, row) => {
-        if (col === 2 || row === 2) {
-          return mixTowardWhite(stage.hill, 0.62);
-        }
-        if ((col * 5 + row * 7) % 43 === 0) {
-          return mixTowardWhite(stage.hill, 0.4);
-        }
-        return null;
-      },
-    });
-
-    // Rounded toy scenery around the board.
-    drawIsoTree(graphics, 44, 662, 0.9, mixTowardWhite(stage.hill, 0.18));
-    drawIsoTree(graphics, 1236, 654, 0.82, stage.hill);
-    drawIsoBush(graphics, 1000, 706, 0.85, mixTowardWhite(stage.hill, 0.35));
-    drawIsoBlock(graphics, 1140, 700, {
-      width: 64,
-      height: 30,
-      topColor: PASTEL.lilac,
-      leftColor: 0xb9a8ea,
-      rightColor: 0xa794df,
-    });
-
-    // Chunky toy railway sits on top of the valley floor.
-    graphics.fillStyle(0xb7c6d8, 0.85);
-    graphics.fillRoundedRect(0, 620, 1280, 22, 10);
-    graphics.fillStyle(0xdfe9f4, 1);
-    graphics.fillRoundedRect(0, 560, 1280, 16, 8);
-    graphics.fillStyle(0xffffff, 0.5);
-    graphics.fillRoundedRect(0, 562, 1280, 5, 2);
-    graphics.fillStyle(0x9fb2c7, 1);
+    // Keep scenery behind the train and leave the foreground clear for passengers.
+    graphics.fillStyle(mixTowardWhite(stage.hill, 0.5)).fillEllipse(200, 449, 1020, 302);
+    graphics.fillStyle(mixTowardWhite(stage.hill, 0.3)).fillEllipse(976, 467, 1180, 315);
+    graphics.fillStyle(stage.hill).fillEllipse(515, 488, 1290, 240);
+    graphics.fillStyle(stage.ground).fillRect(0, 410, 1280, 160);
+    graphics.fillStyle(0xffe6b6).fillRect(0, 574, 1280, 146);
+    graphics.fillStyle(0xfff2d1).fillRect(0, 583, 1280, 12);
+    graphics.fillStyle(0xe9b883).fillRect(0, 697, 1280, 4);
     for (let x = 0; x < 1280; x += 64) {
-      graphics.fillRoundedRect(x + 4, 572, 12, 52, 4);
+      graphics.fillStyle(0x906953).fillRoundedRect(x + 6, 568, 49, 13, 5);
+      graphics.fillStyle(0xf5d6a5).fillRoundedRect(x + 2, 653, 40, 5, 2);
     }
+    graphics.fillStyle(0x354867).fillRect(0, 560, 1280, 13);
+    graphics.fillStyle(0xbcd7e0).fillRect(0, 559, 1280, 5);
 
     this.bgGraphics?.destroy();
     this.bgGraphics = bakeSceneGraphics(this, graphics, 'background', -1);
@@ -443,12 +277,12 @@ export class TrainTravelScene extends BaseGameScene {
     const carCenterY = 76;
     const couplerY = 118;
 
-    // The flat side-view carriage draws its black pegs at x=43 and x=471.
+    // Join the chassis behind the wheels.
     const pegs = { left: 43 / 512, right: 471 / 512 };
-    const engine = { x: 308, y: 8, width: 360, height: 270 };
+    const engine = { x: 337, y: 19, width: 335, height: 251 };
     const engineLeft = engine.x - engine.width / 2 + (38 / 512) * engine.width;
 
-    const shadow = this.add.ellipse(-130, 140, 1320, 46, 0x0f172a, 0.16);
+    const shadow = this.add.ellipse(-130, 140, 1280, 25, 0x0f172a, 0.16);
     train.add(shadow);
 
     const link = this.add.graphics();
@@ -469,6 +303,10 @@ export class TrainTravelScene extends BaseGameScene {
     });
     train.add(link);
 
+    // Order the cabin interiors below portraits so empty seats still show blue glass.
+    const interiors = this.add.graphics();
+    train.add(interiors);
+    this.portraitLayerIndex = train.length;
     TRAIN_CAR_KEYS.forEach((key, carIndex) => {
       const left = TRAIN_CAR_LEFTS[carIndex];
       const carriage = this.add
@@ -492,23 +330,27 @@ export class TrainTravelScene extends BaseGameScene {
           carIndex,
         });
 
-        // Glass and frame sit in front of the passenger but behind the body,
-        // so they are only visible through the punched window hole.
-        const glass = this.add.graphics();
-        glass.fillStyle(0xbfe9ff, 0.26);
-        glass.fillRoundedRect(localX - width / 2, localY - height / 2, width, height, radius);
-        glass.lineStyle(4, 0x334155, 0.5);
-        glass.strokeRoundedRect(localX - width / 2, localY - height / 2, width, height, radius);
-        train.add(glass);
+        interiors.fillStyle(0x9fdfeb).fillRoundedRect(
+          localX - width / 2, localY - height / 2, width, height, radius,
+        );
+        interiors.fillStyle(0x237598, 0.26).fillRoundedRect(
+          localX - width / 2, localY - height / 2, width, 18, 8,
+        );
+        const glint = this.add.graphics();
+        glint.lineStyle(3, 0xffffff, 0.6).lineBetween(
+          localX - width / 2 + 5, localY - 10, localX - width / 2 + 13, localY - 19,
+        );
+        train.add(glint);
       });
 
+      const badge = this.add.circle(left + carWidth / 2, -9, 19, 0xfff7da)
+        .setStrokeStyle(4, 0xeea843);
+      train.add(badge);
       const carNumber = this.add
-        .text(left + carWidth / 2, -12, `${carIndex + 1}`, {
+        .text(left + carWidth / 2, -9, `${carIndex + 1}`, {
           fontFamily: FONT,
-          fontSize: '22px',
-          color: '#14507a',
-          stroke: '#ffffff',
-          strokeThickness: 6,
+          fontSize: '26px',
+          color: '#173955',
         })
         .setOrigin(0.5);
       train.add(carNumber);
@@ -538,6 +380,7 @@ export class TrainTravelScene extends BaseGameScene {
     if (
       this.completed ||
       this.people.length >= 5 ||
+      this.people.some(p => !p.isDragging() && p.x > 1255) ||
       this.spawnQueue.length === 0
     ) {
       return;
@@ -549,7 +392,6 @@ export class TrainTravelScene extends BaseGameScene {
     }
 
     const person = new Person(this, definition, 1340, WALK_Y);
-    person.setData('speed', Phaser.Math.Between(52, 74));
     this.input.setDraggable(person);
     this.people.push(person);
   }
@@ -561,8 +403,8 @@ export class TrainTravelScene extends BaseGameScene {
 
     const stage = this.stageSystem.current;
     const texture = Phaser.Utils.Array.GetRandom(stage.decorationTextures);
-    const size = Phaser.Math.Between(60, 104);
-    const baseY = Phaser.Math.Between(580, 640);
+    const size = Phaser.Math.Between(68, 123);
+    const baseY = Phaser.Math.Between(360, 379);
     const decoration = this.add.container(1340, baseY).setDepth(5);
 
     const shadow = this.add.ellipse(
@@ -589,14 +431,14 @@ export class TrainTravelScene extends BaseGameScene {
     }
 
     const smoke = this.add
-      .image(this.train.x + 418, this.train.y - 86, 'smoke')
+      .image(this.train.x + 437, this.train.y - 78, 'smoke')
       .setDepth(25)
       .setScale(0.55)
       .setAlpha(0.7);
 
     this.tweens.add({
       targets: smoke,
-      x: smoke.x + 40,
+      x: smoke.x - 52,
       y: smoke.y - 90,
       scaleX: 1.8,
       scaleY: 1.8,
@@ -710,15 +552,15 @@ export class TrainTravelScene extends BaseGameScene {
     const portraitY = slot.y - TRAIN_Y;
     const portrait = this.add.container(portraitX, portraitY);
     // Insert behind the carriage body; the punched window hole reveals it.
-    this.train.addAt(portrait, 1);
+    this.train.addAt(portrait, this.portraitLayerIndex);
 
-    const portraitHeight = slot.h * 1.15;
+    const portraitHeight = slot.h * 1.23;
     const portraitWidth = portraitHeight * 0.75;
     const portraitSprite = this.add
-      .sprite(0, 0, person.definition.atlasKey, 'cheer0')
+      .sprite(0, 5, passengerKey(person.definition), CHEER_FRAME)
       .setDisplaySize(portraitWidth, portraitHeight)
       .setOrigin(0.5);
-    portraitSprite.play(`${person.definition.atlasKey}-cheer`);
+    portraitSprite.play(`${passengerKey(person.definition)}-cheer`);
 
     portrait.add([portraitSprite]);
     portrait.setSize(slot.w, slot.h).setInteractive(
@@ -752,11 +594,11 @@ export class TrainTravelScene extends BaseGameScene {
 
     person.destroy();
     this.spawnSparkles(slot.x, slot.y);
-    this.spawnCheerParticles(slot.x, slot.y, person.definition.cheerEmoji);
+    this.spawnCheerParticles(slot.x, slot.y);
     this.showCheerBubble(
       slot.x,
       slot.y - 56,
-      `${person.definition.cheer} ${person.definition.cheerEmoji}`,
+      person.definition.cheer,
       person.definition.shirtColor,
     );
     this.tweens.add({
@@ -821,13 +663,13 @@ export class TrainTravelScene extends BaseGameScene {
         this.cancelSeatedDrag();
         return;
       }
-      const portraitHeight = drag.slot.h * 1.15;
+      const portraitHeight = drag.slot.h * 1.23;
       const portraitWidth = portraitHeight * 0.75;
       const ghost = this.add
-        .sprite(drag.slot.x, drag.slot.y, definition.atlasKey, 'cheer0')
+        .sprite(drag.slot.x, drag.slot.y, passengerKey(definition), CHEER_FRAME)
         .setDisplaySize(portraitWidth * 1.04, portraitHeight * 1.04)
         .setDepth(3000);
-      ghost.play(`${definition.atlasKey}-cheer`);
+      ghost.play(`${passengerKey(definition)}-cheer`);
       drag.ghost = ghost;
     }
     drag.ghost?.setPosition(point.x + drag.offsetX, point.y + drag.offsetY);
@@ -927,7 +769,6 @@ export class TrainTravelScene extends BaseGameScene {
           return;
         }
         person.setDepth(WALK_Y);
-        person.setData('speed', Phaser.Math.Between(52, 74));
         this.input.setDraggable(person);
         this.people.push(person);
       },
@@ -1091,23 +932,13 @@ export class TrainTravelScene extends BaseGameScene {
     });
   }
 
-  private spawnCheerParticles(x: number, y: number, emoji: string): void {
+  private spawnCheerParticles(x: number, y: number): void {
     for (let index = 0; index < 6; index += 1) {
-      const isHeart = index % 2 === 0;
-      const particle = isHeart
-        ? this.add.image(
-            x + Phaser.Math.Between(-24, 24),
-            y + Phaser.Math.Between(-12, 12),
-            'heart',
-          )
-        : this.add
-            .text(
-              x + Phaser.Math.Between(-24, 24),
-              y + Phaser.Math.Between(-12, 12),
-              emoji,
-              { fontSize: '22px' },
-            )
-            .setOrigin(0.5);
+      const particle = this.add.image(
+        x + Phaser.Math.Between(-24, 24),
+        y + Phaser.Math.Between(-12, 12),
+        index % 2 === 0 ? 'heart' : 'star',
+      );
 
       particle.setDepth(46).setScale(Phaser.Math.FloatBetween(0.4, 0.8));
 
@@ -1224,9 +1055,7 @@ export class TrainTravelScene extends BaseGameScene {
     background.lineStyle(6, 0x3b82f6, 0.55);
     background.strokeRoundedRect(-320, -100, 640, 200, 34);
 
-    const emoji = this.add
-      .text(0, -42, '🎉', { fontSize: '58px' })
-      .setOrigin(0.5);
+    const icon = this.add.image(0, -44, 'train-locomotive').setDisplaySize(98, 74);
 
     const title = this.add
       .text(0, 18, '승객 모두 탑승했어요!', {
@@ -1244,7 +1073,7 @@ export class TrainTravelScene extends BaseGameScene {
       })
       .setOrigin(0.5);
 
-    banner.add([background, emoji, title, subtitle]);
+    banner.add([background, icon, title, subtitle]);
     banner.setScale(0.8);
     banner.setAlpha(0);
 

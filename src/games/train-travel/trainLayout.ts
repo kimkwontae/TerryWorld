@@ -17,7 +17,7 @@ export const TRAIN_CAR_KEYS = [
 ] as const;
 
 export const TRAIN_CAR_WINDOWS: TrainCarWindow[] = [
-  { nx: 0.4023, ny: 0.4532, nw: 0.1406, nh: 0.3165 },
-  { nx: 0.5977, ny: 0.4532, nw: 0.1406, nh: 0.3165 },
-  { nx: 0.7930, ny: 0.4532, nw: 0.1406, nh: 0.3165 },
+  { nx: 0.2656, ny: 0.4353, nw: 0.1797, nh: 0.3525 },
+  { nx: 0.5000, ny: 0.4353, nw: 0.1797, nh: 0.3525 },
+  { nx: 0.7344, ny: 0.4353, nw: 0.1797, nh: 0.3525 },
 ];
