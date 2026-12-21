@@ -1,3 +1,14 @@
+// Shared GitHub runners can hit Maven Central's rate limit. Keep the normal
+// repositories as fallbacks, including in Capacitor's generated subprojects.
+if (System.getenv('GITHUB_ACTIONS') == 'true') {
+    gradle.beforeProject { project ->
+        [project.buildscript.repositories, project.repositories].each { repos ->
+            repos.google()
+            repos.maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+        }
+    }
+}
+
 include ':app'
 include ':capacitor-cordova-android-plugins'
 project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
