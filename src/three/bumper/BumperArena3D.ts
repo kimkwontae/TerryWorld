@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type Phaser from 'phaser';
 import { AudioManager } from '../../systems/AudioManager';
 import { ThreeSceneBase } from '../ThreeSceneBase';
+import { isLowPerformance } from '../../systems/PerformanceProfile';
 import {
   AI_ACCELERATION,
   ARENA_RADIUS,
@@ -114,6 +115,40 @@ export interface BumperArenaCallbacks {
   onComplete?: () => void;
 }
 
+function makeMatteMaterial(
+  parameters: THREE.MeshStandardMaterialParameters,
+): THREE.Material {
+  if (!isLowPerformance()) {
+    return new THREE.MeshStandardMaterial(parameters);
+  }
+  return new THREE.MeshLambertMaterial({
+    color: parameters.color,
+    map: parameters.map ?? null,
+    emissive: parameters.emissive,
+    emissiveIntensity: parameters.emissiveIntensity,
+    transparent: parameters.transparent,
+    opacity: parameters.opacity,
+    side: parameters.side,
+    depthWrite: parameters.depthWrite,
+  });
+}
+
+interface DriverResources {
+  sphere: THREE.SphereGeometry;
+  hairCap: THREE.SphereGeometry;
+  spike: THREE.ConeGeometry;
+  arm: THREE.CapsuleGeometry;
+  mouth: THREE.TorusGeometry;
+  wheel: THREE.TorusGeometry;
+  glassesRing: THREE.TorusGeometry;
+  glassesBridge: THREE.CylinderGeometry;
+  darkMat: THREE.Material;
+  whiteMat: THREE.Material;
+  blushMat: THREE.Material;
+  tieMat: THREE.Material;
+  freckleMat: THREE.Material;
+}
+
 function makeFloorTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -203,9 +238,13 @@ export class BumperArena3D extends ThreeSceneBase {
   private readonly cameraLook = new THREE.Vector3();
   private readonly stars: StarPickup[] = [];
   private starPickupGeometry: THREE.ExtrudeGeometry | null = null;
-  private starPickupMaterial: THREE.MeshStandardMaterial | null = null;
+  private starPickupMaterial: THREE.Material | null = null;
   private starGlowMaterial: THREE.MeshBasicMaterial | null = null;
   private starRingGeometry: THREE.RingGeometry | null = null;
+  private readonly allCars: CarEntity[] = [];
+  private driverResources: DriverResources | null = null;
+  private readonly desiredCameraPosition = new THREE.Vector3();
+  private readonly desiredCameraLook = new THREE.Vector3();
   private starsCollected = 0;
   private completed = false;
   private cloudGroup: THREE.Group | null = null;
@@ -304,8 +343,7 @@ export class BumperArena3D extends ThreeSceneBase {
     const dt = Math.min(deltaSeconds, 0.05);
     this.clock += dt;
 
-    const cars = this.playerCar ? [this.playerCar, ...this.aiCars] : this.aiCars;
-    for (const car of cars) {
+    for (const car of this.allCars) {
       car.bumpCooldown = Math.max(0, car.bumpCooldown - dt);
       car.dizzyTime = Math.max(0, car.dizzyTime - dt);
     }
@@ -327,6 +365,8 @@ export class BumperArena3D extends ThreeSceneBase {
     this.cloudGroup = null;
     this.decorBalloons.length = 0;
     this.stars.length = 0;
+    this.allCars.length = 0;
+    this.driverResources = null;
     this.starPickupGeometry?.dispose();
     this.starPickupGeometry = null;
     this.starPickupMaterial?.dispose();
@@ -370,16 +410,18 @@ export class BumperArena3D extends ThreeSceneBase {
     sun.position.set(8, 16, 9);
     this.scene.add(sun);
 
-    const fill = new THREE.DirectionalLight(0xfff2d8, 0.7);
-    fill.position.set(-10, 8, -8);
-    this.scene.add(fill);
+    if (!isLowPerformance()) {
+      const fill = new THREE.DirectionalLight(0xfff2d8, 0.7);
+      fill.position.set(-10, 8, -8);
+      this.scene.add(fill);
+    }
   }
 
   private buildScenery(): void {
     // Soft layered lawn with a cream walking path around the arena.
     const park = new THREE.Mesh(
       new THREE.CircleGeometry(42, 72),
-      new THREE.MeshStandardMaterial({ color: 0x9fdfb2, roughness: 1 }),
+      makeMatteMaterial({ color: 0x9fdfb2, roughness: 1 }),
     );
     park.rotation.x = -Math.PI / 2;
     park.position.y = -0.08;
@@ -387,7 +429,7 @@ export class BumperArena3D extends ThreeSceneBase {
 
     const lawn = new THREE.Mesh(
       new THREE.CircleGeometry(32, 64),
-      new THREE.MeshStandardMaterial({ color: 0xb8ebc6, roughness: 1 }),
+      makeMatteMaterial({ color: 0xb8ebc6, roughness: 1 }),
     );
     lawn.rotation.x = -Math.PI / 2;
     lawn.position.y = -0.075;
@@ -395,7 +437,7 @@ export class BumperArena3D extends ThreeSceneBase {
 
     const path = new THREE.Mesh(
       new THREE.RingGeometry(WALL_RADIUS + 0.62, WALL_RADIUS + 2.0, 64),
-      new THREE.MeshStandardMaterial({ color: 0xfff0da, roughness: 1 }),
+      makeMatteMaterial({ color: 0xfff0da, roughness: 1 }),
     );
     path.rotation.x = -Math.PI / 2;
     path.position.y = -0.062;
@@ -403,7 +445,7 @@ export class BumperArena3D extends ThreeSceneBase {
 
     const pathTrim = new THREE.Mesh(
       new THREE.RingGeometry(WALL_RADIUS + 0.5, WALL_RADIUS + 0.66, 64),
-      new THREE.MeshStandardMaterial({ color: 0xffd39f, roughness: 0.95 }),
+      makeMatteMaterial({ color: 0xffd39f, roughness: 0.95 }),
     );
     pathTrim.rotation.x = -Math.PI / 2;
     pathTrim.position.y = -0.058;
@@ -448,27 +490,27 @@ export class BumperArena3D extends ThreeSceneBase {
     const treeCount = 20;
     const trunks = new THREE.InstancedMesh(
       trunkGeometry,
-      new THREE.MeshStandardMaterial({ color: 0xb9855b, roughness: 1 }),
+      makeMatteMaterial({ color: 0xb9855b, roughness: 1 }),
       treeCount,
     );
     const pineLower = new THREE.InstancedMesh(
       pineGeometry,
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }),
+      makeMatteMaterial({ color: 0xffffff, roughness: 0.9 }),
       treeCount,
     );
     const pineUpper = new THREE.InstancedMesh(
       topPineGeometry,
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }),
+      makeMatteMaterial({ color: 0xffffff, roughness: 0.9 }),
       treeCount,
     );
     const roundCrowns = new THREE.InstancedMesh(
       roundGeometry,
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }),
+      makeMatteMaterial({ color: 0xffffff, roughness: 0.9 }),
       treeCount,
     );
     const roundSides = new THREE.InstancedMesh(
       roundGeometry,
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }),
+      makeMatteMaterial({ color: 0xffffff, roughness: 0.9 }),
       treeCount * 2,
     );
     let pineLowerCount = 0;
@@ -549,7 +591,7 @@ export class BumperArena3D extends ThreeSceneBase {
     const bushCount = 24;
     const bushes = new THREE.InstancedMesh(
       new THREE.SphereGeometry(1, 10, 8),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }),
+      makeMatteMaterial({ color: 0xffffff, roughness: 0.9 }),
       bushCount,
     );
     let bushIndex = 0;
@@ -580,7 +622,7 @@ export class BumperArena3D extends ThreeSceneBase {
   private buildFlowers(): void {
     const count = 54;
     const geometry = new THREE.SphereGeometry(0.105, 8, 6);
-    const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
+    const material = makeMatteMaterial({ color: 0xffffff, roughness: 0.8 });
     const flowers = new THREE.InstancedMesh(geometry, material, count);
     const colors = [0xff8fb3, 0xffd166, 0xffffff, 0xc4b5fd, 0x7dd3fc, 0xffa07a];
     const dummy = new THREE.Object3D();
@@ -612,9 +654,9 @@ export class BumperArena3D extends ThreeSceneBase {
     const poleRadius = WALL_RADIUS + 3.1;
     const poleHeight = 4.35;
     const poleGeometry = new THREE.CylinderGeometry(0.07, 0.095, poleHeight, 8);
-    const poleMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 });
+    const poleMaterial = makeMatteMaterial({ color: 0xffffff, roughness: 0.7 });
     const lampGeometry = new THREE.SphereGeometry(0.23, 10, 8);
-    const lampMaterial = new THREE.MeshStandardMaterial({
+    const lampMaterial = makeMatteMaterial({
       color: 0xfff2b8,
       emissive: 0xffcc66,
       emissiveIntensity: 0.45,
@@ -648,7 +690,7 @@ export class BumperArena3D extends ThreeSceneBase {
       new THREE.Float32BufferAttribute([-0.17, 0, 0, 0.17, 0, 0, 0, -0.42, 0], 3),
     );
     flagGeometry.computeVertexNormals();
-    const flagMaterial = new THREE.MeshStandardMaterial({
+    const flagMaterial = makeMatteMaterial({
       color: 0xffffff,
       roughness: 0.85,
       side: THREE.DoubleSide,
@@ -715,7 +757,7 @@ export class BumperArena3D extends ThreeSceneBase {
   private buildClouds(): void {
     const puffCount = 24;
     const geometry = new THREE.SphereGeometry(1, 9, 7);
-    const material = new THREE.MeshStandardMaterial({
+    const material = makeMatteMaterial({
       color: 0xffffff,
       roughness: 1,
       transparent: true,
@@ -757,12 +799,12 @@ export class BumperArena3D extends ThreeSceneBase {
     const balloonGeometry = new THREE.SphereGeometry(0.62, 14, 10);
     const basketGeometry = new THREE.ConeGeometry(0.16, 0.22, 6);
     const stringGeometry = new THREE.CylinderGeometry(0.015, 0.015, 0.7, 5);
-    const basketMaterial = new THREE.MeshStandardMaterial({ color: 0xb9855b, roughness: 1 });
+    const basketMaterial = makeMatteMaterial({ color: 0xb9855b, roughness: 1 });
     const stringMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 });
 
     for (let index = 0; index < 5; index += 1) {
       const group = new THREE.Group();
-      const balloonMaterial = new THREE.MeshStandardMaterial({
+      const balloonMaterial = makeMatteMaterial({
         color: balloonColors[index % balloonColors.length],
         roughness: 0.65,
       });
@@ -807,8 +849,8 @@ export class BumperArena3D extends ThreeSceneBase {
   private buildArena(): void {
     const floorTexture = makeFloorTexture();
     const floor = new THREE.Mesh(
-      new THREE.CircleGeometry(WALL_RADIUS, 72),
-      new THREE.MeshStandardMaterial({
+      new THREE.CircleGeometry(WALL_RADIUS, isLowPerformance() ? 40 : 72),
+      makeMatteMaterial({
         map: floorTexture,
         roughness: 0.92,
         metalness: 0,
@@ -842,8 +884,15 @@ export class BumperArena3D extends ThreeSceneBase {
 
     // Low bumper wall with a white safety rim.
     const wall = new THREE.Mesh(
-      new THREE.CylinderGeometry(WALL_RADIUS, WALL_RADIUS, WALL_HEIGHT, 64, 1, true),
-      new THREE.MeshStandardMaterial({
+      new THREE.CylinderGeometry(
+        WALL_RADIUS,
+        WALL_RADIUS,
+        WALL_HEIGHT,
+        isLowPerformance() ? 36 : 64,
+        1,
+        true,
+      ),
+      makeMatteMaterial({
         color: 0xd9f2ff,
         roughness: 0.85,
         side: THREE.DoubleSide,
@@ -852,30 +901,43 @@ export class BumperArena3D extends ThreeSceneBase {
     wall.position.y = WALL_HEIGHT / 2;
     this.scene.add(wall);
 
-    const panelCount = 32;
+    const panelCount = isLowPerformance() ? 20 : 32;
     const panelGeometry = new THREE.BoxGeometry(1.86, WALL_HEIGHT - 0.12, 0.16);
+    const panels = new THREE.InstancedMesh(
+      panelGeometry,
+      makeMatteMaterial({ color: 0xffffff, roughness: 0.75, metalness: 0 }),
+      panelCount,
+    );
+    const panelDummy = new THREE.Object3D();
+    const panelColor = new THREE.Color();
     for (let index = 0; index < panelCount; index += 1) {
       const angle = (index / panelCount) * Math.PI * 2;
-      const panel = new THREE.Mesh(
-        panelGeometry,
-        new THREE.MeshStandardMaterial({
-          color: CAR_COLORS[index % CAR_COLORS.length],
-          roughness: 0.75,
-          metalness: 0,
-        }),
-      );
-      panel.position.set(
+      panelDummy.position.set(
         Math.cos(angle) * (WALL_RADIUS - 0.09),
         WALL_HEIGHT / 2,
         Math.sin(angle) * (WALL_RADIUS - 0.09),
       );
-      panel.rotation.y = Math.PI / 2 - angle;
-      this.scene.add(panel);
+      panelDummy.rotation.set(0, Math.PI / 2 - angle, 0);
+      panelDummy.scale.set(1, 1, 1);
+      panelDummy.updateMatrix();
+      panels.setMatrixAt(index, panelDummy.matrix);
+      panelColor.setHex(CAR_COLORS[index % CAR_COLORS.length]);
+      panels.setColorAt(index, panelColor);
     }
+    panels.instanceMatrix.needsUpdate = true;
+    if (panels.instanceColor) {
+      panels.instanceColor.needsUpdate = true;
+    }
+    this.scene.add(panels);
 
     const rim = new THREE.Mesh(
-      new THREE.TorusGeometry(WALL_RADIUS - 0.06, 0.13, 8, 64),
-      new THREE.MeshStandardMaterial({
+      new THREE.TorusGeometry(
+        WALL_RADIUS - 0.06,
+        0.13,
+        8,
+        isLowPerformance() ? 40 : 64,
+      ),
+      makeMatteMaterial({
         color: 0xffffff,
         roughness: 0.6,
       }),
@@ -908,6 +970,11 @@ export class BumperArena3D extends ThreeSceneBase {
     this.aiCars.forEach((car) => {
       car.motion.speed = 0.4;
     });
+    this.allCars.length = 0;
+    if (this.playerCar) {
+      this.allCars.push(this.playerCar);
+    }
+    this.allCars.push(...this.aiCars);
   }
 
   private spawnCones(): void {
@@ -938,7 +1005,7 @@ export class BumperArena3D extends ThreeSceneBase {
       curveSegments: 4,
     });
     this.starPickupGeometry.center();
-    this.starPickupMaterial = new THREE.MeshStandardMaterial({
+    this.starPickupMaterial = makeMatteMaterial({
       color: 0xffd84f,
       emissive: 0xffa000,
       emissiveIntensity: 0.35,
@@ -964,6 +1031,24 @@ export class BumperArena3D extends ThreeSceneBase {
       !this.starRingGeometry
     ) {
       return;
+    }
+    if (bonus) {
+      // Keep only a few uncollected bonus stars so long play sessions do not
+      // accumulate extra draw calls on slower tablets.
+      let activeBonus = 0;
+      let oldestBonus: StarPickup | null = null;
+      for (const star of this.stars) {
+        if (!star.collected && star.bonus) {
+          activeBonus += 1;
+          if (!oldestBonus) {
+            oldestBonus = star;
+          }
+        }
+      }
+      if (activeBonus >= 4 && oldestBonus) {
+        oldestBonus.collected = true;
+        this.scene.remove(oldestBonus.group);
+      }
     }
     const group = new THREE.Group();
     const star = new THREE.Mesh(this.starPickupGeometry, this.starPickupMaterial);
@@ -1068,7 +1153,7 @@ export class BumperArena3D extends ThreeSceneBase {
 
     // Soft blob shadow keeps the car grounded without a shadow-map cost.
     const shadow = new THREE.Mesh(
-      new THREE.CircleGeometry(0.66, 24),
+      new THREE.CircleGeometry(0.66, isLowPerformance() ? 12 : 24),
       new THREE.MeshBasicMaterial({
         color: 0x25433a,
         transparent: true,
@@ -1102,24 +1187,50 @@ export class BumperArena3D extends ThreeSceneBase {
     };
   }
 
+  private getDriverResources(): DriverResources {
+    if (!this.driverResources) {
+      const lowPower = isLowPerformance();
+      this.driverResources = {
+        sphere: new THREE.SphereGeometry(1, lowPower ? 10 : 16, lowPower ? 8 : 12),
+        hairCap: new THREE.SphereGeometry(
+          1,
+          lowPower ? 12 : 20,
+          lowPower ? 8 : 12,
+          0,
+          Math.PI * 2,
+          0,
+          Math.PI * 0.55,
+        ),
+        spike: new THREE.ConeGeometry(0.078, 0.2, 6),
+        arm: new THREE.CapsuleGeometry(0.065, 0.22, lowPower ? 2 : 4, lowPower ? 6 : 10),
+        mouth: new THREE.TorusGeometry(0.064, 0.013, lowPower ? 4 : 6, lowPower ? 10 : 14, Math.PI),
+        wheel: new THREE.TorusGeometry(0.125, 0.026, lowPower ? 4 : 6, lowPower ? 12 : 18),
+        glassesRing: new THREE.TorusGeometry(0.072, 0.01, 6, lowPower ? 10 : 16),
+        glassesBridge: new THREE.CylinderGeometry(0.009, 0.009, 0.055, 6),
+        darkMat: makeMatteMaterial({ color: 0x30252b, roughness: 0.55 }),
+        whiteMat: makeMatteMaterial({ color: 0xf8fbff, roughness: 0.45 }),
+        blushMat: makeMatteMaterial({
+          color: 0xff9aae,
+          roughness: 0.9,
+          transparent: true,
+          opacity: 0.5,
+        }),
+        tieMat: makeMatteMaterial({ color: 0xff7aa8, roughness: 0.7 }),
+        freckleMat: makeMatteMaterial({ color: 0xc98863, roughness: 0.9 }),
+      };
+    }
+    return this.driverResources;
+  }
+
   private addSeatedDriver(carGroup: THREE.Group, colorIndex: number): void {
     const style = DRIVER_STYLES[colorIndex % DRIVER_STYLES.length];
+    const lowPower = isLowPerformance();
+    const res = this.getDriverResources();
     const driver = new THREE.Group();
-    const skinMat = new THREE.MeshStandardMaterial({ color: style.skin, roughness: 0.8 });
-    const hairMat = new THREE.MeshStandardMaterial({ color: style.hair, roughness: 0.9 });
-    const shirtMat = new THREE.MeshStandardMaterial({ color: style.shirt, roughness: 0.85 });
-    const darkMat = new THREE.MeshStandardMaterial({ color: 0x30252b, roughness: 0.55 });
-    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fbff, roughness: 0.45 });
-    const blushMat = new THREE.MeshStandardMaterial({
-      color: 0xff9aae,
-      roughness: 0.9,
-      transparent: true,
-      opacity: 0.5,
-    });
-    const tieMat = new THREE.MeshStandardMaterial({ color: 0xff7aa8, roughness: 0.7 });
-    const freckleMat = new THREE.MeshStandardMaterial({ color: 0xc98863, roughness: 0.9 });
+    const skinMat = makeMatteMaterial({ color: style.skin, roughness: 0.8 });
+    const hairMat = makeMatteMaterial({ color: style.hair, roughness: 0.9 });
+    const shirtMat = makeMatteMaterial({ color: style.shirt, roughness: 0.85 });
 
-    const sphere = new THREE.SphereGeometry(1, 16, 12);
     const addSphere = (
       material: THREE.Material,
       x: number,
@@ -1129,7 +1240,7 @@ export class BumperArena3D extends ThreeSceneBase {
       sy: number,
       sz: number,
     ): THREE.Mesh => {
-      const mesh = new THREE.Mesh(sphere, material);
+      const mesh = new THREE.Mesh(res.sphere, material);
       mesh.position.set(x, y, z);
       mesh.scale.set(sx, sy, sz);
       driver.add(mesh);
@@ -1143,23 +1254,13 @@ export class BumperArena3D extends ThreeSceneBase {
     addSphere(skinMat, 0, 0.83, -0.02, 0.29, 0.299, 0.2755);
     addSphere(hairMat, 0, 0.84, 0.075, 0.285, 0.291, 0.214);
 
-    const hairCapGeometry = new THREE.SphereGeometry(
-      1,
-      20,
-      12,
-      0,
-      Math.PI * 2,
-      0,
-      Math.PI * 0.55,
-    );
-    const hairCap = new THREE.Mesh(hairCapGeometry, hairMat);
+    const hairCap = new THREE.Mesh(res.hairCap, hairMat);
     hairCap.position.set(0, 0.85, 0);
     hairCap.scale.setScalar(0.305);
     hairCap.rotation.x = 0.42;
     driver.add(hairCap);
 
     if (style.hairStyle === 'spiky') {
-      const spikeGeometry = new THREE.ConeGeometry(0.078, 0.2, 6);
       const spikes: Array<[number, number, number, number, number, number]> = [
         [-0.15, 1.1, 0, 0, 0, 0.38],
         [0.15, 1.1, 0, 0, 0, -0.38],
@@ -1168,8 +1269,9 @@ export class BumperArena3D extends ThreeSceneBase {
         [0.08, 1.09, 0.14, -0.4, 0, -0.22],
         [0.0, 1.08, -0.11, 0.35, 0, 0],
       ];
-      spikes.forEach(([x, y, z, rx, rz, rz2]) => {
-        const spike = new THREE.Mesh(spikeGeometry, hairMat);
+      const visibleSpikes = lowPower ? spikes.slice(0, 4) : spikes;
+      visibleSpikes.forEach(([x, y, z, rx, rz, rz2]) => {
+        const spike = new THREE.Mesh(res.spike, hairMat);
         spike.position.set(x, y, z);
         spike.rotation.x = rx;
         spike.rotation.z = rz || rz2;
@@ -1178,10 +1280,12 @@ export class BumperArena3D extends ThreeSceneBase {
     } else if (style.hairStyle === 'pigtails') {
       addSphere(hairMat, -0.32, 0.74, 0.06, 0.12, 0.19, 0.125);
       addSphere(hairMat, 0.32, 0.74, 0.06, 0.12, 0.19, 0.125);
-      addSphere(hairMat, -0.35, 0.56, 0.075, 0.09, 0.14, 0.095);
-      addSphere(hairMat, 0.35, 0.56, 0.075, 0.09, 0.14, 0.095);
-      addSphere(tieMat, -0.275, 0.87, 0.02, 0.052, 0.052, 0.052);
-      addSphere(tieMat, 0.275, 0.87, 0.02, 0.052, 0.052, 0.052);
+      if (!lowPower) {
+        addSphere(hairMat, -0.35, 0.56, 0.075, 0.09, 0.14, 0.095);
+        addSphere(hairMat, 0.35, 0.56, 0.075, 0.09, 0.14, 0.095);
+        addSphere(res.tieMat, -0.275, 0.87, 0.02, 0.052, 0.052, 0.052);
+        addSphere(res.tieMat, 0.275, 0.87, 0.02, 0.052, 0.052, 0.052);
+      }
     } else if (style.hairStyle === 'curly') {
       const curls: Array<[number, number, number, number]> = [
         [-0.27, 0.66, 0.04, 0.105],
@@ -1192,10 +1296,13 @@ export class BumperArena3D extends ThreeSceneBase {
         [0.17, 0.6, 0.07, 0.09],
         [0, 1.14, 0.04, 0.115],
       ];
-      curls.forEach(([x, y, z, r]) => addSphere(hairMat, x, y, z, r, r, r));
+      const visibleCurls = lowPower ? curls.slice(0, 5) : curls;
+      visibleCurls.forEach(([x, y, z, r]) => addSphere(hairMat, x, y, z, r, r, r));
     } else if (style.hairStyle === 'bun') {
       addSphere(hairMat, 0, 1.17, 0.06, 0.145, 0.14, 0.145);
-      addSphere(tieMat, 0, 1.03, 0.06, 0.065, 0.035, 0.065);
+      if (!lowPower) {
+        addSphere(res.tieMat, 0, 1.03, 0.06, 0.065, 0.035, 0.065);
+      }
     } else if (style.hairStyle === 'afro') {
       const puffs: Array<[number, number, number, number]> = [
         [-0.2, 1.08, 0.06, 0.14],
@@ -1207,69 +1314,60 @@ export class BumperArena3D extends ThreeSceneBase {
         [0.25, 0.7, 0.1, 0.13],
         [0, 1.02, 0.22, 0.15],
       ];
-      puffs.forEach(([x, y, z, r]) => addSphere(hairMat, x, y, z, r, r, r));
+      const visiblePuffs = lowPower ? puffs.slice(0, 5) : puffs;
+      visiblePuffs.forEach(([x, y, z, r]) => addSphere(hairMat, x, y, z, r, r, r));
     }
 
     for (const side of [-1, 1]) {
       // White eye + dark pupil + tiny highlight.
-      addSphere(whiteMat, side * 0.095, 0.86, -0.283, 0.048, 0.056, 0.02);
-      addSphere(darkMat, side * 0.095, 0.86, -0.3, 0.027, 0.031, 0.014);
-      addSphere(whiteMat, side * 0.095 - 0.01, 0.872, -0.311, 0.009, 0.009, 0.007);
+      addSphere(res.whiteMat, side * 0.095, 0.86, -0.283, 0.048, 0.056, 0.02);
+      addSphere(res.darkMat, side * 0.095, 0.86, -0.3, 0.027, 0.031, 0.014);
+      if (!lowPower) {
+        addSphere(res.whiteMat, side * 0.095 - 0.01, 0.872, -0.311, 0.009, 0.009, 0.007);
+        addSphere(res.blushMat, side * 0.17, 0.77, -0.241, 0.058, 0.042, 0.023);
+      }
 
-      addSphere(blushMat, side * 0.17, 0.77, -0.241, 0.058, 0.042, 0.023);
-
-      if (style.freckles) {
-        addSphere(freckleMat, side * 0.065, 0.79, -0.288, 0.012, 0.012, 0.006);
-        addSphere(freckleMat, side * 0.115, 0.79, -0.274, 0.012, 0.012, 0.006);
+      if (!lowPower && style.freckles) {
+        addSphere(res.freckleMat, side * 0.065, 0.79, -0.288, 0.012, 0.012, 0.006);
+        addSphere(res.freckleMat, side * 0.115, 0.79, -0.274, 0.012, 0.012, 0.006);
       }
 
       if (style.glasses) {
-        const ring = new THREE.Mesh(
-          new THREE.TorusGeometry(0.072, 0.01, 6, 16),
-          darkMat,
-        );
+        const ring = new THREE.Mesh(res.glassesRing, res.darkMat);
         ring.position.set(side * 0.095, 0.86, -0.316);
         driver.add(ring);
       }
     }
 
     if (style.glasses) {
-      const bridge = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.009, 0.009, 0.055, 6),
-        darkMat,
-      );
+      const bridge = new THREE.Mesh(res.glassesBridge, res.darkMat);
       bridge.position.set(0, 0.86, -0.316);
       bridge.rotation.z = Math.PI / 2;
       driver.add(bridge);
     }
 
     if (style.openMouth) {
-      addSphere(darkMat, 0, 0.755, -0.292, 0.05, 0.036, 0.016);
+      addSphere(res.darkMat, 0, 0.755, -0.292, 0.05, 0.036, 0.016);
     } else {
-      const mouth = new THREE.Mesh(
-        new THREE.TorusGeometry(0.064, 0.013, 6, 14, Math.PI),
-        darkMat,
-      );
+      const mouth = new THREE.Mesh(res.mouth, res.darkMat);
       mouth.position.set(0, 0.79, -0.295);
       mouth.rotation.z = Math.PI;
       driver.add(mouth);
     }
 
-    const armGeometry = new THREE.CapsuleGeometry(0.065, 0.22, 4, 10);
     for (const side of [-1, 1]) {
-      const arm = new THREE.Mesh(armGeometry, shirtMat);
+      const arm = new THREE.Mesh(res.arm, shirtMat);
       arm.position.set(side * 0.24, 0.34, -0.1);
       arm.rotation.x = -0.95;
       arm.rotation.z = side * -0.18;
       driver.add(arm);
 
-      addSphere(skinMat, side * 0.28, 0.22, -0.25, 0.06, 0.06, 0.06);
+      if (!lowPower) {
+        addSphere(skinMat, side * 0.28, 0.22, -0.25, 0.06, 0.06, 0.06);
+      }
     }
 
-    const wheel = new THREE.Mesh(
-      new THREE.TorusGeometry(0.125, 0.026, 6, 18),
-      darkMat,
-    );
+    const wheel = new THREE.Mesh(res.wheel, res.darkMat);
     wheel.position.set(0, 0.32, -0.31);
     driver.add(wheel);
 
@@ -1385,7 +1483,10 @@ export class BumperArena3D extends ThreeSceneBase {
     if (!this.playerCar) {
       return;
     }
-    const cars = [this.playerCar, ...this.aiCars];
+    const cars = this.allCars;
+    if (cars.length === 0) {
+      return;
+    }
     const minDistance = CAR_RADIUS * 2;
 
     for (let firstIndex = 0; firstIndex < cars.length; firstIndex += 1) {
@@ -1463,8 +1564,7 @@ export class BumperArena3D extends ThreeSceneBase {
   }
 
   private updateCarVisuals(dt: number): void {
-    const cars = this.playerCar ? [this.playerCar, ...this.aiCars] : this.aiCars;
-    for (const car of cars) {
+    for (const car of this.allCars) {
       car.group.position.set(car.motion.x, 0, car.motion.z);
       car.group.rotation.y = car.motion.yaw;
 
@@ -1506,12 +1606,12 @@ export class BumperArena3D extends ThreeSceneBase {
       return;
     }
     const forward = forwardFromYaw(player.motion.yaw);
-    const desiredPosition = new THREE.Vector3(
+    const desiredPosition = this.desiredCameraPosition.set(
       player.motion.x - forward.x * 6.3,
       3.5,
       player.motion.z - forward.z * 6.3,
     );
-    const desiredLook = new THREE.Vector3(
+    const desiredLook = this.desiredCameraLook.set(
       player.motion.x + forward.x * 1.8,
       0.9,
       player.motion.z + forward.z * 1.8,

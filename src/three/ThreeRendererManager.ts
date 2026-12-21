@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getPerformanceProfile } from '../systems/PerformanceProfile';
 import { THREE_PERFORMANCE } from './config';
 
 interface ActiveRender {
@@ -41,15 +42,7 @@ export class ThreeRendererManager {
     if (this.available !== null) {
       return this.available;
     }
-    try {
-      const probe = document.createElement('canvas');
-      const context =
-        probe.getContext('webgl2', { failIfMajorPerformanceCaveat: false }) ??
-        probe.getContext('webgl', { failIfMajorPerformanceCaveat: false });
-      this.available = Boolean(context);
-    } catch {
-      this.available = false;
-    }
+    this.available = getPerformanceProfile().webgl;
     return this.available;
   }
 
@@ -76,7 +69,9 @@ export class ThreeRendererManager {
         canvas,
         alpha: true,
         antialias: THREE_PERFORMANCE.antialias,
-        powerPreference: 'high-performance',
+        precision: THREE_PERFORMANCE.precision,
+        powerPreference: THREE_PERFORMANCE.powerPreference,
+        stencil: false,
       });
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;

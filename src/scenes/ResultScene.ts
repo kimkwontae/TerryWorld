@@ -9,6 +9,8 @@ import { drawToyPanel } from '../ui/toyPanel';
 import { applyViewportCamera, VIEW } from '../game/viewport';
 import { setBackdrop } from '../game/backdrop';
 import { canNavigate, lockNavigation } from '../systems/NavigationGuard';
+import { isLowPerformance } from '../systems/PerformanceProfile';
+import { bakeSceneGraphics } from '../ui/bakeGraphics';
 
 const CONFETTI_COLORS = [0xf87171, 0xfbbf24, 0x34d399, 0x60a5fa, 0xa78bfa, 0xfb7185];
 
@@ -124,9 +126,6 @@ export class ResultScene extends Phaser.Scene {
 
   private drawBackground(accent: number): void {
     const graphics = this.add.graphics();
-    graphics.fillGradientStyle(0xbfe9ff, 0xbfe9ff, 0xfff6d8, 0xfff6d8, 1);
-    graphics.fillRect(VIEW.left, 0, VIEW.width, 720);
-
     graphics.fillStyle(accent, 0.16);
     graphics.fillCircle(140, 120, 140);
     graphics.fillCircle(1160, 170, 180);
@@ -137,10 +136,12 @@ export class ResultScene extends Phaser.Scene {
     drawToyPanel(graphics, 300, 100, 680, 520, 46, 0xffffff);
     graphics.lineStyle(5, accent, 0.22);
     graphics.strokeRoundedRect(312, 112, 656, 496, 38);
+    bakeSceneGraphics(this, graphics, 'background');
   }
 
   private spawnConfetti(): void {
-    for (let index = 0; index < 42; index += 1) {
+    const count = isLowPerformance() ? 20 : 42;
+    for (let index = 0; index < count; index += 1) {
       const x = Phaser.Math.Between(VIEW.left, VIEW.left + VIEW.width);
       const size = Phaser.Math.Between(8, 16);
       const rectangle = this.add

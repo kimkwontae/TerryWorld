@@ -9,6 +9,7 @@ import { PASTEL, drawSoftShadow } from '../../ui/isometric';
 import { addSkyCloud, addSkySun } from '../../ui/sky';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { Button } from '../../ui/Button';
+import { bakeSceneGraphics } from '../../ui/bakeGraphics';
 
 interface BlockType {
   key: string;
@@ -227,6 +228,7 @@ export class BlockStackScene extends BaseGameScene {
     g.fillStyle(0xa97c56, 1);
     g.fillRoundedRect(486, PLATFORM_TOP + 70, 28, 52, 10);
     g.fillRoundedRect(766, PLATFORM_TOP + 70, 28, 52, 10);
+    bakeSceneGraphics(this, g, 'table');
   }
 
   private createStageIndicator(): void {

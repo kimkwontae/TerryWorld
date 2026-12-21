@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../game/events';
-import { applyViewportCamera, VIEW } from '../game/viewport';
+import { applyViewportCamera } from '../game/viewport';
 import { setBackdrop } from '../game/backdrop';
 import {
   ANIMAL_SPRITE_KEYS,
@@ -15,6 +15,7 @@ import {
 } from '../game/spriteSheets';
 import { generatePlaceholderTextures } from '../systems/AssetManager';
 import { PASTEL, drawIsoGround, drawIsoTree } from '../ui/isometric';
+import { bakeSceneGraphics } from '../ui/bakeGraphics';
 
 export class PreloadScene extends Phaser.Scene {
   constructor() {
@@ -81,14 +82,6 @@ export class PreloadScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#cbe9ff');
 
     const background = this.add.graphics().setDepth(-10);
-    background.fillGradientStyle(
-      PASTEL.skyTop,
-      PASTEL.skyTop,
-      PASTEL.skyBottom,
-      PASTEL.skyBottom,
-      1,
-    );
-    background.fillRect(VIEW.left, 0, VIEW.width, 720);
     drawIsoGround(background, {
       originX: 640,
       originY: 456,
@@ -101,6 +94,7 @@ export class PreloadScene extends Phaser.Scene {
     });
     drawIsoTree(background, 74, 690, 0.9);
     drawIsoTree(background, 1204, 688, 0.85);
+    bakeSceneGraphics(this, background, 'background');
 
     this.add
       .text(640, 280, '태리월드', {

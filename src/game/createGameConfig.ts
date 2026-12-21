@@ -19,8 +19,10 @@ import { PreloadScene } from '../scenes/PreloadScene';
 import { ResultScene } from '../scenes/ResultScene';
 import { SettingsScene } from '../scenes/SettingsScene';
 import { VIEW } from './viewport';
+import { getPerformanceProfile } from '../systems/PerformanceProfile';
 
 export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
+  const perf = getPerformanceProfile();
   return {
     type: Phaser.AUTO,
     parent,
@@ -49,9 +51,16 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
     input: {
       activePointers: 2,
     },
+    fps: {
+      target: perf.targetFps,
+      limit: perf.fpsLimit,
+      smoothStep: true,
+    },
     render: {
-      antialias: true,
+      antialias: perf.antialias,
+      antialiasGL: perf.antialias,
       roundPixels: false,
+      powerPreference: perf.lowPower ? 'default' : 'high-performance',
     },
     scene: [
       BackdropScene,

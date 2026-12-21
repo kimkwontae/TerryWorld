@@ -2,9 +2,10 @@ import Phaser from 'phaser';
 import { SCENE_KEYS } from '../../game/events';
 import { VIEW, applyViewportCamera } from '../../game/viewport';
 import { AudioManager } from '../../systems/AudioManager';
+import { getPerformanceProfile } from '../../systems/PerformanceProfile';
 import { BaseGameScene } from '../BaseGameScene';
 import { isThreeEnabled } from '../../three/config';
-import { BumperArena3D } from '../../three/bumper/BumperArena3D';
+import type { BumperArena3D } from '../../three/bumper/BumperArena3D';
 import { steeringFromDrag } from '../../three/bumper/bumperPhysics';
 
 const SPEED_BAR_WIDTH = 216;
@@ -32,6 +33,9 @@ export class BumperCars3DScene extends BaseGameScene {
   private readonly pointers = new Map<number, PointerTrack>();
   private cursors: Phaser.Types.Input.Keyboard.CursorKeys | null = null;
   private steerValue = 0;
+  private lastHudSpeed = -1;
+  private lastHudSteer = 10000;
+  private loadGeneration = 0;
 
   constructor() {
     super(SCENE_KEYS.BUMPER_CARS_3D);
@@ -50,26 +54,19 @@ export class BumperCars3DScene extends BaseGameScene {
     this.starText = null;
     this.starsTotal = 8;
     this.steerValue = 0;
+    this.lastHudSpeed = -1;
+    this.lastHudSteer = 10000;
     this.pointers.clear();
+    this.loadGeneration += 1;
+    const generation = this.loadGeneration;
 
     AudioManager.playMusic('bumper');
     applyViewportCamera(this);
 
-    if (!isThreeEnabled('bumper3d')) {
+    if (!isThreeEnabled('bumper3d') || !getPerformanceProfile().webgl) {
       this.startFallback();
       return;
     }
-
-    const world = new BumperArena3D(this, {
-      onStarCollected: (collected, total) => this.handleStarCollected(collected, total),
-      onComplete: () => this.handleComplete(),
-    });
-    if (!world.start()) {
-      world.dispose();
-      this.startFallback();
-      return;
-    }
-    this.world = world;
 
     // Phaser becomes a transparent UI layer over the Three canvas.
     this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
@@ -81,24 +78,48 @@ export class BumperCars3DScene extends BaseGameScene {
     this.createLoadingText();
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.handleShutdown, this);
+    void this.loadWorld(generation);
+  }
 
-    world
-      .load()
-      .then(() => {
-        if (!this.world) {
-          return;
-        }
-        this.ready = true;
-        this.starsTotal = world.starsTotal;
-        this.updateStarText(0);
-        this.destroyLoadingText();
-      })
-      .catch(() => {
-        if (!this.world) {
-          return;
-        }
-        this.startFallback();
+  private async loadWorld(generation: number): Promise<void> {
+    try {
+      // Three.js and the GLB loader are split into an async chunk so the hub
+      // and all 2D games start without parsing the 3D engine on old tablets.
+      const { BumperArena3D } = await import('../../three/bumper/BumperArena3D');
+      if (generation !== this.loadGeneration) {
+        return;
+      }
+      const world = new BumperArena3D(this, {
+        onStarCollected: (collected, total) => this.handleStarCollected(collected, total),
+        onComplete: () => this.handleComplete(),
       });
+      if (!world.start()) {
+        world.dispose();
+        this.startFallback();
+        return;
+      }
+      if (generation !== this.loadGeneration) {
+        world.dispose();
+        return;
+      }
+      this.world = world;
+      await world.load();
+      if (generation !== this.loadGeneration || this.world !== world) {
+        return;
+      }
+      this.ready = true;
+      this.starsTotal = world.starsTotal;
+      this.updateStarText(0);
+      this.destroyLoadingText();
+    } catch {
+      if (generation !== this.loadGeneration) {
+        return;
+      }
+      const world = this.world;
+      this.world = null;
+      world?.dispose();
+      this.startFallback();
+    }
   }
 
   update(_time: number, delta: number): void {
@@ -319,11 +340,19 @@ export class BumperCars3DScene extends BaseGameScene {
       return;
     }
     const ratio = Phaser.Math.Clamp(world.playerSpeed / world.maxSpeed, 0, 1);
-    this.speedFill?.setDisplaySize(
-      Math.max(4, SPEED_BAR_WIDTH * ratio),
-      SPEED_BAR_HEIGHT - 2,
-    );
-    this.steerKnob?.setX(640 + steer * STEER_KNOB_TRAVEL);
+    const speedKey = Math.round(ratio * 100);
+    if (speedKey !== this.lastHudSpeed) {
+      this.lastHudSpeed = speedKey;
+      this.speedFill?.setDisplaySize(
+        Math.max(4, SPEED_BAR_WIDTH * ratio),
+        SPEED_BAR_HEIGHT - 2,
+      );
+    }
+    const steerX = 640 + steer * STEER_KNOB_TRAVEL;
+    if (Math.abs(steerX - this.lastHudSteer) >= 0.35) {
+      this.lastHudSteer = steerX;
+      this.steerKnob?.setX(steerX);
+    }
   }
 
   private handleStarCollected(collected: number, total: number): void {
@@ -424,6 +453,7 @@ export class BumperCars3DScene extends BaseGameScene {
   }
 
   private handleShutdown(): void {
+    this.loadGeneration += 1;
     this.ready = false;
     this.completed = false;
     this.pointers.clear();

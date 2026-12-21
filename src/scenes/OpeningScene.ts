@@ -5,6 +5,7 @@ import { setBackdrop } from '../game/backdrop';
 import { AudioManager } from '../systems/AudioManager';
 import { Button } from '../ui/Button';
 import { addSkyCloud, addSkySun } from '../ui/sky';
+import { bakeSceneGraphics } from '../ui/bakeGraphics';
 
 export class OpeningScene extends Phaser.Scene {
   private transitioning = false;
@@ -18,7 +19,7 @@ export class OpeningScene extends Phaser.Scene {
 
   create(): void {
     applyViewportCamera(this);
-    setBackdrop(this, 0xfff4e4, 0xffe3c8);
+    setBackdrop(this, 0xfff5e6, 0xffe4c9);
     this.transitioning = false;
 
     this.drawBackground();
@@ -33,8 +34,6 @@ export class OpeningScene extends Phaser.Scene {
 
   private drawBackground(): void {
     const g = this.add.graphics().setDepth(0);
-    g.fillGradientStyle(0xfff5e6, 0xfff5e6, 0xffe4c9, 0xffe4c9, 1);
-    g.fillRect(VIEW.left, 0, VIEW.width, 720);
 
     // Subtle wallpaper dots.
     g.fillStyle(0xffffff, 0.32);
@@ -164,6 +163,7 @@ export class OpeningScene extends Phaser.Scene {
     clock.lineBetween(640, 230, 660, 242);
     clock.fillStyle(0x14507a, 1);
     clock.fillCircle(640, 230, 5);
+    bakeSceneGraphics(this, g, 'background');
   }
 
   private createFamily(): void {

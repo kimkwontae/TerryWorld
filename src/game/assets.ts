@@ -84,8 +84,6 @@ export const IMAGE_ASSETS: ImageAsset[] = [
   { key: 'icon-music', path: 'assets/fluent/icon-music.png' },
   { key: 'icon-hospital', path: 'assets/fluent/icon-hospital.png' },
   { key: 'automobile', path: 'assets/fluent/automobile.png' },
-  { key: 'bg-cloud', path: 'assets/fluent/bg-cloud.png' },
-  { key: 'bg-sun', path: 'assets/fluent/bg-sun.png' },
   { key: 'bg-tree', path: 'assets/fluent/bg-tree.png' },
   { key: 'bg-pine', path: 'assets/fluent/bg-pine.png' },
   { key: 'bg-house', path: 'assets/fluent/bg-house.png' },
@@ -94,7 +92,6 @@ export const IMAGE_ASSETS: ImageAsset[] = [
   { key: 'bg-ferris', path: 'assets/fluent/bg-ferris.png' },
   { key: 'bg-circus', path: 'assets/fluent/bg-circus.png' },
   { key: 'bg-mushroom', path: 'assets/fluent/bg-mushroom.png' },
-  { key: 'bg-balloon', path: 'assets/fluent/bg-balloon.png' },
 
   // Kenney CC0
   { key: 'decor-rock-a', path: 'assets/kenney/aquarium/background_rock_a.png' },
@@ -135,9 +132,5 @@ export const FISH_SPRITE_KEYS = [
 
 
 export const CAR_ASSETS = [
-  { key: 'car-black', path: 'assets/cars/car-black.png' },
-  { key: 'car-blue', path: 'assets/cars/car-blue.png' },
-  { key: 'car-green', path: 'assets/cars/car-green.png' },
   { key: 'car-red', path: 'assets/cars/car-red.png' },
-  { key: 'car-silver', path: 'assets/cars/car-silver.png' },
 ] as const;

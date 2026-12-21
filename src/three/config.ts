@@ -1,3 +1,5 @@
+import { getPerformanceProfile } from '../systems/PerformanceProfile';
+
 export type ThreeFeature =
   | 'aquarium'
   | 'bumper'
@@ -21,10 +23,14 @@ const FLAGS: Record<ThreeFeature, boolean> = {
   hub: false,
 };
 
+const PERF_PROFILE = getPerformanceProfile();
+
 export const THREE_PERFORMANCE = {
-  maxPixelRatio: 1.5,
+  maxPixelRatio: PERF_PROFILE.maxThreePixelRatio,
   maxDeltaMs: 50,
-  antialias: true,
+  antialias: PERF_PROFILE.antialias,
+  precision: PERF_PROFILE.lowPower ? 'mediump' : 'highp',
+  powerPreference: PERF_PROFILE.lowPower ? 'default' : 'high-performance',
 } as const;
 
 export function isThreeQueryOverride(): boolean | null {

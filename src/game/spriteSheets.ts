@@ -35,7 +35,9 @@ function createSheet(
     | HTMLImageElement
     | HTMLCanvasElement;
 
-  const frameSize = 256;
+  const sourceFrameSize = 256;
+  const frameSize = 160;
+  const frameRatio = frameSize / sourceFrameSize;
   const canvas = document.createElement('canvas');
   canvas.width = frameSize * transforms.length;
   canvas.height = frameSize;
@@ -49,7 +51,7 @@ function createSheet(
     context.save();
     context.translate(
       index * frameSize + frameSize / 2,
-      frameSize / 2 + transform.offsetY,
+      frameSize / 2 + transform.offsetY * frameRatio,
     );
     context.rotate((transform.angle * Math.PI) / 180);
     context.scale(transform.scaleX, transform.scaleY);

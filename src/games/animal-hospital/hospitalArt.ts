@@ -1,14 +1,13 @@
 import Phaser from 'phaser';
 import { VIEW } from '../../game/viewport';
 import { drawSoftShadow } from '../../ui/isometric';
+import { bakeSceneGraphics } from '../../ui/bakeGraphics';
 import type { ToolId } from './patients';
 
 export function drawHospitalBackdrop(scene: Phaser.Scene): void {
   const g = scene.add.graphics().setDepth(0);
 
-  // Soft mint clinic wall.
-  g.fillGradientStyle(0xdff7f1, 0xdff7f1, 0xfff4e4, 0xfff4e4, 1);
-  g.fillRect(VIEW.left, 0, VIEW.width, 720);
+  // Soft mint clinic wall (gradient comes from the shared BackdropScene).
 
   // Playful wallpaper marks outside the exam nook.
   const markColors = [0xffffff, 0xa7ebdd, 0xffd9e6, 0xffefbf];
@@ -231,6 +230,7 @@ export function drawHospitalBackdrop(scene: Phaser.Scene): void {
   g.fillStyle(0x14b8a6, 1);
   g.fillRoundedRect(1152, 198, 12, 32, 4);
   g.fillRoundedRect(1142, 208, 32, 12, 4);
+  bakeSceneGraphics(scene, g, 'backdrop');
 }
 
 export function drawProgressBandage(

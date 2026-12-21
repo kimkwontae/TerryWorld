@@ -5,6 +5,7 @@ import { applyViewportCamera, VIEW } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
 import { AudioManager } from '../../systems/AudioManager';
 import { ScenePointerGesture } from '../../systems/ScenePointerGesture';
+import { isLowPerformance } from '../../systems/PerformanceProfile';
 import { PASTEL } from '../../ui/isometric';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { Button } from '../../ui/Button';
@@ -268,7 +269,7 @@ export class DrawingScene extends BaseGameScene {
 
   private pushUndo(): void {
     this.undoStack.push(this.ctx.getImageData(0, 0, PAPER.width, PAPER.height));
-    if (this.undoStack.length > 6) {
+    if (this.undoStack.length > (isLowPerformance() ? 3 : 6)) {
       this.undoStack.shift();
     }
   }

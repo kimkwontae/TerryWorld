@@ -22,30 +22,46 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "TerriNative")
 public class TerriNativePlugin extends Plugin {
 
+    private final Object speechLock = new Object();
     private TextToSpeech tts;
-    private boolean ttsReady;
-    private boolean ttsFailed;
+    private volatile boolean ttsReady;
+    private volatile boolean ttsFailed;
+    private boolean ttsCreating;
     private String pendingSpeech;
-
-    @Override
-    public void load() {
-        super.load();
-        ensureTts();
-    }
+    private PluginCall pendingCall;
 
     private void ensureTts() {
+        if (tts != null || ttsFailed || ttsCreating) {
+            return;
+        }
+        Activity activity = getActivity();
+        if (activity == null) {
+            ttsFailed = true;
+            rejectPendingSpeech();
+            return;
+        }
+        ttsCreating = true;
+        activity.runOnUiThread(() -> {
+            ttsCreating = false;
+            createTts();
+        });
+    }
+
+    private void createTts() {
         if (tts != null || ttsFailed) {
             return;
         }
         Context context = getContext();
         if (context == null) {
             ttsFailed = true;
+            rejectPendingSpeech();
             return;
         }
         try {
             tts = new TextToSpeech(context, status -> {
                 if (status != TextToSpeech.SUCCESS || tts == null) {
                     ttsFailed = true;
+                    rejectPendingSpeech();
                     return;
                 }
                 int language = tts.setLanguage(Locale.KOREAN);
@@ -53,18 +69,46 @@ public class TerriNativePlugin extends Plugin {
                     && language != TextToSpeech.LANG_NOT_SUPPORTED;
                 if (!ttsReady) {
                     ttsFailed = true;
+                    rejectPendingSpeech();
                     return;
                 }
                 tts.setSpeechRate(0.9f);
                 tts.setPitch(1.15f);
-                if (pendingSpeech != null) {
-                    speakNow(pendingSpeech);
-                    pendingSpeech = null;
-                }
+                speakPendingSpeech();
             });
         } catch (Exception error) {
             ttsFailed = true;
             tts = null;
+            rejectPendingSpeech();
+        }
+    }
+
+    private void rejectPendingSpeech() {
+        PluginCall call;
+        synchronized (speechLock) {
+            call = pendingCall;
+            pendingCall = null;
+            pendingSpeech = null;
+        }
+        if (call != null) {
+            call.reject("Korean text-to-speech is not available");
+        }
+    }
+
+    private void speakPendingSpeech() {
+        String speech;
+        PluginCall call;
+        synchronized (speechLock) {
+            speech = pendingSpeech;
+            call = pendingCall;
+            pendingSpeech = null;
+            pendingCall = null;
+        }
+        if (speech != null) {
+            speakNow(speech);
+        }
+        if (call != null) {
+            call.resolve();
         }
     }
 
@@ -75,18 +119,27 @@ public class TerriNativePlugin extends Plugin {
             call.resolve();
             return;
         }
-        ensureTts();
+        if (ttsReady) {
+            speakNow(text);
+            call.resolve();
+            return;
+        }
         if (ttsFailed) {
             call.reject("Korean text-to-speech is not available");
             return;
         }
-        if (!ttsReady) {
+        PluginCall previousCall;
+        synchronized (speechLock) {
+            previousCall = pendingCall;
             pendingSpeech = text;
-            call.resolve();
-            return;
+            pendingCall = call;
         }
-        speakNow(text);
-        call.resolve();
+        if (previousCall != null) {
+            previousCall.resolve();
+        }
+        // TextToSpeech must be created on the UI thread and is initialized on
+        // the first real utterance so startup stays light on old tablets.
+        ensureTts();
     }
 
     private void speakNow(String text) {
@@ -98,6 +151,7 @@ public class TerriNativePlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() {
+        rejectPendingSpeech();
         if (tts != null) {
             tts.stop();
             tts.shutdown();
@@ -158,6 +212,26 @@ public class TerriNativePlugin extends Plugin {
         JSObject result = new JSObject();
         result.put("pinned", isPinned(getActivity()));
         call.resolve(result);
+    }
+
+    @PluginMethod
+    public void exitApp(PluginCall call) {
+        Activity activity = getActivity();
+        if (activity == null) {
+            call.reject("Activity is not available");
+            return;
+        }
+        call.resolve();
+        activity.runOnUiThread(() -> {
+            try {
+                if (isPinned(activity)) {
+                    activity.stopLockTask();
+                }
+            } catch (Exception ignored) {
+                // Leaving the app should still work if unpinning fails.
+            }
+            activity.finishAndRemoveTask();
+        });
     }
 
     private boolean isPinned(Activity activity) {

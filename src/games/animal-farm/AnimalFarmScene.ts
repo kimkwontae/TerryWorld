@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
-import { applyViewportCamera, VIEW } from '../../game/viewport';
+import { applyViewportCamera } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
 import { AudioManager } from '../../systems/AudioManager';
 import { completeGame } from '../../systems/RewardManager';
 import { PASTEL, drawSoftShadow } from '../../ui/isometric';
 import { addSkyCloud, addSkySun } from '../../ui/sky';
+import { bakeSceneGraphics } from '../../ui/bakeGraphics';
 import {
   ANIMALS,
   FOODS,
@@ -130,8 +131,6 @@ export class AnimalFarmScene extends BaseGameScene {
 
   private drawBackground(): void {
     const graphics = this.add.graphics();
-    graphics.fillGradientStyle(0xa7f3d0, 0xa7f3d0, 0xfef9c3, 0xfef9c3, 1);
-    graphics.fillRect(VIEW.left, 0, VIEW.width, 720);
 
     this.add
       .graphics()
@@ -174,6 +173,7 @@ export class AnimalFarmScene extends BaseGameScene {
     }
     graphics.lineStyle(10, 0xfbbf24, 1);
     graphics.lineBetween(0, 500, 1280, 500);
+    bakeSceneGraphics(this, graphics, 'background');
 
     const flowerPositions = [90, 330, 590, 840, 1120, 1230];
     flowerPositions.forEach((x, index) => {

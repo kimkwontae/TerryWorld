@@ -10,6 +10,7 @@ import { PASTEL, drawSoftShadow } from '../../ui/isometric';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { Button } from '../../ui/Button';
 import { MusicSynth } from './MusicSynth';
+import { bakeSceneGraphics } from '../../ui/bakeGraphics';
 
 interface Bar {
   index: number;
@@ -172,8 +173,6 @@ export class MusicScene extends BaseGameScene {
 
   private drawStage(): void {
     const g = this.add.graphics().setDepth(0);
-    g.fillGradientStyle(0xd9fbe7, 0xd9fbe7, 0xfff8ee, 0xfff8ee, 1);
-    g.fillRect(VIEW.left, 0, VIEW.width, 720);
 
     // Stage glow.
     g.fillStyle(0xffffff, 0.3);
@@ -198,6 +197,7 @@ export class MusicScene extends BaseGameScene {
     g.fillEllipse(640, 680, 1080, 140);
     g.fillStyle(0xe1f7ea, 0.85);
     g.fillEllipse(640, 660, 920, 100);
+    bakeSceneGraphics(this, g, 'stage');
 
     // Floating notes.
     const notes = [

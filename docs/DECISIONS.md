@@ -1438,3 +1438,52 @@
 - 이유: 3세가 “콧물 나면 휴지로 닦고, 이에 사탕 끼면 칫솔로 닦고,
   딸꾹질하면 물 마신다”처럼 일상 경험으로 바로 이해하고 예측할 수 있게
   하기 위해서다.
+
+
+## D-074. 저사양 태블릿 성능 최적화 및 뒤로가기 두 번 종료
+
+- 날짜: 2026-12-21
+- 상태: 채택 (사용자 요청)
+- 배경: 오래된 Android 태블릿에서도 허브와 10개 미니게임이 부드럽게 동작해야
+  하고, 아이가 실수로 앱을 벗어나지 않으면서도 부모가 명확히 앱을 종료할 수
+  있는 방법이 필요했다.
+- 결정:
+  - `src/systems/PerformanceProfile.ts`에서 WebGL 렌더러/코어 수/
+    `deviceMemory`/Android 여부로 저사양 프로필을 결정한다. GPU 정보가
+    불확실한 Android WebView는 안정적인 30fps를 우선하고, `?perf=low`/`?perf=high`로
+    강제할 수 있다.
+  - Phaser는 저사양 30fps·`antialias:false`, 고사양 60fps·AA on으로 설정한다.
+    Three는 저사양에서 픽셀비율 1·AA off·`mediump`·낮은 전력 우선, 고사양은
+    픽셀비율 최대 1.5·AA on·`highp`를 사용한다.
+  - `src/ui/bakeGraphics.ts`로 허브·오프닝·결과·동물농장·아쿠아리움·기차
+    (스테이지별)·인형뽑기·요리·블럭·연주회·동물병원의 정적 그래픽 배경을
+    Canvas 텍스처 1장으로 베이킹하고 씬 종료 시 제거한다. 그라데이션은 공용
+    `BackdropScene`이 담당한다.
+  - Fluent PNG를 512→256px(캐릭터 4종은 512px 유지), `car-red`를 128px,
+    동물/물고기 스프라이트 시트 프레임을 256→160px로 줄이고, 미사용
+    `bg-sun`/`bg-cloud`/`bg-balloon`/여분 자동차 PNG·SVG를 제거한다.
+  - `AudioManager`는 시작 시 클릭 효과음만 예열하고 음악/다른 SFX는 첫
+    사용 시 생성한다(풀 4→3). `PreloadScene`은 그대로 전체 에셋을 로드하되
+    작아진 텍스처로 디코딩 부담을 줄인다.
+  - Three.js/GLTF 로더는 `BumperCars3DScene`에서 동적 import 청크로 분리해
+    허브·2D 게임 초기 번들에서 제외한다. 저사양 3D는 Lambert 재질·보조광
+    제거·기하 세그먼트 축소·운전자 파츠 공유/간소화·벽 패널 인스턴싱·
+    보너스 별 최대 4개·카메라/차량 배열 재사용을 적용한다.
+  - `ResultScene` 색종이는 저사양 20개(고사양 42개), `DrawingScene` Undo는
+    저사양 3단계(고사양 6단계)로 제한한다.
+  - Android 뒤로가기는 `MainActivity`의 API 33+ `OnBackInvokedCallback` 또는
+    레거시 `onBackPressed()`에서 `terri-native-back` JS 이벤트로 전달한다.
+    첫 입력은 2.4초 힌트만 표시하고, 2.2초 이내 두 번째 입력이면
+    `게임을 종료할까요?` 팝업(`계속 놀기`/`종료하기`)을 연다. 팝업 동안
+    `game.loop.sleep()`으로 게임을 멈추고, 팝업 밖 탭/Escape/뒤로가기/계속
+    놀기로 닫으면 재개한다. 종료 확인은 `TerriNative.exitApp()`으로
+    화면 고정 해제(`stopLockTask`) 후 `finishAndRemoveTask()`를 호출한다.
+    TTS는 시작 시가 아니라 첫 발화 요청 때 초기화한다.
+- 이유: 저사양 기기에서 가장 큰 비용인 고해상도 텍스처 디코딩·과도한 60fps
+  랜더링·매 프레임 정적 벡터 재생·3D 셰이더/드로우콜을 줄이면서, 3세가
+  뒤로가기 한 번으로 앱을 벗어나지 않고 부모가 두 번+확인으로 안전하게
+  종료할 수 있게 하기 위해서다.
+- 검증: `npm run typecheck`/`npm run build` 통과. 헤드리스 Firefox(Canvas)에서
+  저사양/고사양 설정, 10개 씬 스모크, 배경 베이킹 텍스처 정리, 기차 스테이지
+  재베이킹, 종료 팝업 전체 흐름, Three 동적 import 폴백, 번들 분리 확인.
+  실제 Android 기기의 FPS/제스처/종료/WebGL 시각은 APK 설치 후 확인 필요.

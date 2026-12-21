@@ -7,6 +7,7 @@ import { SaveManager } from './systems/SaveManager';
 import { applyViewport, refreshViewport } from './game/viewport';
 import { installInputRecovery, resetGameInput } from './systems/InputRecovery';
 import { WebAudioBus } from './systems/WebAudioBus';
+import { installExitGuard } from './systems/ExitGuard';
 
 // On Android the WebView can resize once the system bars are hidden. Wait for
 // two stable frames so the game world is built for the final screen size.
@@ -47,6 +48,10 @@ async function start(): Promise<void> {
 
   const game = new Phaser.Game(createGameConfig('game-container'));
   installInputRecovery(game);
+  installExitGuard({
+    onPause: () => game.loop.sleep(),
+    onResume: () => game.loop.wake(),
+  });
 
   // Foldables and multi-window resize the WebView without reloading the page.
   // Rebuild the game world for the new aspect and clear any stale pointers.

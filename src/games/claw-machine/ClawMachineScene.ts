@@ -6,8 +6,9 @@ import { drawSoftShadow } from '../../ui/isometric';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { addSkyCloud, addSkySun } from '../../ui/sky';
 import { Button } from '../../ui/Button';
-import { applyViewportCamera, VIEW } from '../../game/viewport';
+import { applyViewportCamera } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
+import { bakeSceneGraphics } from '../../ui/bakeGraphics';
 
 interface ClawItem {
   id: string;
@@ -191,9 +192,6 @@ export class ClawMachineScene extends BaseGameScene {
 
   private drawBackground(): void {
     const graphics = this.add.graphics();
-    graphics.fillGradientStyle(0xffe4ec, 0xffe4ec, 0xfff5d8, 0xfff5d8, 1);
-    graphics.fillRect(VIEW.left, 0, VIEW.width, 720);
-
     graphics.fillStyle(0xffffff, 0.3);
     graphics.fillCircle(160, 140, 140);
     graphics.fillCircle(1120, 130, 170);
@@ -206,6 +204,7 @@ export class ClawMachineScene extends BaseGameScene {
 
     addSkyCloud(this, 220, 100, 146, { depth: 1, alpha: 0.92 });
     addSkyCloud(this, 820, 82, 118, { depth: 1, alpha: 0.86 });
+    bakeSceneGraphics(this, graphics, 'background');
   }
 
   private drawMachine(): void {
@@ -249,7 +248,7 @@ export class ClawMachineScene extends BaseGameScene {
         .circle(250 + index * 195, 239, 8, color, 1)
         .setDepth(2);
     });
-
+    bakeSceneGraphics(this, graphics, 'machine');
   }
 
   private drawTargetPanel(): void {

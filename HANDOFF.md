@@ -1,6 +1,6 @@
 # 태리월드 — 최종 구현 인수인계서
 
-> 기준 시점: 2026-12-19
+> 기준 시점: 2026-12-21
 > 저장소: `https://github.com/kimkwontae/TerryWorld.git`  
 > 현재 브랜치/커밋: `main` (최신 커밋은 `git log` 참고)
 > 작업 경로: `/data/data/com.termux/files/home/terri-amusement` (Termux, Android)  
@@ -20,14 +20,16 @@
 - 공통: 놀이동산 허브, 설정, 일시정지, 결과, 스티커 보상, 저장
 - 비주얼: 파스텔 3D 토이 + 아이소메트릭, 벡터 하늘 장식, 둥근 UI
 - 에셋: OpenRouter 이미지 생성 → 로컬 후처리/검수 → `promote.py`로 반영
-- 현재 상태 (2026-12-14 재검증):
+- 현재 상태 (2026-12-21 재검증):
   - `npm run typecheck` 통과 (TypeScript 5.9.3, strict)
-  - `npm run build` 통과 — `index-*.js` 1,666.30 kB / gzip 391.19 kB
+  - `npm run build` 통과 — 메인 JS `index-*.js` 1,738.37 kB / gzip 411.32 kB,
+    지연 로딩 `BumperArena3D-*.js` 713.86 kB / gzip 183.78 kB, CSS 3.59 kB
   - OpenRouter 파이프라인 `selftest.py` 통과 (`requests`/`pillow`/`numpy`/**`scipy`** 필요)
   - `npx cap sync android` 통과 (Java 불필요)
   - Vite 개발 서버 기동 확인 (HTTP 200)
   - GitHub Actions Android Debug APK 성공 (최신 run은 저장소 Actions 탭 참고)
-  - 실제 Android 기기의 손가락 터치/오디오/FPS는 아직 미검증
+  - 저사양 태블릿 성능 최적화(§5.5)와 뒤로가기 두 번 종료 확인창(§5.6) 반영
+  - 실제 Android 기기의 손가락 터치/오디오/FPS/뒤로가기 종료는 아직 미검증
 
 ---
 
@@ -119,6 +121,8 @@ src/
 │  ├─ FullscreenManager.ts
 │  ├─ InputRecovery.ts
 │  ├─ KioskMode.ts
+│  ├─ ExitGuard.ts               # 뒤로가기 두 번 → 종료 확인 팝업 + 네이티브 종료
+│  ├─ PerformanceProfile.ts      # 저사양 감지, FPS/AA/3D 화질 프로필
 │  ├─ Voice.ts                  # Android 네이티브 TTS + Web Speech 폴백
 │  ├─ NavigationGuard.ts
 │  ├─ RewardManager.ts
@@ -131,6 +135,7 @@ src/
    ├─ SettingsPanel.ts
    ├─ isometric.ts
    ├─ sky.ts                    # 벡터 태양/구름/풍선
+   ├─ bakeGraphics.ts            # 정적 Graphics 1회 텍스처 베이킹
    └─ toyPanel.ts
 ```
 
@@ -138,8 +143,8 @@ src/
 
 ```text
 public/assets/
-├─ fluent/                       # 게임에서 실제 사용하는 512px 스프라이트
-├─ cars/                         # 범퍼카 PNG 5색 + SVG 원본
+├─ fluent/                       # 게임에서 사용하는 256px 스프라이트(캐릭터만 512px)
+├─ cars/                         # 허브 아이콘용 car-red.png (128px)
 ├─ kenney/                       # 수조 장식, 승객 스프라이트
 ├─ audio/                        # CC0 음악/효과음
 └─ generated-openrouter/         # 생성/검수용 (gitignore)
@@ -220,6 +225,10 @@ tools/assetgen/
 - 경기장 주변: 하늘 그라데이션, 구름, 풍선, 소나무·둥근 나무, 덤불,
   꽃밭(인스턴싱), 크림색 산책로, 8개 가로등과 삼각 깃발 장식(인스턴싱)
 - 3D 에셋: Kenney Car Kit CC0 (`public/assets/3d/bumper-cars/`)
+- Three.js/GLTF 로더는 `BumperArena3D` 동적 import 청크로 분리해 허브·2D 게임
+  시작 시 파싱하지 않음(범버카 첫 진입에만 로드)
+- 저사양 모드: 픽셀비율 1, AA off, mediump, 보조 방향광 제거, 경기장 재질
+  Lambert 단순화, 벽 패널 InstancedMesh(20개), 운전자 세부 파츠/그림자 축소
 
 ### 4.3 기차여행
 
@@ -249,7 +258,7 @@ tools/assetgen/
 - 화면 상단에 목표 그림, 하단에 단어 버튼 3개(정답 1 + 오답 2)
 - 정답을 고르면 집게가 내려가 상품을 집어 올림
 - 카테고리 10개를 모두 맞히면 다음 카테고리, 4개를 모두 끝내면 완료
-- 텍스처는 `public/assets/fluent/`의 512px 스프라이트 사용
+- 텍스처는 `public/assets/fluent/`의 256px 스프라이트 사용
 - 파인애플은 몸통 1.38배·잎 0.80배로 재합성하고 -32° 대각선으로 배치해
   다른 과일과 비슷한 크기로 보이게 보정
 
@@ -279,7 +288,7 @@ tools/assetgen/
 
 - `CanvasTexture` 1040×450에 직접 드로잉
 - 8색 팔레트, 고정 굵기 크레용, 지우개, 별/하트/물고기 스탬프(하단 노출)
-- Undo 6단계, 지우기 확인 패널, `완성!` → 결과/스티커
+- Undo 6단계(저사양 모드 3단계), 지우기 확인 패널, `완성!` → 결과/스티커
 - 색칠 템플릿/갤러리는 후속 확장
 
 ### 4.9 연주회
@@ -345,6 +354,20 @@ tools/assetgen/
   - `hospitalUi.ts` — `HospitalProgress` 진행 칸, `HospitalTray` 트레이·
     선택/안내 링·화살표·안내 문구 pill
 
+### 4.11 공통 종료 흐름 (`src/systems/ExitGuard.ts`)
+
+- Android 뒤로가기(제스처/3버튼)를 `MainActivity`가 JS `terri-native-back`
+  이벤트로 전달한다(API 33+ `OnBackInvokedCallback`, 그 이전 `onBackPressed`).
+- 한 번 누르면 하단에 `한 번 더 누르면 게임을 종료할 수 있어요` 힌트가
+  2.4초 표시되고, **2.2초 안에 두 번째로 누르면** `게임을 종료할까요?`
+  확인 팝업이 열린다.
+- 팝업은 `계속 놀기`/`종료하기` 두 버튼이며 열려 있는 동안 `game.loop.sleep()`
+  으로 게임을 멈춘다. `계속 놀기`, 바깥 탭, Escape, 뒤로가기로 닫으면
+  루프를 다시 깨운다.
+- `종료하기`는 `TerriNative.exitApp()`을 호출한다. Android 쪽은 화면 고정
+  중이면 `stopLockTask()` 후 `finishAndRemoveTask()`로 앱을 종료한다.
+- 브라우저 미리보기에서는 탭을 강제로 닫지 않고 안내 문구만 표시한다.
+
 ---
 
 ## 5. UI/비주얼 시스템
@@ -391,6 +414,36 @@ tools/assetgen/
 - `먹이` 라벨: `y = 48` (원 아래)
 - 튜토리얼 링: 반지름 40
 - 목적: 원/링과 한글 라벨이 겹치지 않게 분리
+
+### 5.5 저사양 태블릿 성능 최적화
+
+- `src/systems/PerformanceProfile.ts`가 WebGL 렌더러 문자열, CPU 코어 수,
+  `deviceMemory`, Android 여부로 `lowPower` 프로필을 결정한다. Android
+  WebView에서 GPU 정보가 불확실하면 안정적인 30fps를 우선한다.
+  테스트용으로 `?perf=low` / `?perf=high` 쿼리로 강제할 수 있다.
+- 저사양 프로필: Phaser 30fps 제한, `antialias:false`, Three 픽셀비율 1,
+  AA off, `mediump`, 낮은 우선순위 렌더러 설정. 고사양: 60fps, AA on,
+  Three 픽셀비율 최대 1.5, `highp`.
+- Phaser WebGL/Canvas 양쪽에서 정적 배경 Graphics(허브·오프닝·결과·동물농장·
+  아쿠아리움·기차(스테이지별)·인형뽑기·요리·블럭·연주회·동물병원)를
+  `bakeGraphics.ts`로 Canvas 텍스처 1장에 구워 매 프레임 명령 재생을 제거.
+  그라데이션은 공용 `BackdropScene`이 담당하고, 씬 종료 시 베이킹 텍스처를
+  제거한다.
+- Fluent 이미지 512→256px(캐릭터 512px 유지), `car-red` 128px, 동물/물고기
+  스프라이트 시트 프레임 256→160px(640×160), 미사용 `bg-sun`/`bg-cloud`/
+  `bg-balloon`/여분 자동차 PNG·SVG 제거. 추적 에셋 `public/` 약 9.4MB.
+- `AudioManager`: 시작 시 전체 SFX 풀(40개)과 음악을 만들지 않고 클릭 SFX만
+  예열. 음악/나머지 효과음은 첫 사용 시 생성(풀 크기 4→3).
+- `BumperArena3D`: 저사양에서 재질 Lambert화, 보조광 제거, 기하 세그먼트 축소,
+  운전자 파츠 공유·간소화, 벽 패널 인스턴싱, 보너스 별 최대 4개, 카메라
+  벡터/차량 배열 재사용.
+- `ResultScene` 색종이 42→20개(저사양), `DrawingScene` Undo 6→3단계(저사양).
+
+### 5.6 종료 확인 UI 스타일
+
+- `src/style.css`의 `.exit-toast`, `.exit-overlay`, `.exit-card`가 기존
+  토이 패널과 같은 크림/민트/둥근 테두리 스타일을 사용한다. 버튼은 최소
+  72px 높이, `계속 놀기`에 초기 포커스, `prefers-reduced-motion` 대응.
 
 ---
 
@@ -497,6 +550,9 @@ cd $S && python selftest.py && cd -
    - 창문 크기: `nw=0.1094`, `nh=0.2590` (3개 동일)
    - 객차 간격: `[-780, -562, -344, -126]` (218px 간격)
 4. `TRAIN_CAR_DISPLAY`는 280×152, 기관차 표시는 360×270입니다.
+5. 런타임 번들 크기를 줄이기 위해 커밋되는 `train-*.png`는 2026-12-21
+   성능 최적화에서 256px로 축소했습니다(비율 유지). `train_side_art.py`를
+   다시 실행하면 512px 원본이 생성되므로, 필요 시 다시 256px로 줄여 커밋하세요.
 
 이전 OpenRouter 생성/재색칠 기차 파이프라인(`train_windows.py`,
 `recolor.py`)은 히스토리로만 남아 있습니다. 최종 런타임 에셋을 다시
@@ -541,11 +597,11 @@ python tools/assetgen/openrouter/scripts/phaser_register.py \
 | 게임 | 반영 수 | 내용 |
 | --- | ---: | --- |
 | 동물농장 | 20 | 동물 8, 먹이 8, 소품 4 |
-| 범퍼카 | 5 | `car-{black,blue,green,red,silver}.png` |
+| 범퍼카 | 1 | 허브 아이콘 `car-red.png`(128px). 나머지 색상 PNG/SVG와 `car-silver` 제거 |
 | 아쿠아리움 | 6 | 물고기 5, 새우 먹이 1 |
 | 기차여행 | 5 | 기관차 1, 객차 4 |
 | 인형뽑기 | 37 (+4 재사용) | 상품 37개 재생성, 사과/바나나/토끼/소는 농장 에셋 재사용 |
-| 허브 | 기존 유지 | 소/기차/열대어/곰인형은 512px, `automobile`은 256px 유지 |
+| 허브 | 기존 유지 | 2026-12-21 512px Fluent 에셋을 256px로 축소(캐릭터 PNG는 512px 유지) |
 | 요리교실 | +1 icon | 런타임 벡터 주방/냄비/요리사, 기존 `food-*` 재사용 |
 | 블럭 쌓기 | +1 icon | 런타임 블럭 텍스처/Matter.js, `animal-rabbit` 재사용 |
 | 그림그리기 | +1 icon | CanvasTexture 드로잉, `icon-drawing` |
@@ -571,8 +627,8 @@ review 에셋은 `public/assets/generated-openrouter/<game>/review/`에 있습�
 - `effect-dust`는 마젠타 잔여색이 남아 있어 그대로 쓰면 안 됩니다.
 - `claw-machine`은 유리 부분이 마젠타로 번져 review에만 둡니다.
 - `automobile` 512px는 창문이 뚫려 보여 기존 256px를 유지합니다.
-- `bg-sun`, `bg-cloud`, `bg-balloon` PNG는 벡터 하늘로 교체되어
-  현재 사용되지 않습니다(에셋 목록에는 남아 있음).
+- `bg-sun`, `bg-cloud`, `bg-balloon` PNG는 벡터 하늘 교체 후 미사용이라
+  매니페스트와 파일 모두 제거했습니다.
 
 ---
 
@@ -587,16 +643,14 @@ npm run build
 
 둘 다 통과합니다.
 
-2026-12-14 재검증(Alpine 3.21 + Node 22.23.5 + npm 10.9.1):
+2026-12-21 재검증(Termux, Node 22, Vite 6.4.6, Phaser 3.90.0):
 
 | 명령 | 결과 | 산출물 |
 | --- | --- | --- |
-| `npm install` | 통과 | 114 packages |
 | `npm run typecheck` | 통과 | - |
-| `npm run build` | 통과 (4.54s) | JS 1,666.30 kB / gzip 391.19 kB, CSS 1.26 kB, HTML 1.05 kB |
-| `npx cap sync android` | 통과 (0.17s) | `android/app/src/main/assets/public` (gitignored) |
-| `python3 .../selftest.py` | 통과 | postprocess 512×512 RGBA, sprite_sheet 2프레임 |
-| Vite dev server | HTTP 200 | `/` 1,008 B, `/src/main.ts` 9,135 B |
+| `npm run build` | 통과 | 메인 JS 1,738.37 kB / gzip 411.32 kB, 지연 청크 713.86 kB / gzip 183.78 kB, CSS 3.59 kB, HTML 1.05 kB |
+| `python3 .../selftest.py` (과거 2026-12-14) | 통과 | postprocess 512×512 RGBA, sprite_sheet 2프레임 |
+| Vite dev server + headless Firefox | 통과 | 저사양/고사양 설정, 10개 씬 스모크, 종료 흐름 (§TESTING §31) |
 
 ### 8.2 파이프라인
 
@@ -636,6 +690,9 @@ Termux에서 Vite 개발 서버를 띄우고, 같은 Android 기기의 headless 
 - 앱 백그라운드 전환/복귀의 실기기 동작
 - 16:9 이외 비율의 실기기 레이아웃
 - Play Store용 AAB/릴리스 서명
+- 저사양 태블릿 실기기 FPS/메모리와 30fps 체감
+- Android 13+ 제스처/3버튼 뒤로가기 두 번 종료 팝업, 화면 고정 중 종료
+- 실기기 WebGL에서 베이킹 배경·범버카 저사양 모드 시각 확인
 
 ---
 
@@ -650,6 +707,8 @@ Termux에서 Vite 개발 서버를 띄우고, 같은 Android 기기의 headless 
 | D-040 | 기차 기관차/객차 재생성, 창 좌표 갱신, 참조 업스케일 |
 | D-041 | 인형뽑기 상품 재생성, 닫힌 마젠타 구멍 보정, fallback 순서 |
 | D-042 | 공통 하늘 장식 벡터화, 버튼/아이콘 정리, 아쿠아리움 먹이 라벨 |
+| D-073 | 동물병원 치료 도구·증상 연결 논리 수정 |
+| D-074 | 저사양 태블릿 성능 최적화(프로필/베이킹/에셋/코드 스플리팅)와 뒤로가기 두 번 종료 |
 
 핵심 원칙:
 
@@ -662,7 +721,8 @@ Termux에서 Vite 개발 서버를 띄우고, 같은 Android 기기의 headless 
 
 ## 10. 문서 상태
 
-2026-12-14에 아래 문서를 현재 구현에 맞춰 갱신했습니다.
+2026-12-21 성능 최적화·종료 흐름 반영으로 `HANDOFF.md`, `docs/DECISIONS.md`,
+`docs/TESTING.md`, `docs/RELEASE_TEST_CHECKLIST.md`를 갱신했습니다.
 
 | 문서 | 상태 | 비고 |
 | --- | --- | --- |
@@ -697,12 +757,11 @@ Termux에서 Vite 개발 서버를 띄우고, 같은 Android 기기의 headless 
 3. **review 에셋 통합 여부 결정**
    - 농장/수조/기차/범퍼 배경을 실제 코드에 연결할지
    - `effect-dust` 프롬프트 재조정 후 범퍼 이펙트 연결
-4. **에셋 정리/용량 최적화** (미해결, 우선순위 상향 권장)
-   - 사용하지 않는 `bg-sun`/`bg-cloud`/`bg-balloon` 로드 제거
-   - `PreloadScene`이 81개 PNG(10.3MB)를 일괄 선행 로드 → 아틀라스화/
-     Scene별 지연 로딩 검토 (`food-hay` 346KB 등 단일 파일 과대)
-   - `pngquant`/`optipng`로 파일 크기 축소 여부 실험
-   - `automobile` 512px 창문 보정 또는 256px 유지 확정
+4. **에셋/성능 후속 작업**
+   - 완료(2026-12-21): 미사용 `bg-*`/자동차 에셋 제거, Fluent 256px 축소,
+     스프라이트 시트 160px, Three 동적 청크 분리, 정적 배경 베이킹
+   - 남음: 실기기에서 30fps·메모리·시각 품질 확인 후 필요 시 `PreloadScene`
+     Scene별 지연 로딩/아틀라스화 추가 검토
 5. **선택적 UI 확장**
    - 설정/일시정지 패널까지 벡터 아이콘 통일
    - 허브 카드 색/문구 톤 추가 조정
@@ -766,5 +825,5 @@ gh run watch <run-id> --exit-status
 
 ---
 
-문의/인수인계 시 이 문서의 기준 커밋(`82abf0e`)과 실제 `git log`를 먼저
+문의/인수인계 시 실제 `git log`와 이 문서의 기준 시점(2026-12-21)을 먼저
 대조하세요.

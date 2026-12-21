@@ -35,7 +35,7 @@ const SFX_FILES: Record<SfxName, string> = {
 
 const MUSIC_VOLUME = 0.35;
 const SFX_VOLUME = 0.6;
-const SFX_POOL_SIZE = 4;
+const SFX_POOL_SIZE = 3;
 
 class AudioManagerImpl {
   private musicMuted = false;
@@ -192,8 +192,10 @@ class AudioManagerImpl {
   }
 
   private preload(): void {
-    Object.values(MUSIC_FILES).forEach((file) => this.getMusic(file));
-    Object.values(SFX_FILES).forEach((file) => this.getSfxPool(file));
+    // Only warm the most frequent UI click sound. Music tracks and the other
+    // SFX pools are created on first use so old tablets do not allocate dozens
+    // of media elements during startup.
+    this.getSfxPool(SFX_FILES.click);
   }
 
   private bindVisibility(): void {

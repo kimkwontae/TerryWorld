@@ -31,14 +31,12 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         enterImmersiveMode();
 
-        // Keep the back gesture inside the game. The parent can still leave via
-        // the pause menu, the home gesture, or the recent-apps screen.
+        // Forward the back gesture to the web exit guard. Two quick presses
+        // open the "게임을 종료할까요?" confirmation dialog.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                 android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
-                () -> {
-                    // Consume the back action.
-                }
+                this::dispatchBackToWeb
             );
         }
     }
@@ -80,7 +78,15 @@ public class MainActivity extends BridgeActivity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        // Consume the back gesture so a child cannot leave the game by accident.
+        dispatchBackToWeb();
+    }
+
+    private void dispatchBackToWeb() {
+        if (getBridge() == null || getBridge().getWebView() == null) {
+            return;
+        }
+        getBridge().getWebView().evaluateJavascript(
+            "window.dispatchEvent(new Event('terri-native-back'))", null);
     }
 
     private void enterImmersiveMode() {

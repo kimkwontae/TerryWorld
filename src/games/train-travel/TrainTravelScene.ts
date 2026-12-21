@@ -3,8 +3,9 @@ import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
 import { Voice } from '../../systems/Voice';
 import { BaseGameScene } from '../BaseGameScene';
-import { applyViewportCamera, VIEW } from '../../game/viewport';
+import { applyViewportCamera } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
+import { bakeSceneGraphics } from '../../ui/bakeGraphics';
 import {
   PASTEL,
   drawIsoBlock,
@@ -182,7 +183,7 @@ const NUMBER_WORDS = [
 export class TrainTravelScene extends BaseGameScene {
   private readonly stageSystem = new StageSystem();
   private train!: Phaser.GameObjects.Container;
-  private bgGraphics!: Phaser.GameObjects.Graphics;
+  private bgGraphics: Phaser.GameObjects.Image | null = null;
   private progressFill!: Phaser.GameObjects.Rectangle;
   private stageText!: Phaser.GameObjects.Text;
   private countText!: Phaser.GameObjects.Text;
@@ -333,7 +334,6 @@ export class TrainTravelScene extends BaseGameScene {
   }
 
   private drawBackground(): void {
-    this.bgGraphics = this.add.graphics().setDepth(0);
     this.paintBackground();
 
     this.add
@@ -349,17 +349,7 @@ export class TrainTravelScene extends BaseGameScene {
   private paintBackground(): void {
     const stage = this.stageSystem.current;
     setBackdrop(this, stage.skyTop, stage.skyBottom);
-    const graphics = this.bgGraphics;
-
-    graphics.clear();
-    graphics.fillGradientStyle(
-      stage.skyTop,
-      stage.skyTop,
-      stage.skyBottom,
-      stage.skyBottom,
-      1,
-    );
-    graphics.fillRect(VIEW.left, 0, VIEW.width, 720);
+    const graphics = this.make.graphics({ x: 0, y: 0 }, false);
 
     graphics.fillStyle(PASTEL.skyWarm, 0.38);
     graphics.fillCircle(1052, 108, 68);
@@ -417,6 +407,9 @@ export class TrainTravelScene extends BaseGameScene {
     for (let x = 0; x < 1280; x += 64) {
       graphics.fillRoundedRect(x + 4, 572, 12, 52, 4);
     }
+
+    this.bgGraphics?.destroy();
+    this.bgGraphics = bakeSceneGraphics(this, graphics, 'background', -1);
   }
 
   private drawProgress(): void {

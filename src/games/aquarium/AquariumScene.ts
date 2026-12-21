@@ -7,8 +7,9 @@ import {
   drawSoftShadow,
 } from '../../ui/isometric';
 import { BaseGameScene } from '../BaseGameScene';
-import { applyViewportCamera, VIEW } from '../../game/viewport';
+import { applyViewportCamera } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
+import { bakeSceneGraphics } from '../../ui/bakeGraphics';
 
 interface FishDefinition {
   id: string;
@@ -162,14 +163,6 @@ export class AquariumScene extends BaseGameScene {
 
   private drawTank(): void {
     const graphics = this.add.graphics().setDepth(0);
-    graphics.fillGradientStyle(
-      0xd6efff,
-      0xd6efff,
-      0xf2fdf9,
-      0xf2fdf9,
-      1,
-    );
-    graphics.fillRect(VIEW.left, 0, VIEW.width, 720);
 
     // Soft pastel room glow behind the toy aquarium.
     graphics.fillStyle(PASTEL.skyWarm, 0.32);
@@ -230,6 +223,7 @@ export class AquariumScene extends BaseGameScene {
 
     drawIsoBlockCluster(graphics, 64, 716, 0.34);
     drawIsoBlockCluster(graphics, 1216, 716, 0.34);
+    bakeSceneGraphics(this, graphics, 'tank');
 
     const rays = this.add.graphics().setDepth(1);
     rays.fillStyle(0xffffff, 0.1);

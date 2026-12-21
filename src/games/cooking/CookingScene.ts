@@ -11,6 +11,7 @@ import { Button } from '../../ui/Button';
 import { drawDish } from './dishArt';
 import { MomChef } from './entities/MomChef';
 import { FOOD_LABELS, RECIPES, type Ingredient } from './recipes';
+import { bakeSceneGraphics } from '../../ui/bakeGraphics';
 
 const FOOD_POOL = Object.keys(FOOD_LABELS) as Ingredient[];
 const FIRST_INGREDIENT_X = -110;
@@ -86,8 +87,6 @@ export class CookingScene extends BaseGameScene {
 
   private drawKitchen(): void {
     const g = this.add.graphics().setDepth(0);
-    g.fillGradientStyle(0xffe9d8, 0xffe9d8, 0xfff8ee, 0xfff8ee, 1);
-    g.fillRect(VIEW.left, 0, VIEW.width, 720);
 
     // Soft wall tiles.
     g.lineStyle(2, 0xffffff, 0.28);
@@ -185,6 +184,7 @@ export class CookingScene extends BaseGameScene {
     for (let x = 40; x < 1280; x += 160) {
       g.fillRoundedRect(x, 670, 92, 8, 4);
     }
+    bakeSceneGraphics(this, g, 'kitchen');
   }
 
   private createPot(): void {

@@ -20,6 +20,7 @@ import {
 } from '../ui/isometric';
 import { drawToyPanel } from '../ui/toyPanel';
 import { addSkyBalloon, addSkyCloud, addSkySun } from '../ui/sky';
+import { bakeSceneGraphics } from '../ui/bakeGraphics';
 
 export class ParkScene extends Phaser.Scene {
   private stickerPanel: Phaser.GameObjects.Container | null = null;
@@ -58,14 +59,6 @@ export class ParkScene extends Phaser.Scene {
 
   private drawBackground(): void {
     const graphics = this.add.graphics().setDepth(0);
-    graphics.fillGradientStyle(
-      PASTEL.skyTop,
-      PASTEL.skyTop,
-      PASTEL.skyBottom,
-      PASTEL.skyBottom,
-      1,
-    );
-    graphics.fillRect(VIEW.left, 0, VIEW.width, 720);
 
     // Warm glow behind the sun keeps the sky soft instead of flat.
     graphics.fillStyle(PASTEL.skyWarm, 0.42);
@@ -115,6 +108,7 @@ export class ParkScene extends Phaser.Scene {
 
     addSkyBalloon(this, 196, 72, 50, 0xffb3c7, { depth: 1 });
     addSkyBalloon(this, 1012, 76, 46, 0xa9dcff, { depth: 1 });
+    bakeSceneGraphics(this, graphics, 'background');
   }
 
   private drawCloud(x: number, y: number, size: number): void {

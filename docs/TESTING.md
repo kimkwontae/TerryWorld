@@ -559,3 +559,67 @@ Chrome WebView/실제 손가락 터치 테스트는 아니다.
 ### 30.3 남은 실제 기기 확인
 
 - Android WebView에서 새 도구 아이콘·효과음(`wipe`, `sip`)·터치 최종 확인
+
+
+## 31. 성능 최적화·뒤로가기 종료 검증 (2026-12-21)
+
+### 31.1 정적 검사/빌드
+
+| 명령 | 결과 |
+| --- | --- |
+| `npm run typecheck` | 통과 |
+| `npm run build` | 통과 |
+
+빌드 산출물:
+
+```text
+dist/index.html                                         1.05 kB │ gzip:   0.55 kB
+dist/assets/index-*.css                                 3.59 kB │ gzip:   1.43 kB
+dist/assets/BumperArena3D-*.js                        713.86 kB │ gzip: 183.78 kB  (동적 import)
+dist/assets/index-*.js                              1,738.37 kB │ gzip: 411.32 kB
+```
+
+- Three.js/GLTF 로더가 메인 번들에서 분리되어 초기 허브·2D 게임 로딩 시
+  파싱하지 않음.
+- 추적 에셋 `public/` 약 9.4MB (fluent 3.6MB, cars 24KB; 이전 512px Fluent와
+  자동차 5색 PNG/SVG 대비 대폭 감소).
+
+### 31.2 헤드리스 Firefox 검증
+
+Termux Vite 개발 서버(127.0.0.1) + Firefox headless + Marionette, 모의 Web Audio
+컨텍스트로 확인했다. 이 환경은 WebGL이 비활성화되어 Phaser Canvas 렌더러로
+동작한다.
+
+- 저사양(`?perf=low`): `loop.fpsLimit=30`, `targetFps=30`,
+  `renderer.antialias=false`, THREE `maxPixelRatio=1`, AA off, `mediump`,
+  `powerPreference=default` 확인
+- 고사양(`?perf=high`): `loop.fpsLimit=60`, `targetFps=60`, AA on,
+  THREE `maxPixelRatio=1.5`, `highp`, `high-performance` 확인
+- 에셋/텍스처: 동물 스프라이트 시트 640×160, Fluent 256×256, `car-red` 128×128,
+  제거한 `bg-cloud` 텍스처 미로드 확인
+- 배경 베이킹: 허브·동물농장·아쿠아리움·기차(스테이지 변경 후 재베이킹)·
+  인형뽑기(배경/기계)·요리·블럭·연주회·동물병원·결과 화면에서 베이킹 텍스처
+  생성·표시 확인, 씬 전환 시 이전 텍스처 제거 확인, 부팅/런타임 오류 없음
+- 종료 흐름:
+  - 첫 뒤로가기 → 하단 힌트(`한 번 더 누르면 게임을 종료할 수 있어요`)만
+    표시, 팝업 닫힘, 게임 루프 계속 동작
+  - 2.4초 뒤 힌트 자동 숨김, 2.2초 초과 간격의 두 입력은 팝업을 열지 않음
+  - 2.2초 이내 두 번째 입력 → `게임을 종료할까요?`/`언제든 다시 놀 수 있어요!`,
+    `계속 놀기` 초기 포커스, `game.loop.running=false`
+  - `계속 놀기` → 팝업 닫힘·루프 재개
+  - 팝업에서 뒤로가기/Escape/바깥 탭 → 팝업만 닫히고 루프 재개(종료 안 됨)
+  - 웹 미리보기 `종료하기` → 팝업 닫힘·루프 재개·안내 문구 표시
+- 결과 화면 색종이: 저사양 20개, 고사양 42개 확인
+- Three 동적 import: 프로필 `webgl`을 강제로 true로 만든 뒤 범버카 진입 →
+  청크 로드 시도, WebGL 미지원 생성 실패를 안전하게 잡아 폴백 안내 후 허브
+  복귀, 오류 없음 확인
+- 10개 미니게임 씬(범버카는 WebGL 미지원 폴백 경로)이 오류 없이 시작되고
+  베이킹 텍스처를 정리하는지 확인
+- 부팅/런타임 오류(`window.__bootErrors`) 없음
+
+### 31.3 남은 실제 기기 확인
+
+- Android WebView(WebGL)에서 베이킹 배경과 범버카 저사양/고사양 비주얼 확인
+- 오래된 태블릿에서 실제 FPS/메모리/발열과 30fps 체감 확인
+- Android 13+ 제스처 내비게이션과 3버튼 내비게이션에서 뒤로가기 두 번
+  팝업 및 `종료하기` 동작(화면 고정 중 해제 포함) 확인
