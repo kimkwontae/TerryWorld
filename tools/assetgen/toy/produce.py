@@ -123,7 +123,8 @@ DISHES='tomatoSoup carrotSoup stewedApple fruitSalad orangeJuice tomatoPizza fis
 def render():
     for k in FOOD:
         a=Scene()
-        with a.at(128,126,0,rx=-9,ry=-9,rz=24 if k in ('carrot','pineapple','lemon','corn') else -6,s=.97):
+        tilt={'carrot':24,'corn':24,'lemon':20,'pineapple':12}.get(k,-6)
+        with a.at(128,151 if k=='lemon' else 126,0,rx=-9,ry=-9,rz=tilt,s=.97):
             fruit(a,k)
         a.save('food-'+k)
     for k in FISH:
