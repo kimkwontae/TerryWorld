@@ -225,103 +225,6 @@ class WebAudioBusImpl {
     oscillator.start(now);
     oscillator.stop(now + 0.2);
   }
-
-  /** Comically large elephant sneeze. */
-  sneeze(volume = 1): void {
-    if (!SaveManager.getSettings().sfx) {
-      return;
-    }
-    const context = this.ensureContext();
-    if (!context || !this.master) {
-      return;
-    }
-    const now = context.currentTime;
-    const gainScale = Math.max(0.001, Math.min(1, volume));
-    if (this.noise) {
-      const source = context.createBufferSource();
-      source.buffer = this.noise;
-      const filter = context.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(1900, now);
-      filter.frequency.exponentialRampToValueAtTime(420, now + 0.26);
-      filter.Q.value = 0.7;
-      const gain = context.createGain();
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.29 * gainScale, now + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
-      source.connect(filter).connect(gain).connect(this.master);
-      source.start(now);
-      source.stop(now + 0.36);
-    }
-    const horn = context.createOscillator();
-    const hornGain = context.createGain();
-    horn.type = 'sawtooth';
-    horn.frequency.setValueAtTime(480, now);
-    horn.frequency.exponentialRampToValueAtTime(150, now + 0.24);
-    hornGain.gain.setValueAtTime(0.0001, now);
-    hornGain.gain.exponentialRampToValueAtTime(0.1 * gainScale, now + 0.01);
-    hornGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
-    horn.connect(hornGain).connect(this.master);
-    horn.start(now);
-    horn.stop(now + 0.28);
-  }
-
-  /** Soft feathery puff. */
-  feather(volume = 1): void {
-    if (!SaveManager.getSettings().sfx || !this.noise) {
-      return;
-    }
-    const context = this.ensureContext();
-    if (!context || !this.master) {
-      return;
-    }
-    const now = context.currentTime;
-    const gainScale = Math.max(0.001, Math.min(1, volume));
-    const source = context.createBufferSource();
-    source.buffer = this.noise;
-    const filter = context.createBiquadFilter();
-    filter.type = 'highpass';
-    filter.frequency.value = 2400;
-    filter.Q.value = 0.7;
-    const gain = context.createGain();
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.1 * gainScale, now + 0.08);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
-    source.connect(filter).connect(gain).connect(this.master);
-    source.start(now);
-    source.stop(now + 0.26);
-  }
-
-  /** Two soft heartbeats for the toy stethoscope. */
-  heartbeat(volume = 1): void {
-    if (!SaveManager.getSettings().sfx) {
-      return;
-    }
-    const context = this.ensureContext();
-    if (!context || !this.master) {
-      return;
-    }
-    const master = this.master;
-    const now = context.currentTime;
-    const gainScale = Math.max(0.001, Math.min(1, volume));
-    [0, 0.22].forEach((offset, index) => {
-      const osc = context.createOscillator();
-      const gain = context.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(index === 0 ? 82 : 70, now + offset);
-      osc.frequency.exponentialRampToValueAtTime(48, now + offset + 0.13);
-      gain.gain.setValueAtTime(0.0001, now + offset);
-      gain.gain.exponentialRampToValueAtTime(
-        (index === 0 ? 0.24 : 0.17) * gainScale,
-        now + offset + 0.012,
-      );
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.16);
-      osc.connect(gain).connect(master);
-      osc.start(now + offset);
-      osc.stop(now + offset + 0.18);
-    });
-  }
-
   /** Tiny upward three-note sparkle for a healed step. */
   sparkle(volume = 1): void {
     if (!SaveManager.getSettings().sfx) {
@@ -405,6 +308,61 @@ class WebAudioBusImpl {
       osc.connect(gain).connect(master);
       osc.start(now + offset);
       osc.stop(now + offset + 0.3);
+    });
+  }
+
+  /** Soft paper wipe for a runny nose. */
+  wipe(volume = 1): void {
+    if (!SaveManager.getSettings().sfx || !this.noise) {
+      return;
+    }
+    const context = this.ensureContext();
+    if (!context || !this.master) {
+      return;
+    }
+    const master = this.master;
+    const now = context.currentTime;
+    const gainScale = Math.max(0.001, Math.min(1, volume));
+    const source = context.createBufferSource();
+    source.buffer = this.noise;
+    const filter = context.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(900, now);
+    filter.frequency.exponentialRampToValueAtTime(1900, now + 0.16);
+    filter.Q.value = 0.9;
+    const gain = context.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.1 * gainScale, now + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+    source.connect(filter).connect(gain).connect(master);
+    source.start(now);
+    source.stop(now + 0.24);
+  }
+
+  /** Two small gulps for drinking water. */
+  sip(volume = 1): void {
+    if (!SaveManager.getSettings().sfx) {
+      return;
+    }
+    const context = this.ensureContext();
+    if (!context || !this.master) {
+      return;
+    }
+    const master = this.master;
+    const now = context.currentTime;
+    const gainScale = Math.max(0.001, Math.min(1, volume));
+    [0, 0.16].forEach((offset, index) => {
+      const osc = context.createOscillator();
+      const gain = context.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(index === 0 ? 240 : 210, now + offset);
+      osc.frequency.exponentialRampToValueAtTime(index === 0 ? 150 : 140, now + offset + 0.11);
+      gain.gain.setValueAtTime(0.0001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.14 * gainScale, now + offset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.14);
+      osc.connect(gain).connect(master);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.16);
     });
   }
 

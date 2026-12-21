@@ -1,10 +1,10 @@
 export type ToolId =
-  | 'stethoscope'
   | 'bandage'
   | 'icepack'
+  | 'tissue'
+  | 'water'
   | 'comb'
-  | 'toothbrush'
-  | 'feather';
+  | 'toothbrush';
 
 export interface ToolDef {
   id: ToolId;
@@ -13,21 +13,21 @@ export interface ToolDef {
 }
 
 export const HOSPITAL_TOOLS: ToolDef[] = [
-  { id: 'stethoscope', label: '청진기', accent: 0x0ea5e9 },
   { id: 'bandage', label: '반창고', accent: 0xfbbf24 },
-  { id: 'icepack', label: '얼음주머니', accent: 0x3b82f6 },
+  { id: 'icepack', label: '얼음주머니', accent: 0x60a5fa },
+  { id: 'tissue', label: '휴지', accent: 0xf9a8d4 },
+  { id: 'water', label: '물컵', accent: 0x38bdf8 },
   { id: 'comb', label: '빗', accent: 0xa855f7 },
   { id: 'toothbrush', label: '칫솔', accent: 0x14b8a6 },
-  { id: 'feather', label: '깃털', accent: 0xf472b6 },
 ];
 
 export type BooBooType =
-  | 'itch'
-  | 'splinter'
-  | 'tangle'
-  | 'candy'
-  | 'bump'
-  | 'hiccup';
+  | 'runny-nose'
+  | 'sore-arm'
+  | 'tangled-mane'
+  | 'candy-tooth'
+  | 'head-bump'
+  | 'hiccups';
 
 export interface PatientStep {
   tool: ToolId;
@@ -46,7 +46,7 @@ export interface PatientDef {
   booBooRadius: number;
   symptomEmoji: string;
   symptomText: string;
-  steps: [PatientStep, PatientStep];
+  steps: PatientStep[];
 }
 
 export const HOSPITAL_PATIENTS: PatientDef[] = [
@@ -57,15 +57,12 @@ export const HOSPITAL_PATIENTS: PatientDef[] = [
     animalKey: 'animal-elephant',
     displaySize: 226,
     accent: 0x94a3b8,
-    booBoo: 'itch',
+    booBoo: 'runny-nose',
     booBooOffset: { x: -54, y: 24 },
     booBooRadius: 30,
     symptomEmoji: '🤧',
-    symptomText: '코가 간질간질!',
-    steps: [
-      { tool: 'feather', action: '깃털로 코를 간지럽혀요' },
-      { tool: 'stethoscope', action: '청진기로 두근두근 들어요' },
-    ],
+    symptomText: '콧물이 줄줄!',
+    steps: [{ tool: 'tissue', action: '휴지로 콧물을 닦아요' }],
   },
   {
     id: 'bear',
@@ -74,14 +71,14 @@ export const HOSPITAL_PATIENTS: PatientDef[] = [
     animalKey: 'animal-bear',
     displaySize: 220,
     accent: 0xf59e0b,
-    booBoo: 'splinter',
+    booBoo: 'sore-arm',
     booBooOffset: { x: 42, y: 32 },
     booBooRadius: 32,
     symptomEmoji: '🩹',
-    symptomText: '발바닥에 가시가 콕!',
+    symptomText: '넘어져서 팔이 아파요!',
     steps: [
       { tool: 'icepack', action: '얼음주머니로 부기를 빼요' },
-      { tool: 'bandage', action: '반창고를 붙여줘요' },
+      { tool: 'bandage', action: '반창고를 붙여요' },
     ],
   },
   {
@@ -91,15 +88,12 @@ export const HOSPITAL_PATIENTS: PatientDef[] = [
     animalKey: 'animal-lion',
     displaySize: 224,
     accent: 0xf97316,
-    booBoo: 'tangle',
+    booBoo: 'tangled-mane',
     booBooOffset: { x: 0, y: -40 },
     booBooRadius: 36,
     symptomEmoji: '🧶',
     symptomText: '갈기가 엉켰어요!',
-    steps: [
-      { tool: 'comb', action: '빗으로 갈기를 빗겨요' },
-      { tool: 'bandage', action: '반창고를 붙여줘요' },
-    ],
+    steps: [{ tool: 'comb', action: '빗으로 갈기를 빗겨요' }],
   },
   {
     id: 'tiger',
@@ -108,15 +102,12 @@ export const HOSPITAL_PATIENTS: PatientDef[] = [
     animalKey: 'animal-tiger',
     displaySize: 222,
     accent: 0xfacc15,
-    booBoo: 'candy',
+    booBoo: 'candy-tooth',
     booBooOffset: { x: 4, y: -12 },
     booBooRadius: 28,
     symptomEmoji: '🍬',
     symptomText: '이에 사탕이 끼었어요!',
-    steps: [
-      { tool: 'toothbrush', action: '칫솔로 이를 닦아요' },
-      { tool: 'icepack', action: '얼음주머니로 시원하게 해요' },
-    ],
+    steps: [{ tool: 'toothbrush', action: '칫솔로 이를 닦아요' }],
   },
   {
     id: 'penguin',
@@ -125,15 +116,12 @@ export const HOSPITAL_PATIENTS: PatientDef[] = [
     animalKey: 'animal-penguin',
     displaySize: 216,
     accent: 0x38bdf8,
-    booBoo: 'bump',
+    booBoo: 'head-bump',
     booBooOffset: { x: 0, y: -66 },
     booBooRadius: 30,
     symptomEmoji: '🤕',
     symptomText: '머리에 혹이 났어요!',
-    steps: [
-      { tool: 'icepack', action: '얼음주머니로 혹을 식혀요' },
-      { tool: 'bandage', action: '반창고를 붙여줘요' },
-    ],
+    steps: [{ tool: 'icepack', action: '얼음주머니로 혹을 식혀요' }],
   },
   {
     id: 'rabbit',
@@ -142,18 +130,16 @@ export const HOSPITAL_PATIENTS: PatientDef[] = [
     animalKey: 'animal-rabbit',
     displaySize: 216,
     accent: 0xf472b6,
-    booBoo: 'hiccup',
+    booBoo: 'hiccups',
     booBooOffset: { x: 4, y: 10 },
     booBooRadius: 26,
     symptomEmoji: '😮',
     symptomText: '딸꾹질이 멈추지 않아요!',
-    steps: [
-      { tool: 'stethoscope', action: '청진기로 숨을 들어봐요' },
-      { tool: 'feather', action: '깃털로 살살 토닥여요' },
-    ],
+    steps: [{ tool: 'water', action: '물컵으로 물을 마셔요' }],
   },
 ];
 
 export function getPatientStep(patient: PatientDef, step: number): PatientStep {
-  return patient.steps[Math.max(0, Math.min(1, step))] ?? patient.steps[0];
+  const index = Math.max(0, Math.min(patient.steps.length - 1, step));
+  return patient.steps[index] ?? patient.steps[0]!;
 }

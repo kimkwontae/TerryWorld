@@ -280,24 +280,42 @@ export function createToolIcon(
   const g = scene.make.graphics({ x: 0, y: 0 }, false);
 
   switch (toolId) {
-    case 'stethoscope': {
-      g.fillStyle(0x50617d, 0.1);
-      g.fillCircle(20, 25, 18);
-      g.lineStyle(8, 0x0f766e, 1);
-      g.lineBetween(-23, -35, -12, -7);
-      g.lineBetween(11, -35, -8, -7);
-      g.lineBetween(-10, -7, 12, 14);
-      g.fillStyle(0x0f766e, 1);
-      g.fillCircle(-23, -36, 8);
-      g.fillCircle(11, -36, 8);
-      g.fillStyle(0x38bdf8, 1);
-      g.fillCircle(18, 23, 18);
-      g.fillStyle(0xbae6fd, 1);
-      g.fillCircle(18, 23, 12);
-      g.lineStyle(4, 0x0369a1, 0.95);
-      g.strokeCircle(18, 23, 18);
-      g.fillStyle(0xffffff, 0.7);
-      g.fillCircle(12, 17, 4.5);
+    case 'tissue': {
+      g.fillStyle(0x50617d, 0.12);
+      g.fillRoundedRect(-32, 10, 68, 34, 11);
+      // Tissue box.
+      g.fillStyle(0xfbcfe8, 1);
+      g.fillRoundedRect(-34, 2, 68, 36, 12);
+      g.lineStyle(4, 0xf472b6, 0.9);
+      g.strokeRoundedRect(-34, 2, 68, 36, 12);
+      g.fillStyle(0xffffff, 0.6);
+      g.fillRoundedRect(-27, 7, 54, 10, 5);
+      g.fillStyle(0xbe185d, 0.32);
+      g.fillEllipse(0, 4, 32, 9);
+      // Fluffy tissue puffing out.
+      g.fillStyle(0xcbd5e1, 0.85);
+      g.fillCircle(-14, -12, 18);
+      g.fillCircle(2, -21, 20);
+      g.fillCircle(17, -11, 16);
+      g.fillStyle(0xffffff, 1);
+      g.fillCircle(-14, -12, 15);
+      g.fillCircle(2, -21, 17);
+      g.fillCircle(17, -11, 13);
+      g.fillRoundedRect(-20, -10, 36, 24, 10);
+      g.fillStyle(0xe2e8f0, 0.75);
+      g.fillEllipse(-3, -5, 20, 7);
+      // Box front panel and flower.
+      g.fillStyle(0xfbcfe8, 1);
+      g.fillRoundedRect(-34, 10, 68, 28, 10);
+      g.lineStyle(4, 0xf472b6, 0.9);
+      g.strokeRoundedRect(-34, 2, 68, 36, 12);
+      g.fillStyle(0xffffff, 0.95);
+      for (let petal = 0; petal < 4; petal += 1) {
+        const angle = (petal / 4) * Math.PI * 2;
+        g.fillCircle(Math.cos(angle) * 8, 24 + Math.sin(angle) * 8, 5);
+      }
+      g.fillStyle(0xfacc15, 1);
+      g.fillCircle(0, 24, 4);
       break;
     }
     case 'bandage': {
@@ -377,22 +395,48 @@ export function createToolIcon(
       g.fillCircle(-30, 2, 2);
       break;
     }
-    case 'feather': {
-      const featherG = scene.make.graphics({ x: 0, y: 0 }, false);
-      featherG.fillStyle(0x50617d, 0.1);
-      featherG.fillEllipse(3, -6, 32, 58);
-      featherG.lineStyle(4, 0x94a3b8, 0.95);
-      featherG.lineBetween(0, 34, 0, -34);
-      featherG.fillStyle(0xf9a8d4, 1);
-      featherG.fillEllipse(0, -8, 30, 56);
-      featherG.lineStyle(3, 0xec4899, 0.45);
-      featherG.strokeEllipse(0, -8, 30, 56);
-      featherG.fillStyle(0xffffff, 0.6);
-      featherG.fillEllipse(-5, -14, 9, 28);
-      featherG.setAngle(38);
-      const container = scene.add.container(0, 0, [featherG]);
-      container.setScale(size / 100);
-      return container;
+    case 'water': {
+      g.fillStyle(0x50617d, 0.1);
+      g.fillEllipse(2, 37, 56, 12);
+      // Straw behind the cup.
+      g.lineStyle(7, 0xf472b6, 1);
+      g.lineBetween(7, -14, 24, -42);
+      g.lineStyle(2, 0xffffff, 0.45);
+      g.lineBetween(9, -18, 22, -40);
+      // Glass and water.
+      const cup = [
+        new Phaser.Geom.Point(-26, -28),
+        new Phaser.Geom.Point(26, -28),
+        new Phaser.Geom.Point(19, 34),
+        new Phaser.Geom.Point(-19, 34),
+      ];
+      g.fillStyle(0xe0f2fe, 1);
+      g.fillPoints(cup, true);
+      g.fillStyle(0x38bdf8, 0.88);
+      g.fillPoints(
+        [
+          new Phaser.Geom.Point(-23, -2),
+          new Phaser.Geom.Point(23, -2),
+          new Phaser.Geom.Point(18, 31),
+          new Phaser.Geom.Point(-18, 31),
+        ],
+        true,
+      );
+      g.fillStyle(0x7dd3fc, 0.95);
+      g.fillEllipse(0, -2, 46, 10);
+      g.fillStyle(0xffffff, 0.55);
+      g.fillRoundedRect(-18, -20, 7, 42, 4);
+      g.lineStyle(4, 0x38bdf8, 0.95);
+      g.strokePoints(cup, true);
+      g.fillStyle(0xffffff, 0.85);
+      g.fillEllipse(0, -28, 52, 14);
+      g.lineStyle(4, 0x38bdf8, 0.95);
+      g.strokeEllipse(0, -28, 52, 14);
+      g.fillStyle(0xffffff, 0.8);
+      g.fillCircle(-7, 13, 5);
+      g.fillCircle(8, 20, 4);
+      g.fillCircle(1, 5, 3);
+      break;
     }
   }
 

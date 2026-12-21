@@ -23,7 +23,6 @@ const PARTICLE_COLORS = [
 export class HospitalFx {
   private readonly layer: Phaser.GameObjects.Container;
   private readonly targets = new Set<object>();
-  private timers: Phaser.Time.TimerEvent[] = [];
 
   constructor(private readonly scene: Phaser.Scene) {
     this.layer = scene.add.container(0, 0).setDepth(400);
@@ -40,17 +39,7 @@ export class HospitalFx {
     return this.scene.tweens.add(config);
   }
 
-  private later(delay: number, callback: () => void): void {
-    const timer = this.scene.time.delayedCall(delay, () => {
-      this.timers = this.timers.filter((item) => item !== timer);
-      callback();
-    });
-    this.timers.push(timer);
-  }
-
   clear(): void {
-    this.timers.forEach((timer) => timer.remove(false));
-    this.timers = [];
     if (this.targets.size > 0) {
       this.scene.tweens.killTweensOf(Array.from(this.targets));
       this.targets.clear();
@@ -80,39 +69,40 @@ export class HospitalFx {
     const ty = py + offset.y;
 
     switch (toolId) {
-      case 'stethoscope': {
-        const icon = createToolIcon(this.scene, toolId, 96);
+      case 'tissue': {
+        const icon = createToolIcon(this.scene, toolId, 94);
         const base = icon.scaleX;
-        icon.setPosition(px - 14, py + 16).setScale(base * 0.5).setAlpha(0.3);
+        icon.setPosition(tx + 38, ty - 20).setScale(base * 0.6).setAlpha(0.3).setAngle(-12);
         this.layer.add(icon);
         this.tween({
           targets: icon,
           scaleX: base,
           scaleY: base,
           alpha: 1,
-          duration: 220,
+          duration: 180,
           ease: 'Back.easeOut',
           onComplete: () => {
             this.tween({
               targets: icon,
-              y: icon.y - 8,
-              duration: 460,
-              delay: 180,
+              x: tx - 26,
+              angle: 12,
+              duration: 150,
+              yoyo: true,
+              repeat: 2,
               ease: 'Sine.easeInOut',
               onComplete: () => {
                 this.tween({
                   targets: icon,
                   alpha: 0,
-                  duration: 260,
+                  duration: 200,
                   onComplete: () => icon.destroy(),
                 });
               },
             });
           },
         });
-        this.spawnRing(px, py + 12, 0x38bdf8);
-        this.later(180, () => this.spawnRing(px, py + 12, 0x38bdf8));
-        WebAudioBus.heartbeat(0.85);
+        this.spawnBurst(tx, ty, [0xffffff, 0x99f6e4], 4, 30);
+        WebAudioBus.wipe(0.85);
         break;
       }
       case 'bandage': {
@@ -231,40 +221,43 @@ export class HospitalFx {
         WebAudioBus.comb(0.5);
         break;
       }
-      case 'feather': {
-        const icon = createToolIcon(this.scene, toolId, 88);
+      case 'water': {
+        const icon = createToolIcon(this.scene, toolId, 94);
         const base = icon.scaleX;
-        icon.setPosition(tx + 14, ty - 36).setAngle(-20).setScale(base * 0.6);
+        icon.setPosition(tx - 6, ty + 10).setScale(base * 0.55).setAlpha(0.3).setAngle(-12);
         this.layer.add(icon);
         this.tween({
           targets: icon,
           scaleX: base,
           scaleY: base,
-          angle: 18,
-          duration: 230,
-          yoyo: true,
-          repeat: 1,
-          ease: 'Sine.easeInOut',
+          alpha: 1,
+          angle: 8,
+          duration: 220,
+          ease: 'Back.easeOut',
+          onComplete: () => {
+            this.tween({
+              targets: icon,
+              angle: -16,
+              y: icon.y - 6,
+              duration: 360,
+              yoyo: true,
+              repeat: 1,
+              ease: 'Sine.easeInOut',
+              onComplete: () => {
+                this.tween({
+                  targets: icon,
+                  alpha: 0,
+                  duration: 220,
+                  onComplete: () => icon.destroy(),
+                });
+              },
+            });
+          },
         });
-        this.tween({
-          targets: icon,
-          alpha: 0,
-          delay: 580,
-          duration: 240,
-          onComplete: () => icon.destroy(),
-        });
-        WebAudioBus.feather(0.85);
-        if (correct && patient.id === 'elephant') {
-          this.later(360, () => {
-            AudioManager.sfx('whoosh');
-            WebAudioBus.sneeze(0.75);
-            this.spawnConfetti(px - 54, py + 26, 26);
-            this.spawnBurst(px - 54, py + 26, PARTICLE_COLORS, 10, 85);
-          });
-        } else if (correct && patient.id === 'rabbit') {
-          this.later(320, () => {
-            this.spawnBurst(px, py - 44, [0xfbcfe8, 0xffffff, 0x5eead4], 7, 62);
-          });
+        this.spawnBubbles(tx, ty + 8);
+        WebAudioBus.sip(0.85);
+        if (correct && patient.id === 'rabbit') {
+          this.spawnHeart(tx + 44, ty - 46);
         }
         break;
       }
@@ -420,22 +413,6 @@ export class HospitalFx {
         onComplete: () => puff.destroy(),
       });
     }
-  }
-
-  spawnRing(x: number, y: number, color: number): void {
-    const ring = this.scene.add
-      .circle(x, y, 28, 0xffffff, 0)
-      .setStrokeStyle(5, color, 0.85);
-    this.layer.add(ring);
-    this.tween({
-      targets: ring,
-      scaleX: 2.1,
-      scaleY: 2.1,
-      alpha: 0,
-      duration: 560,
-      ease: 'Quad.easeOut',
-      onComplete: () => ring.destroy(),
-    });
   }
 
   spawnBubbles(x: number, y: number): void {
