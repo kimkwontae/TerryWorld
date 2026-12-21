@@ -43,6 +43,7 @@ export interface PatientDef {
   accent: number;
   booBoo: BooBooType;
   booBooOffset: { x: number; y: number };
+  booBooRadius: number;
   symptomEmoji: string;
   symptomText: string;
   steps: [PatientStep, PatientStep];
@@ -58,6 +59,7 @@ export const HOSPITAL_PATIENTS: PatientDef[] = [
     accent: 0x94a3b8,
     booBoo: 'itch',
     booBooOffset: { x: -54, y: 24 },
+    booBooRadius: 30,
     symptomEmoji: '🤧',
     symptomText: '코가 간질간질!',
     steps: [
@@ -74,6 +76,7 @@ export const HOSPITAL_PATIENTS: PatientDef[] = [
     accent: 0xf59e0b,
     booBoo: 'splinter',
     booBooOffset: { x: 42, y: 32 },
+    booBooRadius: 32,
     symptomEmoji: '🩹',
     symptomText: '발바닥에 가시가 콕!',
     steps: [
@@ -90,6 +93,7 @@ export const HOSPITAL_PATIENTS: PatientDef[] = [
     accent: 0xf97316,
     booBoo: 'tangle',
     booBooOffset: { x: 0, y: -40 },
+    booBooRadius: 36,
     symptomEmoji: '🧶',
     symptomText: '갈기가 엉켰어요!',
     steps: [
@@ -106,6 +110,7 @@ export const HOSPITAL_PATIENTS: PatientDef[] = [
     accent: 0xfacc15,
     booBoo: 'candy',
     booBooOffset: { x: 4, y: -12 },
+    booBooRadius: 28,
     symptomEmoji: '🍬',
     symptomText: '이에 사탕이 끼었어요!',
     steps: [
@@ -122,6 +127,7 @@ export const HOSPITAL_PATIENTS: PatientDef[] = [
     accent: 0x38bdf8,
     booBoo: 'bump',
     booBooOffset: { x: 0, y: -66 },
+    booBooRadius: 30,
     symptomEmoji: '🤕',
     symptomText: '머리에 혹이 났어요!',
     steps: [
@@ -138,6 +144,7 @@ export const HOSPITAL_PATIENTS: PatientDef[] = [
     accent: 0xf472b6,
     booBoo: 'hiccup',
     booBooOffset: { x: 4, y: 10 },
+    booBooRadius: 26,
     symptomEmoji: '😮',
     symptomText: '딸꾹질이 멈추지 않아요!',
     steps: [

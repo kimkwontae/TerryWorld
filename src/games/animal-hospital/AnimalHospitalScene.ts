@@ -414,16 +414,16 @@ export class AnimalHospitalScene extends BaseGameScene {
       this.booBooTween = null;
     }
     this.booBooLayer.removeAll(true);
-    const visual = createBooBooVisual(this, this.currentPatient, this.step);
+    const visual = createBooBooVisual(this, this.currentPatient);
     this.booBooLayer.add(visual.layer);
     if (visual.halo) {
       const halo = visual.halo;
       this.booBooTween = this.tweens.add({
         targets: halo,
-        scaleX: 1.13,
-        scaleY: 1.13,
-        alpha: 0.62,
-        duration: 720,
+        scaleX: 1.1,
+        scaleY: 1.1,
+        alpha: 0.7,
+        duration: 760,
         yoyo: true,
         repeat: -1,
         ease: 'Sine.easeInOut',
