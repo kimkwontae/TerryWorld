@@ -9,10 +9,8 @@ import { ScenePointerGesture } from '../../systems/ScenePointerGesture';
 import { PASTEL, drawSoftShadow } from '../../ui/isometric';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { Button } from '../../ui/Button';
-import { drawDish } from './dishArt';
 import { MomChef } from './entities/MomChef';
 import { FOOD_LABELS, RECIPES, type Ingredient } from './recipes';
-import { bakeSceneGraphics } from '../../ui/bakeGraphics';
 
 const FOOD_POOL = Object.keys(FOOD_LABELS) as Ingredient[];
 const FIRST_INGREDIENT_X = -110;
@@ -25,6 +23,8 @@ const TAP_SLOP = 48;
 const POT_SLOTS = [[-62, -66], [0, -66], [62, -66], [-32, -28], [32, -28], [0, 8]];
 
 export class CookingScene extends BaseGameScene {
+  protected readonly toySet = 'scene-cooking';
+
   private recipeIndex = 0;
   private pot: Ingredient[] = [];
   private gesture!: ScenePointerGesture;
@@ -54,7 +54,6 @@ export class CookingScene extends BaseGameScene {
     this.resultLayer = null;
     this.gesture = new ScenePointerGesture(this);
 
-    this.drawKitchen();
     this.setupCommonUi('요리교실');
 
     this.add
@@ -86,108 +85,6 @@ export class CookingScene extends BaseGameScene {
     this.startRecipe(0);
   }
 
-  private drawKitchen(): void {
-    const g = this.add.graphics().setDepth(0);
-
-    // Soft wall tiles.
-    g.lineStyle(2, 0xffffff, 0.28);
-    for (let x = 60; x < 1240; x += 118) {
-      g.lineBetween(x, 132, x, 462);
-    }
-    for (let y = 160; y < 462; y += 66) {
-      g.lineBetween(60, y, 1220, y);
-    }
-
-    // Window.
-    g.fillStyle(0xbfe9ff, 1);
-    g.fillRoundedRect(108, 154, 248, 166, 24);
-    g.fillStyle(0x8fd8f7, 0.55);
-    g.fillRoundedRect(120, 166, 224, 142, 18);
-    g.fillStyle(0xfff3cf, 0.9);
-    g.fillCircle(306, 202, 30);
-    g.fillStyle(0xffffff, 0.9);
-    g.fillCircle(178, 216, 34);
-    g.fillCircle(214, 208, 42);
-    g.fillCircle(252, 218, 30);
-    g.lineStyle(10, 0xffffff, 1);
-    g.strokeRoundedRect(108, 154, 248, 166, 24);
-    g.lineStyle(5, 0xe2c9a8, 0.8);
-    g.lineBetween(232, 154, 232, 320);
-    g.lineBetween(108, 238, 356, 238);
-
-    // Shelf with jars.
-    g.fillStyle(0xe2c9a8, 1);
-    g.fillRoundedRect(928, 314, 272, 18, 9);
-    const jars = [
-      [958, 276, 42, 38, 0xfca5a5],
-      [1022, 266, 48, 48, 0xfde68a],
-      [1092, 280, 40, 34, 0x93c5fd],
-      [1148, 270, 42, 44, 0x86efac],
-    ] as const;
-    jars.forEach(([x, y, w, h, color]) => {
-      g.fillStyle(color as number, 1);
-      g.fillRoundedRect(x, y, w, h, 10);
-      g.fillStyle(0xffffff, 0.55);
-      g.fillRoundedRect(x + 6, y + 6, w - 12, 8, 4);
-    });
-
-    // Counter.
-    drawSoftShadow(g, 640, 650, 1180, 46, 0.14);
-    g.fillStyle(PASTEL.creamDeep, 1);
-    g.fillRoundedRect(66, 474, 1148, 196, 26);
-    g.fillStyle(PASTEL.cream, 1);
-    g.fillRoundedRect(58, 466, 1164, 184, 26);
-    g.fillStyle(0xffffff, 0.35);
-    g.fillRoundedRect(82, 478, 1116, 28, 14);
-    g.fillStyle(0xe2c9a8, 0.35);
-    g.fillRoundedRect(92, 560, 1096, 4, 2);
-
-    // Cabinet seams.
-    g.lineStyle(3, 0xe2c9a8, 0.25);
-    [310, 560, 810, 1060].forEach((x) => {
-      g.lineBetween(x, 584, x, 632);
-    });
-
-    // Sink.
-    g.fillStyle(0xdbeafe, 0.85);
-    g.fillRoundedRect(156, 500, 220, 68, 26);
-    g.fillStyle(0x93c5fd, 0.45);
-    g.fillRoundedRect(172, 510, 188, 46, 20);
-    g.lineStyle(8, 0xcbd5e1, 1);
-    g.beginPath();
-    g.arc(266, 494, 28, Math.PI, 0, false);
-    g.strokePath();
-    g.lineStyle(8, 0xcbd5e1, 1);
-    g.lineBetween(294, 494, 294, 466);
-    g.fillStyle(0xffffff, 0.7);
-    g.fillCircle(210, 536, 8);
-    g.fillCircle(238, 546, 5);
-
-    // Stove and burners.
-    g.fillStyle(0x475569, 1);
-    g.fillRoundedRect(548, 458, 304, 82, 22);
-    g.fillStyle(0x334155, 1);
-    g.fillRoundedRect(562, 470, 276, 58, 16);
-    g.fillStyle(0x1f2937, 1);
-    g.fillCircle(636, 498, 28);
-    g.fillCircle(764, 498, 28);
-    g.lineStyle(5, 0x94a3b8, 0.65);
-    g.strokeCircle(636, 498, 20);
-    g.strokeCircle(764, 498, 20);
-    g.lineStyle(4, 0x64748b, 0.7);
-    g.lineBetween(636, 490, 636, 506);
-    g.lineBetween(764, 490, 764, 506);
-
-    // Floor.
-    g.fillStyle(0xf1dcc0, 1);
-    g.fillRect(VIEW.left, 656, VIEW.width, 64);
-    g.fillStyle(0xffffff, 0.18);
-    for (let x = 40; x < 1280; x += 160) {
-      g.fillRoundedRect(x, 670, 92, 8, 4);
-    }
-    bakeSceneGraphics(this, g, 'kitchen');
-  }
-
   private createPot(): void {
     const pot = this.add.container(POT_X, POT_Y).setDepth(90);
     const g = this.add.graphics();
@@ -201,31 +98,7 @@ export class CookingScene extends BaseGameScene {
     this.fire.fillEllipse(0, 92, 150, 28);
     this.fire.setAlpha(0.25);
 
-    // Handles.
-    g.fillStyle(0xb93a1f, 1);
-    g.fillRoundedRect(-142, -14, 40, 26, 12);
-    g.fillRoundedRect(102, -14, 40, 26, 12);
-
-    // Pot body.
-    g.fillStyle(0xd9552c, 1);
-    g.fillRoundedRect(-112, -42, 224, 144, 34);
-    g.fillStyle(0xf26b38, 1);
-    g.fillRoundedRect(-112, -42, 224, 124, 34);
-    g.fillStyle(0xff9a6a, 0.9);
-    g.fillRoundedRect(-100, -30, 200, 42, 22);
-    g.fillStyle(0xffffff, 0.18);
-    g.fillRoundedRect(-92, -24, 184, 14, 7);
-
-    // Rim and soup.
-    g.fillStyle(0xb93a1f, 1);
-    g.fillEllipse(0, -44, 226, 44);
-    g.fillStyle(0xfff1d6, 1);
-    g.fillEllipse(0, -46, 210, 36);
-    g.fillStyle(0xfbbf24, 1);
-    g.fillEllipse(0, -46, 188, 28);
-    g.fillStyle(0xf97316, 0.65);
-    g.fillEllipse(0, -44, 150, 18);
-
+    const body = this.add.image(0, 8, 'pot').setDisplaySize(300, 206);
     this.potContents = this.add.container(0, 0);
     this.steam = this.add.container(0, -76);
     for (let index = 0; index < 4; index += 1) {
@@ -239,7 +112,7 @@ export class CookingScene extends BaseGameScene {
     this.potHighlight = this.add.ellipse(0, -45, 231, 47)
       .setStrokeStyle(5, 0xffde83)
       .setVisible(false);
-    pot.add([g, this.fire, this.potContents, this.potHighlight, this.steam]);
+    pot.add([g, this.fire, body, this.potContents, this.potHighlight, this.steam]);
   }
 
   private startRecipe(index: number): void {
@@ -318,8 +191,7 @@ export class CookingScene extends BaseGameScene {
         color: '#94a3b8',
       })
       .setOrigin(0.5);
-    const dish = this.add.graphics().setPosition(310, -2).setScale(0.36);
-    drawDish(dish, recipe.id);
+    const dish = this.add.image(310, -2, `dish-${recipe.id}`).setDisplaySize(96, 96);
     card.add([arrow, dish]);
     this.recipeLayer = card;
   }
@@ -539,8 +411,7 @@ export class CookingScene extends BaseGameScene {
 
     if (success) {
       const recipe = RECIPES[this.recipeIndex];
-      const dish = this.add.graphics().setY(-20);
-      drawDish(dish, recipe.id);
+      const dish = this.add.image(0, -20, `dish-${recipe.id}`).setDisplaySize(224, 224);
       panel.add(dish);
       const name = this.add
         .text(0, 100, recipe.label, {

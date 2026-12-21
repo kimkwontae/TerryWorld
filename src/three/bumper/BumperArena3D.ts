@@ -1,3 +1,4 @@
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import * as THREE from 'three';
 import type Phaser from 'phaser';
 import { AudioManager } from '../../systems/AudioManager';
@@ -17,28 +18,10 @@ import {
   type DriveInput,
 } from './bumperPhysics';
 
-const ASSET_BASE = 'assets/3d/bumper-cars/';
-const KART_KEYS = [
-  'kart-oozi',
-  'kart-oopi',
-  'kart-ooli',
-  'kart-oobi',
-  'kart-oodi',
-] as const;
+import { makeCone, makeToyCar, PAINT, WHEEL_RADIUS } from './toyCar';
 
-const CAR_SCALE = 1.32;
-const MODEL_BOTTOM = 0.21 * CAR_SCALE;
-const WHEEL_RADIUS = 0.21 * CAR_SCALE;
 const WALL_RADIUS = ARENA_RADIUS + 0.58;
 const WALL_HEIGHT = 0.95;
-
-const CAR_COLORS = [
-  0xff8fae,
-  0xffd166,
-  0x7ed6a5,
-  0x78c6f5,
-  0xb49cf2,
-];
 
 type DriverHairStyle = 'spiky' | 'pigtails' | 'curly' | 'bun' | 'afro';
 
@@ -65,7 +48,7 @@ const STAR_POSITIONS: ReadonlyArray<readonly [number, number]> = [
 ];
 
 const DRIVER_STYLES: DriverStyle[] = [
-  { skin: 0xf6c7a6, hair: 0x2d2732, shirt: 0xff8fb3, hairStyle: 'pigtails', openMouth: true },
+  { skin: 0xf6c7a6, hair: 0x452638, shirt: 0xed4551, hairStyle: 'pigtails', openMouth: true },
   { skin: 0xffd2b0, hair: 0x5b3b2a, shirt: 0xff9f6b, hairStyle: 'spiky' },
   { skin: 0xffd9be, hair: 0xf0c95a, shirt: 0xffd166, hairStyle: 'curly', freckles: true },
   { skin: 0xd99b72, hair: 0xa94e28, shirt: 0xa78bfa, hairStyle: 'bun', glasses: true },
@@ -78,10 +61,8 @@ interface WheelSet {
 }
 
 interface CarEntity {
-  key: string;
   group: THREE.Group;
   body: THREE.Group;
-  model: THREE.Group;
   wheels: WheelSet;
   motion: CarMotion;
   isPlayer: boolean;
@@ -324,12 +305,7 @@ export class BumperArena3D extends ThreeSceneBase {
     this.driveInput.steer = steer;
   }
 
-  async load(): Promise<void> {
-    await Promise.all([
-      ...KART_KEYS.map((key) => this.assets.load(key, `${ASSET_BASE}${key}.glb`)),
-      this.assets.load('cone', `${ASSET_BASE}cone.glb`),
-    ]);
-
+  load(): void {
     this.spawnCars();
     this.spawnCones();
     this.spawnStars();
@@ -407,7 +383,7 @@ export class BumperArena3D extends ThreeSceneBase {
     this.scene.add(hemisphere);
 
     const sun = new THREE.DirectionalLight(0xffffff, 2.4);
-    sun.position.set(8, 16, 9);
+    sun.position.set(-8, 16, 9);
     this.scene.add(sun);
 
     if (!isLowPerformance()) {
@@ -857,6 +833,7 @@ export class BumperArena3D extends ThreeSceneBase {
       }),
     );
     floor.rotation.x = -Math.PI / 2;
+    floor.rotation.z = Math.PI / 4;
     this.scene.add(floor);
 
     // Soft decorative rings in the middle of the rink.
@@ -902,7 +879,7 @@ export class BumperArena3D extends ThreeSceneBase {
     this.scene.add(wall);
 
     const panelCount = isLowPerformance() ? 20 : 32;
-    const panelGeometry = new THREE.BoxGeometry(1.86, WALL_HEIGHT - 0.12, 0.16);
+    const panelGeometry = new RoundedBoxGeometry(1.86, WALL_HEIGHT - 0.12, 0.16, 1, 0.08);
     const panels = new THREE.InstancedMesh(
       panelGeometry,
       makeMatteMaterial({ color: 0xffffff, roughness: 0.75, metalness: 0 }),
@@ -921,7 +898,7 @@ export class BumperArena3D extends ThreeSceneBase {
       panelDummy.scale.set(1, 1, 1);
       panelDummy.updateMatrix();
       panels.setMatrixAt(index, panelDummy.matrix);
-      panelColor.setHex(CAR_COLORS[index % CAR_COLORS.length]);
+      panelColor.setHex(PAINT[index % PAINT.length]);
       panels.setColorAt(index, panelColor);
     }
     panels.instanceMatrix.needsUpdate = true;
@@ -948,7 +925,7 @@ export class BumperArena3D extends ThreeSceneBase {
   }
 
   private spawnCars(): void {
-    this.playerCar = this.createCar(KART_KEYS[0], 0, true, 0, 4.2, 0, MAX_SPEED);
+    this.playerCar = this.createCar(0, true, 0, 4.2, 0, MAX_SPEED);
 
     const aiSpawns = [
       { x: 7.4, z: 2.2, yaw: 0.9, maxSpeed: 3.8 },
@@ -958,7 +935,6 @@ export class BumperArena3D extends ThreeSceneBase {
     ];
     this.aiCars = aiSpawns.map((spawn, index) =>
       this.createCar(
-        KART_KEYS[index + 1],
         index + 1,
         false,
         spawn.x,
@@ -985,8 +961,9 @@ export class BumperArena3D extends ThreeSceneBase {
       [-12.6, -17.2, 0.3],
       [0.5, 19.6, 0.2],
     ];
+    const marker = makeCone();
     coneSpots.forEach(([x, z, rotation]) => {
-      const cone = this.assets.instantiate('cone');
+      const cone = marker.clone();
       cone.position.set(x, -0.05, z);
       cone.rotation.y = rotation;
       cone.scale.setScalar(1.5);
@@ -1116,7 +1093,6 @@ export class BumperArena3D extends ThreeSceneBase {
   }
 
   private createCar(
-    key: string,
     colorIndex: number,
     isPlayer: boolean,
     x: number,
@@ -1125,29 +1101,7 @@ export class BumperArena3D extends ThreeSceneBase {
     maxSpeed: number,
   ): CarEntity {
     const group = new THREE.Group();
-    const model = this.assets.instantiate(key) as THREE.Group;
-    // The packaged karts already omit the old helmeted driver; remove it
-    // defensively in case an older cached GLB is still around.
-    const oldCharacter = model.getObjectByName('character');
-    oldCharacter?.removeFromParent();
-    model.scale.setScalar(CAR_SCALE);
-    model.position.y = MODEL_BOTTOM;
-    // Kenney karts face +Z in the source file; the game's forward is -Z.
-    model.rotation.y = Math.PI;
-
-    const wheels: WheelSet = { all: [], front: [] };
-    model.traverse((object) => {
-      if (object.name.startsWith('wheel-')) {
-        object.rotation.order = 'YXZ';
-        wheels.all.push(object);
-        if (object.name.includes('front')) {
-          wheels.front.push(object);
-        }
-      }
-    });
-
-    const body = new THREE.Group();
-    body.add(model);
+    const { body, wheels } = makeToyCar(colorIndex, isLowPerformance());
     this.addSeatedDriver(body, colorIndex);
     group.add(body);
 
@@ -1170,10 +1124,8 @@ export class BumperArena3D extends ThreeSceneBase {
     this.scene.add(group);
 
     return {
-      key,
       group,
       body,
-      model,
       wheels,
       motion: { x, z, yaw, speed: 0, knockX: 0, knockZ: 0 },
       isPlayer,
@@ -1319,9 +1271,8 @@ export class BumperArena3D extends ThreeSceneBase {
     }
 
     for (const side of [-1, 1]) {
-      // White eye + dark pupil + tiny highlight.
-      addSphere(res.whiteMat, side * 0.095, 0.86, -0.283, 0.048, 0.056, 0.02);
-      addSphere(res.darkMat, side * 0.095, 0.86, -0.3, 0.027, 0.031, 0.014);
+      // Glossy button eyes match the passenger portraits.
+      addSphere(res.darkMat, side * 0.095, 0.86, -0.286, 0.037, 0.046, 0.024);
       if (!lowPower) {
         addSphere(res.whiteMat, side * 0.095 - 0.01, 0.872, -0.311, 0.009, 0.009, 0.007);
         addSphere(res.blushMat, side * 0.17, 0.77, -0.241, 0.058, 0.042, 0.023);

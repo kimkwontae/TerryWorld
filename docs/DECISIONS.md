@@ -1487,3 +1487,41 @@
   저사양/고사양 설정, 10개 씬 스모크, 배경 베이킹 텍스처 정리, 기차 스테이지
   재베이킹, 종료 팝업 전체 흐름, Three 동적 import 폴백, 번들 분리 확인.
   실제 Android 기기의 FPS/제스처/종료/WebGL 시각은 APK 설치 후 확인 필요.
+
+
+## D-075. Phase 20 전체 UI 입체 장난감 그림·배포 에셋 정리
+
+- 날짜: 2026-12-21
+- 상태: 채택 (사용자 요청 Codex UI 개편)
+- 배경: 기존 Fluent/Kenney/OpenRouter 혼합 그림과 벡터 Graphics 배경을
+  하나의 입체 장난감 스타일로 통일하고, 초기 성능 최적화 이후 남아 있던
+  큰 정적 에셋 팩을 APK에서 제외할 필요가 있었다.
+- 결정:
+  - `tools/assetgen/toy`의 모형 정의와 C++ 소프트웨어 렌더러로 캐릭터·동물·
+    음식·소품·기차·승객·놀이 공간 배경을 생성해 `public/assets/toy/*.webp`
+    (일반 그림 129개 + 장면 세트 16개 + 승객 시트 12개)로 커밋한다.
+  - 각 게임은 `BaseGameScene`의 `toySet`으로 `scene-*` 배경을 진입 시 지연
+    로드하고 종료 시 제거한다. 공원 배경 `scene-park`은 로딩/결과와 공유한다.
+    `toySets.showSet`은 1280×720 안전 영역을 유지하고 여백은 가장자리
+    스트립을 확대해 채운다.
+  - 허브는 페이지당 5개(현재 2페이지) 큰 그림 카드, 좌우 화살표/스와이프,
+    스티커 앨범 10개씩 보기로 개편한다.
+  - 동물병원 도구·요리 냄비/완성 요리·연주회 악기/건반·블럭·인형뽑기 집게·
+    기차 객차/승객을 새 WebP로 교체한다. 기차 승객은 96×128 프레임 4열
+    시트(걷기 8프레임 + 환호 2프레임)이며 창문 위치는 `trainLayout.ts`와
+    `tools/assetgen/toy/rides.py`가 일치한다.
+  - 범버카는 GLB 로딩을 제거하고 `src/three/bumper/toyCar.ts`의 실시간
+    둥근 차체/바퀴/운전자/표지 모형으로 교체한다. Three 청크는 계속
+    동적 import로 분리한다.
+  - `vite.config.ts`는 `copyPublicDir:false`로 하고 배포본에 `assets/toy`,
+    `assets/audio`, `assets/park/Jua.ttf`, `licenses`만 복사해 이전 팩과
+    생성 초안이 APK에 들어가지 않게 한다.
+  - Jua 한글 폰트를 `public/assets/park/Jua.ttf`와 OFL 고지로 포함한다.
+- 이유: 화면마다 그림체가 달랐던 문제를 해결하고, 3세가 그림만으로 게임을
+  고를 수 있는 큰 카드 UI와 통일된 입체 장난감 세계를 제공하며, APK 용량과
+  메모리 부담을 줄이기 위해서다.
+- 검증: `npm run typecheck`/`npm run build` 통과, 헤드리스 Firefox에서
+  2페이지 허브·스티커·설정, 2D 게임 9개 실제 드래그/탭, 기차 승하차, 종료
+  팝업, 5:4·2:1·4:3 배경 확장, Three 아레나 생성/물리/정리 확인
+  (`docs/TESTING.md` §34). 실제 Android WebView WebGL 3D 주행과 손가락
+  멀티터치는 기기에서 확인 필요.

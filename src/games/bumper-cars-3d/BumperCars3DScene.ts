@@ -84,7 +84,7 @@ export class BumperCars3DScene extends BaseGameScene {
 
   private async loadWorld(generation: number): Promise<void> {
     try {
-      // Three.js and the GLB loader are split into an async chunk so the hub
+      // Three.js and the toy models are split into an async chunk so the hub
       // and all 2D games start without parsing the 3D engine on old tablets.
       const { BumperArena3D } = await import('../../three/bumper/BumperArena3D');
       if (generation !== this.loadGeneration) {
@@ -104,7 +104,7 @@ export class BumperCars3DScene extends BaseGameScene {
         return;
       }
       this.world = world;
-      await world.load();
+      world.load();
       if (generation !== this.loadGeneration || this.world !== world) {
         return;
       }

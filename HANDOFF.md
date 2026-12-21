@@ -18,12 +18,13 @@
 - 미니게임 10개: 동물농장, 범버카(3D), 기차여행, 아쿠아리움, 인형뽑기,
   요리교실, 블럭 쌓기, 그림그리기, 연주회, 동물병원
 - 공통: 놀이동산 허브, 설정, 일시정지, 결과, 스티커 보상, 저장
-- 비주얼: 파스텔 3D 토이 + 아이소메트릭, 벡터 하늘 장식, 둥근 UI
-- 에셋: OpenRouter 이미지 생성 → 로컬 후처리/검수 → `promote.py`로 반영
+- 비주얼: 입체 장난감 모형 WebP 배경/그림, Three.js 범버카, 둥근 UI
+- 현재 그림은 `tools/assetgen/toy/build.py`로 생성한 `public/assets/toy/*.webp`를 쓴다. 아래의 이전 그림 제작 기록보다 [현재 가이드](docs/ASSET_GUIDE.md)를 우선한다. Vite는 `assets/toy`, `assets/audio`, `assets/park/Jua.ttf`, `licenses`만 배포본에 복사한다.
 - 현재 상태 (2026-12-21 재검증):
   - `npm run typecheck` 통과 (TypeScript 5.9.3, strict)
-  - `npm run build` 통과 — 메인 JS `index-*.js` 1,738.37 kB / gzip 411.32 kB,
-    지연 로딩 `BumperArena3D-*.js` 713.86 kB / gzip 183.78 kB, CSS 3.59 kB
+  - `npm run build` 통과 — 메인 JS `index-*.js` 1,690.34 kB / gzip 399.34 kB,
+    지연 로딩 `BumperArena3D-*.js` 640.62 kB / gzip 164.60 kB,
+    CSS 3.67 kB, 배포 `dist/` 약 11 MB (toy WebP 3.1 MB 포함)
   - OpenRouter 파이프라인 `selftest.py` 통과 (`requests`/`pillow`/`numpy`/**`scipy`** 필요)
   - `npx cap sync android` 통과 (Java 불필요)
   - Vite 개발 서버 기동 확인 (HTTP 200)
@@ -108,7 +109,7 @@ src/
 │  │  └─ data/animals.ts         # 동물 8 + 먹이 8
 ││  ├─ train-travel/
 │  │  ├─ TrainTravelScene.ts
-│  │  ├─ trainLayout.ts          # 창 좌표(자동 생성)
+│  │  ├─ trainLayout.ts          # 창 좌표(객차 모형과 일치)
 │  │  ├─ data/stages.ts          # 5개 스테이지
 │  │  └─ entities/Person.ts
 │  ├─ aquarium/
@@ -163,7 +164,7 @@ tools/assetgen/
 | 게임 | Scene key | 조작 | 승리/종료 | 주요 에셋 |
 | --- | --- | --- | --- | --- |
 | 동물농장 | `AnimalFarmScene` | 먹이를 동물에게 드래그 | 8마리 모두 알맞은 먹이를 먹이면 완료 | `animal-*`, `food-*`, `bg-*` |
-| 범버카 | `BumperCars3DScene` | 화면 터치로 가속, 가로 위치로 비례 조향 | 자유 놀이(최고 속도 제한) | Kenney Car Kit GLB 5종, `cone.glb` |
+| 범버카 | `BumperCars3DScene` | 화면 터치로 가속, 가로 위치로 비례 조향 | 자유 놀이(최고 속도 제한) | Three.js 차량 5종과 표지 모형 |
 | 기차여행 | `TrainTravelScene` | 지나가는 사람을 객차로 드래그 | 12명 모두 태우면 완료 | `train-locomotive`, `train-car-*` |
 | 아쿠아리움 | `AquariumScene` | 새우 먹이를 물고기에게 드래그 | 한 물고기가 `WIN_SIZE(3.0)`까지 성장 | `fish-*`, `food-shrimp` |
 | 인형뽑기 | `ClawMachineScene` | 그림에 맞는 단어 버튼 선택 | 4개 카테고리(과일/동물/탈것/사람) 완료 | `food-*`, `animal-*`, `vehicle-*`, `person-*`, `teddy-bear` |
@@ -224,7 +225,7 @@ tools/assetgen/
   셔츠색, 안경/주근깨/웃는 입 모양이 각각 달라 서로 구분됨
 - 경기장 주변: 하늘 그라데이션, 구름, 풍선, 소나무·둥근 나무, 덤불,
   꽃밭(인스턴싱), 크림색 산책로, 8개 가로등과 삼각 깃발 장식(인스턴싱)
-- 3D 에셋: Kenney Car Kit CC0 (`public/assets/3d/bumper-cars/`)
+- 3D 에셋: `src/three/bumper/toyCar.ts`의 런타임 둥근 상자/실린더 모형(정적 GLB 없음). 배경·차량·운전자 색감은 `tools/assetgen/toy` WebP와 맞춤
 - Three.js/GLTF 로더는 `BumperArena3D` 동적 import 청크로 분리해 허브·2D 게임
   시작 시 파싱하지 않음(범버카 첫 진입에만 로드)
 - 저사양 모드: 픽셀비율 1, AA off, mediump, 보조 방향광 제거, 경기장 재질
@@ -593,6 +594,13 @@ python tools/assetgen/openrouter/scripts/phaser_register.py \
 
 ## 7. 에셋 현황
 
+> 2026-12-21 Phase 20부터 런타임 그림은 `public/assets/toy/*.webp`(157개, 약 3.1MB)와
+> `tools/assetgen/toy` C++/Python 렌더러로 자체 제작한 입체 장난감 모형입니다.
+> 아래 7.1~7.3의 Fluent/Kenney/OpenRouter 표는 이전 버전의 기록이며, 현재
+> 배포본에는 `public/assets/toy`, `public/assets/audio`, `public/assets/park/Jua.ttf`,
+> `public/licenses`만 포함됩니다. 범퍼카는 GLB 대신 `toyCar.ts`의 실시간
+> Three.js 모형을 사용합니다.
+
 ### 7.1 게임 반영 완료
 
 | 게임 | 반영 수 | 내용 |
@@ -644,14 +652,14 @@ npm run build
 
 둘 다 통과합니다.
 
-2026-12-21 재검증(Termux, Node 22, Vite 6.4.6, Phaser 3.90.0):
+2026-12-21 Phase 20 재검증(Termux, Node 22, Vite 6.4.6, Phaser 3.90.0):
 
 | 명령 | 결과 | 산출물 |
 | --- | --- | --- |
 | `npm run typecheck` | 통과 | - |
-| `npm run build` | 통과 | 메인 JS 1,738.37 kB / gzip 411.32 kB, 지연 청크 713.86 kB / gzip 183.78 kB, CSS 3.59 kB, HTML 1.05 kB |
-| `python3 .../selftest.py` (과거 2026-12-14) | 통과 | postprocess 512×512 RGBA, sprite_sheet 2프레임 |
-| Vite dev server + headless Firefox | 통과 | 저사양/고사양 설정, 10개 씬 스모크, 종료 흐름 (§TESTING §31) |
+| `npm run build` | 통과 | 메인 JS 1,690.34 kB / gzip 399.34 kB, 지연 청크 640.62 kB / gzip 164.60 kB, CSS 3.67 kB, HTML 1.05 kB, `dist/` 약 11 MB |
+| Vite dev server + headless Firefox | 통과 | 2페이지 허브, 2D 게임 9개 실제 조작, 기차 승하차, 종료 팝업, 3:2/5:4/2:1 배경 확장, Three 아레나 생성/물리 (§TESTING §34) |
+| `python3 tools/assetgen/toy/build.py` | 미실행 | 렌더 결과 WebP 157개와 `toyImages.json`은 저장소에 포함 |
 
 ### 8.2 파이프라인
 
@@ -670,10 +678,10 @@ python selftest.py
 Termux에서 Vite 개발 서버를 띄우고, 같은 Android 기기의 headless Firefox로
 1280×720 스크린샷을 캡처해 확인했습니다.
 
-확인한 화면(2026-11~12 headless Firefox 기록. 아래 5개 카드는 당시 기록이며
-현재 허브는 10개 카드(페이지당 5개)입니다):
+확인한 화면(2026-12-21 Phase 20 최신 기록은 `docs/TESTING.md` §34):
 
-- 허브 카드(당시 5개) → **현재 10개 = 2페이지**, 놀이동산 SVG, 스티커 앨범
+- 허브 10개 = 2페이지(페이지당 5개), WebP 놀이동산 배경, 스티커 앨범, 설정
+- 오프닝·결과·10개 게임 배경/아이콘/캐릭터/도구 WebP 렌더 확인
 - 동물농장 동물/먹이/하늘
 - 범퍼카 모드 선택/차량/아레나/벡터 풍선
 - 기차여행 기관차+객차 연결, 창문 승객 표시
@@ -693,7 +701,8 @@ Termux에서 Vite 개발 서버를 띄우고, 같은 Android 기기의 headless 
 - Play Store용 AAB/릴리스 서명
 - 저사양 태블릿 실기기 FPS/메모리와 30fps 체감
 - Android 13+ 제스처/3버튼 뒤로가기 두 번 종료 팝업, 화면 고정 중 종료
-- 실기기 WebGL에서 베이킹 배경·범버카 저사양 모드 시각 확인
+- 실기기 WebGL에서 Phase 20 3D 범버카(둥근 차량·운전자·아레나) 시각/주행 확인
+- Phase 20 전체 UI의 Android WebView 터치·폰트(Jua)·오디오·성능 확인
 
 ---
 
@@ -710,6 +719,7 @@ Termux에서 Vite 개발 서버를 띄우고, 같은 Android 기기의 headless 
 | D-042 | 공통 하늘 장식 벡터화, 버튼/아이콘 정리, 아쿠아리움 먹이 라벨 |
 | D-073 | 동물병원 치료 도구·증상 연결 논리 수정 |
 | D-074 | 저사양 태블릿 성능 최적화(프로필/베이킹/에셋/코드 스플리팅)와 뒤로가기 두 번 종료 |
+| D-075 | Phase 20: 전체 UI를 자체 제작 입체 장난감 WebP와 Three.js 토이카로 개편, Vite 배포 에셋 정리 |
 
 핵심 원칙:
 

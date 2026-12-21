@@ -29,6 +29,8 @@ const STAMPS = [
 ];
 
 export class DrawingScene extends BaseGameScene {
+  protected readonly toySet = 'scene-drawing';
+
   private texture!: Phaser.Textures.CanvasTexture;
   private ctx!: CanvasRenderingContext2D;
   private gesture!: ScenePointerGesture;
@@ -63,7 +65,7 @@ export class DrawingScene extends BaseGameScene {
     this.add.text(640, 109, '좋아하는 색으로 그려요!', {
       fontFamily: FONT,
       fontSize: '22px',
-      color: '#9d174d',
+      color: '#9d174d', stroke: '#ffffff', strokeThickness: 5,
     }).setOrigin(0.5);
 
     this.createPaper();

@@ -1,3 +1,4 @@
+import { loadSet, showSet } from '../game/toySets';
 import { CHEER_FRAME, IDLE_FRAME, TRAVELERS, passengerKey } from '../games/train-travel/data/travelers';
 import { FONT } from '../ui/theme';
 import Phaser from 'phaser';
@@ -6,17 +7,14 @@ import { applyViewportCamera } from '../game/viewport';
 import { setBackdrop } from '../game/backdrop';
 import {
   ANIMAL_SPRITE_KEYS,
-  CAR_ASSETS,
   FISH_SPRITE_KEYS,
-  IMAGE_ASSETS,
+  TOY_IMAGES,
 } from '../game/assets';
 import {
   createAnimalSpriteSheet,
   createFishSpriteSheet,
 } from '../game/spriteSheets';
-import { generatePlaceholderTextures } from '../systems/AssetManager';
-import { PASTEL, drawIsoGround, drawIsoTree } from '../ui/isometric';
-import { bakeSceneGraphics } from '../ui/bakeGraphics';
+import { PASTEL } from '../ui/isometric';
 
 export class PreloadScene extends Phaser.Scene {
   constructor() {
@@ -24,27 +22,19 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload(): void {
-    this.load.svg('park-meadow', 'assets/park/meadow.svg');
-    IMAGE_ASSETS.forEach((asset) => {
-      if (asset.path.endsWith('.svg')) this.load.svg(asset.key, asset.path);
-      else this.load.image(asset.key, asset.path);
-    });
+    loadSet(this, 'scene-park');
+    TOY_IMAGES.forEach(key => this.load.image(key, `assets/toy/${key}.webp`));
 
     TRAVELERS.forEach(person => {
-      this.load.spritesheet(passengerKey(person), `assets/train/${person.id}.png`, {
+      this.load.spritesheet(passengerKey(person), `assets/toy/traveler-${person.id}.webp`, {
         frameWidth: 96, frameHeight: 128,
       });
-    });
-
-    CAR_ASSETS.forEach((asset) => {
-      this.load.image(asset.key, asset.path);
     });
   }
 
   create(): void {
     applyViewportCamera(this);
     setBackdrop(this, PASTEL.skyTop, PASTEL.skyBottom);
-    generatePlaceholderTextures(this);
 
     TRAVELERS.forEach(person => {
       const key = passengerKey(person);
@@ -75,20 +65,8 @@ export class PreloadScene extends Phaser.Scene {
     });
     this.cameras.main.setBackgroundColor('#cbe9ff');
 
-    const background = this.add.graphics().setDepth(-10);
-    drawIsoGround(background, {
-      originX: 640,
-      originY: 456,
-      cols: 7,
-      rows: 7,
-      tileW: 190,
-      tileH: 95,
-      thickness: 24,
-      shadowAlpha: 0.1,
-    });
-    drawIsoTree(background, 74, 690, 0.9);
-    drawIsoTree(background, 1204, 688, 0.85);
-    bakeSceneGraphics(this, background, 'background');
+    showSet(this, 'scene-park');
+    this.add.rectangle(640, 360, 620, 260, 0xfffaf2, 0.92);
 
     this.add
       .text(640, 280, '태리월드', {

@@ -1,3 +1,4 @@
+import { loadSet, showSet } from '../game/toySets';
 import Phaser from 'phaser';
 import { GAME_EVENTS, SCENE_KEYS } from '../game/events';
 import { AudioManager } from '../systems/AudioManager';
@@ -21,7 +22,14 @@ export abstract class BaseGameScene extends Phaser.Scene {
     }
   };
 
+  protected readonly toySet?: string;
+
+  preload(): void {
+    if (this.toySet) loadSet(this, this.toySet);
+  }
+
   protected setupCommonUi(title: string): void {
+    if (this.toySet) showSet(this, this.toySet);
     new Hud(
       this,
       title,

@@ -1,3 +1,5 @@
+import { bakeSceneGraphics } from '../ui/bakeGraphics';
+import { showSet } from '../game/toySets';
 import { FONT } from '../ui/theme';
 import Phaser from 'phaser';
 import { findGameById } from '../game/GameRegistry';
@@ -11,7 +13,6 @@ import { applyViewportCamera, VIEW } from '../game/viewport';
 import { setBackdrop } from '../game/backdrop';
 import { canNavigate, lockNavigation } from '../systems/NavigationGuard';
 import { isLowPerformance } from '../systems/PerformanceProfile';
-import { bakeSceneGraphics } from '../ui/bakeGraphics';
 
 const CONFETTI_COLORS = [0xf87171, 0xfbbf24, 0x34d399, 0x60a5fa, 0xa78bfa, 0xfb7185];
 
@@ -35,7 +36,7 @@ export class ResultScene extends Phaser.Scene {
     const game = findGameById(this.result.gameId);
     const accent = this.result.accent ?? game?.accent ?? 0x60a5fa;
 
-    this.add.image(640, 360, 'park-meadow').setDisplaySize(Math.max(2048, VIEW.width), Math.max(720, VIEW.height));
+    showSet(this, 'scene-park');
     this.drawBackground(accent);
     this.spawnConfetti();
 

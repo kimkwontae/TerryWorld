@@ -57,10 +57,7 @@ export class CreditsScene extends Phaser.Scene {
         640,
         180,
         '그래픽\n' +
-          '• Microsoft Fluent Emoji 3D — MIT\n' +
-          '• Kenney Fish Pack — CC0 1.0\n' +
-          '• Kenney Toon Characters — CC0 1.0\n' +
-          '• Kenney Car Kit 3D — CC0 1.0\n' +
+          '• 태리월드 장난감 모형과 배경 · 자체 제작\n' +
           '• 태리월드 원본 그래픽 · Jua 글꼴 (SIL OFL 1.1)\n\n' +
           '음악/효과음\n' +
           '• 배경음: OpenGameArt CC0 5종\n' +

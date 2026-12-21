@@ -2,7 +2,6 @@ import Phaser from 'phaser';
 import * as THREE from 'three';
 import { GAME_EVENTS } from '../game/events';
 import { ThreeAnimationManager } from './ThreeAnimationManager';
-import { ThreeAssetManager } from './ThreeAssetManager';
 import { ThreeCameraManager, type ThreeCameraMode } from './ThreeCameraManager';
 import { ThreeInputBridge } from './ThreeInputBridge';
 import { ThreeRendererManager } from './ThreeRendererManager';
@@ -23,7 +22,6 @@ export interface ThreeSceneOptions {
 export abstract class ThreeSceneBase {
   protected readonly scene = new THREE.Scene();
   protected readonly cameraManager: ThreeCameraManager;
-  protected readonly assets = new ThreeAssetManager();
   protected readonly input: ThreeInputBridge;
   protected readonly animations = new ThreeAnimationManager();
   protected readonly renderer = ThreeRendererManager.get();
@@ -117,7 +115,6 @@ export abstract class ThreeSceneBase {
     this.animations.dispose();
     this.onDispose();
     this.scene.clear();
-    this.assets.disposeAll();
   }
 
   protected abstract onUpdate(deltaSeconds: number): void;

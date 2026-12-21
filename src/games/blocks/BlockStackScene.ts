@@ -6,17 +6,13 @@ import { applyViewportCamera } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
 import { AudioManager } from '../../systems/AudioManager';
 import { ScenePointerGesture } from '../../systems/ScenePointerGesture';
-import { PASTEL, drawSoftShadow } from '../../ui/isometric';
-import { addSkyCloud, addSkySun } from '../../ui/sky';
+import { PASTEL } from '../../ui/isometric';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { Button } from '../../ui/Button';
-import { bakeSceneGraphics } from '../../ui/bakeGraphics';
 
 interface BlockType {
   key: string;
   label: string;
-  color: number;
-  light: number;
   width: number;
   height: number;
   shape?: 'circle' | 'roof';
@@ -24,12 +20,12 @@ interface BlockType {
 }
 
 const BLOCK_TYPES: BlockType[] = [
-  { key: 'wide', label: '긴 네모', color: 0xe86a58, light: 0xffa497, width: 112, height: 50 },
-  { key: 'square', label: '네모', color: 0x489bdf, light: 0xa2dafa, width: 74, height: 74 },
-  { key: 'triangle', label: '세모', color: 0xf5bf45, light: 0xffe38e, width: 92, height: 74, shape: 'roof' },
-  { key: 'circle', label: '동그라미', color: 0x65be87, light: 0xa7e7be, width: 68, height: 68, shape: 'circle' },
-  { key: 'roof', label: '지붕', color: 0x9475e9, light: 0xcfbdff, width: 100, height: 60, shape: 'roof', topWidth: 52 },
-  { key: 'tall', label: '키 큰 네모', color: 0xec82ae, light: 0xffb9d8, width: 62, height: 98 },
+  { key: 'wide', label: '긴 네모', width: 112, height: 50 },
+  { key: 'square', label: '네모', width: 74, height: 74 },
+  { key: 'triangle', label: '세모', width: 92, height: 74, shape: 'roof' },
+  { key: 'circle', label: '동그라미', width: 68, height: 68, shape: 'circle' },
+  { key: 'roof', label: '지붕', width: 100, height: 60, shape: 'roof', topWidth: 52 },
+  { key: 'tall', label: '키 큰 네모', width: 62, height: 98 },
 ];
 
 const PLATFORM_TOP = 545;
@@ -52,6 +48,8 @@ function roofVertices({ width, height, topWidth = 0 }: BlockType): Phaser.Types.
 }
 
 export class BlockStackScene extends BaseGameScene {
+  protected readonly toySet = 'scene-blocks';
+
   private blocks: Phaser.Physics.Matter.Image[] = [];
   private gesture!: ScenePointerGesture;
   private rabbit!: Phaser.GameObjects.Image;
@@ -93,7 +91,6 @@ export class BlockStackScene extends BaseGameScene {
     this.stageStars = [];
     this.lastBumpAt = 0;
 
-    this.drawScene();
     this.setupCommonUi('블럭 쌓기');
 
     this.add
@@ -136,7 +133,6 @@ export class BlockStackScene extends BaseGameScene {
     });
 
     this.createPlatform();
-    this.createBlockTextures();
     this.createTray();
     this.createStageIndicator();
     this.setStage(0);
@@ -198,37 +194,6 @@ export class BlockStackScene extends BaseGameScene {
     } else {
       this.settledMs = 0;
     }
-  }
-
-  private drawScene(): void {
-    addSkySun(this, 1120, 142, 96, { depth: 1, alpha: 0.95 });
-    addSkyCloud(this, 210, 132, 120, { depth: 1, alpha: 0.9 });
-
-    const g = this.add.graphics().setDepth(0);
-    g.fillStyle(0xffffff, 0.22);
-    g.fillCircle(640, 520, 440);
-
-    // Soft rug and table.
-    g.fillStyle(0xbfe9ff, 0.5);
-    g.fillEllipse(640, 610, 940, 190);
-    g.fillStyle(0xffffff, 0.25);
-    g.fillEllipse(640, 610, 780, 140);
-
-    drawSoftShadow(g, 640, 604, 470, 36, 0.16);
-    g.fillStyle(0xc79b72, 1);
-    g.fillRoundedRect(452, PLATFORM_TOP + 26, 376, 40, 16);
-    g.fillStyle(0xa97c56, 1);
-    g.fillRoundedRect(452, PLATFORM_TOP + 56, 376, 18, 9);
-    g.fillStyle(0xe2c9a8, 1);
-    g.fillRoundedRect(452, PLATFORM_TOP, 376, 30, 16);
-    g.fillStyle(0xfff8ee, 1);
-    g.fillRoundedRect(460, PLATFORM_TOP + 2, 360, 10, 5);
-
-    // Legs.
-    g.fillStyle(0xa97c56, 1);
-    g.fillRoundedRect(486, PLATFORM_TOP + 70, 28, 52, 10);
-    g.fillRoundedRect(766, PLATFORM_TOP + 70, 28, 52, 10);
-    bakeSceneGraphics(this, g, 'table');
   }
 
   private createStageIndicator(): void {
@@ -313,30 +278,6 @@ export class BlockStackScene extends BaseGameScene {
     this.matter.add.rectangle(640, PLATFORM_TOP + 15, 376, 30, {
       isStatic: true,
       friction: 0.95,
-    });
-  }
-
-  private createBlockTextures(): void {
-    BLOCK_TYPES.forEach((type) => {
-      const { key, color, light, width, height } = type;
-      const texture = `stack-block-${key}`;
-      if (this.textures.exists(texture)) {
-        return;
-      }
-      const g = this.make.graphics({ x: 0, y: 0 }, false);
-      g.fillStyle(color, 1);
-      if (type.shape === 'circle') {
-        g.fillCircle(width / 2, height / 2, width / 2);
-      } else if (type.shape === 'roof') {
-        g.fillPoints(roofVertices(type), true);
-      } else {
-        g.fillRoundedRect(0, 0, width, height, 14);
-      }
-      g.fillStyle(light, 0.85);
-      const highlightY = type.shape === 'roof' && !type.topWidth ? height * 0.57 : height * 0.25;
-      g.fillEllipse(width / 2, highlightY, width * (type.shape ? 0.37 : 0.73), 12);
-      g.generateTexture(texture, width, height);
-      g.destroy();
     });
   }
 

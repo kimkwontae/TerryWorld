@@ -1,7 +1,8 @@
+import { showSet } from '../game/toySets';
 import { Capacitor } from '@capacitor/core';
 import Phaser from 'phaser';
 import { MINI_GAMES, type MiniGameDefinition } from '../game/GameRegistry';
-import { GAME_EVENTS, SCENE_KEYS } from '../game/events';
+import { SCENE_KEYS } from '../game/events';
 import { applyViewportCamera, VIEW } from '../game/viewport';
 import { setBackdrop } from '../game/backdrop';
 import { canNavigate, lockNavigation } from '../systems/NavigationGuard';
@@ -32,14 +33,8 @@ export class ParkScene extends Phaser.Scene {
     AudioManager.playMusic('park');
     applyViewportCamera(this);
     setBackdrop(this, 0x73d2ff, 0x68d0a2);
-    const meadow = this.add.image(640, 360, 'park-meadow');
-    const resize = () => meadow.setDisplaySize(
-      Math.max(2048, VIEW.width), Math.max(720, Math.min(1000, VIEW.height)),
-    );
-    resize();
-    this.game.events.on(GAME_EVENTS.VIEWPORT_RESIZED, resize);
+    showSet(this, 'scene-park');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.game.events.off(GAME_EVENTS.VIEWPORT_RESIZED, resize);
       this.input.off('pointerdown', this.beginGesture, this);
       this.album = undefined;
     });

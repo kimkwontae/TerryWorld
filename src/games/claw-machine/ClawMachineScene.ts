@@ -3,13 +3,10 @@ import Phaser from 'phaser';
 import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
 import { BaseGameScene } from '../BaseGameScene';
-import { drawSoftShadow } from '../../ui/isometric';
 import { drawToyPanel } from '../../ui/toyPanel';
-import { addSkyCloud, addSkySun } from '../../ui/sky';
 import { Button } from '../../ui/Button';
 import { applyViewportCamera } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
-import { bakeSceneGraphics } from '../../ui/bakeGraphics';
 
 interface ClawItem {
   id: string;
@@ -110,6 +107,8 @@ const CLAW_HOME_Y = 270;
 const CLAW_ARM_LENGTH = 30;
 
 export class ClawMachineScene extends BaseGameScene {
+  protected readonly toySet = 'scene-claw';
+
   private categoryIndex = 0;
   private remaining: ClawItem[] = [];
   private itemViews = new Map<string, Phaser.GameObjects.Container>();
@@ -119,8 +118,8 @@ export class ClawMachineScene extends BaseGameScene {
   private choiceButtons: Button[] = [];
   private claw!: Phaser.GameObjects.Container;
   private cable!: Phaser.GameObjects.Graphics;
-  private leftArm!: Phaser.GameObjects.Rectangle;
-  private rightArm!: Phaser.GameObjects.Rectangle;
+  private leftArm!: Phaser.GameObjects.Image;
+  private rightArm!: Phaser.GameObjects.Image;
   private heldItem: Phaser.GameObjects.Container | null = null;
   private banner: Phaser.GameObjects.Text | null = null;
   private busy = false;
@@ -153,9 +152,7 @@ export class ClawMachineScene extends BaseGameScene {
       this.events.off(Phaser.Scenes.Events.RESUME, this.handleSceneResume, this);
     });
 
-    this.drawBackground();
     this.setupCommonUi('인형뽑기');
-    this.drawMachine();
     this.drawTargetPanel();
     this.drawClaw();
 
@@ -184,67 +181,6 @@ export class ClawMachineScene extends BaseGameScene {
     this.startCategory(0);
   }
 
-  private drawBackground(): void {
-    const graphics = this.add.graphics();
-    graphics.fillStyle(0xffffff, 0.3);
-    graphics.fillCircle(160, 140, 140);
-    graphics.fillCircle(1120, 130, 170);
-
-    this.add
-      .graphics()
-      .fillStyle(0xfff3cf, 0.34)
-      .fillCircle(1090, 120, 88);
-    addSkySun(this, 1090, 120, 108, { depth: 1, alpha: 0.95 });
-
-    addSkyCloud(this, 220, 100, 146, { depth: 1, alpha: 0.92 });
-    addSkyCloud(this, 820, 82, 118, { depth: 1, alpha: 0.86 });
-    bakeSceneGraphics(this, graphics, 'background');
-  }
-
-  private drawMachine(): void {
-    const graphics = this.add.graphics().setDepth(1);
-
-    drawSoftShadow(graphics, 640, 578, 1030, 72, 0.18);
-
-    // Machine body
-    graphics.fillStyle(0xe8799b, 1);
-    graphics.fillRoundedRect(150, 225, 980, 320, 38);
-    graphics.fillStyle(0xffb4c9, 1);
-    graphics.fillRoundedRect(158, 217, 964, 320, 38);
-    graphics.fillStyle(0xffffff, 0.3);
-    graphics.fillRoundedRect(174, 229, 932, 34, 18);
-    graphics.lineStyle(6, 0xf472b6, 0.9);
-    graphics.strokeRoundedRect(158, 217, 964, 320, 38);
-
-    // Glass window
-    graphics.fillStyle(0xd6f3ff, 0.6);
-    graphics.fillRoundedRect(190, 260, 900, 250, 24);
-    graphics.lineStyle(5, 0xffffff, 0.9);
-    graphics.strokeRoundedRect(190, 260, 900, 250, 24);
-    graphics.fillStyle(0xffffff, 0.24);
-    graphics.fillRoundedRect(205, 272, 870, 28, 14);
-
-    // Glass reflections
-    graphics.fillStyle(0xffffff, 0.12);
-    graphics.fillTriangle(230, 260, 330, 260, 200, 510);
-    graphics.fillTriangle(760, 260, 850, 260, 700, 510);
-
-    // Chute
-    graphics.fillStyle(0xf472b6, 1);
-    graphics.fillRoundedRect(515, 507, 250, 30, 12);
-    graphics.fillStyle(0x334155, 1);
-    graphics.fillRoundedRect(535, 512, 210, 20, 8);
-
-    // Side buttons and lights
-    const lightColors = [0xfacc15, 0x38bdf8, 0xf472b6, 0x4ade80, 0xa78bfa];
-    lightColors.forEach((color, index) => {
-      this.add
-        .circle(250 + index * 195, 239, 8, color, 1)
-        .setDepth(2);
-    });
-    bakeSceneGraphics(this, graphics, 'machine');
-  }
-
   private drawTargetPanel(): void {
     const panel = this.add.graphics().setDepth(3);
     drawToyPanel(panel, -105, -58, 210, 116, 24, 0xfffdf5);
@@ -262,20 +198,14 @@ export class ClawMachineScene extends BaseGameScene {
     this.cable = this.add.graphics().setDepth(10);
 
     this.claw = this.add.container(CLAW_HOME_X, CLAW_HOME_Y).setDepth(30);
-    const body = this.add.graphics();
-    body.fillStyle(0x64748b, 1);
-    body.fillRoundedRect(-24, -10, 48, 22, 9);
-    body.fillStyle(0xcbd5e1, 1);
-    body.fillRoundedRect(-18, -6, 36, 10, 5);
-    body.fillStyle(0x334155, 1);
-    body.fillCircle(0, 10, 7);
+    const body = this.add.image(0, 0, 'claw-head').setDisplaySize(64, 42);
 
     this.leftArm = this.add
-      .rectangle(-14, 10, 9, CLAW_ARM_LENGTH, 0x94a3b8)
+      .image(-14, 10, 'claw-arm').setDisplaySize(12, CLAW_ARM_LENGTH)
       .setOrigin(0.5, 0)
       .setAngle(-22);
     this.rightArm = this.add
-      .rectangle(14, 10, 9, CLAW_ARM_LENGTH, 0x94a3b8)
+      .image(14, 10, 'claw-arm').setDisplaySize(12, CLAW_ARM_LENGTH)
       .setOrigin(0.5, 0)
       .setAngle(22);
 

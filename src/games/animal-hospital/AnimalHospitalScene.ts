@@ -10,7 +10,7 @@ import { WebAudioBus } from '../../systems/WebAudioBus';
 import { completeGame } from '../../systems/RewardManager';
 import { Button } from '../../ui/Button';
 import { drawToyPanel } from '../../ui/toyPanel';
-import { createToolIcon, drawHospitalBackdrop } from './hospitalArt';
+import { createToolIcon } from './hospitalArt';
 import { HospitalFx } from './hospitalFx';
 import { HospitalProgress, HospitalTray } from './hospitalUi';
 import {
@@ -41,6 +41,8 @@ const PARTICLE_COLORS = [
 type HospitalPhase = 'idle' | 'transition' | 'treating' | 'healed' | 'reward';
 
 export class AnimalHospitalScene extends BaseGameScene {
+  protected readonly toySet = 'scene-hospital';
+
   private fx!: HospitalFx;
   private progress!: HospitalProgress;
   private tray!: HospitalTray;
@@ -84,7 +86,6 @@ export class AnimalHospitalScene extends BaseGameScene {
     setBackdrop(this, 0xdff7f1, 0xfff4e4);
 
     this.resetState();
-    drawHospitalBackdrop(this);
 
     this.fx = new HospitalFx(this);
     this.ghostLayer = this.add.container(0, 0).setDepth(500);

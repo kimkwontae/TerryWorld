@@ -4,14 +4,10 @@ import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
 import { Voice } from '../../systems/Voice';
 import { BaseGameScene } from '../BaseGameScene';
-import { applyViewportCamera } from '../../game/viewport';
+import { applyViewportCamera, VIEW } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
-import { bakeSceneGraphics } from '../../ui/bakeGraphics';
-import {
-  PASTEL,
-  mixTowardWhite,
-} from '../../ui/isometric';
-import { addSkyCloud, addSkySun } from '../../ui/sky';
+import { STAGES } from './data/stages';
+import { loadSet } from '../../game/toySets';
 import { StageSystem } from './systems/StageSystem';
 import { Person } from './entities/Person';
 import { CHEER_FRAME, TRAVELERS, passengerKey, type PersonDefinition } from './data/travelers';
@@ -54,10 +50,11 @@ const NUMBER_WORDS = [
 ];
 
 export class TrainTravelScene extends BaseGameScene {
-  private portraitLayerIndex = 0;
+  protected readonly toySet = 'scene-train';
+
   private readonly stageSystem = new StageSystem();
+  private hills!: Phaser.GameObjects.Image;
   private train!: Phaser.GameObjects.Container;
-  private bgGraphics: Phaser.GameObjects.Image | null = null;
   private progressFill!: Phaser.GameObjects.Rectangle;
   private stageText!: Phaser.GameObjects.Text;
   private countText!: Phaser.GameObjects.Text;
@@ -77,6 +74,11 @@ export class TrainTravelScene extends BaseGameScene {
     super('TrainTravelScene');
   }
 
+  preload(): void {
+    super.preload();
+    STAGES.forEach(stage => loadSet(this, `scene-hills-${stage.id}`));
+  }
+
   create(): void {
     AudioManager.playMusic('train');
     applyViewportCamera(this);
@@ -94,7 +96,12 @@ export class TrainTravelScene extends BaseGameScene {
     this.countBadge = null;
     this.seatedDrag = null;
 
-    this.drawBackground();
+    this.hills = this.add.image(640, 322, `scene-hills-${this.stageSystem.current.id}`).setDepth(-12);
+    const fitHills = () => this.hills.setDisplaySize(Math.max(1792, VIEW.width), 256);
+    fitHills();
+    this.events.on(GAME_EVENTS.VIEWPORT_RESIZED, fitHills);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(GAME_EVENTS.VIEWPORT_RESIZED, fitHills));
+    this.paintBackground();
     this.drawProgress();
     this.drawTrain();
     this.setupCommonUi('기차여행');
@@ -203,46 +210,10 @@ export class TrainTravelScene extends BaseGameScene {
     this.people = this.people.filter((person) => person.active);
   }
 
-  private drawBackground(): void {
-    this.paintBackground();
-
-    this.add
-      .graphics()
-      .fillStyle(0xfff3cf, 0.34)
-      .fillCircle(1052, 108, 84);
-    addSkySun(this, 1052, 108, 106, { depth: 1, alpha: 0.95 });
-
-    addSkyCloud(this, 230, 120, 146, { depth: 1, alpha: 0.92 });
-    addSkyCloud(this, 860, 86, 104, { depth: 1, alpha: 0.88 });
-  }
-
   private paintBackground(): void {
     const stage = this.stageSystem.current;
     setBackdrop(this, stage.skyTop, stage.skyBottom);
-    const graphics = this.make.graphics({ x: 0, y: 0 }, false);
-
-    graphics.fillStyle(PASTEL.skyWarm, 0.38);
-    graphics.fillCircle(1052, 108, 68);
-    graphics.fillStyle(0xffffff, 0.42);
-    graphics.fillCircle(1052, 108, 48);
-
-    // Keep scenery behind the train and leave the foreground clear for passengers.
-    graphics.fillStyle(mixTowardWhite(stage.hill, 0.5)).fillEllipse(200, 449, 1020, 302);
-    graphics.fillStyle(mixTowardWhite(stage.hill, 0.3)).fillEllipse(976, 467, 1180, 315);
-    graphics.fillStyle(stage.hill).fillEllipse(515, 488, 1290, 240);
-    graphics.fillStyle(stage.ground).fillRect(0, 410, 1280, 160);
-    graphics.fillStyle(0xffe6b6).fillRect(0, 574, 1280, 146);
-    graphics.fillStyle(0xfff2d1).fillRect(0, 583, 1280, 12);
-    graphics.fillStyle(0xe9b883).fillRect(0, 697, 1280, 4);
-    for (let x = 0; x < 1280; x += 64) {
-      graphics.fillStyle(0x906953).fillRoundedRect(x + 6, 568, 49, 13, 5);
-      graphics.fillStyle(0xf5d6a5).fillRoundedRect(x + 2, 653, 40, 5, 2);
-    }
-    graphics.fillStyle(0x354867).fillRect(0, 560, 1280, 13);
-    graphics.fillStyle(0xbcd7e0).fillRect(0, 559, 1280, 5);
-
-    this.bgGraphics?.destroy();
-    this.bgGraphics = bakeSceneGraphics(this, graphics, 'background', -1);
+    this.hills.setTexture(`scene-hills-${stage.id}`);
   }
 
   private drawProgress(): void {
@@ -303,10 +274,6 @@ export class TrainTravelScene extends BaseGameScene {
     });
     train.add(link);
 
-    // Order the cabin interiors below portraits so empty seats still show blue glass.
-    const interiors = this.add.graphics();
-    train.add(interiors);
-    this.portraitLayerIndex = train.length;
     TRAIN_CAR_KEYS.forEach((key, carIndex) => {
       const left = TRAIN_CAR_LEFTS[carIndex];
       const carriage = this.add
@@ -319,7 +286,6 @@ export class TrainTravelScene extends BaseGameScene {
         const localY = carCenterY + (window.ny - 0.5) * carHeight;
         const width = window.nw * carWidth;
         const height = window.nh * carHeight;
-        const radius = Math.min(width, height) * 0.3;
 
         this.windowSlots.push({
           x: train.x + localX,
@@ -329,18 +295,6 @@ export class TrainTravelScene extends BaseGameScene {
           occupied: false,
           carIndex,
         });
-
-        interiors.fillStyle(0x9fdfeb).fillRoundedRect(
-          localX - width / 2, localY - height / 2, width, height, radius,
-        );
-        interiors.fillStyle(0x237598, 0.26).fillRoundedRect(
-          localX - width / 2, localY - height / 2, width, 18, 8,
-        );
-        const glint = this.add.graphics();
-        glint.lineStyle(3, 0xffffff, 0.6).lineBetween(
-          localX - width / 2 + 5, localY - 10, localX - width / 2 + 13, localY - 19,
-        );
-        train.add(glint);
       });
 
       const badge = this.add.circle(left + carWidth / 2, -9, 19, 0xfff7da)
@@ -551,13 +505,13 @@ export class TrainTravelScene extends BaseGameScene {
     const portraitX = slot.x - TRAIN_X;
     const portraitY = slot.y - TRAIN_Y;
     const portrait = this.add.container(portraitX, portraitY);
-    // Insert behind the carriage body; the punched window hole reveals it.
-    this.train.addAt(portrait, this.portraitLayerIndex);
+    this.train.add(portrait);
 
     const portraitHeight = slot.h * 1.23;
     const portraitWidth = portraitHeight * 0.75;
     const portraitSprite = this.add
       .sprite(0, 5, passengerKey(person.definition), CHEER_FRAME)
+      .setCrop(0, 0, 96, 105)
       .setDisplaySize(portraitWidth, portraitHeight)
       .setOrigin(0.5);
     portraitSprite.play(`${passengerKey(person.definition)}-cheer`);

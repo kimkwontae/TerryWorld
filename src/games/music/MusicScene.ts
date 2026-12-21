@@ -7,18 +7,17 @@ import { setBackdrop } from '../../game/backdrop';
 import { AudioManager } from '../../systems/AudioManager';
 import { SaveManager } from '../../systems/SaveManager';
 import { WebAudioBus } from '../../systems/WebAudioBus';
-import { PASTEL, drawSoftShadow } from '../../ui/isometric';
+import { PASTEL } from '../../ui/isometric';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { Button } from '../../ui/Button';
 import { MusicSynth } from './MusicSynth';
-import { bakeSceneGraphics } from '../../ui/bakeGraphics';
 
 interface Bar {
   index: number;
   x: number;
   height: number;
   color: number;
-  graphics: Phaser.GameObjects.Graphics;
+  graphics: Phaser.GameObjects.Image;
   glow: Phaser.GameObjects.Graphics;
   hit: Phaser.GameObjects.Rectangle;
 }
@@ -76,6 +75,8 @@ const CHIP_HEIGHT = 38;
 const CHIP_GAP = 8;
 
 export class MusicScene extends BaseGameScene {
+  protected readonly toySet = 'scene-music';
+
   private readonly synth = new MusicSynth();
   private bars: Bar[] = [];
   private animals: Phaser.GameObjects.Image[] = [];
@@ -126,7 +127,6 @@ export class MusicScene extends BaseGameScene {
     this.completedSongs = [false, false, false];
     this.completed = false;
 
-    this.drawStage();
     this.setupCommonUi('연주회');
 
     this.songTitle = this.add
@@ -170,55 +170,6 @@ export class MusicScene extends BaseGameScene {
     });
   }
 
-  private drawStage(): void {
-    const g = this.add.graphics().setDepth(0);
-
-    // Stage glow.
-    g.fillStyle(0xffffff, 0.3);
-    g.fillEllipse(640, 470, 1040, 360);
-
-    // Curtains.
-    g.fillStyle(0xf9a8c0, 0.9);
-    g.fillRoundedRect(40, 0, 130, 580, 30);
-    g.fillRoundedRect(1110, 0, 130, 580, 30);
-    g.fillStyle(0xef7fa5, 0.55);
-    for (let x = 58; x < 160; x += 26) {
-      g.fillRoundedRect(x, 0, 14, 560, 7);
-    }
-    for (let x = 1128; x < 1230; x += 26) {
-      g.fillRoundedRect(x, 0, 14, 560, 7);
-    }
-    g.fillStyle(0xffd6e2, 0.8);
-    g.fillRoundedRect(160, 0, 960, 18, 9);
-
-    // Floor.
-    g.fillStyle(0xbfe9d8, 0.8);
-    g.fillEllipse(640, 680, 1080, 140);
-    g.fillStyle(0xe1f7ea, 0.85);
-    g.fillEllipse(640, 660, 920, 100);
-    bakeSceneGraphics(this, g, 'stage');
-
-    // Floating notes.
-    const notes = [
-      [220, 210, -0.2],
-      [1030, 230, 0.25],
-      [340, 150, 0.1],
-      [930, 150, -0.15],
-    ] as const;
-    notes.forEach(([x, y, angle]) => {
-      this.add
-        .text(x, y, '♪', {
-          fontFamily: FONT,
-          fontSize: '42px',
-          color: '#ffffff',
-        })
-        .setOrigin(0.5)
-        .setAngle((angle as number) * 100)
-        .setAlpha(0.55)
-        .setDepth(1);
-    });
-  }
-
   private createAnimals(): void {
     const keys = ['animal-cow', 'animal-rabbit', 'animal-bear'];
     const xs = [410, 640, 870];
@@ -244,26 +195,10 @@ export class MusicScene extends BaseGameScene {
   }
 
   private createBars(): void {
-    const base = this.add.graphics().setDepth(10);
-    drawSoftShadow(base, 640, 574, 880, 30, 0.16);
-    base.fillStyle(0xc79b72, 1);
-    base.fillRoundedRect(200, 548, 880, 34, 17);
-    base.fillStyle(0xa97c56, 1);
-    base.fillRoundedRect(200, 570, 880, 16, 8);
-    base.fillStyle(0xe2c9a8, 1);
-    base.fillRoundedRect(208, 550, 864, 12, 6);
-
     BAR_HEIGHTS.forEach((height, index) => {
       const x = 278 + index * 97;
       const color = BAR_COLORS[index];
-      const graphics = this.add.graphics().setDepth(20);
-      graphics.fillStyle(color, 1);
-      graphics.fillRoundedRect(-36, -height, 72, height, 18);
-      graphics.fillStyle(0xffffff, 0.28);
-      graphics.fillRoundedRect(-27, -height + 8, 54, 18, 9);
-      graphics.fillStyle(0x000000, 0.1);
-      graphics.fillRoundedRect(-36, -18, 72, 18, 9);
-      graphics.setPosition(x, 558);
+      const graphics = this.add.image(x, 558, `bar-${index}`).setOrigin(0.5, 1).setDepth(20);
 
       const glow = this.add.graphics().setDepth(25);
       glow.lineStyle(6, 0xffffff, 0.95);
@@ -293,29 +228,7 @@ export class MusicScene extends BaseGameScene {
   }
 
   private createSideInstruments(): void {
-    // Big, obvious drum on the left.
-    const drum = this.add.graphics().setDepth(22);
-    drawSoftShadow(drum, 150, 582, 172, 24, 0.16);
-    drum.fillStyle(0xb93a1f, 1);
-    drum.fillRoundedRect(86, 500, 128, 70, 26);
-    drum.fillStyle(0xef6a5b, 1);
-    drum.fillRoundedRect(82, 492, 136, 68, 26);
-    drum.fillStyle(0xfff1d6, 1);
-    drum.fillEllipse(150, 492, 136, 42);
-    drum.lineStyle(6, 0xc93f35, 0.7);
-    drum.strokeEllipse(150, 492, 136, 42);
-    drum.lineStyle(4, 0xf5c242, 0.75);
-    for (let index = 0; index < 5; index += 1) {
-      drum.lineBetween(90 + index * 30, 516, 100 + index * 26, 558);
-    }
-    drum.fillStyle(0xffffff, 0.32);
-    drum.fillEllipse(128, 480, 48, 14);
-    drum.lineStyle(8, 0xc79b72, 1);
-    drum.lineBetween(104, 450, 142, 486);
-    drum.lineBetween(196, 450, 158, 486);
-    drum.fillStyle(0xffd166, 1);
-    drum.fillCircle(104, 450, 9);
-    drum.fillCircle(196, 450, 9);
+    this.add.image(150, 508, 'music-drum').setDisplaySize(172, 172).setDepth(22);
     this.add
       .text(150, 600, '북', {
         fontFamily: FONT,
@@ -333,26 +246,7 @@ export class MusicScene extends BaseGameScene {
       .setInteractive();
     drumHit.on('pointerdown', () => this.playDrum());
 
-    // Big tambourine with a handle so it reads as an instrument.
-    const tambourine = this.add.graphics().setDepth(22);
-    drawSoftShadow(tambourine, 1090, 596, 160, 22, 0.16);
-    tambourine.fillStyle(0xc79b72, 1);
-    tambourine.fillRoundedRect(1068, 556, 44, 66, 16);
-    tambourine.fillStyle(0xb93a1f, 1);
-    tambourine.fillRoundedRect(1072, 560, 36, 50, 14);
-    tambourine.lineStyle(22, 0xf5c242, 1);
-    tambourine.strokeCircle(1090, 500, 72);
-    tambourine.lineStyle(7, 0xffffff, 0.7);
-    tambourine.strokeCircle(1090, 500, 72);
-    for (let index = 0; index < 8; index += 1) {
-      const angle = (index / 8) * Math.PI * 2;
-      const jx = 1090 + Math.cos(angle) * 72;
-      const jy = 500 + Math.sin(angle) * 72;
-      tambourine.fillStyle(0xe2c9a8, 1);
-      tambourine.fillCircle(jx, jy, 9);
-      tambourine.fillStyle(0xffffff, 0.6);
-      tambourine.fillCircle(jx - 2, jy - 2, 3);
-    }
+    this.add.image(1090, 512, 'music-bells').setDisplaySize(190, 190).setDepth(22);
     this.add
       .text(1090, 618, '탬버린', {
         fontFamily: FONT,

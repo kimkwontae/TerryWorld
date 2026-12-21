@@ -2,15 +2,9 @@ import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
-import {
-  PASTEL,
-  drawIsoBlockCluster,
-  drawSoftShadow,
-} from '../../ui/isometric';
 import { BaseGameScene } from '../BaseGameScene';
 import { applyViewportCamera } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
-import { bakeSceneGraphics } from '../../ui/bakeGraphics';
 
 interface FishDefinition {
   id: string;
@@ -46,6 +40,8 @@ const GROW_STEP = 0.33;
 const WIN_SIZE = 3.0;
 
 export class AquariumScene extends BaseGameScene {
+  protected readonly toySet = 'scene-aquarium';
+
   private fishViews: FishView[] = [];
   private food!: Phaser.GameObjects.Container;
   private tutorial: Phaser.GameObjects.Container | null = null;
@@ -162,69 +158,6 @@ export class AquariumScene extends BaseGameScene {
   }
 
   private drawTank(): void {
-    const graphics = this.add.graphics().setDepth(0);
-
-    // Soft pastel room glow behind the toy aquarium.
-    graphics.fillStyle(PASTEL.skyWarm, 0.32);
-    graphics.fillCircle(640, 420, 520);
-    graphics.fillStyle(0xffffff, 0.28);
-    graphics.fillCircle(640, 400, 380);
-
-    drawSoftShadow(graphics, 640, 678, 1120, 44, 0.18);
-
-    graphics.fillStyle(0x0f172a, 0.16);
-    graphics.fillRoundedRect(
-      TANK.x + 10,
-      TANK.y + 18,
-      TANK.width,
-      TANK.height,
-      44,
-    );
-
-    graphics.fillStyle(0x7dd3fc, 0.55);
-    graphics.fillRoundedRect(TANK.x, TANK.y, TANK.width, TANK.height, 44);
-
-    graphics.fillStyle(0xffffff, 0.16);
-    graphics.fillRoundedRect(
-      TANK.x + 22,
-      TANK.y + 20,
-      TANK.width - 44,
-      74,
-      30,
-    );
-
-    graphics.fillStyle(0xffffff, 0.08);
-    graphics.fillTriangle(230, TANK.y, 340, TANK.y, 180, TANK.bottom);
-    graphics.fillTriangle(720, TANK.y, 840, TANK.y, 620, TANK.bottom);
-    graphics.fillTriangle(1020, TANK.y, 1100, TANK.y, 950, TANK.bottom);
-
-    graphics.fillStyle(0xfde68a, 0.95);
-    graphics.fillEllipse(640, 640, 1060, 130);
-    graphics.fillStyle(0xfef3c7, 0.9);
-    graphics.fillEllipse(640, 650, 900, 90);
-
-    graphics.lineStyle(18, 0x075985, 0.8);
-    graphics.strokeRoundedRect(TANK.x, TANK.y, TANK.width, TANK.height, 44);
-    graphics.lineStyle(10, 0x38bdf8, 1);
-    graphics.strokeRoundedRect(TANK.x + 7, TANK.y + 7, TANK.width - 14, TANK.height - 14, 38);
-    graphics.lineStyle(4, 0xffffff, 0.7);
-    graphics.strokeRoundedRect(TANK.x + 20, TANK.y + 20, TANK.width - 40, TANK.height - 40, 34);
-    graphics.lineStyle(12, 0xffffff, 0.1);
-    graphics.lineBetween(TANK.x + 90, TANK.y + 24, TANK.x + 300, TANK.bottom - 40);
-    graphics.lineBetween(TANK.x + 170, TANK.y + 24, TANK.x + 380, TANK.bottom - 40);
-
-    // Thick pastel plinth makes the glass tank read as a solid toy object.
-    graphics.fillStyle(PASTEL.creamDeep, 1);
-    graphics.fillRoundedRect(52, 656, 1176, 46, 22);
-    graphics.fillStyle(PASTEL.cream, 1);
-    graphics.fillRoundedRect(52, 646, 1176, 44, 22);
-    graphics.fillStyle(0xffffff, 0.5);
-    graphics.fillRoundedRect(66, 651, 1148, 12, 6);
-
-    drawIsoBlockCluster(graphics, 64, 716, 0.34);
-    drawIsoBlockCluster(graphics, 1216, 716, 0.34);
-    bakeSceneGraphics(this, graphics, 'tank');
-
     const rays = this.add.graphics().setDepth(1);
     rays.fillStyle(0xffffff, 0.1);
     rays.fillTriangle(180, TANK.y, 300, TANK.y, 120, TANK.bottom);

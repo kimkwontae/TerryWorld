@@ -5,9 +5,7 @@ import { applyViewportCamera } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
 import { AudioManager } from '../../systems/AudioManager';
 import { completeGame } from '../../systems/RewardManager';
-import { PASTEL, drawIsoFlower, drawSoftShadow } from '../../ui/isometric';
-import { addSkyCloud, addSkySun } from '../../ui/sky';
-import { bakeSceneGraphics } from '../../ui/bakeGraphics';
+import { drawSoftShadow } from '../../ui/isometric';
 import {
   ANIMALS,
   FOODS,
@@ -37,6 +35,8 @@ const FOOD_ORIGIN_Y = 589;
 const WALK_SPEED = 42;
 
 export class AnimalFarmScene extends BaseGameScene {
+  protected readonly toySet = 'scene-farm';
+
   private animalViews: AnimalView[] = [];
   private foodItems: Phaser.GameObjects.Container[] = [];
   private fedAnimals = new Set<string>();
@@ -54,7 +54,6 @@ export class AnimalFarmScene extends BaseGameScene {
     this.foodItems = [];
     this.fedAnimals = new Set<string>();
     this.completed = false;
-    this.drawBackground();
     this.setupCommonUi('동물농장');
 
     this.add
@@ -129,60 +128,12 @@ export class AnimalFarmScene extends BaseGameScene {
     }
   }
 
-  private drawBackground(): void {
-    const graphics = this.add.graphics();
-
-    this.add
-      .graphics()
-      .fillStyle(0xfff3cf, 0.36)
-      .fillCircle(1080, 160, 100);
-    addSkySun(this, 1080, 160, 116, { depth: 1, alpha: 0.95 });
-
-    addSkyCloud(this, 250, 110, 146, { depth: 1, alpha: 0.94 });
-    addSkyCloud(this, 860, 100, 116, { depth: 1, alpha: 0.9 });
-
-    this.add
-      .image(1230, 460, 'bg-tree')
-      .setDisplaySize(130, 170)
-      .setDepth(0);
-
-    this.add
-      .image(40, 470, 'bg-pine')
-      .setDisplaySize(100, 150)
-      .setDepth(0);
-
-    graphics.fillStyle(0x86efac, 1);
-    graphics.fillEllipse(220, 560, 760, 280);
-    graphics.fillStyle(0x4ade80, 1);
-    graphics.fillEllipse(980, 570, 820, 300);
-    graphics.fillStyle(0xbbf7d0, 1);
-    graphics.fillRect(0, 500, 1280, 220);
-
-    // A small barn behind the pasture, clear of the animals.
-    graphics.fillStyle(0xff8266).fillRoundedRect(40, 173, 90, 65, 10);
-    graphics.fillStyle(0xd54751).fillTriangle(26, 177, 144, 177, 85, 129);
-    graphics.fillStyle(0xfff7d6).fillRoundedRect(65, 191, 40, 47, 5);
-    graphics.fillStyle(0x93504a).fillRoundedRect(72, 198, 26, 40, 3);
-    graphics.fillStyle(0xfff7d6).fillCircle(85, 160, 8);
-
-    graphics.lineStyle(8, 0xfcd34d, 1);
-    for (let x = 20; x <= 1260; x += 80) {
-      graphics.lineBetween(x, 470, x, 520);
-    }
-    graphics.lineStyle(10, 0xfbbf24, 1);
-    graphics.lineBetween(0, 500, 1280, 500);
-    [70, 316, 558, 824, 1100, 1210].forEach((x, i) => {
-      drawIsoFlower(graphics, x, 705 - (i % 2) * 14, i % 2 ? 0xff8190 : 0xfff4a4, 1.3);
-    });
-    bakeSceneGraphics(this, graphics, 'background');
-  }
-
   private createAnimals(): void {
     this.animalViews = ANIMALS.map((definition) => {
       const container = this.add.container(definition.x, definition.y);
 
       const shadow = this.add.graphics();
-      drawSoftShadow(shadow, 0, 54, 122, 27, 0.22, 0x2f6b4a);
+      drawSoftShadow(shadow, 0, 33, 100, 19, 0.18, 0x2f6b4a);
 
       const sprite = this.add
         .sprite(0, -18, `${definition.texture}-sheet`, 0)
@@ -220,17 +171,6 @@ export class AnimalFarmScene extends BaseGameScene {
   }
 
   private createFoodTray(): void {
-    const tray = this.add.graphics().setY(29);
-    drawSoftShadow(tray, 640, 622, 960, 110, 0.13);
-    tray.fillStyle(PASTEL.creamDeep, 0.75);
-    tray.fillRoundedRect(146, 508, 1000, 128, 32);
-    tray.fillStyle(PASTEL.cream, 0.94);
-    tray.fillRoundedRect(140, 498, 1000, 124, 30);
-    tray.fillStyle(0xffffff, 0.4);
-    tray.fillRoundedRect(154, 506, 972, 34, 18);
-    tray.lineStyle(5, 0xffffff, 0.9);
-    tray.strokeRoundedRect(140, 498, 1000, 124, 30);
-
     this.add
       .text(640, 525, '먹이', {
         fontFamily: FONT,
