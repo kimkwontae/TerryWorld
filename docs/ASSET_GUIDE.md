@@ -13,6 +13,9 @@ npm run build
 
 - `studio.py`와 `render.cpp`에서 조명과 색상, 둥근 입체 도형을 정의합니다.
 - `friends.py`, `produce.py`, `rides.py`, `props.py`에서 캐릭터와 소품을 만듭니다.
+- 과일 모형은 `fruit.py`에서 만들고 기울기와 위치는 `produce.py`에서 조정합니다.
+  레몬은 양 끝과 잎이 구분되는지, 파인애플은 껍질의 홈과 펼쳐진 잎이 보이는지
+  [인형뽑기 화면](screenshots/claw-en.png)의 92픽셀 진열 그림에서 확인합니다.
 - `scenery.py`, `outdoors.py`, `indoors.py`에서 풍경과 놀이 공간을 만듭니다.
 - 출력 위치는 `public/assets/toy`입니다. 일반 그림은 `src/game/toyImages.json`에 자동 등록됩니다.
   새 게임의 `iconTexture`에는 확장자를 뺀 파일 이름을 씁니다.
