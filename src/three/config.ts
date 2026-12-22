@@ -1,6 +1,8 @@
 import { getPerformanceProfile } from '../systems/PerformanceProfile';
 
 export type ThreeFeature =
+  | 'garden'
+  | 'fire'
   | 'aquarium'
   | 'bumper'
   | 'bumper3d'
@@ -14,6 +16,8 @@ export type ThreeFeature =
  * `?3d=0` disables every 3D scene, `?3d=1` forces them on.
  */
 const FLAGS: Record<ThreeFeature, boolean> = {
+  garden: true,
+  fire: true,
   aquarium: false,
   bumper: false,
   bumper3d: true,

@@ -1,0 +1,85 @@
+import Phaser from 'phaser';
+import { BaseGameScene } from './BaseGameScene';
+import { GAME_EVENTS } from '../game/events';
+import { applyViewportCamera } from '../game/viewport';
+import { gameText } from '../ui/gameText';
+import { AudioManager } from '../systems/AudioManager';
+import { Voice } from '../systems/Voice';
+import { completeGame } from '../systems/RewardManager';
+import { ScenePointerGesture } from '../systems/ScenePointerGesture';
+import { isThreeEnabled } from '../three/config';
+import type { ThreeSceneBase } from '../three/ThreeSceneBase';
+
+// Keep the Three module lazy and let Phaser own input, pause, and all labels.
+export abstract class PlayScene<T extends ThreeSceneBase> extends BaseGameScene {
+  protected world?: T;
+  protected gesture!: ScenePointerGesture;
+  private line!: Phaser.GameObjects.Text;
+  private generation = 0;
+
+  protected async enter(id: 'garden' | 'fire', title: string, load: () => Promise<() => T>): Promise<void> {
+    const generation = ++this.generation;
+    applyViewportCamera(this);
+    this.setupCommonUi(title);
+    this.gesture = new ScenePointerGesture(this);
+    this.line = gameText(this, 640, 118, '준비하고 있어요!', {
+      fontSize: '25px', color: '#234465', stroke: '#fffdf4', strokeThickness: 7,
+    }).setOrigin(.5).fitTo(637).setDepth(900);
+    this.events.once('shutdown', () => {
+      this.generation++;
+      this.world?.dispose();
+      this.world = undefined;
+      this.scene.setVisible(true, 'BackdropScene');
+    });
+    try {
+      const make = await load();
+      if (generation !== this.generation) return;
+      const world = this.world = make();
+      if (!isThreeEnabled(id) || !world.start()) throw new Error('WebGL 2 unavailable');
+      this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
+      this.scene.setVisible(false, 'BackdropScene');
+      this.ready(world);
+      const reset = () => { this.gesture.cancel(); this.resetInput(); };
+      this.events.on('pause', reset);
+      this.events.on(GAME_EVENTS.INPUT_RESET, reset);
+      this.events.once('shutdown', () => {
+        this.events.off('pause', reset);
+        this.events.off(GAME_EVENTS.INPUT_RESET, reset);
+      });
+    } catch (error) {
+      if (generation !== this.generation) return;
+      console.warn(error);
+      this.world?.dispose();
+      this.world = undefined;
+      this.scene.setVisible(true, 'BackdropScene');
+      this.line.setY(360);
+      this.say('이 기기에서는 3D 놀이를 열 수 없어요');
+      this.time.delayedCall(2300, () => this.goHome());
+    }
+  }
+
+  protected abstract ready(world: T): void;
+  protected abstract resetInput(): void;
+
+  protected say(text: string, read = true): void {
+    this.line.setText(text);
+    if (read) Voice.speak(text);
+  }
+
+  protected reward(id: string, x: number, y: number): void {
+    const { sticker, isNew } = completeGame(id);
+    AudioManager.sfx('success');
+    if (isNew && sticker) {
+      const tag = this.add.container(640, 187).setDepth(950);
+      tag.add([this.add.graphics().fillStyle(0xfff4b0).fillRoundedRect(-160, -32, 320, 64, 29),
+        this.add.image(-115, 0, sticker.texture).setDisplaySize(62, 62),
+        gameText(this, 25, 0, sticker.label, { fontSize: '28px', color: '#664424' }).setOrigin(.5).fitTo(236)]);
+      this.tweens.add({ targets: tag, y: 142, alpha: 0, delay: 1850, duration: 460, onComplete: () => tag.destroy() });
+    }
+    for (let i = 0; i < 12; i++) {
+      const star = this.add.image(x, y, 'star').setDisplaySize(50, 50).setDepth(802);
+      this.tweens.add({ targets: star, x: x + 185 * Math.cos(i * .524), y: y + 142 * Math.sin(i * .524),
+        angle: 130, alpha: 0, duration: 900, ease: 'Sine.out', onComplete: () => star.destroy() });
+    }
+  }
+}

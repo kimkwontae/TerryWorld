@@ -1,3 +1,4 @@
+import { restoreGarden, type GardenSave } from '../games/garden/plants';
 import type { SaveData, SaveSettings } from '../types';
 
 const DB_NAME = 'terri-amusement';
@@ -57,6 +58,7 @@ function normalizeSave(raw: unknown): SaveData {
     stickers: Array.isArray(value.stickers)
       ? value.stickers.filter((item): item is string => typeof item === 'string')
       : [],
+    garden: restoreGarden(value.garden),
     lastGame: typeof value.lastGame === 'string' ? value.lastGame : undefined,
   };
 }
@@ -114,6 +116,11 @@ class SaveManagerImpl {
 
   getSettings(): Readonly<SaveSettings> {
     return this.data.settings;
+  }
+
+  saveGarden(garden: GardenSave): void {
+    this.data.garden = restoreGarden(garden);
+    this.persist();
   }
 
   setSettings(patch: Partial<SaveSettings>): void {

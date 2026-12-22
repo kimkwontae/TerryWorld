@@ -15,12 +15,13 @@
 
 ## 1. 한눈에 보기
 
-- 미니게임 11개: 동물농장, 범퍼카(3D), 기차여행, 아쿠아리움, 인형뽑기,
-  요리교실, 블록 쌓기, 그림 그리기, 연주회, 동물병원, 태리마트
+- 미니게임 13개 — 동물농장, 범퍼카(3D), 기차여행, 아쿠아리움, 인형뽑기,
+  요리교실, 블록 쌓기, 그림 그리기, 연주회, 동물병원, 태리마트, 식물원 가꾸기(3D), 소방차 출동(3D)
 - 공통: 놀이동산 허브, 설정, 일시정지, 결과, 스티커 보상, 저장
-- 비주얼: 입체 장난감 모형 WebP 배경/그림, Three.js 범버카, 둥근 UI
+- 비주얼: 입체 장난감 모형 WebP 배경/그림, Three.js 게임 3종, 둥근 UI
 - 현재 그림은 `tools/assetgen/toy/build.py`로 생성한 `public/assets/toy/*.webp`를 쓴다. 아래의 이전 그림 제작 기록보다 [현재 가이드](docs/ASSET_GUIDE.md)를 우선한다. Vite는 `assets/toy`, `assets/audio`, `assets/park/NanumSquareRoundB.woff2`, `licenses`만 배포본에 복사한다.
-- 현재 상태 (2026-12-21 재검증):
+- 신규 3D 게임은 [테스트 기록 §38](docs/TESTING.md)을 참고한다.
+- 이전 검증 기록 (2026-12-21)
   - `npm run typecheck` 통과 (TypeScript 5.9.3, strict)
   - `npm run build` 통과 — 메인 JS `index-*.js` 1,690.34 kB / gzip 399.34 kB,
     지연 로딩 `BumperArena3D-*.js` 640.62 kB / gzip 164.60 kB,
@@ -72,7 +73,7 @@ gh run watch <run-id> --exit-status
 ```text
 src/
 ├─ main.ts
-├─ data/games.ts                 # 11개 게임 정의(제목/설명/아이콘/색)
+├─ data/games.ts                 # 13개 게임 정의(제목/설명/아이콘/색)
 ├─ game/
 │  ├─ GameRegistry.ts
 │  ├─ assets.ts                  # Phaser 에셋 key/path 목록
@@ -95,11 +96,15 @@ src/
 │  ├─ ThreeRendererManager.ts    # 단일 투명 Three canvas
 │  ├─ ThreeSceneBase.ts          # Phaser Scene 수명주기 연결
 │  ├─ ThreeAssetManager.ts       # GLB 로더/캐시
+│  ├─ play/                      # 식물원·소방차 3D 장면과 공용 모형 도구
 │  └─ bumper/
 │     ├─ bumperPhysics.ts        # 가속/조향/원형 경기장 물리
 │     └─ BumperArena3D.ts        # 3D 경기장·카트·추적 카메라
 ├─ games/
 │  ├─ BaseGameScene.ts           # 공통 HUD/홈/일시정지/앱 숨김 처리
+│  ├─ PlayScene.ts               # 식물원·소방차 3D 로딩, 입력 초기화, 스티커
+│  ├─ garden/                    # 텃밭과 도감, 성장·수확·저장 복원
+│  ├─ fire/                      # 소방차 주행, 출동지와 진화 규칙
 │  ├─ bumper-cars-3d/
 │  │  └─ BumperCars3DScene.ts    # 범버카(3D) Phaser Scene
 │  ├─ cooking/
@@ -174,6 +179,10 @@ tools/assetgen/
 | 연주회 | `MusicScene` | 건반/북/탬버린 탭 | 동요 3곡 완성 → 결과/스티커 | `icon-music`, `animal-*` |
 | 동물병원 | `AnimalHospitalScene` | 도구 탭-탭 또는 드래그 | 동물 6마리 치료 → 스티커 패널/계속 놀기 | `icon-hospital`, `animal-*` |
 | 태리마트 | `MartScene` | 쪽지 심부름 또는 자유 놀이, 장보기와 결제 | 거스름돈 자동 반환, 영수증을 받으면 스티커와 요리교실 연결 | `mart-*`, `food-*`, `scene-mart` |
+| 식물원 가꾸기 | `GardenScene` | 모종 심기, 분무기와 비, 터치 또는 뽑기 | 첫 수확 스티커, 14종 도감과 여섯 칸의 성장 상태 저장 | `garden-*`, `food-*`, Three.js |
+| 소방차 출동 | `FireScene` | 누르고 좌우 조향, 도착 후 불꽃을 길게 눌러 진화 | 화재 한 곳 해결 시 스티커, 6개 장소 반복 | `vehicle-fire`, Three.js |
+
+두 장면은 `PlayScene`에서 공통 렌더러에 연결하며 종료 시 인스턴스 버퍼와 재질을 해제한다. `?3d=0`을 붙이거나 WebGL 2를 초기화할 수 없으면 안내 후 놀이동산으로 돌아간다. 기존 버전의 저장 데이터에 `garden`이 없으면 빈 텃밭으로 시작한다.
 
 ### 4.0 오프닝
 

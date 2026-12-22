@@ -1,3 +1,5 @@
+import { FireScene } from '../games/fire/FireScene';
+import { GardenScene } from '../games/garden/GardenScene';
 import Phaser from 'phaser';
 import { AnimalFarmScene } from '../games/animal-farm/AnimalFarmScene';
 import { BackdropScene } from './backdrop';
@@ -80,6 +82,8 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
       MusicScene,
       AnimalHospitalScene,
       MartScene,
+      GardenScene,
+      FireScene,
       ResultScene,
       PauseScene,
       SettingsScene,

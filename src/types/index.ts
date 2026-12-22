@@ -1,3 +1,5 @@
+import type { GardenSave } from '../games/garden/plants';
+
 export interface GameResultData {
   gameId: string;
   title: string;
@@ -28,4 +30,5 @@ export interface SaveData {
   playedGames: Record<string, number>;
   stickers: string[];
   lastGame?: string;
+  garden?: GardenSave;
 }

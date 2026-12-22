@@ -132,6 +132,28 @@ export const MINI_GAMES: MiniGameDefinition[] = [
     color: 0xc9f9e6,
     accent: 0x12a999,
   },
+  {
+    id: 'garden',
+    stickerLabel: '꼬마 정원사',
+    title: '식물원 가꾸기',
+    sceneKey: 'GardenScene',
+    description: '씨앗을 심고 물을 줘요',
+    icon: '🌻',
+    iconTexture: 'garden-sunflower',
+    color: 0xe3fabc,
+    accent: 0x4aa452,
+  },
+  {
+    id: 'fire',
+    stickerLabel: '용감한 소방관',
+    title: '소방차 출동',
+    sceneKey: 'FireScene',
+    description: '소방차를 몰고 불을 꺼요',
+    icon: '🚒',
+    iconTexture: 'vehicle-fire',
+    color: 0xffded1,
+    accent: 0xf25b45,
+  },
 ];
 
 export function findGameById(id: string): MiniGameDefinition | undefined {

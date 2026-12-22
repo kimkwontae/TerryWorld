@@ -97,10 +97,15 @@ export class ParkScene extends Phaser.Scene {
     this.renderPage();
   }
 
+  // Move one card forward when a new page would otherwise have only one game.
+  private pageStart(index: number): number {
+    const start = index * PAGE_SIZE;
+    return index > 0 && MINI_GAMES.length - start === 1 ? start - 1 : start;
+  }
+
   private renderPage(): void {
     this.cards.removeAll(true);
-    const start = this.page * PAGE_SIZE;
-    const games = MINI_GAMES.slice(start, start + PAGE_SIZE);
+    const games = MINI_GAMES.slice(this.pageStart(this.page), this.pageStart(this.page + 1));
     const earned = new Set(getEarnedStickers().map(s => s.gameId));
     const top = games.length === 4 ? 2 : Math.min(3, games.length);
     games.forEach((game, i) => {
@@ -173,7 +178,7 @@ export class ParkScene extends Phaser.Scene {
     album.add([overlay, bg, this.add.rectangle(0, 0, 940, 536, 0, 0).setInteractive(), title, slots]);
     const owned = new Set(getEarnedStickers().map(s => s.id));
     const pages = Math.ceil(STICKERS.length / ALBUM_SIZE);
-    let page = Math.floor(this.page * PAGE_SIZE / ALBUM_SIZE);
+    let page = Math.floor(this.pageStart(this.page) / ALBUM_SIZE);
     const render = () => {
       slots.removeAll(true);
       title.setText('내 스티커' + (pages > 1 ? `   ${page + 1} / ${pages}` : ''));
