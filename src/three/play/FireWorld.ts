@@ -3,7 +3,8 @@ import type Phaser from 'phaser';
 import { VIEW } from '../../game/viewport';
 import { ThreeSceneBase } from '../ThreeSceneBase';
 import { extinguish, fireTime, missions, radius, Route, sector } from '../../games/fire/route';
-import { Toys, cream, gold, mint, navy, mix, pi, smooth } from './Toys';
+import { Toys, cream, gold, navy, mix, pi, smooth } from './Toys';
+import { FireFx, type FireSiteFx, type HoseFxState } from './FireFx';
 import { home, landmark, person, station, tree, truck } from './town';
 
 type Mode = 'alarm' | 'drive' | 'park' | 'hose' | 'cheer' | 'depart';
@@ -35,6 +36,18 @@ export class FireWorld extends ThreeSceneBase {
   private sway = 0;
   private puddle = 0;
   private rainbow = 0;
+  private readonly fx: FireFx;
+  private readonly fxSites: FireSiteFx[] = Array.from({ length: 4 }, () => ({
+    x: 0, y: 0, z: 0, frac: 0, steam: 0,
+  }));
+  private readonly fxPoint = new T.Vector3();
+  private readonly hoseFx: HoseFxState = {
+    active: false,
+    nozzle: new T.Vector3(),
+    impact: new T.Vector3(),
+    puddle: 0,
+    rainbow: 0,
+  };
 
   gas = false;
   steer = 0;
@@ -44,6 +57,7 @@ export class FireWorld extends ThreeSceneBase {
     super(scene, { cameraMode: 'perspective' });
     this.scene.background = new T.Color(0x99e0ff);
     this.scene.fog = new T.Fog(0xfff4dc, 20, 63);
+    this.fx = new FireFx(this.scene, this.cameraManager.perspective);
   }
 
   override resize() {
@@ -55,7 +69,10 @@ export class FireWorld extends ThreeSceneBase {
     this.cameraPose();
   }
 
-  protected override onDispose() { this.t.dispose(); }
+  protected override onDispose() {
+    this.fx.dispose();
+    this.t.dispose();
+  }
 
   private phase(mode: Mode) {
     this.mode = mode;
@@ -80,12 +97,12 @@ export class FireWorld extends ThreeSceneBase {
     c.updateMatrixWorld();
   }
 
-  private firePoint(i: number): T.Vector3 {
+  private firePoint(i: number, out = new T.Vector3()): T.Vector3 {
     const n = this.mission;
     const z = [[0], [-1.6, 1.6], [-1.03, 1.03], [-2, 0, 2], [-1.9, 0, 1.9], [-2, 0, 2, 0]][n][i];
     const h = [[2], [4.65, 4.65], [1.86, 1.86], [2, 4.83, 2], [1.23, 2.97, 1.23],
       [2, 4.95, 2, 1.01]][n][i];
-    return new T.Vector3(radius + (n === 4 ? 5 : 5.6), h, z);
+    return out.set(radius + (n === 4 ? 5 : 5.6), h, z);
   }
 
   private spray(dt: number) {
@@ -100,14 +117,18 @@ export class FireWorld extends ThreeSceneBase {
     let distance = 103;
     this.flames.forEach((heat, i) => {
       if (heat <= 0) return;
-      const p = this.firePoint(i).applyAxisAngle(up, a).project(this.camera);
+      const p = this.firePoint(i, this.fxPoint).applyAxisAngle(up, a).project(this.camera);
       const d = Math.hypot(640 + p.x * VIEW.width / 2 - x, 360 - p.y * VIEW.height / 2 - y);
       if (d < distance) { nearest = i; distance = d; }
     });
     if (nearest >= 0) {
-      this.impact.copy(this.firePoint(nearest));
+      this.impact.copy(this.firePoint(nearest, this.fxPoint));
       if (extinguish(this.flames, nearest, dt)) {
         this.steam[nearest] = .75;
+        this.fx.extinguish(
+          this.fxPoint.x, this.fxPoint.y, this.fxPoint.z,
+          start + this.mission * sector,
+        );
         this.signals.out();
       }
     } else {
@@ -218,29 +239,6 @@ export class FireWorld extends ThreeSceneBase {
     t.pop();
     t.pop();
 
-    this.flames.forEach((heat, i) => {
-      const p = this.firePoint(i);
-      const f = heat / fireTime;
-      if (heat > 0) {
-        const size = .28 + .72 * Math.sqrt(f);
-        t.push(p.x, p.y, p.z, -pi / 2, size, .09 * Math.sin(tm * 7));
-        for (const s of [-1, 1]) {
-          t.ball(s * .39, -.05, 0, .69, 1.05 + .13 * Math.cos(tm * 9), .86, 0xff5728, -.36 * s);
-        }
-        t.ball(0, .25, .055, 1.03, 1.68 + .22 * Math.sin(tm * 8 + i), .94, 0xff6224, .15 * Math.sin(tm * 5));
-        t.light(0, -.075, .42, .93, 1.08, .65, 0xffb129);
-        t.light(0, -.245, .66, .53, .65, .46, 0xffef80);
-        t.pop();
-      }
-      if (heat > 0 || this.steam[i] > 0) {
-        for (let j = 0; j < 4; j++) {
-          const u = (tm * .63 + j * .25) % 1;
-          const r = (.32 + f * .6) * Math.sin(pi * u);
-          t.ball(p.x + Math.sin(i + j) * .21, p.y + f + 3.2 * u, p.z + u * .52, r, r, r, f > .7 ? 0xe6ccbc : cream);
-        }
-      }
-    });
-
     if (this.mode === 'cheer') {
       for (let i = 0; i < 5; i++) {
         const hop = Math.abs(Math.sin(this.elapsed * 4.7 + i * .73));
@@ -273,16 +271,6 @@ export class FireWorld extends ThreeSceneBase {
     t.rod(0, 0, 0, .29, .64, navy, 0, pi / 2);
     t.rod(0, 0, .31, .33, .17, gold, 0, pi / 2);
     t.pop();
-    if (this.aim) t.stream(this.nozzle, this.impact, this.clock, .172, 1.39);
-    if (this.puddle) t.ball(radius + 2, .054, 5.1, 2.2 * this.puddle, .04, 2.79 * this.puddle, 0x49bfee);
-    if (this.rainbow > 0) {
-      for (let j = 0; j < 3; j++) {
-        for (let k = 0; k <= 22; k++) {
-          const a = k * pi / 22, r = .74 + .14 * j;
-          t.light(radius + 2.4, .1 + r * Math.sin(a), 5.1 + r * Math.cos(a), .15, .19, .19, [mint, gold, 0xff6678][j]);
-        }
-      }
-    }
   }
 
   protected onUpdate(dt: number) {
@@ -291,7 +279,7 @@ export class FireWorld extends ThreeSceneBase {
     this.spin = Math.max(0, this.spin - dt);
     this.sway = Math.max(0, this.sway - dt);
     this.rainbow = Math.max(0, this.rainbow - dt);
-    this.steam.forEach((n, i) => this.steam[i] = n - dt);
+    this.steam.forEach((n, i) => this.steam[i] = Math.max(0, n - dt));
     const road = this.road;
     switch (this.mode) {
       case 'alarm': if (this.elapsed >= 1.58) this.phase('drive'); break;
@@ -316,7 +304,8 @@ export class FireWorld extends ThreeSceneBase {
           road.goal += sector;
           this.flames = Array(missions[this.mission].count).fill(fireTime);
           this.steam = [];
-          this.bloom = this.puddle = 0;
+          this.bloom = this.puddle = this.rainbow = 0;
+          this.fx.clearTransient();
           this.phase('drive');
         }
     }
@@ -338,5 +327,33 @@ export class FireWorld extends ThreeSceneBase {
     if (this.mode === 'hose' || this.mode === 'cheer') this.hose();
     t.pop();
     t.end();
+
+    const missionAngle = start + this.mission * sector;
+    const sitesVisible = this.mode !== 'depart' && Math.abs(wrap(missionAngle - road.angle)) <= 1.42;
+    for (let i = 0; i < this.flames.length; i++) {
+      const site = this.fxSites[i];
+      const p = this.firePoint(i, this.fxPoint);
+      site.x = p.x;
+      site.y = p.y;
+      site.z = p.z;
+      site.frac = this.flames[i] / fireTime;
+      site.steam = this.steam[i] ?? 0;
+    }
+    const hoseActive = this.mode === 'hose' && !!this.aim;
+    this.hoseFx.active = hoseActive;
+    this.hoseFx.nozzle.copy(this.nozzle);
+    this.hoseFx.impact.copy(this.impact);
+    this.hoseFx.puddle = this.puddle;
+    this.hoseFx.rainbow = this.rainbow;
+    this.fx.update(
+      dt,
+      this.clock,
+      missionAngle,
+      road.angle,
+      sitesVisible,
+      this.fxSites,
+      this.flames.length,
+      this.hoseFx,
+    );
   }
 }

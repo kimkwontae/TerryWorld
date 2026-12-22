@@ -21,6 +21,7 @@
 - 비주얼: 입체 장난감 모형 WebP 배경/그림, Three.js 게임 3종, 둥근 UI
 - 현재 그림은 `tools/assetgen/toy/build.py`로 생성한 `public/assets/toy/*.webp`를 쓴다. 아래의 이전 그림 제작 기록보다 [현재 가이드](docs/ASSET_GUIDE.md)를 우선한다. Vite는 `assets/toy`, `assets/audio`, `assets/park/NanumSquareRoundB.woff2`, `licenses`만 배포본에 복사한다.
 - 신규 3D 게임은 [테스트 기록 §38](docs/TESTING.md)을 참고한다.
+- 2026-12-22 소방차 출동 불·물 효과 개선: `FireFx.ts`(절차적 텍스처 불꽃·연기·리본 물줄기·물보라·증기·물웅덩이·무지개), 검증 [§39](docs/TESTING.md), 결정 D-076.
 - 이전 검증 기록 (2026-12-21)
   - `npm run typecheck` 통과 (TypeScript 5.9.3, strict)
   - `npm run build` 통과 — 메인 JS `index-*.js` 1,690.34 kB / gzip 399.34 kB,
@@ -96,7 +97,8 @@ src/
 │  ├─ ThreeRendererManager.ts    # 단일 투명 Three canvas
 │  ├─ ThreeSceneBase.ts          # Phaser Scene 수명주기 연결
 │  ├─ ThreeAssetManager.ts       # GLB 로더/캐시
-│  ├─ play/                      # 식물원·소방차 3D 장면과 공용 모형 도구
+│  ├─ play/                      # 식물원·소방차 3D 장면, 소방 효과, 공용 모형 도구
+│  │  └─ FireFx.ts               # 불꽃·연기·물줄기·물보라·웅덩이·무지개 이펙트
 │  └─ bumper/
 │     ├─ bumperPhysics.ts        # 가속/조향/원형 경기장 물리
 │     └─ BumperArena3D.ts        # 3D 경기장·카트·추적 카메라
@@ -182,7 +184,7 @@ tools/assetgen/
 | 식물원 가꾸기 | `GardenScene` | 모종 심기, 분무기와 비, 터치 또는 뽑기 | 첫 수확 스티커, 14종 도감과 여섯 칸의 성장 상태 저장 | `garden-*`, `food-*`, Three.js |
 | 소방차 출동 | `FireScene` | 누르고 좌우 조향, 도착 후 불꽃을 길게 눌러 진화 | 화재 한 곳 해결 시 스티커, 6개 장소 반복 | `vehicle-fire`, Three.js |
 
-두 장면은 `PlayScene`에서 공통 렌더러에 연결하며 종료 시 인스턴스 버퍼와 재질을 해제한다. `?3d=0`을 붙이거나 WebGL 2를 초기화할 수 없으면 안내 후 놀이동산으로 돌아간다. 기존 버전의 저장 데이터에 `garden`이 없으면 빈 텃밭으로 시작한다.
+두 장면은 `PlayScene`에서 공통 렌더러에 연결하며 종료 시 인스턴스 버퍼와 재질을 해제한다. `?3d=0`을 붙이거나 WebGL 2를 초기화할 수 없으면 안내 후 놀이동산으로 돌아간다. 기존 버전의 저장 데이터에 `garden`이 없으면 빈 텃밭으로 시작한다. 소방차 출동의 불꽃·연기·불똥·물줄기·물방울·증기·물웅덩이·무지개는 `src/three/play/FireFx.ts`가 절차적 Canvas 텍스처와 인스턴스 빌보드/리본 메시로 그린다.
 
 ### 4.0 오프닝
 
@@ -730,6 +732,7 @@ Termux에서 Vite 개발 서버를 띄우고, 같은 Android 기기의 headless 
 | D-073 | 동물병원 치료 도구·증상 연결 논리 수정 |
 | D-074 | 저사양 태블릿 성능 최적화(프로필/베이킹/에셋/코드 스플리팅)와 뒤로가기 두 번 종료 |
 | D-075 | Phase 20: 전체 UI를 자체 제작 입체 장난감 WebP와 Three.js 토이카로 개편, Vite 배포 에셋 정리 |
+| D-076 | 소방차 출동: 구형 불꽃/물 구슬을 절차적 텍스처 불꽃·연기·리본 물줄기·물보라·증기·웅덩이로 교체 |
 
 핵심 원칙:
 
