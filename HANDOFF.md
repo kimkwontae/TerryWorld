@@ -173,7 +173,7 @@ tools/assetgen/
 | 그림그리기 | `DrawingScene` | 손가락/마우스로 드로잉 | `완성!` 버튼 | `icon-drawing` |
 | 연주회 | `MusicScene` | 건반/북/탬버린 탭 | 동요 3곡 완성 → 결과/스티커 | `icon-music`, `animal-*` |
 | 동물병원 | `AnimalHospitalScene` | 도구 탭-탭 또는 드래그 | 동물 6마리 치료 → 스티커 패널/계속 놀기 | `icon-hospital`, `animal-*` |
-| 태리마트 | `MartScene` | 쪽지 심부름 또는 자유 놀이, 장보기와 결제 | 귀가 후 식탁에 모두 꺼내면 스티커와 요리교실 연결 | `mart-*`, `food-*`, `scene-mart` |
+| 태리마트 | `MartScene` | 쪽지 심부름 또는 자유 놀이, 장보기와 결제 | 거스름돈 자동 반환, 영수증을 받으면 스티커와 요리교실 연결 | `mart-*`, `food-*`, `scene-mart` |
 
 ### 4.0 오프닝
 

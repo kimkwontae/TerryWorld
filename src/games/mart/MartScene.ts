@@ -9,7 +9,6 @@ import { RECIPES } from '../cooking/recipes';
 import { MartStage, gold, mint, won } from './MartStage';
 import { aisles, capacity, missions, products, section, Shopping, type Product } from './shopping';
 
-const counts = ['하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉'];
 const weights: Partial<Record<Product, number>> = {
   apple: 200, banana: 150, strawberry: 30, orange: 180, pineapple: 950, lemon: 100,
   tomato: 150, carrot: 120, onion: 180, corn: 250,
@@ -149,16 +148,7 @@ export class MartScene extends MartStage {
     const slot = (i: number) => 266 + 101 * i;
     for (let i = 0; i < capacity; i++) {
       this.put(this.add.circle(slot(i), 631, 46, 0xffffff, .72));
-      if (cart[i]) {
-        const key = products[cart[i]][2];
-        this.picture(slot(i), 631, key, 99);
-        this.zone(slot(i), 631, 98, 108).on('pointerdown', () => {
-          if (this.gesture.active) return;
-          this.trip.remove(i);
-          this.shop();
-          AudioManager.sfx('pop');
-        });
-      }
+      if (cart[i]) this.picture(slot(i), 631, products[cart[i]][2], 99);
     }
     const checkout = this.button(1060, 630, 304, '계산하러 가기', () => this.scanPage(), gold);
     checkout.setEnabled(ready);
@@ -357,7 +347,7 @@ export class MartScene extends MartStage {
     const paid = this.register(640, 267, '낸 돈', 0, 328);
     const rest = this.register(1004, 267, '더 내야 할 돈', total, 328);
     this.panel(640, 424, 740, 107, mint);
-    this.label(640, 425, '여기에 돈을 놓아요', 28, 483);
+    const tray = this.label(640, 425, '여기에 돈을 놓아요', 28, 483);
     this.panel(640, 599, 1124, 166, 0xffecbb);
     this.picture(185, 594, 'mart-wallet', 178);
     const guide = this.put(this.add.graphics());
@@ -376,11 +366,18 @@ export class MartScene extends MartStage {
         guide.clear();
         if (left <= 0) {
           pieces.forEach(p => p.disableInteractive());
-          const text = left === 0 ? '딱 맞게 냈어요!' : '거스름돈을 받아요!';
-          message.setText(text);
-          Voice.speak(text);
-          this.stars(640, 440);
-          this.later(1250, () => left ? this.changePage() : this.receipt());
+          if (left < 0) {
+            message.setText('거스름돈을 돌려받았어요!');
+            tray.setText(won(-left));
+            Voice.speak('거스름돈' + '\n' + won(-left));
+            this.returnChange();
+          } else {
+            message.setText('딱 맞게 냈어요!');
+            tray.setText(won(total));
+            Voice.speak('딱 맞게 냈어요!');
+            this.stars(640, 440);
+          }
+          this.later(1250, () => this.receipt());
         } else {
           Voice.speak(won(this.trip.paid));
           suggest();
@@ -402,35 +399,17 @@ export class MartScene extends MartStage {
     Voice.speak('내야 할 돈' + '\n' + won(total));
   }
 
-  private changePage(): void {
-    this.clearPage();
-    const { change, paid, total } = this.trip;
-    this.heading('거스름돈을 지갑에 넣어요');
-    this.register(640, 268, '거스름돈', paid - total);
-    const wallet = this.picture(640, 604, 'mart-wallet', 198);
-    let collected = 0;
-    const pieces = change.map((amount, i) => {
-      const x = 640 + (i - (change.length - 1) / 2) * Math.min(198, 1090 / change.length);
-      const piece = this.money(x, 436, amount, Math.min(.86, 4.95 / change.length));
-      this.drag(piece, p => p.y > 493, () => {
-        this.tweens.killTweensOf(piece);
-        piece.disableInteractive();
-        this.coinSound();
-        Voice.speak(counts[collected++]);
-        this.tweens.add({ targets: piece, x: 640, y: 600, scale: .26, alpha: 0,
-          duration: 320, onComplete: () => piece.destroy() });
-        this.pulse(wallet);
-        if (collected === change.length) this.later(820, () => this.receipt());
+  private returnChange(): void {
+    // Show the refund during the usual payment feedback, with no extra input.
+    this.trip.change.forEach((amount, i) => {
+      const piece = this.money(394, 420, amount, .62).setVisible(false);
+      this.tweens.add({
+        targets: piece, x: 185, y: 594, scale: .25, alpha: 0,
+        delay: 180 + i * 65, duration: 430, ease: 'Quad.in',
+        onStart: () => piece.setVisible(true),
+        onComplete: () => piece.destroy(),
       });
-      this.tweens.add({ targets: piece, y: { from: 320, to: 436 }, duration: 360,
-        ease: 'Bounce.out', delay: i * 55 });
-      return piece;
     });
-    this.hint(() => {
-      const next = pieces.find(piece => piece.input?.enabled);
-      if (next) this.pulse(next);
-    });
-    Voice.speak('거스름돈' + '\n' + won(paid - total));
   }
 
   private receipt(): void {
@@ -466,44 +445,10 @@ export class MartScene extends MartStage {
       paper.disableInteractive();
       WebAudioBus.wipe(.7);
       AudioManager.sfx('whoosh');
-      this.tweens.add({ targets: paper, y: 960, angle: 8, duration: 340, onComplete: () => this.unpack() });
+      this.tweens.add({ targets: paper, y: 960, angle: 8, duration: 340, onComplete: () => this.finish() });
     });
     this.hint(() => this.pulse(paper));
     Voice.speak('영수증을 아래로 당겨요');
-  }
-
-  private unpack(): void {
-    this.clearPage(true);
-    this.family();
-    this.heading('산 물건을 식탁에 올려요');
-    this.panel(640, 335, 621, 244, 0xffdb9b, 53);
-    this.panel(640, 591, 762, 146, mint);
-    this.picture(296, 565, 'mart-cart', 158);
-    const { cart } = this.trip;
-    let left = cart.length;
-    const goods = cart.map((id, i) => {
-      const x = 684 + (i - (cart.length - 1) / 2) * Math.min(128, 640 / cart.length);
-      const item = this.picture(x, 589, products[id][2], 113);
-      this.drag(item, p => p.y < 498, () => {
-        item.disableInteractive();
-        this.tweens.killTweensOf(item);
-        const columns = Math.min(3, cart.length);
-        const row = Math.floor(i / columns);
-        const rowLength = Math.min(columns, cart.length - row * columns);
-        const tx = 640 + ((i % columns) - (rowLength - 1) / 2) * 164;
-        const ty = cart.length <= 3 ? 335 : 281 + row * 108;
-        this.tweens.add({ targets: item, x: tx, y: ty, ease: 'Back.out', duration: 420 });
-        AudioManager.sfx('pop');
-        Voice.speak(products[id][0]);
-        if (--left === 0) this.later(980, () => this.finish());
-      });
-      return item;
-    });
-    this.hint(() => {
-      const next = goods.find(item => item.input?.enabled);
-      if (next) this.pulse(next);
-    });
-    Voice.speak('산 물건을 식탁에 올려요');
   }
 
   private finish(): void {

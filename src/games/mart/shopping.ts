@@ -107,10 +107,6 @@ export class Shopping {
     return true;
   }
 
-  remove(index: number): void {
-    if (!this.scanned.size && index >= 0) this.cart.splice(index, 1);
-  }
-
   scan(index: number): boolean {
     if (!this.ready || !this.cart[index] || this.scanned.has(index)) return false;
     this.scanned.add(index);

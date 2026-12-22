@@ -25,20 +25,17 @@ for (const mission of missions) {
     assert.equal(trip.scan(0), false);
     for (const id of mission.list) {
       assert.equal(trip.ready, false);
+      assert.equal(trip.scan(0), false);
       assert.equal(trip.add(id), true);
     }
     assert.equal(trip.add(mission.list[0]), false);
     assert.equal(trip.ready, true);
-    trip.remove(0);
-    assert.equal(trip.ready, false);
-    assert.equal(trip.scan(0), false);
-    assert.equal(trip.add(mission.list[0]), true);
+    assert.deepEqual(trip.cart, mission.list);
     for (let index = trip.cart.length - 1; index >= 0; index--) {
       assert.equal(trip.pay(100), false);
       assert.equal(trip.scan(index), true);
       assert.equal(trip.scan(index), false);
-      trip.remove(index);
-      assert.equal(trip.cart.length, mission.list.length);
+      assert.deepEqual(trip.cart, mission.list);
     }
     assert.equal(trip.total, sum(mission.list.map(id => products[id][1])));
     assert.equal(trip.pay(50), false);
@@ -62,6 +59,7 @@ test('free play and overpayment, including nine pieces of change', () => {
     trip.add(Object.keys(products).find(id => products[id][1] === price));
     trip.scan(0);
     assert.ok(trip.pay(5000));
+    assert.equal(trip.pay(100), false);
     assert.equal(sum(trip.change), 5000 - price);
     assert.ok(trip.change.every(n => trip.denominations.includes(n)));
     if (price === 100) assert.equal(trip.change.length, 9);
