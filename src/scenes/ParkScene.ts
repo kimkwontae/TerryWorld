@@ -16,7 +16,7 @@ import { drawToyPanel } from '../ui/toyPanel';
 import { arrow, attraction, parkLogo } from '../ui/parkArt';
 import { CREAM, FONT, INK, TEAL } from '../ui/theme';
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 6;
 const ALBUM_SIZE = 10;
 
 export class ParkScene extends Phaser.Scene {

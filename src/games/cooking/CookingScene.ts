@@ -27,6 +27,7 @@ export class CookingScene extends BaseGameScene {
   protected readonly toySet = 'scene-cooking';
 
   private recipeIndex = 0;
+  private recipeOrder = RECIPES;
   private pot: Ingredient[] = [];
   private gesture!: ScenePointerGesture;
   private trayLayer: Phaser.GameObjects.Container | null = null;
@@ -45,7 +46,7 @@ export class CookingScene extends BaseGameScene {
     super('CookingScene');
   }
 
-  create(): void {
+  create(data: { shoppingRecipe?: number }): void {
     AudioManager.playMusic('farm');
     applyViewportCamera(this);
     setBackdrop(this, 0xffe9d8, 0xfff8ee);
@@ -82,6 +83,11 @@ export class CookingScene extends BaseGameScene {
       radius: 22,
     }).setDepth(120);
 
+    // A shopping trip starts with its matching dish, then continues through
+    // the rest in order. Consume the handoff so a normal visit starts fresh.
+    const first = data?.shoppingRecipe ?? 0;
+    if (data) delete data.shoppingRecipe;
+    this.recipeOrder = [...RECIPES.slice(first), ...RECIPES.slice(0, first)];
     this.startRecipe(0);
   }
 
@@ -137,7 +143,7 @@ export class CookingScene extends BaseGameScene {
   private buildRecipeCard(): void {
     this.recipeLayer?.destroy(true);
     this.recipeChecks = [];
-    const recipe = RECIPES[this.recipeIndex];
+    const recipe = this.recipeOrder[this.recipeIndex];
     const card = this.add.container(640, 202).setDepth(60);
     const g = this.add.graphics();
     drawToyPanel(g, -380, -66, 760, 132, 26, PASTEL.cream);
@@ -195,7 +201,7 @@ export class CookingScene extends BaseGameScene {
   private buildTray(): void {
     this.trayLayer?.destroy(true);
 
-    const recipe = RECIPES[this.recipeIndex];
+    const recipe = this.recipeOrder[this.recipeIndex];
     const distractors = Phaser.Utils.Array.Shuffle(
       FOOD_POOL.filter((key) => !recipe.ingredients.includes(key)),
     ).slice(0, 3);
@@ -302,7 +308,7 @@ export class CookingScene extends BaseGameScene {
   }
 
   private updateRecipeChecks(): void {
-    const recipe = RECIPES[this.recipeIndex];
+    const recipe = this.recipeOrder[this.recipeIndex];
     this.recipeChecks.forEach((check, index) => {
       check.clear();
       if (!this.pot.includes(recipe.ingredients[index])) {
@@ -358,7 +364,7 @@ export class CookingScene extends BaseGameScene {
     });
 
     this.time.delayedCall(900, () => {
-      const { ingredients } = RECIPES[this.recipeIndex];
+      const { ingredients } = this.recipeOrder[this.recipeIndex];
       const matchesRecipe = this.pot.length === ingredients.length &&
         ingredients.every((key) => this.pot.includes(key));
       this.showResult(matchesRecipe);
@@ -404,7 +410,7 @@ export class CookingScene extends BaseGameScene {
     panel.add(title);
 
     if (success) {
-      const recipe = RECIPES[this.recipeIndex];
+      const recipe = this.recipeOrder[this.recipeIndex];
       const dish = this.add.image(0, -20, `dish-${recipe.id}`).setDisplaySize(224, 224);
       panel.add(dish);
       const name = gameText(this, 0, 100, recipe.label, {

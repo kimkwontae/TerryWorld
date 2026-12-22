@@ -1,6 +1,6 @@
 # 태리월드 — 최종 구현 인수인계서
 
-> 기준 시점: 2026-12-21
+> 기준 시점: 2026-12-22
 > 저장소: `https://github.com/kimkwontae/TerryWorld.git`  
 > 현재 브랜치/커밋: `main` (최신 커밋은 `git log` 참고)
 > 작업 경로: `/data/data/com.termux/files/home/terri-amusement` (Termux, Android)  
@@ -15,8 +15,8 @@
 
 ## 1. 한눈에 보기
 
-- 미니게임 10개: 동물농장, 범버카(3D), 기차여행, 아쿠아리움, 인형뽑기,
-  요리교실, 블럭 쌓기, 그림그리기, 연주회, 동물병원
+- 미니게임 11개: 동물농장, 범퍼카(3D), 기차여행, 아쿠아리움, 인형뽑기,
+  요리교실, 블록 쌓기, 그림 그리기, 연주회, 동물병원, 태리마트
 - 공통: 놀이동산 허브, 설정, 일시정지, 결과, 스티커 보상, 저장
 - 비주얼: 입체 장난감 모형 WebP 배경/그림, Three.js 범버카, 둥근 UI
 - 현재 그림은 `tools/assetgen/toy/build.py`로 생성한 `public/assets/toy/*.webp`를 쓴다. 아래의 이전 그림 제작 기록보다 [현재 가이드](docs/ASSET_GUIDE.md)를 우선한다. Vite는 `assets/toy`, `assets/audio`, `assets/park/NanumSquareRoundB.woff2`, `licenses`만 배포본에 복사한다.
@@ -72,7 +72,7 @@ gh run watch <run-id> --exit-status
 ```text
 src/
 ├─ main.ts
-├─ data/games.ts                 # 10개 게임 정의(제목/설명/아이콘/색)
+├─ data/games.ts                 # 11개 게임 정의(제목/설명/아이콘/색)
 ├─ game/
 │  ├─ GameRegistry.ts
 │  ├─ assets.ts                  # Phaser 에셋 key/path 목록
@@ -173,6 +173,7 @@ tools/assetgen/
 | 그림그리기 | `DrawingScene` | 손가락/마우스로 드로잉 | `완성!` 버튼 | `icon-drawing` |
 | 연주회 | `MusicScene` | 건반/북/탬버린 탭 | 동요 3곡 완성 → 결과/스티커 | `icon-music`, `animal-*` |
 | 동물병원 | `AnimalHospitalScene` | 도구 탭-탭 또는 드래그 | 동물 6마리 치료 → 스티커 패널/계속 놀기 | `icon-hospital`, `animal-*` |
+| 태리마트 | `MartScene` | 쪽지 심부름 또는 자유 놀이, 장보기와 결제 | 귀가 후 식탁에 모두 꺼내면 스티커와 요리교실 연결 | `mart-*`, `food-*`, `scene-mart` |
 
 ### 4.0 오프닝
 
@@ -180,7 +181,7 @@ tools/assetgen/
 - 태리: "엄마, 오늘은 어디가?" → 엄마: "오늘은 태리월드 가자!"
 - 대사는 이름표 없는 말풍선으로만 표시(인트로 음성 없음). 말할 때
   해당 캐릭터만 기준 크기의 1.035배로 살짝 커졌다가 원래 크기로 돌아옴
-- 화면이 흰색으로 환해진 뒤 `ParkScene`이 열리고 게임 카드가 한 페이지에 최대 5개씩 나타남
+- 화면이 흰색으로 환해진 뒤 `ParkScene`이 열리고 게임 카드가 한 페이지에 최대 6개씩 나타남
 - 우측 상단 `건너뛰기`로 바로 허브에 갈 수 있음
 - 가족 캐릭터: `public/assets/characters/{terri,mom,dad,mom-chef}.png`
   (`tools/assetgen/characters.py`가 3D 토이 베이스에서 파생)

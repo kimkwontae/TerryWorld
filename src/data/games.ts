@@ -121,6 +121,17 @@ export const MINI_GAMES: MiniGameDefinition[] = [
     color: 0xd7fff7,
     accent: 0x14b8a6,
   },
+  {
+    id: 'mart',
+    stickerLabel: '장보기 달인',
+    title: '태리마트',
+    sceneKey: 'MartScene',
+    description: '장바구니에 담고 계산해요',
+    icon: '🛒',
+    iconTexture: 'mart-icon',
+    color: 0xc9f9e6,
+    accent: 0x12a999,
+  },
 ];
 
 export function findGameById(id: string): MiniGameDefinition | undefined {

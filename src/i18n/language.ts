@@ -16,6 +16,7 @@ function translateLine(line: string): string {
   const completed = line.match(/^(과일|동물|탈것|사람) 완성!$/);
   if (completed) return `${translateLine(completed[1])} complete!`;
   return line
+    .replace(/^([0-9,]+)원$/, '$1 won')
     .replace(/^승객 (\d+\/\d+)$/, 'Passengers $1')
     .replace(/^레시피 (\d+\/\d+)$/, 'Recipe $1')
     .replace(/^(\d+)가지 요리를 모두 만들었어요!$/, 'You made all $1 dishes!')

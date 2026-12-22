@@ -44,6 +44,23 @@ class WebAudioBusImpl {
     return this.context?.state ?? 'missing';
   }
 
+  beep(): void {
+    if (!SaveManager.getSettings().sfx) return;
+    const context = this.ensureContext();
+    if (!context || !this.master) return;
+    const now = context.currentTime;
+    const tone = context.createOscillator();
+    const envelope = context.createGain();
+    tone.frequency.value = 1270;
+    envelope.gain.setValueAtTime(0, now);
+    envelope.gain.linearRampToValueAtTime(.105, now + .008);
+    envelope.gain.setValueAtTime(.105, now + .086);
+    envelope.gain.linearRampToValueAtTime(0, now + .11);
+    tone.connect(envelope).connect(this.master);
+    tone.start(now);
+    tone.stop(now + .12);
+  }
+
   note(index: number, volume = 1): void {
     if (!SaveManager.getSettings().sfx) {
       return;
