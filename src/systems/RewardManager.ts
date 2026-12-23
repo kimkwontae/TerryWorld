@@ -1,3 +1,4 @@
+import { inCollectionOrder } from '../data/parkMap';
 import { MINI_GAMES } from '../game/GameRegistry';
 import type { StickerDefinition } from '../types';
 import { SaveManager } from './SaveManager';
@@ -28,6 +29,5 @@ export function completeGame(gameId: string): {
 }
 
 export function getEarnedStickers(): StickerDefinition[] {
-  const owned = new Set(SaveManager.get().stickers);
-  return STICKERS.filter((sticker) => owned.has(sticker.id));
+  return inCollectionOrder(STICKERS, SaveManager.get().stickers);
 }
