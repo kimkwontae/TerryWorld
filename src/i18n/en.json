@@ -1,5 +1,9 @@
 {
   "태리월드": "Terri World",
+  "태리자니아": "Terrizania",
+  "놀이동산": "Amusement Park",
+  "직업 체험": "Job Play",
+  "분무기": "Spray Bottle",
   "우리 가족의 신나는 놀이동산": "A day at the park with my family",
   "엄마, 오늘은 어디 가?": "Mom, where are we going?",
   "오늘은 태리월드에 가자!": "Let's go to Terri World!",
@@ -387,7 +391,7 @@
   "열매가 열렸어요!": "Look at the fruit!",
   "다 익었어요!": "It's ripe!",
   "씨앗을 골라 흙에 심어요": "Pick a seed and plant it in the soil.",
-  "분무기를 끌거나 새싹을 눌러요": "Drag the spray bottle or tap a sprout.",
+  "오른쪽 아래 분무기를 눌러 물을 줘요!": "Tap the spray bottle at the bottom right!",
   "나비": "Butterfly",
   "꿀벌": "Honeybee",
   "개구리": "Frog",

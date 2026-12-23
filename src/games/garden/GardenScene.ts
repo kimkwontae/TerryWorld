@@ -15,7 +15,8 @@ import { grow, growthWords, harvest, plant, plants, restoreGarden, ripe, stage, 
   type GardenSave, type Species } from './plants';
 
 const plantHint = '씨앗을 골라 흙에 심어요';
-const waterHint = '분무기를 끌거나 새싹을 눌러요';
+const waterHint = '오른쪽 아래 분무기를 눌러 물을 줘요!';
+const nozzle = { x: 1107, y: 532 };
 const friends = ['나비', '꿀벌', '개구리', '달팽이', '무당벌레', '바람개비'];
 
 export class GardenScene extends PlayScene<GardenWorld> {
@@ -24,6 +25,8 @@ export class GardenScene extends PlayScene<GardenWorld> {
   private selection!: Phaser.GameObjects.Graphics;
   private bars!: Phaser.GameObjects.Graphics;
   private sprayer!: Phaser.GameObjects.Image;
+  private bottleIcon!: Phaser.GameObjects.Image;
+  private mist!: Phaser.GameObjects.Graphics;
   private book?: Phaser.GameObjects.Container;
   private page = 0;
   private selected?: Species;
@@ -70,8 +73,22 @@ export class GardenScene extends PlayScene<GardenWorld> {
     });
     this.tray = this.add.container();
     this.seedTray();
-    this.sprayer = this.add.image(1165, 636, 'garden-spray').setDisplaySize(169, 166).setInteractive().setDepth(800);
-    this.sprayer.on('pointerdown', (p: Phaser.Input.Pointer) => {
+    this.createSprayer(world);
+    this.hint();
+  }
+
+  private createSprayer(world: GardenWorld) {
+    const panel = this.add.graphics();
+    drawToyPanel(panel, 1069, 502, 193, 200, 42, 0xffe472);
+    panel.fillStyle(0xfff9dd).fillRoundedRect(1077, 510, 177, 149, 34);
+    gameText(this, 1165, 680, '분무기', { fontSize: '28px', color: INK }).setOrigin(.5).fitTo(164);
+    this.mist = this.add.graphics();
+    // Keep the pivot at the nozzle so the water starts there at every angle.
+    this.bottleIcon = this.add.image(nozzle.x, nozzle.y, 'garden-spray').setOrigin(.09, .19).setDisplaySize(174, 174);
+    this.sprayer = this.add.image(0, 0, 'garden-spray').setOrigin(.09, .19)
+      .setDisplaySize(134, 134).setAngle(-24).setDepth(800).setVisible(false);
+    const hit = this.add.zone(1165, 602, 193, 200).setInteractive();
+    hit.on('pointerdown', (p: Phaser.Input.Pointer) => {
       if (this.gesture.active || this.book) return;
       this.selected = undefined;
       this.selection.clear();
@@ -79,7 +96,7 @@ export class GardenScene extends PlayScene<GardenWorld> {
         move: pos => this.spray(pos.x, pos.y),
         release: pos => {
           this.stopWater();
-          const index = pos.y > 565
+          const index = pos.y > 565 || hit.getBounds().contains(pos.x, pos.y)
             ? this.garden.plots.findIndex(plot => plot && plot.water < ripe)
             : world.find(pos.x, pos.y);
           const plot = this.garden.plots[index];
@@ -89,7 +106,19 @@ export class GardenScene extends PlayScene<GardenWorld> {
         cancel: () => this.stopWater(),
       });
     });
-    this.hint();
+  }
+
+  private showWaterHint(time: number) {
+    const needsWater = this.world!.rain <= 0 && this.garden.plots.some(p => p && p.water < ripe);
+    const t = needsWater ? (time % 1400) / 1400 : 0;
+    this.bottleIcon.y = nozzle.y - 9 * Math.sin(t * Math.PI) ** 2;
+    this.mist.clear();
+    for (let i = -1; i <= 1; i++) {
+      const d = needsWater ? (t * 2 + (i + 1) / 3) % 1 : .6;
+      const x = nozzle.x - 10 - 24 * d;
+      const y = this.bottleIcon.y + i * (7 + 13 * d) + 10 * d * d;
+      this.mist.fillStyle(0xffffff).fillCircle(x, y, 6).fillStyle(0x16aeef).fillCircle(x, y, 4.5);
+    }
   }
 
   private hint() {
@@ -222,9 +251,11 @@ export class GardenScene extends PlayScene<GardenWorld> {
   private spray(x: number, y: number) {
     const world = this.world!;
     const i = world.find(x, y);
-    world.spray = { x, y };
+    this.mist.clear();
+    this.bottleIcon.setAlpha(.4);
+    this.sprayer.setVisible(true).setPosition(Phaser.Math.Clamp(x + 50, 0, 1120), Math.max(197, y - 90));
+    world.spray = { x, y, nozzleX: this.sprayer.x, nozzleY: this.sprayer.y };
     world.watering = this.garden.plots[i] ? i : -1;
-    this.sprayer.setPosition(x + 72, y - 62).setAngle(-22);
     this.wateringTime = Infinity;
   }
 
@@ -234,7 +265,8 @@ export class GardenScene extends PlayScene<GardenWorld> {
       this.world.watering = -1;
       this.world.spray = undefined;
     }
-    this.sprayer?.setPosition(1165, 636).setAngle(0);
+    this.sprayer?.setVisible(false);
+    this.bottleIcon?.setAlpha(1);
   }
 
   protected resetInput() { this.stopWater(); this.save(); }
@@ -246,7 +278,7 @@ export class GardenScene extends PlayScene<GardenWorld> {
     this.saveIn = 1;
   }
 
-  update(_time: number, delta: number) {
+  update(time: number, delta: number) {
     const world = this.world;
     if (!world || !this.bars || world.reading) return;
     const dt = Math.min(delta, THREE_PERFORMANCE.maxDeltaMs) / 1000;
@@ -270,6 +302,7 @@ export class GardenScene extends PlayScene<GardenWorld> {
       this.bars.fillStyle(plot.water === ripe ? 0xffde36 : 0x54e0fa).fillRoundedRect(x - 66, y + 72, 132 * plot.water / ripe, 8, 4);
     });
     if (this.wateringTime > 0 && (this.wateringTime -= dt) <= 0) this.stopWater();
+    if (!world.spray) this.showWaterHint(time);
     this.saveIn -= dt;
     if (transition || this.saveIn <= 0) this.save();
     world.update(delta);

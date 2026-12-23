@@ -10,7 +10,7 @@ export interface MiniGameDefinition {
   accent: number;
 }
 
-export const MINI_GAMES: MiniGameDefinition[] = [
+export const PARK_GAMES: MiniGameDefinition[] = [
   {
     id: 'animal-farm',
     stickerLabel: '동물 친구',
@@ -110,6 +110,9 @@ export const MINI_GAMES: MiniGameDefinition[] = [
     color: 0xd9fbe7,
     accent: 0x10b981,
   },
+];
+
+export const TERRIZANIA_GAMES: MiniGameDefinition[] = [
   {
     id: 'animal-hospital',
     stickerLabel: '동물 의사',
@@ -155,6 +158,8 @@ export const MINI_GAMES: MiniGameDefinition[] = [
     accent: 0xf25b45,
   },
 ];
+
+export const MINI_GAMES = [...PARK_GAMES, ...TERRIZANIA_GAMES];
 
 export function findGameById(id: string): MiniGameDefinition | undefined {
   return MINI_GAMES.find((game) => game.id === id);

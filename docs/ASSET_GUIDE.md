@@ -27,6 +27,28 @@ npm run build
 - Vite 배포본에는 토이 그림, 음원, 나눔스퀘어라운드 Bold, 라이선스만 복사합니다.
   아래의 기존 외부 그림 및 제작 경로는 이전 버전의 기록입니다.
 
+### 태리자니아와 분무기 제작 기록
+
+2026-12-23에 `outdoors.py`의 `terrizania`로 병원과 상점이 있는 마을을 만들고,
+`garden.py`의 `spray` 모형으로 분무기를 제작했습니다. 두 모형 모두 프로젝트의
+C++ 렌더러로 그립니다. 출력 파일은 `public/assets/toy/scene-terrizania.webp`와
+`public/assets/toy/garden-spray.webp`입니다. 분무기의 분사구 중심은 그림 왼쪽에서
+9%, 위에서 19%에 위치합니다. 모형을 바꿀 때는 `GardenScene.ts`의 회전 중심과
+[물줄기 시작 위치](screenshots/garden-spray.png)를 함께 확인하세요.
+
+분무기 형태와 배색을 검토할 때만 내장 이미지 생성 도구를 사용했습니다.
+앱과 스크린샷에는 코드로 만든 모형이 들어갑니다.
+
+<details>
+<summary>분무기 시안에 사용한 프롬프트</summary>
+
+```text
+Use case: stylized-concept
+Asset type: transparent game sprite for preschool gardening.
+Create a single immediately recognizable household plant water SPRAY BOTTLE in upright side profile, nozzle pointing LEFT. Make a very clear silhouette even at thumbnail size. An oversized bright coral-red horizontal plastic sprayer head with a short, ribbed sunny yellow nozzle on its left end and a distinct long curved red squeeze trigger below, generous transparent finger gap between trigger and narrow bottle neck. Ribbed yellow screw collar. Plump rounded translucent turquoise-blue bottle reservoir with a clearly visible wavy blue water line, a few bubbles and one large simple white water droplet symbol on the side. Friendly polished glossy 3D toy render, saturated colors, rounded shapes, soft highlights, dark colored edge shading. Centered and tightly framed with all edges visible. Transparent background, no floor, no cast shadow, no hands, no face, no text, no extra objects, no droplets or spray outside bottle (water will be animated in game).
+```
+</details>
+
 ## 0. 배포 안전 최우선 원칙
 
 이 프로젝트는 향후 Google Play 등 상업 배포를 목표로 하므로,

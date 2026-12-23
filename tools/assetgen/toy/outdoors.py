@@ -85,6 +85,47 @@ def garden(a,park):
             a.box(0,-28,808,1149,32,303,MILK,16)
     a.save('scene-park' if park else 'scene-farm',radius=47)
 
+def terrizania(a):
+    sky(a)
+    with a.at(640,255,0,rx=-25):
+        a.box(0,45,710,2460,90,1440,'96df7c')
+        for i in range(-8,9):
+            h=[152,198,123,165][i%4]
+            a.box(i*135,-h/2,6,129,h,108,['93cbea','b9b3ef','87dbce'][i%3],14)
+            for row in range(1,4):
+                for x in (-34,0,34):a.box(i*135+x,32*row-h,60,18,21,5,MILK)
+        for i in range(-7,8):
+            for j in range(6):
+                a.box(152*i,9,137+j*150,152,28,150,'ffdfaa' if (i+j)%2 else 'ffecbe',5)
+        a.box(0,4,1150,2230,25,440,'7793ae')
+        for i in range(-9,10):
+            a.box(i*118,-10,1112,72,4,15,WHITE)
+            a.box(i*118,-10,931,118,22,40,MILK if i%2 else GOLD)
+        for side in (-1,1):
+            with a.at(485*side,0,342,ry=-side*21):
+                roof=TEAL if side<0 else RED
+                a.box(0,-111,0,233,219,188,MILK,18)
+                a.box(0,-219,0,258,39,209,roof,14)
+                for x in (-78,0,78):
+                    a.box(x,-146,94,55,56,10,WHITE,8)
+                    a.box(x,-146,99,46,47,8,SKY,6)
+                    a.box(x,-47,94,59,91,10,roof)
+                    a.box(x,-46,99,50,81,8,'64c4e9')
+                if side<0:
+                    a.drum(0,-224,113,108,27,108,WHITE,8,rx=90)
+                    for angle in (0,90):a.box(0,-224,130,23,74,15,TEAL,6,rz=angle)
+                    a.box(0,-99,117,198,18,68,MINT,9)
+                else:
+                    star(a,0,-223,106,48)
+                    for i in range(-4,5):
+                        a.box(i*26,-99,117,27,30,70,RED if i%2 else WHITE,10,rx=-16)
+            for x,z,s in [(711,348,1.25),(377,560,.87),(564,809,1.18),(808,870,1.4)]:
+                with a.at(x*side,0,z,s=s):tree(a)
+            for i in range(6):
+                a.ball(side*(433+i*64),-18,853,105,91,83,GREEN if i%2 else LIME)
+                with a.at(side*(433+i*64),-9,897,s=1.3):flower(a,ROSE if i%2 else WHITE)
+    a.save('scene-terrizania',radius=45)
+
 def hills():
     for name,colors in {
         'forest':('a2e6c3','7ad9b6','a8e5ac'),
@@ -116,5 +157,6 @@ def station(a):
 
 def render():
     for park in [True,False]:garden(canvas(),park)
+    terrizania(canvas())
     station(canvas())
     hills()

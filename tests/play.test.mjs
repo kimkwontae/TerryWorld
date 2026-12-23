@@ -2,8 +2,21 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { MINI_GAMES, PARK_GAMES, TERRIZANIA_GAMES, findGameById, findGameByScene } from '../src/data/games.ts';
 import { grow, growthWords, harvest, plants, restoreGarden, ripe, stage, stages, starter } from '../src/games/garden/plants.ts';
 import { extinguish, fireTime, missions, radius, Route, sector } from '../src/games/fire/route.ts';
+
+test('Terrizania has its own four games and all games keep unique save and scene IDs', () => {
+  assert.deepEqual(TERRIZANIA_GAMES.map(g => g.id), ['animal-hospital', 'mart', 'garden', 'fire']);
+  assert.deepEqual(PARK_GAMES.map(g => g.id), [
+    'animal-farm', 'bumper-cars', 'train-travel', 'aquarium', 'claw-machine', 'cooking', 'blocks', 'drawing', 'music',
+  ]);
+  assert.deepEqual(MINI_GAMES, [...PARK_GAMES, ...TERRIZANIA_GAMES]);
+  for (const game of MINI_GAMES) {
+    assert.equal(findGameById(game.id), game);
+    assert.equal(findGameByScene(game.sceneKey), game);
+  }
+});
 
 test('every garden species and rescue has artwork and English prompts', () => {
   const images = JSON.parse(readFileSync(new URL('../src/game/toyImages.json', import.meta.url)));

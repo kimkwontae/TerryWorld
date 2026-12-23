@@ -17,8 +17,8 @@ export class GardenWorld extends ThreeSceneBase {
   private source = new T.Vector3();
   private end = new T.Vector3();
   private critters = [0, 0, 0, 0, 0, 0];
-  private friends = [[100, 290], [1180, 265], [102, 488], [1170, 492], [140, 390], [1090, 170]];
-  spray?: {x: number; y: number};
+  private friends = [[100, 290], [1180, 265], [102, 488], [1170, 442], [140, 390], [1090, 170]];
+  spray?: {x: number; y: number; nozzleX: number; nozzleY: number};
   watering = -1;
   rain = 0;
   highlight = -1;
@@ -124,10 +124,10 @@ export class GardenWorld extends ThreeSceneBase {
       }
     }
     if (this.spray) {
-      const { x, y } = this.spray;
+      const { x, y, nozzleX, nozzleY } = this.spray;
       const i = this.watering;
       const height = i >= 0 ? 32 + this.garden.plots[i]!.water * 3 : 0;
-      this.source.set(x - 640 + 16, 185, (y - 360 + cos * 185 - 87) / sin);
+      this.source.set(nozzleX - 640, 185, (nozzleY - 360 + cos * 185) / sin);
       this.end.set(i < 0 ? x - 640 : xAt(i), height, i < 0 ? (y - 360) / sin : zAt(i));
       t.stream(this.source, this.end, this.clock, 8, 16, true);
     }

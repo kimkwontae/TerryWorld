@@ -36,12 +36,26 @@ def plant(a,k):
         a.ball(0,0,0,83,233,83,'47a849',t=.15)
         for i in range(-3,4):a.ball(14*(-1)**i,24*i,38-i*i,8,11,8,LIME)
     elif k=='spray':
-        a.ball(8,40,0,157,159,125,TEAL,t=.17)
-        a.drum(6,-36,0,67,50,60,GOLD,7)
-        a.box(-8,-73,0,151,56,63,SKY,22)
-        a.box(-84,-75,0,31,46,55,BLUE,10)
-        a.box(-51,-35,0,21,59,23,ROSE,10,rz=26)
-        face(a,8,41,62,48,14)
+        # Water tank, shoulder and neck
+        a.drum(23,62,0,160,111,128,'00aff3',34,t=.05)
+        a.ball(23,29,0,148,88,119,'32dbea')
+        a.drum(23,1,0,65,59,60,'36dbeb',10,t=.3)
+        a.ball(10,70,64,54,63,14,WHITE,t=.32)
+        a.ball(10,74,71,26,28,6,'68d7fc')
+        for x,y,z,d in [(-31,40,46,14),(-42,56,37,8),(51,68,60,14)]:
+            a.ball(x,y,z,d,d,5,'a8f5ff')
+        # Ribbed collar and a long squeeze lever separated from the neck
+        a.drum(22,-28,0,76,37,72,GOLD,6)
+        for j in range(16):
+            with a.at(22,-28,0,ry=j*22.5):a.box(0,0,35,7,29,5,SUN,3)
+        a.path([(-52,-75,0),(-58,-43,0),(-69,-19,0),(-86,1,0)],23,'ea293e')
+        a.box(22,-61,0,62,49,55,RED,13)
+        a.box(0,-87,0,172,60,62,'f7354b',23,rz=-3)
+        a.box(9,-70,29,82,10,5,'ff7b80',3)
+        with a.at(-90,-84,0,rz=90):
+            a.drum(0,0,0,53,40,54,GOLD,7)
+            for j in (-11,0,11):a.drum(0,j,0,56,5,57,SUN,2)
+            a.drum(0,20,0,30,6,31,COCOA)
     elif k=='rain':
         for x,y,w in [(-59,-13,95),(3,-40,119),(58,-8,101)]:
             a.ball(x,y,0,w,w,w,WHITE)
@@ -52,6 +66,6 @@ def plant(a,k):
 def render():
     for k in 'sunflower tulip pumpkin cucumber radish potato sweet dandelion peas spray rain'.split():
         a=Scene()
-        with a.at(128,128,0,rx=-8,ry=-9,rz=34 if k in ('radish','potato','sweet','cucumber','peas') else 0):
+        with a.at(128,128,0,rx=-8,ry=20 if k=='spray' else -9,rz=34 if k in ('radish','potato','sweet','cucumber','peas') else 0):
             plant(a,k)
         a.save('garden-'+k)
