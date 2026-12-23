@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { FLOAT_SPACING, HIT_HEIGHT, HIT_WIDTH, paradePoint, PLACES, ROAD } from '../data/parkMap';
+import { FLOAT_SPACING, HIT_HEIGHT, paradePoint, PLACES, ROAD } from '../data/parkMap';
 import type { MiniGameDefinition } from '../game/GameRegistry';
 import type { StickerDefinition } from '../types';
 import { gameText } from './gameText';
@@ -22,10 +22,10 @@ export function drawPaths(scene: Phaser.Scene): void {
     const { x, y } = place;
     if (place.row === 1) continue;
     const direction = place.row === 0 ? 1 : -1;
-    for (const side of [-1, 1]) {
+    for (const neighbor of PLACES.filter(p => p.row === 1 && Math.abs(p.x - x) < 120)) {
       ctx.moveTo(x, y + 31);
-      ctx.bezierCurveTo(x, y + 31 + direction * 94, x + side * 115,
-        390 - direction * 94, x + side * 115, 390);
+      ctx.bezierCurveTo(x, y + 31 + direction * 94, neighbor.x,
+        390 - direction * 94, neighbor.x, 390);
     }
   }
   stroke('#a5ce6b', 35);
@@ -45,7 +45,7 @@ export function drawPaths(scene: Phaser.Scene): void {
   ctx.setLineDash([13, 21]);
   stroke('#fff2cd', 5);
   // Leave tree clusters away from all names and the parade.
-  for (const [x, y] of [[365, 211], [646, 222], [903, 204], [361, 555], [646, 533], [920, 560]]) {
+  for (const [x, y] of [[134, 225], [1146, 225], [134, 528], [1146, 528]]) {
     scene.add.ellipse(x, y + 23, 66, 16, 0x397742, .16).setDepth(-3);
     scene.add.image(x - 10, y - 6, 'bg-pine').setDisplaySize(80, 80).setDepth(-2);
     scene.add.image(x + 14, y + 6, 'bg-tree').setDisplaySize(59, 59).setDepth(-2);
@@ -55,19 +55,26 @@ export function drawPaths(scene: Phaser.Scene): void {
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.textures.remove(key));
 }
 
-export function landmark(scene: Phaser.Scene, game: MiniGameDefinition, x: number, y: number, earned: boolean) {
+export function landmark(scene: Phaser.Scene, game: MiniGameDefinition, { x, y, width }: typeof PLACES[number], earned: boolean) {
   const place = scene.add.container(x, y);
-  const shadow = scene.add.ellipse(1, 41, 165, 33, 0x255f40, .22);
-  const model = scene.add.image(0, -6, 'scene-place-' + game.id).setScale(.44);
-  const name = gameText(scene, 0, 58, game.title, {
-    fontSize: '29px', color: INK, stroke: '#fffdf2', strokeThickness: 8,
+  const shadow = scene.add.ellipse(1, 32, 146, 29, 0x255f40, .22);
+  const model = scene.add.image(0, -6, 'scene-place-' + game.id).setScale(.37);
+  const name = gameText(scene, 0, 51, game.title, {
+    fontSize: '26px', color: INK, stroke: '#fffdf2', strokeThickness: 8,
     shadow: { offsetY: 3, color: '#46865b', fill: true, stroke: true },
-  }).setOrigin(.5).fitTo(191);
+  }).setOrigin(.5).fitTo(width - 4);
   place.add([shadow, model, name]);
   if (earned) {
-    place.add(scene.add.image(74, -44, 'star').setDisplaySize(38, 38));
+    place.add(scene.add.image(62, -39, 'star').setDisplaySize(38, 38));
   }
-  return place.setSize(HIT_WIDTH, HIT_HEIGHT).setInteractive().setData('game', game);
+  return place.setSize(width, HIT_HEIGHT).setInteractive(
+    new Phaser.Geom.Rectangle(0, 0, width, HIT_HEIGHT),
+    (rect: Phaser.Geom.Rectangle, u: number, v: number) => {
+      const dx = Math.max(0, Math.abs(u - rect.centerX) - rect.centerX + 32);
+      const dy = Math.max(0, Math.abs(v - rect.centerY) - rect.centerY + 32);
+      return dx * dx + dy * dy <= 32 * 32;
+    },
+  ).setData('game', game);
 }
 
 const family = [

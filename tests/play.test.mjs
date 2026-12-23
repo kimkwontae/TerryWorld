@@ -6,10 +6,10 @@ import { MINI_GAMES, PARK_GAMES, TERRIZANIA_GAMES, findGameById, findGameByScene
 import { grow, growthWords, harvest, plants, restoreGarden, ripe, stage, stages, starter } from '../src/games/garden/plants.ts';
 import { extinguish, fireTime, missions, radius, Route, sector } from '../src/games/fire/route.ts';
 
-test('Terrizania has its own four games and all games keep unique save and scene IDs', () => {
-  assert.deepEqual(TERRIZANIA_GAMES.map(g => g.id), ['animal-hospital', 'mart', 'garden', 'fire']);
+test('Terrizania has its own five games and all games keep unique save and scene IDs', () => {
+  assert.deepEqual(TERRIZANIA_GAMES.map(g => g.id), ['animal-hospital', 'mart', 'garden', 'fire', 'ice-cream']);
   assert.deepEqual(PARK_GAMES.map(g => g.id), [
-    'animal-farm', 'bumper-cars', 'train-travel', 'aquarium', 'claw-machine', 'cooking', 'blocks', 'drawing', 'music',
+    'animal-farm', 'bumper-cars', 'train-travel', 'aquarium', 'claw-machine', 'cooking', 'blocks', 'drawing', 'music', 'carousel', 'duck-boat',
   ]);
   assert.deepEqual(MINI_GAMES, [...PARK_GAMES, ...TERRIZANIA_GAMES]);
   for (const game of MINI_GAMES) {

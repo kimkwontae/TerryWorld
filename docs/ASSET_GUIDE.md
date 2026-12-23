@@ -29,7 +29,7 @@ npm run build
 
 ### 태리월드 지도와 퍼레이드
 
-- `python3 tools/assetgen/toy/park.py`로 지도 배경 `scene-map.webp`와 시설 13개 `scene-place-<게임 ID>.webp`만 다시 그릴 수 있습니다. 전체 그림을 만들 때도 같은 모형을 사용합니다.
+- `python3 tools/assetgen/toy/park.py`로 지도 배경 `scene-map.webp`와 시설 13개 `scene-place-<게임 ID>.webp`만 다시 그릴 수 있습니다. 나머지 시설 3개와 해당 게임의 배경, 캐릭터, 소품은 `python3 tools/assetgen/toy/attractions.py`로 생성합니다. 두 모듈 모두 전체 생성에 포함됩니다.
 - 시설 모형은 투명한 420×320 화면에 그립니다. 위치와 터치 영역, 바깥길은 `src/data/parkMap.ts`에서 정의합니다. `src/ui/parkMap.ts`에서 시설 이름과 수집한 별을 올립니다.
 - 퍼레이드에는 기존 스티커 그림을 씁니다. 그림을 바꾸면 지도, 앨범, 퍼레이드에서 각각 확인합니다.
 
@@ -506,3 +506,8 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
 - 이 부분은 프로젝트 원본 Phaser Graphics이므로 라이선스 문제는 없다.
 - 기차 기관차/객차와 범버카 차량은 위 PNG 에셋을 사용한다.
 - 추후 배경/아레나/수조 프레임도 실제 일러스트로 교체할 수 있다.
+
+
+### 오프라인 안내 음성
+
+`src/systems/speech/ko/`와 `src/systems/speech/en/` 아래의 MP3를 빌드 시 읽습니다. 파일 이름은 번역된 문장에서 한글, 영문, 숫자 이외의 연속 문자를 하이픈 하나로 바꾸고 양 끝 하이픈을 지운 값입니다. 예를 들어 “초코 먼저, 그다음 딸기 주세요!”의 파일명은 `초코-먼저-그다음-딸기-주세요.mp3`입니다. 해당 파일이 없거나 재생이 거절되면 기존 기기 음성을 사용합니다. 기기에서 게임을 실행할 때 외부 음성 생성 서비스를 호출하지 않습니다.

@@ -3,18 +3,18 @@ import { existsSync } from 'node:fs';
 import test from 'node:test';
 import { MINI_GAMES } from '../src/data/games.ts';
 import {
-  FLOAT_SPACING, HIT_HEIGHT, HIT_WIDTH, inCollectionOrder, LAP, paradePoint, PLACES, ROAD,
+  FLOAT_SPACING, HIT_HEIGHT, inCollectionOrder, LAP, paradePoint, PLACES, ROAD,
 } from '../src/data/parkMap.ts';
 
 test('every game has one map landmark, artwork and a distinct touch region', () => {
   assert.deepEqual(PLACES.map(p => p.id).sort(), MINI_GAMES.map(g => g.id).sort());
   for (const p of PLACES) {
     assert.ok(existsSync(new URL(`../public/assets/toy/scene-place-${p.id}.webp`, import.meta.url)), p.id);
-    assert.ok(p.x >= HIT_WIDTH / 2 && p.x <= 1280 - HIT_WIDTH / 2);
+    assert.ok(p.x >= p.width / 2 && p.x <= 1280 - p.width / 2);
     assert.ok(p.y >= HIT_HEIGHT / 2 && p.y <= 720 - HIT_HEIGHT / 2);
     for (const q of PLACES) {
       if (q === p) continue;
-      assert.ok(Math.abs(p.x - q.x) >= HIT_WIDTH || Math.abs(p.y - q.y) >= HIT_HEIGHT,
+      assert.ok(Math.abs(p.x - q.x) >= (p.width + q.width) / 2 || Math.abs(p.y - q.y) >= HIT_HEIGHT,
         `${p.id} and ${q.id} overlap`);
     }
   }
@@ -41,7 +41,7 @@ test('the entire parade can round every bend and wrap without jumps or crossing 
     assert.ok(dist(here, paradePoint(d + LAP)) < .001);
     assert.ok(dist(here, paradePoint(d - FLOAT_SPACING)) > 78);
     for (const place of PLACES) {
-      assert.ok(Math.abs(place.x - here.x) > HIT_WIDTH / 2 || Math.abs(place.y - here.y) > HIT_HEIGHT / 2);
+      assert.ok(Math.abs(place.x - here.x) > place.width / 2 || Math.abs(place.y - here.y) > HIT_HEIGHT / 2);
     }
   }
 });

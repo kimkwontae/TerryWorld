@@ -49,9 +49,9 @@ export class ParkScene extends Phaser.Scene {
     drawPaths(this);
     const earned = getEarnedStickers();
     const owned = new Set(earned.map(s => s.gameId));
-    for (const { id, x, y } of PLACES) {
-      const game = findGameById(id)!;
-      landmark(this, game, x, y, owned.has(id));
+    for (const place of PLACES) {
+      const game = findGameById(place.id)!;
+      landmark(this, game, place, owned.has(place.id));
     }
 
     const ids = new Set(earned.map(s => s.id));
@@ -150,9 +150,9 @@ export class ParkScene extends Phaser.Scene {
       const x = (place.x - 640) * .75;
       const y = (place.row - 1) * 145 - 22;
       const frame = this.add.graphics();
-      frame.fillStyle(s.color, got ? .21 : .07).fillRoundedRect(x - 76, y - 66, 152, 132, 30);
+      frame.fillStyle(s.color, got ? .21 : .07).fillRoundedRect(x - 64, y - 66, 128, 132, 30);
       album.add([frame, this.add.image(x, y - 14, s.texture).setDisplaySize(94, 94).setAlpha(got ? 1 : .2),
-        gameText(this, x, y + 43, s.label, { fontFamily: FONT, fontSize: '22px', color: INK }).setOrigin(.5).fitTo(144)]);
+        gameText(this, x, y + 43, s.label, { fontFamily: FONT, fontSize: '22px', color: INK }).setOrigin(.5).fitTo(122)]);
     }
     album.add(new Button(this, 0, 248, 210, 74, '닫기', close, { fill: 0xa4ead7 }));
   }

@@ -110,6 +110,28 @@ export const PARK_GAMES: MiniGameDefinition[] = [
     color: 0xd9fbe7,
     accent: 0x10b981,
   },
+  {
+    id: 'carousel',
+    stickerLabel: '목마 친구',
+    title: '회전목마',
+    sceneKey: 'CarouselScene',
+    description: '마음에 드는 말을 타요',
+    icon: '🎠',
+    iconTexture: 'pony-0',
+    color: 0xffe0d6,
+    accent: 0xf35a62,
+  },
+  {
+    id: 'duck-boat',
+    stickerLabel: '오리 선장',
+    title: '오리 보트',
+    sceneKey: 'DuckBoatScene',
+    description: '아기 오리와 연꽃으로 가요',
+    icon: '🦆',
+    iconTexture: 'duck-boat',
+    color: 0xcffaff,
+    accent: 0x15b2c7,
+  },
 ];
 
 export const TERRIZANIA_GAMES: MiniGameDefinition[] = [
@@ -156,6 +178,17 @@ export const TERRIZANIA_GAMES: MiniGameDefinition[] = [
     iconTexture: 'vehicle-fire',
     color: 0xffded1,
     accent: 0xf25b45,
+  },
+  {
+    id: 'ice-cream',
+    stickerLabel: '아이스크림 사장님',
+    title: '아이스크림 가게',
+    sceneKey: 'IceCreamScene',
+    description: '주문대로 아이스크림을 만들어요',
+    icon: '🍦',
+    iconTexture: 'ice-cream',
+    color: 0xffdfed,
+    accent: 0xf77e94,
   },
 ];
 

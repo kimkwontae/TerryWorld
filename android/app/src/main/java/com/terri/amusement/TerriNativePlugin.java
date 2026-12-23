@@ -6,7 +6,9 @@ import android.content.Context;
 import android.os.Build;
 import android.speech.tts.TextToSpeech;
 
+import android.speech.tts.Voice;
 import java.util.Locale;
+import java.util.Set;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -27,6 +29,7 @@ public class TerriNativePlugin extends Plugin {
     private volatile boolean ttsReady;
     private volatile boolean ttsFailed;
     private boolean ttsCreating;
+    private Locale selectedLocale;
     private String pendingSpeech;
     private PluginCall pendingCall;
 
@@ -64,9 +67,8 @@ public class TerriNativePlugin extends Plugin {
                     rejectPendingSpeech();
                     return;
                 }
+                tts.setSpeechRate(0.94f);
                 ttsReady = true;
-                tts.setSpeechRate(0.9f);
-                tts.setPitch(1.15f);
                 speakPendingSpeech();
             });
         } catch (Exception error) {
@@ -131,9 +133,45 @@ public class TerriNativePlugin extends Plugin {
         ensureTts();
     }
 
+    @PluginMethod
+    public void stopSpeech(PluginCall call) {
+        synchronized (speechLock) {
+            if (pendingCall != null) pendingCall.resolve();
+            pendingSpeech = null;
+            pendingCall = null;
+        }
+        if (ttsReady && tts != null) tts.stop();
+        call.resolve();
+    }
+
+    private boolean selectVoice(Locale locale) {
+        if (locale.equals(selectedLocale)) return true;
+        selectedLocale = null;
+        if (tts.setLanguage(locale) < 0) return false;
+        // Prefer the engine's default among equally rated installed voices.
+        try {
+            Voice best = tts.getVoice();
+            Set<Voice> voices = tts.getVoices();
+            if (voices != null) {
+                for (Voice candidate : voices) {
+                    if (!locale.equals(candidate.getLocale()) || candidate.isNetworkConnectionRequired()
+                        || candidate.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                    if (best == null || best.isNetworkConnectionRequired() || candidate.getQuality() > best.getQuality()) {
+                        best = candidate;
+                    }
+                }
+                if (best != null && !best.equals(tts.getVoice())) tts.setVoice(best);
+            }
+        } catch (RuntimeException ignored) {
+            // Some vendor engines support setLanguage but omit voice metadata.
+        }
+        selectedLocale = locale;
+        return true;
+    }
+
     private void speakNow(String text, PluginCall call) {
         Locale locale = "en-US".equals(call.getString("locale")) ? Locale.US : Locale.KOREA;
-        if (tts == null || tts.setLanguage(locale) < 0 ||
+        if (tts == null || !selectVoice(locale) ||
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "terri-count") == TextToSpeech.ERROR) {
             call.reject("Voice not available for " + locale);
             return;

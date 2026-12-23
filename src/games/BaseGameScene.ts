@@ -2,6 +2,7 @@ import { loadSet, showSet } from '../game/toySets';
 import Phaser from 'phaser';
 import { GAME_EVENTS, SCENE_KEYS } from '../game/events';
 import { AudioManager } from '../systems/AudioManager';
+import { Voice } from '../systems/Voice';
 import { Hud } from '../ui/Hud';
 import { canNavigate, lockNavigation } from '../systems/NavigationGuard';
 
@@ -37,9 +38,12 @@ export abstract class BaseGameScene extends Phaser.Scene {
       () => this.openPause(false),
     );
 
+    this.events.on(Phaser.Scenes.Events.PAUSE, Voice.stop);
     this.game.events.on(GAME_EVENTS.APP_HIDDEN, this.appHiddenHandler);
     this.game.events.on(GAME_EVENTS.APP_VISIBLE, this.appVisibleHandler);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.PAUSE, Voice.stop);
+      Voice.stop();
       this.game.events.off(GAME_EVENTS.APP_HIDDEN, this.appHiddenHandler);
       this.game.events.off(GAME_EVENTS.APP_VISIBLE, this.appVisibleHandler);
     });

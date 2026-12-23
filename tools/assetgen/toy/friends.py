@@ -101,13 +101,20 @@ CAST={
  'mom-chef':(WHITE,ROSE,'834132','ffd6b1')
 }
 
-def person(a,k,step=0,wave=0):
+def person(a,k,step=0,wave=0,riding=False):
     shirt,pants,hair,skin=CAST[k]
     b=a.ball
     female=k in ('mom','mom-chef','aunt','teacher','doctor','terri')
     long=k in ('mom','mom-chef','teacher','doctor')
     if long:a.box(0,110,-27,153,151,70,hair,46)
     for i in (-1,1):
+        if riding:
+            if i==1:
+                a.rod((-8,179,5),(23,193,45),41,pants)
+                a.rod((23,193,45),(14,226,46),31,pants)
+                b(20,227,47,62,31,45,RED)
+                b(20,238,47,63,12,46,WHITE)
+            continue
         dx=i*(26+step*25)
         foot=214-max(0,-i*step)*11
         a.rod((i*23,184,0),(dx,foot,i*step*11),33,pants)

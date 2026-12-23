@@ -1,3 +1,6 @@
+import { CarouselScene } from '../games/attractions/CarouselScene';
+import { DuckBoatScene } from '../games/attractions/DuckBoatScene';
+import { IceCreamScene } from '../games/attractions/IceCreamScene';
 import { FireScene } from '../games/fire/FireScene';
 import { GardenScene } from '../games/garden/GardenScene';
 import Phaser from 'phaser';
@@ -84,6 +87,9 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
       MartScene,
       GardenScene,
       FireScene,
+      IceCreamScene,
+      DuckBoatScene,
+      CarouselScene,
       ResultScene,
       PauseScene,
       SettingsScene,

@@ -5,6 +5,7 @@ interface TerriNativePlugin {
   stopPin(): Promise<{ pinned: boolean }>;
   isPinned(): Promise<{ pinned: boolean }>;
   exitApp(): Promise<void>;
+  stopSpeech(): Promise<void>;
   speak(options: { text: string; locale: string }): Promise<void>;
 }
 

@@ -1,19 +1,18 @@
 // Coordinates in the 1280 × 720 safe area. Neighbouring rows are staggered
 // so paths can branch from one landmark to the next.
 const PARK_ROWS = [
-  ['animal-farm', 'train-travel', 'aquarium', 'bumper-cars'],
-  ['claw-machine', 'cooking', 'music', 'drawing', 'blocks'],
-  ['animal-hospital', 'mart', 'garden', 'fire'],
+  ['animal-farm', 'train-travel', 'carousel', 'aquarium', 'bumper-cars'],
+  ['claw-machine', 'cooking', 'music', 'drawing', 'duck-boat', 'blocks'],
+  ['animal-hospital', 'mart', 'ice-cream', 'garden', 'fire'],
 ];
 
 export const PLACES = PARK_ROWS.flatMap((row, r) => row.map((id, i) => ({
   id, row: r,
-  x: 640 + (i - (row.length - 1) / 2) * (row.length === 4 ? 264 : 230),
-  y: [212, 370, 532][r] + (r === 1 && i % 2 ? 4 : 0),
+  x: 640 + (i - (row.length - 1) / 2) * (r === 1 ? 184 : 194),
+  y: 220 + 150 * r, width: r === 1 ? 164 : 178,
 })));
 
-export const HIT_WIDTH = 210;
-export const HIT_HEIGHT = 152;
+export const HIT_HEIGHT = 136;
 export const FLOAT_SPACING = 81;
 
 export const ROAD = { left: 53, right: 1227, top: 116, bottom: 671, radius: 139 };
