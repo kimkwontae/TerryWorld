@@ -10,7 +10,7 @@ Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
 
 태리 가족이 지도 바깥길을 쉬지 않고 돕니다. 새 스티커를 얻으면 그 그림을 실은 차가 한 대씩 뒤에 붙습니다. 같은 스티커는 한 번만 등장하며 모은 순서가 기기에 저장됩니다. 왼쪽 위 별을 누르면 앨범이 열립니다.
 
-[스티커를 모두 모은 퍼레이드 보기](docs/screenshots/park-parade.png) · [추가 미니게임 기획안](docs/plans/terri-world.md)
+[스티커를 모두 모은 퍼레이드 보기](docs/screenshots/park-parade.png) · [지도와 놀이 기획](docs/plans/terri-world.md) · [회전목마·오리 보트·아이스크림 가게 상세 기획안](docs/plans/three-attractions.md)
 
 ## 언어 설정
 

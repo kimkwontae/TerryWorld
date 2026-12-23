@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc">
+  <title id="title">아이스크림 가게 두 번째 동작 시안</title>
+  <desc id="desc">곰 손님이 초코 다음에 딸기를 주문했다. 초코는 이미 콘 위에 있고 딸기 통과 두 번째 주문 그림에 노란 테두리가 켜진다.</desc>
+  <defs>
+    <style>
+      text{font-family:'Noto Sans CJK KR','Noto Sans KR','Malgun Gothic',sans-serif;fill:#293e53;font-weight:bold;font-size:32px;text-anchor:middle}
+      .big{font-size:42px}.small{font-size:26px}.eye{fill:#3f2930}
+    </style>
+    <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#b4e9e3"/><stop offset="1" stop-color="#effae5"/></linearGradient>
+    <radialGradient id="choc" cx=".3" cy=".18" r=".83"><stop stop-color="#bb7557"/><stop offset="1" stop-color="#81432f"/></radialGradient>
+    <radialGradient id="berry" cx=".3" cy=".18" r=".83"><stop stop-color="#ffc2c8"/><stop offset="1" stop-color="#fa788e"/></radialGradient>
+    <pattern id="waffle" patternUnits="userSpaceOnUse" width="35" height="35">
+      <rect width="35" height="35" fill="#f5b659"/><path d="M0 0L35 35M0 35L35 0" stroke="#ce8237" stroke-width="4"/>
+    </pattern>
+    <g id="bar" transform="rotate(-16)">
+      <rect x="-32" y="-24" width="64" height="48" rx="7" fill="#5d302a"/>
+      <path d="M-11 -24V24M11 -24V24M-32 0H32" stroke="#985b44" stroke-width="5"/>
+    </g>
+    <g id="fruit">
+      <path d="M0 37C-12 37-48-12-19-21Q0-26 19-21C48-12 12 37 0 37" fill="#d83154"/>
+      <path d="M0-12Q-22-6-29-22L-7-20L0-37L7-20L29-22Q22-6 0-12" fill="#128566"/>
+      <g fill="#fff0ac"><circle r="3" cx="-13"/><circle r="3" cx="11"/><circle r="3" cy="16"/></g>
+    </g>
+    <g id="brown">
+      <circle r="51" fill="url(#choc)"/><circle r="15" cx="-37" cy="28" fill="#905038"/><circle r="13" cx="36" cy="32" fill="#81432f"/>
+      <use xlink:href="#bar" transform="scale(.88)"/>
+    </g>
+    <g id="pink">
+      <circle r="51" fill="url(#berry)"/><circle r="15" cx="-37" cy="28" fill="#fc8c9f"/><circle r="13" cx="36" cy="32" fill="#fa788e"/>
+      <use xlink:href="#fruit"/>
+    </g>
+    <g id="bin">
+      <rect x="-189" y="-73" width="378" height="166" rx="36" fill="#79a6b0"/>
+      <rect x="-189" y="-82" width="378" height="166" rx="36" fill="#fafdf9"/>
+    </g>
+    <g id="spark" fill="#ffbd1a"><path d="M0-26Q2-3 20 0Q2 3 0 26Q-2 3-20 0Q-2-3 0-26"/></g>
+  </defs>
+  <rect width="1280" height="720" fill="url(#wall)"/>
+  <path d="M0 0H1280V66H0Z" fill="#fff5d8"/>
+  <g stroke="#ff8e99" stroke-width="80" stroke-dasharray="80 80"><path d="M0 32H1280"/></g>
+  <rect x="416" y="11" width="448" height="80" rx="40" fill="#fffdf3"/>
+  <text x="640" y="66" class="big">아이스크림 가게</text>
+  <g fill="#fffdf3"><circle cx="68" cy="59" r="45"/><circle cx="1212" cy="59" r="45"/></g>
+  <g fill="#16857f"><path d="M38 56L68 30L98 56H91V83H75V64H61V83H45V56Z"/><rect x="1194" y="38" width="13" height="42" rx="6"/><rect x="1217" y="38" width="13" height="42" rx="6"/></g>
+  <!-- Customer -->
+  <g transform="translate(214 308)">
+    <ellipse cy="132" rx="103" ry="110" fill="#c68556"/>
+    <g fill="#c68556" stroke="#935839" stroke-width="6"><circle cx="-99" cy="-88" r="47"/><circle cx="99" cy="-88" r="47"/></g>
+    <g fill="#ffc69a"><circle cx="-99" cy="-88" r="27"/><circle cx="99" cy="-88" r="27"/></g>
+    <ellipse rx="141" ry="124" fill="#d9915c"/>
+    <g class="eye"><ellipse cx="-52" cy="-8" rx="14" ry="19"/><ellipse cx="52" cy="-8" rx="14" ry="19"/></g>
+    <g fill="white"><circle cx="-56" cy="-14" r="5"/><circle cx="48" cy="-14" r="5"/></g>
+    <g fill="#ff9d88"><ellipse cx="-89" cy="19" rx="22" ry="12"/><ellipse cx="89" cy="19" rx="22" ry="12"/></g>
+    <ellipse cy="43" rx="59" ry="46" fill="#fff0ce"/>
+    <ellipse cy="23" rx="19" ry="12" class="eye"/>
+    <path d="M-19 49Q0 73 19 49" fill="none" stroke="#633426" stroke-width="7" stroke-linecap="round"/>
+    <path d="M0 125L-44 104V149L0 125L44 104V149Z" fill="#dc4554"/><circle cy="126" r="14" fill="#ff6677"/>
+  </g>
+  <!-- Order bubble is also the replay button -->
+  <rect x="378" y="128" width="468" height="274" rx="52" fill="#fffef9"/>
+  <path d="M395 255L332 303L410 300Z" fill="#fffef9"/>
+  <text x="612" y="188">초코, 딸기 주세요!</text>
+  <g transform="translate(492 277)">
+    <use xlink:href="#brown"/>
+    <circle cx="39" cy="33" r="23" fill="#00866e" stroke="white" stroke-width="4"/>
+    <path d="M29 33L36 41L49 26" fill="none" stroke="white" stroke-width="6" stroke-linecap="round"/>
+    <text y="97" class="small">초코</text>
+  </g>
+  <path d="M582 277H634M615 259L634 277L615 295" fill="none" stroke="#739c99" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(731 277)">
+    <circle r="64" fill="none" stroke="#ffc32e" stroke-width="9"/>
+    <use xlink:href="#pink"/>
+    <text y="97" class="small">딸기</text>
+  </g>
+  <rect y="451" width="1280" height="269" fill="#ffddae"/>
+  <rect y="449" width="1280" height="25" fill="#f7bc82"/>
+  <ellipse cx="109" cy="450" rx="47" ry="29" fill="#e5a373"/><ellipse cx="319" cy="450" rx="47" ry="29" fill="#e5a373"/>
+  <!-- The first scoop is at the bottom. The second silhouette shows where it will land. -->
+  <ellipse cx="1045" cy="580" rx="121" ry="19" fill="#e5ad74"/>
+  <path d="M952 348L1034 566Q1045 584 1056 566L1138 348Z" fill="url(#waffle)" stroke="#ca843d" stroke-width="5"/>
+  <rect x="945" y="329" width="200" height="36" rx="15" fill="#ffc871" stroke="#d88b39" stroke-width="5"/>
+  <use xlink:href="#brown" transform="translate(1045 287) scale(1.78)"/>
+  <circle cx="1045" cy="170" r="74" stroke="#fffdf8" stroke-width="7" stroke-dasharray="14 10" fill="#fff" fill-opacity=".35"/>
+  <use xlink:href="#fruit" transform="translate(1045 170) scale(1.2)" opacity=".75"/>
+  <g transform="translate(239 592)">
+    <use xlink:href="#bin"/>
+    <rect x="-175" y="-69" width="350" height="139" rx="27" fill="url(#choc)"/>
+    <use xlink:href="#bar" transform="translate(-77 0) scale(1.5)"/>
+    <rect x="-7" y="-31" width="140" height="62" rx="31" fill="#fff6e4"/><text x="63" y="12">초코</text>
+  </g>
+  <g transform="translate(663 592)">
+    <rect x="-201" y="-95" width="402" height="199" rx="49" fill="#ffbf1a" stroke="#fffdf0" stroke-width="6"/>
+    <use xlink:href="#bin"/>
+    <rect x="-175" y="-69" width="350" height="139" rx="27" fill="url(#berry)"/>
+    <use xlink:href="#fruit" transform="translate(-77 0) scale(1.38)"/>
+    <rect x="-7" y="-31" width="140" height="62" rx="31" fill="#fff6e4"/><text x="63" y="12">딸기</text>
+    <path d="M-36-144H36L0-103Z" fill="#ffbd18" stroke="white" stroke-width="5" stroke-linejoin="round"/>
+  </g>
+  <use xlink:href="#spark" x="914" y="213"/><use xlink:href="#spark" x="1174" y="286"/>
+</svg>
