@@ -1,6 +1,8 @@
 import { language, speechLocale, translate } from '../i18n/language';
 import { SaveManager } from './SaveManager';
 import { Capacitor } from '@capacitor/core';
+import { AudioManager } from './AudioManager';
+import { speechPath } from './speechPath';
 import { TerriNative } from './TerriNative';
 
 function speakWithWeb(text: string): void {
@@ -38,10 +40,17 @@ let playing: HTMLAudioElement | undefined;
 let generation = 0;
 let nativeSpeaking = false;
 
+function releaseRecording() {
+  if (!playing) return;
+  playing.onended = playing.onerror = null;
+  playing.pause();
+  playing = undefined;
+  AudioManager.setNarrating(false);
+}
+
 function stop() {
   ++generation;
-  playing?.pause();
-  playing = undefined;
+  releaseRecording();
   if (nativeSpeaking) {
     nativeSpeaking = false;
     void TerriNative.stopSpeech().catch(() => {});
@@ -60,7 +69,6 @@ export const Voice = {
     const current = () => token === generation && locale === speechLocale() && SaveManager.getSettings().sfx;
     const fallback = () => {
       if (!current()) return;
-      playing = undefined;
       if (Capacitor.getPlatform() === 'android') {
         nativeSpeaking = true;
         void TerriNative.speak({ text, locale }).catch(() => {
@@ -68,10 +76,19 @@ export const Voice = {
         });
       } else speakWithWeb(text);
     };
-    const name = text.replace(/[^가-힣a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const url = recordings[`./speech/${language()}/${name}.mp3`];
+    const url = recordings[speechPath(language(), text)];
     if (!url) return fallback();
-    playing = new Audio(url);
-    void playing.play().catch(fallback);
+    const clip = playing = new Audio(url);
+    const finish = (failed: boolean) => {
+      // A delayed error from an interrupted line must not restart old speech
+      // or change the volume while a newer line is playing.
+      if (playing !== clip) return;
+      releaseRecording();
+      if (failed) fallback();
+    };
+    clip.onended = () => finish(false);
+    clip.onerror = () => finish(true);
+    AudioManager.setNarrating(true);
+    void clip.play().catch(() => finish(true));
   },
 };

@@ -39,6 +39,7 @@ const SFX_POOL_SIZE = 3;
 
 class AudioManagerImpl {
   private musicMuted = false;
+  private musicVolume = MUSIC_VOLUME;
   private sfxMuted = false;
   private unlocked = false;
   private currentTrack: string | null = null;
@@ -68,6 +69,11 @@ class AudioManagerImpl {
     } else {
       this.playCurrentMusic();
     }
+  }
+
+  setNarrating(active: boolean): void {
+    this.musicVolume = active ? MUSIC_VOLUME * 0.32 : MUSIC_VOLUME;
+    if (this.currentMusic) this.currentMusic.volume = this.musicVolume;
   }
 
   setSfxMuted(muted: boolean): void {
@@ -101,7 +107,7 @@ class AudioManagerImpl {
     this.currentFile = file;
     this.currentMusic = this.getMusic(file);
     this.currentMusic.currentTime = 0;
-    this.currentMusic.volume = MUSIC_VOLUME;
+    this.currentMusic.volume = this.musicVolume;
     this.playCurrentMusic();
   }
 
