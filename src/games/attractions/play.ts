@@ -1,25 +1,25 @@
 export const flavors = [
-  { key: 'choco', name: '초코', hint: '초코 차례야!' },
-  { key: 'berry', name: '딸기', hint: '딸기 차례야!' },
-  { key: 'vanilla', name: '바닐라', hint: '바닐라 차례야!' },
-  { key: 'banana', name: '바나나', hint: '바나나 차례야!' },
-  { key: 'grape', name: '포도', hint: '포도 차례야!' },
-  { key: 'melon', name: '멜론', hint: '멜론 차례야!' },
-  { key: 'orange', name: '오렌지', hint: '오렌지 차례야!' },
-  { key: 'mint', name: '민트초코', hint: '민트초코 차례야!' },
+  { key: 'choco', name: '초코', hint: '이번엔 초코야!' },
+  { key: 'berry', name: '딸기', hint: '이제 딸기를 올려 볼까?' },
+  { key: 'vanilla', name: '바닐라', hint: '바닐라를 올려 볼까?' },
+  { key: 'banana', name: '바나나', hint: '바나나를 담아 줘.' },
+  { key: 'grape', name: '포도', hint: '포도를 올려 줘.' },
+  { key: 'melon', name: '멜론', hint: '멜론을 올려 볼까?' },
+  { key: 'orange', name: '오렌지', hint: '이번엔 오렌지야.' },
+  { key: 'mint', name: '민트초코', hint: '민트초코를 담아 줘.' },
 ];
 
 export const orders = [
-  { guest: 'bear', scoops: [0, 1], line: '초코 먼저, 그다음 딸기 주세요!' },
-  { guest: 'rabbit', scoops: [4, 5], line: '포도 먼저, 그다음 멜론 주세요!' },
-  { guest: 'tiger', scoops: [6, 7], line: '오렌지 먼저, 그다음 민트초코 주세요!' },
-  { guest: 'sheep', scoops: [2, 1], line: '바닐라 먼저, 그다음 딸기 주세요!' },
-  { guest: 'pig', scoops: [0, 0], line: '초코 두 번 주세요!' },
-  { guest: 'panda', scoops: [3, 2], line: '바나나 먼저, 그다음 바닐라 주세요!' },
-  { guest: 'elephant', scoops: [7, 0], line: '민트초코 먼저, 그다음 초코 주세요!' },
-  { guest: 'cow', scoops: [1, 0], line: '딸기 먼저, 그다음 초코 주세요!' },
-  { guest: 'monkey', scoops: [5, 6, 4], line: '멜론, 오렌지, 맨 위에 포도 주세요!' },
-  { guest: 'penguin', scoops: [1, 0, 3], line: '딸기, 초코, 맨 위에 바나나 주세요!' },
+  { guest: 'bear', scoops: [0, 1], line: '초코 위에 딸기 하나 올려 주세요.' },
+  { guest: 'rabbit', scoops: [4, 5], line: '포도 위에 멜론 하나 얹어 주세요.' },
+  { guest: 'tiger', scoops: [6, 7], line: '오렌지 먼저 담고, 그 위에 민트초코요!' },
+  { guest: 'sheep', scoops: [2, 1], line: '바닐라 위에 딸기도 올려 주세요.' },
+  { guest: 'pig', scoops: [0, 0], line: '저는 초코만 두 개 주세요!' },
+  { guest: 'panda', scoops: [3, 2], line: '바나나 위에 바닐라 하나 주세요.' },
+  { guest: 'elephant', scoops: [7, 0], line: '민트초코 위에 초코를 얹어 주세요.' },
+  { guest: 'cow', scoops: [1, 0], line: '딸기 위에 초코 하나 올려 주세요.' },
+  { guest: 'monkey', scoops: [5, 6, 4], line: '멜론이랑 오렌지, 맨 위엔 포도요!' },
+  { guest: 'penguin', scoops: [1, 0, 3], line: '딸기랑 초코, 맨 위엔 바나나 주세요.' },
 ];
 
 export class Shop {

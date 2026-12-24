@@ -50,9 +50,9 @@ export class CarouselScene extends AttractionScene {
     });
     this.add.zone(lineX(0), lineY, 176, 195).setInteractive().setDepth(31)
       .on('pointerdown', (p: Phaser.Input.Pointer) => this.pickUp(p));
-    this.hint = this.label(640, 138, '첫 손님을 빈 목마에 태워 줘!', 559).setDepth(22);
+    this.hint = this.label(640, 138, '우리 맨 앞에 있는 친구부터 태워 볼까?', 559).setDepth(22);
     this.hand = this.add.image(0, 0, 'help-hand').setDisplaySize(73, 85).setDepth(41).setVisible(false);
-    Voice.speak('첫 손님을 빈 목마에 태워 줘!');
+    Voice.speak('우리 맨 앞에 있는 친구부터 태워 볼까?');
   }
 
   private mount(i: number) {
@@ -108,9 +108,9 @@ export class CarouselScene extends AttractionScene {
         this.burst(seat.x, seat.y - 80, 'charm-' + slot % 3);
         AudioManager.sfx('happy');
         if (this.carousel.full) {
-          this.hint.setText('모두 탔어요! 출발!');
+          this.hint.setText('우와, 다 탔다! 출발!');
           this.ring.setVisible(false);
-          Voice.speak('모두 탔어요! 출발!');
+          Voice.speak('우와, 다 탔다! 출발!');
           this.endAngle = this.carousel.angle + 2 * Math.PI;
           this.finish(7350);
         }

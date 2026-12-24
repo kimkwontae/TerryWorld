@@ -6,10 +6,10 @@ import en from '../src/i18n/en.json' with { type: 'json' };
 import { speechPath } from '../src/systems/speechPath.ts';
 
 const prompts = [
-  '첫 손님을 빈 목마에 태워 줘!', '모두 탔어요! 출발!',
-  '아기 오리를 찾아 줘!', '꽥!', '다 같이 오리 집으로 가자!',
-  '우리 아기들을 찾아 줘서 고마워!', '어머, 아기들이 또 나갔네!', '다시 데려다줄까?',
-  ...orders.map(o => o.line), ...flavors.map(f => f.hint), '내가 주문한 거야. 고마워!',
+  '우리 맨 앞에 있는 친구부터 태워 볼까?', '우와, 다 탔다! 출발!',
+  '태리야, 아기 오리들 좀 찾아 줄래?', '꽥!', '이제 엄마한테 데려다주자!',
+  '우리 아기들 찾아 줘서 정말 고마워요!', '어머, 얘들 또 어디 갔지?', '우리 다시 데리러 갈까?',
+  ...orders.map(o => o.line), ...flavors.map(f => f.hint), '우와, 진짜 맛있겠다! 고마워!',
 ];
 
 for (const language of ['ko', 'en']) {
@@ -27,3 +27,15 @@ for (const language of ['ko', 'en']) {
     assert.equal(files.size, prompts.length);
   });
 }
+
+test('Korean requests name the scoops from the bottom up and each hint names the right flavor', () => {
+  // Match mint chocolate as one flavor before looking for chocolate.
+  const names = flavors.map(f => f.name);
+  const pattern = new RegExp([...names].sort((a, b) => b.length - a.length).join('|'), 'g');
+  for (const { name, hint } of flavors) assert.deepEqual(hint.match(pattern), [name]);
+  for (const { line, scoops } of orders) {
+    const mentioned = line.match(pattern);
+    if (line.includes('두 개')) mentioned.push(mentioned[0]);
+    assert.deepEqual(mentioned, scoops.map(i => names[i]), line);
+  }
+});

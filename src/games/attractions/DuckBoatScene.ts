@@ -38,8 +38,8 @@ export class DuckBoatScene extends AttractionScene {
     tray.setDepth(5);
     this.counters = this.babies.map((_, i) => this.add.image(73 + i * 63, 657, 'duck-baby')
       .setDisplaySize(71, 64).setAlpha(.28).setDepth(6));
-    this.hint = this.label(684, 665, '아기 오리를 찾아 줘!', 568).setDepth(5);
-    Voice.speak('아기 오리를 찾아 줘!');
+    this.hint = this.label(684, 665, '태리야, 아기 오리들 좀 찾아 줄래?', 568).setDepth(5);
+    Voice.speak('태리야, 아기 오리들 좀 찾아 줄래?');
     this.add.zone(640, 360, 4096, 4096).setInteractive().on('pointerdown', (p: Phaser.Input.Pointer) => {
       if (this.pond.stage !== 'collect' || gesture.active) return;
       const point = { x: p.worldX, y: p.worldY };
@@ -87,7 +87,7 @@ export class DuckBoatScene extends AttractionScene {
       this.tweens.add({ targets: this.mother, y: 467, duration: 310, repeat: 2, yoyo: true });
       this.burst(1108, 422, 'heart');
       AudioManager.sfx('success');
-      this.say('우리 아기들을 찾아 줘서 고마워!');
+      this.say('우리 아기들 찾아 줘서 정말 고마워요!');
       if (isNew) {
         const medal = this.add.container(640, 310, [
           this.add.circle(0, 0, 78, 0xfffbe8).setStrokeStyle(8, 0xffc02b),
@@ -100,10 +100,10 @@ export class DuckBoatScene extends AttractionScene {
     } else if (stage === 'escape') {
       this.mother.setTexture('duck-mom-worried');
       this.tweens.add({ targets: this.mother, angle: -11, duration: 260, repeat: 3, yoyo: true });
-      this.say('어머, 아기들이 또 나갔네!');
+      this.say('어머, 얘들 또 어디 갔지?');
     } else {
       this.mother.setTexture('duck-mom-watch');
-      this.say('다시 데려다줄까?');
+      this.say('우리 다시 데리러 갈까?');
     }
   }
 
@@ -136,10 +136,10 @@ export class DuckBoatScene extends AttractionScene {
         this.burst(pond.boat.x, pond.boat.y - 45, 'heart');
         if (pond.gathered) {
           this.guide.setVisible(true);
-          this.say('다 같이 오리 집으로 가자!');
+          this.say('이제 엄마한테 데려다주자!');
         } else {
           Voice.speak('꽥!');
-          this.hint.setText('아기 오리를 찾아 줘!');
+          this.hint.setText('태리야, 아기 오리들 좀 찾아 줄래?');
         }
       }
     }
