@@ -24,7 +24,7 @@ const FLAGS: Record<ThreeFeature, boolean> = {
   train: false,
   farm: false,
   claw: false,
-  hub: false,
+  hub: true,
 };
 
 const PERF_PROFILE = getPerformanceProfile();

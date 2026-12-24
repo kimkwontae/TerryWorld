@@ -6,7 +6,9 @@ from park import shop
 from scenery import tree, flower
 
 FLAVORS = [('choco','985437',COCOA), ('berry','ff8ea5',RED),
-           ('vanilla','fff2cc','9a5e32'), ('banana','ffdf48',CREAM)]
+           ('vanilla','fff2cc','9a5e32'), ('banana','ffdf48',CREAM),
+           ('grape','b999ed',PURPLE), ('melon','96dc83',LEAF),
+           ('orange','ffb237',ORANGE), ('mint','75dfcf',COCOA)]
 
 def rosette(a,c):
     for i in range(6):
@@ -51,17 +53,22 @@ def pony(a,k):
 def duck(a,rider=False,baby=False):
     if rider:
         with a.at(-19,-143,-5,s=.56,ry=15):person(a,'terri',wave=1)
-    a.box(0,0,0,207,68,110,SUN,34)
-    if not baby:
+    if baby:
+        a.ball(14,-3,0,167,108,133,SUN)
+        a.ball(-55,-22,0,75,42,63,SUN,rz=32)
+        a.ball(3,-2,57,93,58,29,GOLD,rz=13)
+        a.ball(5,-10,68,72,47,16,CREAM,rz=18)
+    else:
+        a.box(0,0,0,207,68,110,SUN,34)
         a.box(-24,-33,0,150,22,102,ORANGE,10)
         a.box(-24,-41,0,132,13,85,TEAL,6)
         a.box(-84,-51,0,22,59,84,RED,10)
         a.box(0,18,0,207,12,112,WHITE,6)
         a.box(0,29,0,187,13,94,TEAL,6)
-    a.ball(-16,-3,51,90,46,23,CREAM if baby else GOLD,rz=8)
-    if not baby:star(a,-10,-3,64,15,WHITE)
+        a.ball(-16,-3,51,90,46,23,GOLD,rz=8)
+        star(a,-10,-3,64,15,WHITE)
     a.ball(70,-33,0,65,94,87,SUN)
-    with a.at(74,-71,0,ry=-18):
+    with a.at(57 if baby else 74,-71,0,ry=-18,s=1.27 if baby else 1):
         a.ball(0,0,0,95,92,94,SUN)
         a.ball(43,12,0,60,25,63,ORANGE)
         a.ball(12,-6,45,14,18,9,INK)
@@ -100,6 +107,27 @@ def scoop(a,k):
             for x in (-12,0,12):a.ball(x,-20,8,13,24,10,LEAF,rz=x*5)
             for x in (-9,4,11):a.ball(x,x%7,12,4,6,3,MILK)
         if k==2:rosette(a,WHITE)
+        if k==4:
+            for n in range(3):
+                for i in range(3-n):a.ball((i-1+n*.5)*17,-12+n*15,0,19,20,20,'703bc2')
+            a.ball(4,-25,3,29,14,14,GREEN,rz=-31)
+        if k==5:
+            a.ball(0,0,0,50,51,39,LEAF)
+            for angle in [-41,41]:
+                for i in [-1,0,1]:
+                    with a.at(0,0,20,rz=angle):
+                        a.box(13*i,0,0,4,44-abs(i)*12,3,LIME)
+            a.rod((0,-19,0),(4,-33,0),6,LEAF)
+        if k==6:
+            for z,w,col in [(0,53,'ed681b'),(4,47,MILK),(8,40,'ff9c18')]:
+                a.drum(0,0,z,w,6,w,col,rx=90)
+            for n in range(4):
+                a.box(0,0,13,39,3,2,WHITE,rz=n*45)
+        if k==7:
+            for i in (-1,1):
+                a.ball(13*i,-5,1,24,45,16,'229764',rz=i*36)
+                a.rod((0,18,9),(20*i,-14,9),3,MINT)
+            a.box(14,17,11,15,15,8,'733929',3,rz=-13)
         if k==3:
             a.path([(-21,-12,0),(-13,2,0),(0,10,0),(14,10,0),(23,7,0)],15,'ffae14')
             a.path([(-21,-17,1),(-13,-3,1),(0,5,1),(14,6,1),(23,5,1)],11,'fff664')
@@ -135,10 +163,6 @@ def toys():
     a=Scene(384,448)
     with a.at(192,14,0,s=1.7,ry=16):person(a,'terri',wave=1)
     a.save('terri-wave')
-    for key in ('carousel','duck-boat','ice-cream'):
-        a=Scene(420,320)
-        with a.at(210,252,0,rx=-13,ry=-6,s=1.92):landmark(a,key)
-        a.save('scene-place-'+key)
     for k in range(3):
         a=Scene(464,400)
         with a.at(216,240,0,rx=-7,ry=-6,s=1.56):pony(a,k)

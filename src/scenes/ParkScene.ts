@@ -2,7 +2,10 @@ import { gameText } from '../ui/gameText';
 import { loadSet, showSet } from '../game/toySets';
 import { Capacitor } from '@capacitor/core';
 import Phaser from 'phaser';
-import { findGameById, type MiniGameDefinition } from '../game/GameRegistry';
+import { findGameById } from '../game/GameRegistry';
+import { isThreeEnabled } from '../three/config';
+import { getPerformanceProfile } from '../systems/PerformanceProfile';
+import type { ParkWorld } from '../three/play/ParkWorld';
 import { SCENE_KEYS } from '../game/events';
 import { applyViewportCamera, VIEW } from '../game/viewport';
 import { setBackdrop } from '../game/backdrop';
@@ -14,13 +17,16 @@ import { ScenePointerGesture } from '../systems/ScenePointerGesture';
 import { Button } from '../ui/Button';
 import { drawToyPanel } from '../ui/toyPanel';
 import { parkLogo } from '../ui/parkArt';
-import { drawPaths, landmark, parade } from '../ui/parkMap';
-import { LAP, PLACES } from '../data/parkMap';
+import { landmark, loadMarchers, parade } from '../ui/parkMap';
+import { band, LAP, PLACES, MARCH_SPACING, type District, type Place } from '../data/parkMap';
 import { CREAM, FONT, INK, TEAL } from '../ui/theme';
 
 export class ParkScene extends Phaser.Scene {
-  private distance = 585;
-  private moveParade?: (distance: number) => void;
+  private district: District = 'park';
+  private distance = 835;
+  private world?: ParkWorld;
+  private visit = 0;
+  private moveParade?: (distance: number, dt: number) => void;
   private previous?: Set<string>;
   private gesture!: ScenePointerGesture;
   private album?: Phaser.GameObjects.Container;
@@ -30,8 +36,9 @@ export class ParkScene extends Phaser.Scene {
   }
 
   preload(): void {
-    loadSet(this, 'scene-map');
-    for (const place of PLACES) loadSet(this, 'scene-place-' + place.id);
+    loadSet(this, 'scene-district-' + this.district);
+    for (const p of PLACES) if (p.zone === this.district) loadSet(this, 'scene-place-' + p.id);
+    loadMarchers(this, getEarnedStickers());
   }
 
   create(data: { intro?: boolean }): void {
@@ -40,42 +47,72 @@ export class ParkScene extends Phaser.Scene {
     setBackdrop(this, 0x73d2ff, 0x68d0a2);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input.off('pointerdown', this.beginGesture, this);
+      this.visit++;
+      this.world?.dispose();
+      this.world = undefined;
+      this.scene.setVisible(true, 'BackdropScene');
       this.album = undefined;
       this.moveParade = undefined;
     });
     this.gesture = new ScenePointerGesture(this);
     this.input.on('pointerdown', this.beginGesture, this);
-    showSet(this, 'scene-map');
-    drawPaths(this);
+    const key = 'scene-district-' + this.district;
+    const terrain = showSet(this, key);
     const earned = getEarnedStickers();
     const owned = new Set(earned.map(s => s.gameId));
-    for (const place of PLACES) {
-      const game = findGameById(place.id)!;
-      landmark(this, game, place, owned.has(place.id));
+    const places = PLACES.filter(p => p.zone === this.district);
+    const models = places.map(p => landmark(this, p, owned.has(p.id)));
+    const visit = ++this.visit;
+    if (isThreeEnabled('hub') && getPerformanceProfile().webgl) {
+      void import('../three/play/ParkWorld').then(({ ParkWorld }) => {
+        if (visit !== this.visit) return;
+        const world = this.world = new ParkWorld(this);
+        world.build(places, key);
+        if (!world.start()) {
+          world.dispose();
+          this.world = undefined;
+          return;
+        }
+        this.scene.setVisible(false, 'BackdropScene');
+        terrain(false);
+        models.forEach(model => model.setVisible(false));
+      }).catch(error => {
+        if (visit !== this.visit) return;
+        this.world?.dispose();
+        this.world = undefined;
+        console.warn('Using pre-rendered park', error);
+      });
     }
-
     const ids = new Set(earned.map(s => s.id));
     const newcomers = new Set([...ids].filter(id => this.previous && !this.previous.has(id)));
     this.previous = ids;
     this.moveParade = parade(this, earned, newcomers);
-    this.moveParade(this.distance);
-    parkLogo(this).setY(31).setScale(.55);
+    if (newcomers.size) this.distance = 490 + (earned.length + band.length - 1) * MARCH_SPACING;
+    this.moveParade(this.distance, 0);
+    if (this.district === 'park') parkLogo(this).setY(32).setScale(.59).setDepth(60);
+    else gameText(this, 640, 34, '태리자니아', {
+      fontSize: '48px', color: '#de4b73', stroke: '#fff9e3', strokeThickness: 10,
+    }).setOrigin(.5).setDepth(60);
     this.drawControls(earned.length);
     if (data?.intro) {
-      const flash = this.add.rectangle(640, 360, VIEW.width, VIEW.height, 0xffffff);
+      delete data.intro;
+      const flash = this.add.rectangle(640, 360, VIEW.width, VIEW.height, 0xffffff).setDepth(90);
       this.tweens.add({ targets: flash, alpha: 0, duration: 480, onComplete: () => flash.destroy() });
     }
   }
 
   update(_time: number, delta: number): void {
-    this.distance = (this.distance + Math.min(delta, 100) * .092) % LAP;
-    this.moveParade?.(this.distance);
+    this.world?.update(delta);
+    const dt = Math.min(delta, 80) / 1000;
+    this.distance = (this.distance + dt * 121) % LAP;
+    this.moveParade?.(this.distance, dt);
   }
 
   private drawControls(count: number): void {
     const options = { fill: CREAM, radius: 37, fontSize: 32 };
     const badge = new Button(this, 84, 41, 128, 64, '     ' + count,
       () => this.openAlbum(), options);
+    badge.setDepth(70);
     badge.add(this.add.image(-26, 0, 'star').setDisplaySize(50, 50));
     if (!Capacitor.isNativePlatform() && FullscreenManager.isSupported()) {
       const full = new Button(this, 1103, 36, 76, 60, '', () => {
@@ -88,6 +125,7 @@ export class ParkScene extends Phaser.Scene {
           corners.beginPath().moveTo(x, y / 3).lineTo(x, y).lineTo(x / 3, y).strokePath();
         }
       }
+      full.setDepth(70);
       full.add(corners);
     }
     const settings = new Button(this, 1204, 41, 84, 64, '', () => {
@@ -104,13 +142,14 @@ export class ParkScene extends Phaser.Scene {
       sliders.fillStyle(TEAL).fillRoundedRect(-21, y - 2, 42, 5, 2);
       sliders.fillCircle(y ? -8 : 9, y, 6);
     });
+    settings.setDepth(70);
     settings.add(sliders);
   }
 
   private beginGesture(pointer: Phaser.Input.Pointer, hits: Phaser.GameObjects.GameObject[]): void {
-    const place = hits[0] as Phaser.GameObjects.Container | undefined;
-    const game = place?.getData('game') as MiniGameDefinition | undefined;
-    if (!place || !game || this.album || this.gesture.active) return;
+    const site = hits[0]?.getData('place') as Place | undefined;
+    if (!site || this.album || this.gesture.active) return;
+    const place = hits[0].getData('label') as Phaser.GameObjects.Container;
     const { worldX: x, worldY: y } = pointer;
     const restore = () => place.setScale(1);
     place.setScale(.94);
@@ -122,7 +161,10 @@ export class ParkScene extends Phaser.Scene {
         if (Math.hypot(p.x - x, p.y - y) > 45 || !canNavigate() || this.album) return;
         lockNavigation();
         AudioManager.sfx('click');
-        this.scene.start(game.sceneKey);
+        if (site.id === 'gate') {
+          this.district = this.district === 'park' ? 'town' : 'park';
+          this.scene.restart({ intro: true });
+        } else this.scene.start(findGameById(site.id)!.sceneKey);
       },
     });
   }
@@ -144,16 +186,17 @@ export class ParkScene extends Phaser.Scene {
     album.add([overlay, bg, this.add.rectangle(0, 0, 940, 640, 0, 0).setInteractive(),
       gameText(this, 0, -267, '스티커 퍼레이드', { fontSize: '38px', color: INK }).setOrigin(.5)]);
     const owned = new Set(getEarnedStickers().map(s => s.id));
-    for (const place of PLACES) {
+    const games = PLACES.filter(p => p.id !== 'gate');
+    games.forEach((place, i) => {
       const s = getStickerForGame(place.id)!;
       const got = owned.has(s.id);
-      const x = (place.x - 640) * .75;
-      const y = (place.row - 1) * 145 - 22;
+      const x = i < 6 ? (i - 2.5) * 141 : i < 11 ? (i - 8) * 150 : (i - 13) * 150;
+      const y = (i < 6 ? -1 : i < 11 ? 0 : 1) * 145 - 22;
       const frame = this.add.graphics();
       frame.fillStyle(s.color, got ? .21 : .07).fillRoundedRect(x - 64, y - 66, 128, 132, 30);
       album.add([frame, this.add.image(x, y - 14, s.texture).setDisplaySize(94, 94).setAlpha(got ? 1 : .2),
         gameText(this, x, y + 43, s.label, { fontFamily: FONT, fontSize: '22px', color: INK }).setOrigin(.5).fitTo(122)]);
-    }
+    });
     album.add(new Button(this, 0, 248, 210, 74, '닫기', close, { fill: 0xa4ead7 }));
   }
 }

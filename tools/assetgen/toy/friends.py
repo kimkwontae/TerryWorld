@@ -7,7 +7,7 @@ FUR={
  'giraffe':'ffd060','penguin':'374464','teddy':'d48b53'
 }
 
-def animal(a,k):
+def animal(a,k,step=0,wave=0):
     c=FUR[k]
     dark=BLACK if k in ('cow','panda','penguin') else COCOA
     bird=k in ('penguin','chicken','duck')
@@ -17,10 +17,11 @@ def animal(a,k):
     b(0,175,0,112,109,93,c)
     b(0,183,35,83,79,29,WHITE if bird or k=='panda' else MILK)
     for side in (-1,1):
-        b(34*side,219,15,48,34,71,paw,ry=side*14)
-        b(56*side,177,11,33,67,40,paw if k=='panda' else c,rz=side*-22)
+        stride=step*side
+        b(34*side+stride*21,219-abs(stride)*10,15+stride*16,48,34,71,paw,ry=side*14,rz=stride*18)
+        b(56*side-stride*14,177-wave*25,11-stride*18,33,67,40,paw if k=='panda' else c,rz=side*(-22-wave*75)+stride*27)
         if k in ('teddy','rabbit','bear','monkey'):
-            b(34*side,221,48,24,18,9,PINK if k=='rabbit' else TAN)
+            b(34*side+stride*21,221-abs(stride)*10,48+stride*16,24,18,9,PINK if k=='rabbit' else TAN)
     scarf=RED if k in ('teddy','duck','penguin','cow','horse','bear') else TEAL
     a.drum(0,148,2,114,20,95,scarf,8)
     if k!='teddy':

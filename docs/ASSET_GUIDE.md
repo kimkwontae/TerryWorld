@@ -29,9 +29,10 @@ npm run build
 
 ### 태리월드 지도와 퍼레이드
 
-- `python3 tools/assetgen/toy/park.py`로 지도 배경 `scene-map.webp`와 시설 13개 `scene-place-<게임 ID>.webp`만 다시 그릴 수 있습니다. 나머지 시설 3개와 해당 게임의 배경, 캐릭터, 소품은 `python3 tools/assetgen/toy/attractions.py`로 생성합니다. 두 모듈 모두 전체 생성에 포함됩니다.
-- 시설 모형은 투명한 420×320 화면에 그립니다. 위치와 터치 영역, 바깥길은 `src/data/parkMap.ts`에서 정의합니다. `src/ui/parkMap.ts`에서 시설 이름과 수집한 별을 올립니다.
-- 퍼레이드에는 기존 스티커 그림을 씁니다. 그림을 바꾸면 지도, 앨범, 퍼레이드에서 각각 확인합니다.
+- `python3 tools/assetgen/toy/park.py`는 두 구역의 배경, 각 시설 모형의 WebP와 실시간 3D용 `src/three/play/parkModels.json`을 함께 만듭니다. `src/data/districts.json`에서 시설 좌표나 크기를 바꾸면 이 명령으로 길과 받침대도 맞춰 주세요.
+- `python3 tools/assetgen/toy/festival.py`는 여기에 퍼레이드, 회전목마 탑승객, 오리 가족까지 함께 생성합니다. 아이스크림과 보트는 `python3 tools/assetgen/toy/attractions.py`로 생성합니다. 전체 생성은 `python3 tools/assetgen/toy/build.py`를 사용합니다.
+- `march-<이름>.webp`는 120×144 픽셀 프레임을 8열 2행으로 배치합니다. 위는 걷기, 아래는 회전 인사입니다. 기본 악대와 획득한 스티커의 캐릭터만 불러옵니다.
+
 
 ### 태리자니아와 분무기 제작 기록
 

@@ -38,7 +38,7 @@ export class IceCreamScene extends AttractionScene {
     this.misses = this.idle = this.reading = 0;
     this.hand = undefined;
     this.gesture = new ScenePointerGesture(this);
-    const { guest, scoops, bins } = this.shop.order;
+    const { guest, scoops } = this.shop.order;
     this.guest = this.add.image(205, 313, 'animal-' + guest).setDisplaySize(355, 355)
       .setFlipX(true).setInteractive().on('pointerdown', () => this.read());
     this.tweens.add({ targets: this.guest, angle: -5, duration: 320, yoyo: true, repeat: 1 });
@@ -57,14 +57,14 @@ export class IceCreamScene extends AttractionScene {
     this.cone = this.add.container(coneX, 472);
     this.cone.add(this.add.image(0, -72, 'waffle').setDisplaySize(135, 148));
     this.counter = this.add.container();
-    this.bins = flavors.slice(0, bins).map(({ key, name }, i) => {
-      const x = 640 + (i - (bins - 1) / 2) * 300;
+    this.bins = flavors.map(({ key, name }, i) => {
+      const x = 640 + (i - (flavors.length - 1) / 2) * 153;
       this.counter.add([
-        this.add.image(x, 605, 'tub-' + key).setDisplaySize(280, 210),
-        this.add.image(x, 574, scoop(i)).setDisplaySize(130, 112),
-        this.label(x, 657, name, 224),
+        this.add.image(x, 605, 'tub-' + key).setDisplaySize(151, 182),
+        this.add.image(x, 574, scoop(i)).setDisplaySize(114, 99),
+        this.label(x, 651, name, 141),
       ]);
-      this.add.zone(x, 598, 287, 205).setInteractive()
+      this.add.zone(x, 598, 151, 203).setInteractive()
         .on('pointerdown', (p: Phaser.Input.Pointer) => this.take(p, i));
       return x;
     });
@@ -107,7 +107,7 @@ export class IceCreamScene extends AttractionScene {
     g.lineStyle(5, 0x218f92);
     for (let i = 0; i < 16; i++) g.beginPath().arc(coneX, this.top, 54, i * .393, i * .393 + .24).strokePath();
     const x = this.bins[next];
-    g.lineStyle(9, 0xffbf17).strokeRoundedRect(x - 139, 502, 278, 193, 39);
+    g.lineStyle(9, 0xffbf17).strokeRoundedRect(x - 73, 506, 146, 182, 31);
     g.fillStyle(0xffad0c).fillTriangle(x - 28, 456, x + 28, 456, x, 492);
   }
 
@@ -180,7 +180,7 @@ export class IceCreamScene extends AttractionScene {
     this.tweens.add({ targets: this.cone, x: 313, y: 466, angle: 9, scale: .65, duration: 880,
       ease: 'Sine.inOut', delay: 260, onComplete: () => {
         this.tweens.add({ targets: this.cone, angle: -8, yoyo: true, duration: 280 });
-        this.add.circle(218, 294, 10, [0x854327, 0xff8299, 0xffefcf, 0xffd72c][i]);
+        this.add.circle(218, 294, 10, [0x854327, 0xff8299, 0xffefcf, 0xffd72c, 0x9369cd, 0x6aba64, 0xff971a, 0x54dbbc][i]);
         this.burst(218, 211, 'heart');
         this.tweens.add({ targets: this.guest, y: 290, yoyo: true, duration: 260 });
         Voice.speak('내가 주문한 거야. 고마워!');

@@ -1,21 +1,34 @@
-// Coordinates in the 1280 × 720 safe area. Neighbouring rows are staggered
-// so paths can branch from one landmark to the next.
-const PARK_ROWS = [
-  ['animal-farm', 'train-travel', 'carousel', 'aquarium', 'bumper-cars'],
-  ['claw-machine', 'cooking', 'music', 'drawing', 'duck-boat', 'blocks'],
-  ['animal-hospital', 'mart', 'ice-cream', 'garden', 'fire'],
+import districts from './districts.json' with { type: 'json' };
+
+export type District = keyof typeof districts;
+export const PLACES = (Object.keys(districts) as District[]).flatMap(zone =>
+  districts[zone].map(([id, x, y, size]) => ({
+    id: String(id), zone, x: Number(x), y: Number(y), size: Number(size),
+    hitY: Number(y) - (id === 'gate' ? (zone === 'park' ? 55 : 21) : 0),
+    width: id === 'gate' ? 212 : zone === 'town' ? 282 : 192,
+    height: id === 'gate' ? (zone === 'park' ? 268 : 210) : zone === 'town' ? 194 : 144,
+  })),
+);
+export type Place = typeof PLACES[number];
+export const HIT_RADIUS = 57;
+export function insidePlace(width: number, height: number, dx: number, dy: number) {
+  const x = Math.max(0, Math.abs(dx) - width / 2 + HIT_RADIUS);
+  const y = Math.max(0, Math.abs(dy) - height / 2 + HIT_RADIUS);
+  return x * x + y * y <= HIT_RADIUS * HIT_RADIUS;
+}
+export const band = [
+  ['terri', 'star'], ['mom', 'heart'], ['dad', 'music-bells'],
+  ['lion', 'music-drum'], ['tiger', 'icon-music'], ['rabbit', 'charm-1'],
 ];
+export const marchers: Record<string, string> = {
+  'animal-farm': 'cow', 'train-travel': 'grandpa', carousel: 'horse', aquarium: 'penguin',
+  'bumper-cars': 'police', 'claw-machine': 'bear', cooking: 'chef', music: 'monkey',
+  drawing: 'elephant', 'duck-boat': 'duck', blocks: 'panda', 'animal-hospital': 'doctor',
+  mart: 'grandma', 'ice-cream': 'kid', garden: 'sheep', fire: 'firefighter',
+};
 
-export const PLACES = PARK_ROWS.flatMap((row, r) => row.map((id, i) => ({
-  id, row: r,
-  x: 640 + (i - (row.length - 1) / 2) * (r === 1 ? 184 : 194),
-  y: 220 + 150 * r, width: r === 1 ? 164 : 178,
-})));
-
-export const HIT_HEIGHT = 136;
-export const FLOAT_SPACING = 81;
-
-export const ROAD = { left: 53, right: 1227, top: 116, bottom: 671, radius: 139 };
+export const MARCH_SPACING = 112;
+export const ROAD = { left: 30, right: 1250, top: 108, bottom: 686, radius: 106 };
 const { left, right, top, bottom, radius } = ROAD;
 const straight = right - left - 2 * radius;
 const side = bottom - top - 2 * radius;

@@ -1,126 +1,137 @@
 import Phaser from 'phaser';
-import { FLOAT_SPACING, HIT_HEIGHT, paradePoint, PLACES, ROAD } from '../data/parkMap';
-import type { MiniGameDefinition } from '../game/GameRegistry';
+import { band, marchers, insidePlace, MARCH_SPACING, paradePoint, ROAD, type Place } from '../data/parkMap';
+import { findGameById } from '../game/GameRegistry';
 import type { StickerDefinition } from '../types';
 import { gameText } from './gameText';
 import { INK } from './theme';
 
-// A single, static canvas for the walking paths and the parade lane. Its
-// bounds never depend on phone aspect ratio, just like the game hit areas.
-export function drawPaths(scene: Phaser.Scene): void {
-  const key = 'park-paths';
-  const paths = scene.textures.createCanvas(key, 1280, 720)!;
-  const ctx = paths.context;
-  ctx.lineCap = 'round';
-  const stroke = (color: string, width: number) => {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.stroke();
-  };
-  ctx.beginPath();
-  for (const place of PLACES) {
-    const { x, y } = place;
-    if (place.row === 1) continue;
-    const direction = place.row === 0 ? 1 : -1;
-    for (const neighbor of PLACES.filter(p => p.row === 1 && Math.abs(p.x - x) < 120)) {
-      ctx.moveTo(x, y + 31);
-      ctx.bezierCurveTo(x, y + 31 + direction * 94, neighbor.x,
-        390 - direction * 94, neighbor.x, 390);
-    }
+export function landmark(scene: Phaser.Scene, p: Place, earned: boolean) {
+  const { x, y, width, height, size } = p;
+  const gate = p.id === 'gate';
+  const game = findGameById(p.id);
+  const title = game?.title ?? (p.zone === 'park' ? '태리자니아' : '놀이동산');
+  const model = scene.add.image(x, y + size * 42, 'scene-place-' + p.id)
+    .setOrigin(.5, gate ? 515 / 640 : 435 / 560).setScale(size / 2);
+  const label = scene.add.container(x, y + size * 57).setDepth(45);
+  if (gate) {
+    const sign = scene.add.graphics();
+    sign.fillStyle(0x854434).fillRoundedRect(-116, -23, 232, 60, 25);
+    sign.fillStyle(0xffbf35).fillRoundedRect(-116, -29, 232, 60, 25);
+    sign.fillStyle(0xfff6bf).fillRoundedRect(-110, -24, 220, 48, 21);
+    sign.fillStyle(0xe95548).fillTriangle(77, -15, 99, 0, 77, 15);
+    label.add(sign);
+    scene.tweens.add({ targets: label, y: label.y - 6, duration: 820, yoyo: true, repeat: -1 });
   }
-  stroke('#a5ce6b', 35);
-  stroke('#ffebad', 29);
-  const { left, right, top, bottom, radius } = ROAD;
-  ctx.beginPath();
-  ctx.moveTo(left + radius, top);
-  ctx.arcTo(right, top, right, bottom, radius);
-  ctx.arcTo(right, bottom, left, bottom, radius);
-  ctx.arcTo(left, bottom, left, top, radius);
-  ctx.arcTo(left, top, right, top, radius);
-  ctx.closePath();
-  stroke('#7abe72', 79);
-  stroke('#fff4c4', 73);
-  stroke('#eba563', 62);
-  stroke('#ffd597', 56);
-  ctx.setLineDash([13, 21]);
-  stroke('#fff2cd', 5);
-  // Leave tree clusters away from all names and the parade.
-  for (const [x, y] of [[134, 225], [1146, 225], [134, 528], [1146, 528]]) {
-    scene.add.ellipse(x, y + 23, 66, 16, 0x397742, .16).setDepth(-3);
-    scene.add.image(x - 10, y - 6, 'bg-pine').setDisplaySize(80, 80).setDepth(-2);
-    scene.add.image(x + 14, y + 6, 'bg-tree').setDisplaySize(59, 59).setDepth(-2);
-  }
-  paths.refresh();
-  scene.add.image(0, 0, key).setOrigin(0).setDepth(-4);
-  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.textures.remove(key));
+  label.add(gameText(scene, gate ? -13 : 0, 0, title, {
+    fontSize: gate ? '32px' : p.zone === 'town' ? '33px' : '28px',
+    color: INK, stroke: '#fffdf2', strokeThickness: 8,
+    shadow: { offsetY: 3, color: '#739960', fill: true, stroke: true },
+  }).setOrigin(.5).fitTo(gate ? 171 : width - 8));
+  if (earned) scene.add.image(x + 69 * size, y - 48 * size, 'star').setDisplaySize(42, 42).setDepth(5);
+  const zone = scene.add.zone(x, p.hitY, width, height).setInteractive(
+    new Phaser.Geom.Rectangle(0, 0, width, height),
+    (_rect: Phaser.Geom.Rectangle, u: number, v: number) => insidePlace(width, height, u - width / 2, v - height / 2),
+  ).setDepth(46);
+  zone.setData({ place: p, label });
+  return model;
 }
 
-export function landmark(scene: Phaser.Scene, game: MiniGameDefinition, { x, y, width }: typeof PLACES[number], earned: boolean) {
-  const place = scene.add.container(x, y);
-  const shadow = scene.add.ellipse(1, 32, 146, 29, 0x255f40, .22);
-  const model = scene.add.image(0, -6, 'scene-place-' + game.id).setScale(.37);
-  const name = gameText(scene, 0, 51, game.title, {
-    fontSize: '26px', color: INK, stroke: '#fffdf2', strokeThickness: 8,
-    shadow: { offsetY: 3, color: '#46865b', fill: true, stroke: true },
-  }).setOrigin(.5).fitTo(width - 4);
-  place.add([shadow, model, name]);
-  if (earned) {
-    place.add(scene.add.image(62, -39, 'star').setDisplaySize(38, 38));
+// The family leads a little marching band even before the first sticker.
+export function loadMarchers(scene: Phaser.Scene, stickers: StickerDefinition[]) {
+  const cast = [...band.map(([actor]) => actor), ...stickers.map(s => marchers[s.gameId])];
+  for (const name of cast) {
+    const key = 'march-' + name;
+    if (!scene.textures.exists(key)) scene.load.spritesheet(key, 'assets/toy/' + key + '.webp',
+      { frameWidth: 120, frameHeight: 144 });
   }
-  return place.setSize(width, HIT_HEIGHT).setInteractive(
-    new Phaser.Geom.Rectangle(0, 0, width, HIT_HEIGHT),
-    (rect: Phaser.Geom.Rectangle, u: number, v: number) => {
-      const dx = Math.max(0, Math.abs(u - rect.centerX) - rect.centerX + 32);
-      const dy = Math.max(0, Math.abs(v - rect.centerY) - rect.centerY + 32);
-      return dx * dx + dy * dy <= 32 * 32;
-    },
-  ).setData('game', game);
 }
-
-const family = [
-  { id: '', texture: 'character-terri', color: 0xff597b },
-  { id: '', texture: 'character-mom', color: 0x18bea5 },
-  { id: '', texture: 'character-dad', color: 0x6587eb },
-];
 
 export function parade(scene: Phaser.Scene, stickers: StickerDefinition[], newcomers: Set<string>) {
-  const floats = [...family, ...stickers].map((member, i) => {
-    const float = scene.add.container(0, 0).setName('float-' + member.texture);
-    const base = scene.add.graphics();
-    base.fillStyle(0x975027, .20).fillEllipse(0, 17, 63, 13);
-    for (const x of [-17, 17]) {
-      base.fillStyle(0x304463).fillCircle(x, 14, 8);
-      base.fillStyle(0xffdf57).fillCircle(x, 14, 4);
-    }
-    base.fillStyle(member.color).fillRoundedRect(-30, -1, 60, 14, 7);
-    base.fillStyle(0xfff7da).fillRoundedRect(-30, -2, 60, 5, 2);
-    for (const x of [-19, -9, 0, 9, 19]) base.fillStyle(0xfff1ac).fillCircle(x, 7, 2);
-    const toy = scene.add.image(0, 4, member.texture).setOrigin(.5, 1).setDisplaySize(59, 59);
-    float.add([base, toy]);
-    if (i === 0) {
-      const balloons = scene.add.graphics();
+  const cast = [
+    ...band.map(([actor, prop]) => ({ actor, prop, fresh: false })),
+    ...stickers.map(s => ({ actor: marchers[s.gameId], prop: s.texture, fresh: newcomers.has(s.id) })),
+  ];
+  const walkers = cast.map(({ actor, prop, fresh }, i) => {
+    const group = scene.add.container().setDepth(20).setName('march-' + actor);
+    const shadow = scene.add.ellipse(0, 0, 70, 14, 0x86411a, .23);
+    const body = scene.add.image(0, 0, 'march-' + actor).setOrigin(.5, .91);
+    const toy = scene.add.image(0, 0, prop).setDisplaySize(43, 43);
+    const accents = scene.add.graphics();
+    const trim = scene.add.graphics();
+    if (i === 0 || i === 1) {
       for (const side of [-1, 1]) {
-        balloons.lineStyle(2, 0xffffff).lineBetween(side * 17, 2, side * 30, -44);
-        balloons.fillStyle(side < 0 ? 0xff5c88 : 0x18b9c5).fillEllipse(side * 31, -43, 20, 26);
-        balloons.fillStyle(0xffffff, .8).fillCircle(side * 31 - 3, -48, 3);
+        trim.lineStyle(2, 0xffffff).lineBetween(-20, -34, -31 + side * 13, -117);
+        trim.fillStyle(side < 0 ? 0xff5280 : 0x22c8e2).fillEllipse(-31 + side * 13, -120, 28, 36);
+        trim.fillStyle(0xffffff, .86).fillEllipse(-37 + side * 13, -127, 7, 10);
       }
-      float.addAt(balloons, 0);
+    } else if (i % 4 === 0) {
+      trim.lineStyle(4, 0x864d39).lineBetween(-31, -25, -31, -120);
+      trim.fillStyle(i % 8 ? 0x16b6a2 : 0xef446b).fillTriangle(-30, -118, -74, -101, -30, -84);
+      trim.fillStyle(0xffe456).fillCircle(-31, -121, 6);
     }
-    if (newcomers.has(member.id)) {
-      const star = scene.add.image(0, -50, 'star').setDisplaySize(34, 34);
-      float.add(star);
-      scene.tweens.add({ targets: star, y: -78, alpha: 0, duration: 1750, onComplete: () => star.destroy() });
-      scene.tweens.add({ targets: toy, y: -9, duration: 320, yoyo: true, repeat: 2 });
-    }
-    return { float, toy };
+    group.add([shadow, trim, body, toy, accents]);
+    const walker = { group, shadow, body, toy, trim, actor, accents, dance: fresh ? 1.1 : 0 };
+    group.setSize(90, 118).setInteractive(new Phaser.Geom.Rectangle(0, -52, 90, 118), Phaser.Geom.Rectangle.Contains);
+    group.on('pointerdown', () => {
+      if (walker.dance <= 0) walker.dance = 1.1;
+    });
+    return walker;
   });
-  return (distance: number) => {
-    floats.forEach(({ float, toy }, i) => {
-      const at = distance - i * FLOAT_SPACING;
+  const confetti = Array.from({ length: 30 }, (_, i) =>
+    scene.add.rectangle(0, 0, 6, 11, [0xff4384, 0xffef6a, 0x389ff8, 0xfffbef, 0x22d9a0][i % 5]).setDepth(40));
+  let t = 0;
+  return (distance: number, dt: number) => {
+    t += dt;
+    walkers.forEach((w, i) => {
+      const { group, body, toy, trim, shadow, actor, accents } = w;
+      const at = distance - i * MARCH_SPACING;
       const { x, y } = paradePoint(at);
-      float.setPosition(x, y);
-      toy.setAngle(Math.sin(at / 17) * 4);
-      toy.setFlipX(y < (ROAD.top + ROAD.bottom) / 2);
+      const depth = Phaser.Math.Clamp((y - ROAD.top) / (ROAD.bottom - ROAD.top), 0, 1);
+      const size = .47 + depth * .42;
+      const dir = y < 395 ? -1 : 1;
+      const step = at / 17 + i * .62;
+      const turn = (t + i * 1.57) % 8.7;
+      w.dance = Math.max(0, w.dance - dt);
+      const dance = w.dance > 0 ? 1.1 - w.dance : turn;
+      const spin = dance < 1.1;
+      const jump = spin ? Math.sin(dance / 1.1 * Math.PI) * (16 + i % 4 * 7) : 0;
+      const bounce = Math.abs(Math.sin(step)) * (4 + i % 3) + jump;
+      group.setPosition(x, y + size * (i % 2 ? 12 : 2)).setScale(size);
+      shadow.setScale(1 - jump / 89);
+      const frame = spin ? 8 + Math.floor(dance / 1.1 * 8) : Math.floor((step / (2 * Math.PI) % 1 + 1) % 1 * 8);
+      body.setFrame(frame).setFlipX(dir < 0).setY(-bounce).setAngle(Math.cos(step) * (spin ? 13 : 5));
+      trim.setY(-bounce).setAngle(Math.sin(t * 3 + i) * 7).setScale(dir, 1);
+      const sway = Math.sin(step + i);
+      const juggle = (1 + Math.sin(t * 4 + i)) / 2;
+      // Drummers play at the waist, others toss toys or wave them overhead.
+      if (i === 3 || i === 4 || actor === 'monkey' || i % 4 === 2) toy.setPosition(dir * 17, -34 - bounce + sway * 5).setAngle(sway * 13);
+      else if (i % 4 === 0) toy.setPosition(dir * 53, -46 - bounce - 89 * juggle ** 3).setAngle(t * 180);
+      else toy.setPosition(dir * (51 + 6 * sway), -61 - 24 * sway - bounce).setAngle(sway * 31);
+      accents.clear().setScale(dir, 1).setY(-bounce);
+      if (actor === 'lion' || actor === 'tiger' || actor === 'monkey') {
+        for (const s of [-1, 1]) {
+          const y = -52 - s * sway * 14;
+          accents.lineStyle(4, 0x794529).lineBetween(16 + s * 30, -45, 17 + s * 9, y);
+          accents.fillStyle(0xfff1b1).fillCircle(17 + s * 9, y, 5);
+        }
+      } else if (actor === 'penguin' || actor === 'duck' || actor === 'firefighter') {
+        for (let j = 0; j < 4; j++) {
+          const f = (t + j / 4) % 1;
+          accents.lineStyle(3, 0x78eeff, 1 - f).strokeCircle(47 + Math.sin(f * 7) * 13, -62 - 83 * f, 4 + 9 * f);
+        }
+      } else if (actor === 'elephant' || actor === 'sheep' || actor === 'kid') {
+        for (let j = 0; j < 5; j++) {
+          const a = t * 3 + j * 1.257;
+          accents.fillStyle([0xff597c, 0xffcd49, 0x4ae0d2, 0x677dfc, 0xffa5ed][j])
+            .fillCircle(Math.cos(a) * 52, -96 + Math.sin(a) * 19, 5);
+        }
+      }
+    });
+    confetti.forEach((piece, i) => {
+      const { group } = walkers[i % walkers.length];
+      const age = (t * .84 + i * .279) % 1;
+      piece.setPosition(group.x + 47 * Math.sin(i * 7 + 3 * age), group.y - (165 - age * 168) * group.scaleY)
+        .setAngle(i * 45 + 380 * age).setScale(group.scaleY * (1 - age * .6)).setAlpha(1 - age);
     });
   };
 }

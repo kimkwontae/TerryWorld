@@ -1,14 +1,12 @@
 """Little landmarks on the garden map, in the same light as the toys inside."""
 from studio import *
-from scenery import tree, pine, house, ferris, flower
+from scenery import house, ferris
 from friends import animal
 from rides import engine, vehicle
 from props import icon
 from garden import plant
 from produce import fish
 from mart import cart
-from outdoors import canvas
-import random
 
 
 def shop(a, roof, wall=MILK):
@@ -168,53 +166,9 @@ def fire(a):
     with a.at(21,-37,23,ry=-23,s=.54):vehicle(a,'fire')
 
 
-def grounds():
-    a=canvas()
-    rand=random.Random(29)
-    a.ball(640,470,-3500,6700,1410,2700,'82def9')
-    for x,y in [(-90,12),(210,5),(840,-23),(1224,4),(1530,31)]:
-        for j in [-1,0,1]:a.ball(x+j*51,y+abs(j)*19,-1120,102,88,85,WHITE)
-    for i in range(14):
-        a.ball(143*i-287,142,-800+i*5,325,rand.randrange(125,217),180,['85dcb4','71d7bd','b2ea9f'][i%3])
-    with a.at(640,92,0,rx=-30):
-        a.box(0,33,800,2450,65,1600,'abe07e')
-        for i in range(-9,10):
-            for j in range(-9,10):
-                x,z=(i-j)*105,(i+j)*105
-                if abs(x)<1000 and 0<=z<1680:
-                    a.box(x,14,z,149,29,149,['afe47d','a6df76'][(i+j)%2],2,ry=45)
-        for i in range(-14,15):
-            a.ball(i*68,-4,0,110,86+rand.randint(0,34),80,rand.choice(['6ecf77','72d48a','8adb70']))
-        for side in [-1,1]:
-            for i in range(24):
-                with a.at(side*rand.randrange(684,930),0,70*i-35,s=rand.uniform(.6,1.14)):
-                    if i%3:tree(a,rand.choice([GREEN,LEAF,'76ce69']))
-                    else:pine(a)
-            for i in range(35):
-                a.ball(side*rand.randrange(648,802),-8,i*45,89,78,98,rand.choice([LIME,GREEN,MINT]))
-        for x in range(-930,931,44):
-            a.ball(x,-11,1363+rand.randrange(0,42),113,108,112,rand.choice([GREEN,'57c384','92d454']))
-        for i in range(144):
-            x=rand.randrange(-778,779)
-            z=rand.randrange(90,1350)
-            with a.at(x,0,z,s=rand.uniform(.4,.84)):flower(a,rand.choice([WHITE,SUN,ROSE]))
-    a.save('scene-map',radius=43)
-
-
-def render():
-    grounds()
-    for key,draw,angle in [
-        ('animal-farm',farm,0),('train-travel',rail,-4),('aquarium',aquarium,-8),
-        ('bumper-cars',cars,-3),('claw-machine',claw,12),('cooking',kitchen,0),
-        ('music',music,0),('drawing',art,-9),('blocks',blocks,-10),
-        ('animal-hospital',clinic,4),('mart',mart,0),('garden',greenhouse,-8),('fire',fire,-6),
-    ]:
-        a=Scene(420,320)
-        with a.at(210,253,0,rx=-15,ry=angle,s=2):
-            draw(a)
-        a.save('scene-place-'+key,radius=17)
-
-
 if __name__=='__main__':
+    from festival import models, grounds
     compile_renderer()
-    render()
+    models()
+    grounds(False)
+    grounds(True)

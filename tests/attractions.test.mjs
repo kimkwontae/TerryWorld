@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Shop, Pond, distance, dock, flavors, lap, orders } from '../src/games/attractions/play.ts';
+import { Shop, Pond, distance, dock, flavors, Carousel, riders, orders, nest } from '../src/games/attractions/play.ts';
 import { MINI_GAMES } from '../src/data/games.ts';
 import { inCollectionOrder } from '../src/data/parkMap.ts';
 
@@ -13,17 +13,18 @@ test('the shop keeps only the correct prefix and never serves after the last sco
   }), [0, 1, 1, 2, 2]);
   assert.ok(shop.done);
   shop.advance();
-  shop.serve(1);
+  shop.serve(4);
   shop.advance();
   assert.equal(shop.order.guest, 'rabbit');
-  assert.equal(shop.next, 0);
+  assert.equal(shop.next, 5);
   assert.equal(new Shop().order.guest, 'bear');
 });
 
-test('orders progress from two to four tubs, then shuffle each full set without repeats', () => {
+test('all eight flavors are ordered and the queue shuffles without immediate repeats', () => {
   const shop = new Shop();
-  assert.deepEqual(orders.map(o => o.bins), [2, 2, 3, 3, 4, 4]);
-  assert.deepEqual(orders.map(o => o.scoops), [[0, 1], [1, 0], [2, 1], [0, 0], [3, 2], [1, 0, 3]]);
+  assert.equal(flavors.length, 8);
+  assert.equal(new Set(orders.flatMap(o => o.scoops)).size, 8);
+  assert.ok(orders.some(o => o.scoops[0] === o.scoops[1]));
   let previous;
   for (let pass = 0; pass < 20; pass++) {
     const served = new Set();
@@ -33,63 +34,94 @@ test('orders progress from two to four tubs, then shuffle each full set without 
       previous = shop.order;
       served.add(shop.order);
       for (const i of shop.order.scoops) {
-        assert.ok(i < shop.order.bins && !shop.done);
+        assert.ok(i < flavors.length && !shop.done);
         assert.ok(shop.serve(i));
       }
       assert.ok(shop.done);
       shop.advance();
     }
-    assert.equal(served.size, 6);
+    assert.equal(served.size, orders.length);
   }
 });
 
-test('the carousel accelerates for 2 seconds, cruises for 8, then stops at 12', () => {
-  assert.deepEqual([-1, 0, 1, 2, 6, 10, 11, 12, 14].map(lap), [0, 0, .025, .1, .5, .9, .975, 1, 1]);
-  for (let i = 0; i < 1200; i++) {
-    const t = i / 100;
-    const step = lap(t + .01) - lap(t);
-    assert.ok(step > 0 && step < .001001);
-  }
-});
-
-function sail(pond, target) {
-  pond.steer(target);
-  for (let i = 0; i < 160; i++) pond.step(1 / 30);
-}
-
-for (const first of [0, 1]) {
-  test('duck ' + first + ' first, early dock, no duplicates, then both at the lotus', () => {
-    const pond = new Pond();
-    sail(pond, dock);
-    assert.ok(!pond.moored);
-    sail(pond, pond.ducks[first]);
-    sail(pond, pond.boat);
-    sail(pond, dock);
-    assert.deepEqual(pond.following, [first]);
-    assert.ok(!pond.moored);
-    sail(pond, pond.ducks[1 - first]);
-    assert.deepEqual(pond.following, [first, 1 - first]);
-    assert.ok(distance(pond.boat, pond.ducks[first]) > 134);
-    assert.ok(distance(pond.ducks[0], pond.ducks[1]) > 80);
-    sail(pond, { x: 1152, y: 595 });
-    assert.ok(pond.moored);
-    const at = { ...pond.boat };
-    sail(pond, { x: 0, y: 0 });
-    assert.deepEqual(pond.boat, at);
+test('ponies orbit and bob, slowing during a drag, and seat each guest in line exactly once', () => {
+  const c = new Carousel();
+  c.step(0, false);
+  const start = { ...c.seats[0] };
+  c.step(.5, true);
+  const slow = c.angle;
+  assert.notEqual(start.x, c.seats[0].x);
+  assert.notEqual(start.y, c.seats[0].y);
+  c.step(.5, false);
+  assert.ok(c.angle > slow * 2);
+  assert.equal(c.board(1, c.seats[0]), -1);
+  assert.equal(c.board(0, { x: 340, y: 631 }), -1);
+  assert.equal(c.count, 0);
+  riders.forEach((_, i) => {
+    const seat = c.seats[i];
+    const index = c.board(i, { x: seat.x, y: seat.y - 22 });
+    assert.equal(index, i);
+    assert.equal(c.seats[i].rider, i);
+    assert.equal(c.board(i, seat), -1);
   });
+  assert.ok(c.full);
+  assert.equal(c.board(c.count, c.seats[0]), -1);
+});
+
+function advance(pond, seconds) {
+  for (let i = 0; i < seconds * 30; i++) pond.step(1 / 30);
 }
 
-test('new destination supersedes the old one, clamped to water, and a nearby second duck docks immediately', () => {
+test('free ducklings swim, can be chased, and cannot be counted twice', () => {
+  const pond = new Pond();
+  const start = pond.ducks.map(d => ({ ...d }));
+  advance(pond, 2);
+  assert.ok(start.every((d, i) => distance(d, pond.ducks[i]) > 4));
+  pond.steer(pond.ducks[0]);
+  advance(pond, 3);
+  assert.ok(pond.following.includes(0));
+  pond.steer(dock);
+  advance(pond, 3);
+  assert.equal(new Set(pond.following).size, pond.following.length);
+  assert.equal(pond.stage, 'collect');
+  assert.equal(pond.rounds, 0);
+});
+
+test('collect in either order, reunite at home, then escape and repeat with no manual restart', () => {
+  const pond = new Pond();
+  pond.step(0);
+  for (let round = 1; round <= 3; round++) {
+    const indices = pond.ducks.map((_, i) => i);
+    if (round % 2) indices.reverse();
+    for (const i of indices) {
+      if (pond.following.includes(i)) continue;
+      pond.steer(pond.ducks[i]);
+      advance(pond, 3);
+      assert.ok(pond.following.includes(i));
+    }
+    assert.ok(pond.gathered);
+    pond.steer({ x: 1120, y: 423 });
+    advance(pond, 4);
+    assert.equal(pond.rounds, round);
+    assert.equal(pond.stage, 'thanks');
+    assert.ok(pond.ducks.every((d, i) => distance(d, nest[i]) < 1));
+    pond.steer({ x: 40, y: 30 });
+    for (let i = 0; i < 160 && pond.stage === 'thanks'; i++) pond.step(1 / 30);
+    assert.equal(pond.stage, 'escape');
+    assert.equal(pond.following.length, 0);
+    advance(pond, 3);
+    assert.equal(pond.stage, 'collect');
+    assert.equal(pond.rounds, round);
+  }
+});
+
+test('new destinations override a chase and stay within the pond', () => {
   const pond = new Pond();
   pond.steer(pond.ducks[0]);
   pond.step(.05);
-  sail(pond, { x: -900, y: 802 });
-  assert.deepEqual(pond.boat, { x: 118, y: 615 });
-  pond.boat = { ...dock };
-  pond.ducks = [{ ...dock }, { ...dock }];
-  pond.steer(dock);
-  pond.step(.03);
-  assert.ok(pond.moored);
+  pond.steer({ x: -900, y: 802 });
+  advance(pond, 3);
+  assert.deepEqual(pond.boat, { x: 96, y: 600 });
 });
 
 test('art and English cues are available and three new stickers append to an old album once', () => {
@@ -107,7 +139,7 @@ test('art and English cues are available and three new stickers append to an old
   const legacy = MINI_GAMES.map(g => g.id).filter(id => !fresh.includes(id)).reverse();
   assert.equal(legacy.length, 13);
   const earned = inCollectionOrder(MINI_GAMES, [...legacy, ...fresh, ...fresh]);
-  assert.equal(earned.length + 3, 19);
+  assert.equal(earned.length, 16);
   assert.deepEqual(earned.map(g => g.id), [...legacy, ...fresh]);
   for (const g of earned.slice(13)) {
     assert.ok(en[g.title] && en[g.stickerLabel] && images.includes(g.iconTexture));

@@ -3,15 +3,23 @@ export const flavors = [
   { key: 'berry', name: '딸기', hint: '딸기 차례야!' },
   { key: 'vanilla', name: '바닐라', hint: '바닐라 차례야!' },
   { key: 'banana', name: '바나나', hint: '바나나 차례야!' },
+  { key: 'grape', name: '포도', hint: '포도 차례야!' },
+  { key: 'melon', name: '멜론', hint: '멜론 차례야!' },
+  { key: 'orange', name: '오렌지', hint: '오렌지 차례야!' },
+  { key: 'mint', name: '민트초코', hint: '민트초코 차례야!' },
 ];
 
 export const orders = [
-  { guest: 'bear', bins: 2, scoops: [0, 1], line: '초코 먼저, 그다음 딸기 주세요!' },
-  { guest: 'rabbit', bins: 2, scoops: [1, 0], line: '딸기 먼저, 그다음 초코 주세요!' },
-  { guest: 'sheep', bins: 3, scoops: [2, 1], line: '바닐라 먼저, 그다음 딸기 주세요!' },
-  { guest: 'pig', bins: 3, scoops: [0, 0], line: '초코 두 번 주세요!' },
-  { guest: 'panda', bins: 4, scoops: [3, 2], line: '바나나 먼저, 그다음 바닐라 주세요!' },
-  { guest: 'penguin', bins: 4, scoops: [1, 0, 3], line: '딸기, 초코, 맨 위에 바나나 주세요!' },
+  { guest: 'bear', scoops: [0, 1], line: '초코 먼저, 그다음 딸기 주세요!' },
+  { guest: 'rabbit', scoops: [4, 5], line: '포도 먼저, 그다음 멜론 주세요!' },
+  { guest: 'tiger', scoops: [6, 7], line: '오렌지 먼저, 그다음 민트초코 주세요!' },
+  { guest: 'sheep', scoops: [2, 1], line: '바닐라 먼저, 그다음 딸기 주세요!' },
+  { guest: 'pig', scoops: [0, 0], line: '초코 두 번 주세요!' },
+  { guest: 'panda', scoops: [3, 2], line: '바나나 먼저, 그다음 바닐라 주세요!' },
+  { guest: 'elephant', scoops: [7, 0], line: '민트초코 먼저, 그다음 초코 주세요!' },
+  { guest: 'cow', scoops: [1, 0], line: '딸기 먼저, 그다음 초코 주세요!' },
+  { guest: 'monkey', scoops: [5, 6, 4], line: '멜론, 오렌지, 맨 위에 포도 주세요!' },
+  { guest: 'penguin', scoops: [1, 0, 3], line: '딸기, 초코, 맨 위에 바나나 주세요!' },
 ];
 
 export class Shop {
@@ -42,62 +50,157 @@ export class Shop {
   }
 }
 
-// Distance travelled under a trapezoidal speed curve, normalized to one lap.
-export function lap(seconds: number) {
-  const t = Math.min(12, Math.max(0, seconds));
-  if (t < 2) return t * t / 40;
-  if (t > 10) return 1 - (12 - t) ** 2 / 40;
-  return (t - 1) / 10;
-}
-
 export type Point = { x: number; y: number };
-export const dock = { x: 1050, y: 536 };
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
+export const riders = ['kid', 'mom', 'dad', 'grandma', 'teacher', 'firefighter'];
+
+export class Carousel {
+  readonly seats = riders.map(() => ({ x: 0, y: 0, depth: 0, rider: -1 }));
+  count = 0;
+  angle = 0;
+  private time = 0;
+  get full() { return this.count === this.seats.length; }
+
+  step(dt: number, dragging: boolean) {
+    this.time += dt;
+    this.angle += dt * (dragging ? .085 : this.full ? .84 : .38);
+    this.seats.forEach((seat, i) => {
+      const a = this.angle + i * Math.PI * 2 / this.seats.length;
+      seat.depth = Math.cos(a);
+      seat.x = 640 + Math.sin(a) * 452;
+      seat.y = 320 + seat.depth * 68 + Math.sin(3.2 * this.time + i * 2) * 17;
+    });
+  }
+
+  nearest(point: Point) {
+    let best = -1, range = 136;
+    this.seats.forEach((s, i) => {
+      if (s.rider !== -1) return;
+      const d = Math.hypot(s.x - point.x, (s.y - 22 - point.y) * .84);
+      if (d < range) { best = i; range = d; }
+    });
+    return best;
+  }
+
+  board(person: number, point: Point) {
+    if (person !== this.count || this.full) return -1;
+    const index = this.nearest(point);
+    if (index !== -1) this.seats[index].rider = this.count++;
+    return index;
+  }
+}
+
+export const dock = { x: 961, y: 501 };
+const islands = [{ x: 227, y: 234 }, { x: 523, y: 286 }, { x: 839, y: 221 }, { x: 317, y: 522 }, { x: 716, y: 493 }];
+export const nest = islands.map((_, i) => ({ x: 1008 + i * 51, y: 615 + (i % 2) * 31 }));
+type Stage = 'collect' | 'thanks' | 'escape';
+
 export class Pond {
-  boat = { x: 610, y: 531 };
+  boat = { x: 541, y: 567 };
   target = { ...this.boat };
-  ducks = [{ x: 259, y: 275 }, { x: 945, y: 230 }];
+  ducks = islands.map(d => ({ ...d }));
   following: number[] = [];
-  moored = false;
+  stage: Stage = 'collect';
+  rounds = 0;
+  private clock = 0;
+  private chase = -1;
   private trail: Point[] = [];
+  private start: Point[] = [];
+  get gathered() { return this.following.length === this.ducks.length; }
+
+  duckAt(p: Point) {
+    let best = -1, range = 79;
+    this.ducks.forEach((d, i) => {
+      const r = distance(p, d);
+      if (!this.following.includes(i) && r < range) { best = i; range = r; }
+    });
+    return best;
+  }
 
   steer(p: Point) {
-    if (this.moored) return;
-    const duck = this.ducks.find((d, i) => !this.following.includes(i) && distance(p, d) < 96);
-    if (duck) this.target = { ...duck };
-    else if (p.x >= 990 && p.y >= 455) this.target = dock;
-    else this.target = { x: Math.max(118, Math.min(1162, p.x)), y: Math.max(201, Math.min(615, p.y)) };
+    if (this.stage !== 'collect') return;
+    this.chase = this.duckAt(p);
+    this.target = p.x >= 946 && p.y >= 337 ? dock : {
+      x: Math.max(96, Math.min(1184, p.x)), y: Math.max(192, Math.min(600, p.y)),
+    };
+  }
+
+  private swim(i: number) {
+    const center = islands[(i + this.rounds) % islands.length];
+    const a = this.clock * .78 + i * 2.2 + this.rounds;
+    return { x: center.x + 91 * Math.sin(a), y: center.y + 54 * Math.sin(a * 1.7) };
+  }
+
+  private returnHome(dt: number) {
+    const leaving = this.stage === 'escape';
+    this.ducks.forEach((d, i) => {
+      const to = leaving ? this.swim(i) : nest[i];
+      const u = Math.min(1, Math.max(0, (this.clock - .12 * i) / (leaving ? 2.2 : .93)));
+      const f = u * u * (3 - 2 * u);
+      d.x = this.start[i].x + (to.x - this.start[i].x) * f;
+      d.y = this.start[i].y + (to.y - this.start[i].y) * f - Math.sin(Math.PI * f) * 53;
+    });
+    if (leaving) {
+      this.boat.x += (541 - this.boat.x) * Math.min(1, dt * 3);
+      this.boat.y += (567 - this.boat.y) * Math.min(1, dt * 3);
+      if (this.clock >= 2.8) {
+        this.stage = 'collect';
+        this.target = { ...this.boat };
+        this.trail = [];
+        this.chase = -1;
+      }
+    } else if (this.clock >= 5) {
+      this.stage = 'escape';
+      this.following = [];
+      this.start = nest;
+      this.clock = 0;
+    }
   }
 
   step(dt: number) {
-    if (this.moored) return;
+    this.clock += dt;
+    if (this.stage !== 'collect') { this.returnHome(dt); return; }
+    this.ducks.forEach((d, i) => {
+      if (!this.following.includes(i)) Object.assign(d, this.swim(i));
+    });
     const boat = this.boat;
-    const remaining = distance(boat, this.target);
+    const aim = this.ducks[this.chase] ?? this.target;
+    const remaining = distance(boat, aim);
     if (remaining > 0) {
-      const f = Math.min(1, dt * 340 / remaining);
-      boat.x += (this.target.x - boat.x) * f;
-      boat.y += (this.target.y - boat.y) * f;
-      // Sample by distance, not by frame. Keep the turns when the boat stops.
+      const f = Math.min(1, dt * 361 / remaining);
+      boat.x += (aim.x - boat.x) * f;
+      boat.y += (aim.y - boat.y) * f;
       if (!this.trail.length || distance(boat, this.trail[0]) >= 6) {
         this.trail.unshift({ ...boat });
-        if (this.trail.length > 52) this.trail.pop();
+        if (this.trail.length > 90) this.trail.pop();
       }
     }
     this.ducks.forEach((duck, i) => {
-      if (!this.following.includes(i) && distance(boat, duck) <= 109) this.following.push(i);
+      if (this.following.includes(i) || distance(boat, duck) > 96) return;
+      this.following.push(i);
+      if (this.chase === i) {
+        this.chase = -1;
+        this.target = { ...boat };
+      }
     });
+    // Space the followers by distance along the wake, independent of frame rate.
     let walked = 0;
     let slot = 0;
     for (let j = 1; j < this.trail.length && slot < this.following.length; j++) {
       const p = this.trail[j];
       walked += distance(p, this.trail[j - 1]);
-      if (walked < 148 + slot * 100) continue;
+      if (walked < 127 + slot * 77) continue;
       const d = this.ducks[this.following[slot++]];
       const f = 1 - Math.exp(-dt * 7);
       d.x += (p.x - d.x) * f;
       d.y += (p.y - d.y) * f;
     }
-    this.moored = this.following.length === 2 && distance(boat, dock) < 65;
+    if (this.gathered && distance(boat, dock) < 62) {
+      this.stage = 'thanks';
+      this.rounds++;
+      this.start = this.ducks.map(p => ({ ...p }));
+      this.clock = 0;
+    }
   }
 }
