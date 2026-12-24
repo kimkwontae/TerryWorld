@@ -87,7 +87,7 @@ export class DuckBoatScene extends AttractionScene {
       this.tweens.add({ targets: this.mother, y: 467, duration: 310, repeat: 2, yoyo: true });
       this.burst(1108, 422, 'heart');
       AudioManager.sfx('success');
-      this.say('우리 아기들 찾아 줘서 정말 고마워요!');
+      this.say('아휴, 우리 아기들! 찾아 줘서 고마워.');
       if (isNew) {
         const medal = this.add.container(640, 310, [
           this.add.circle(0, 0, 78, 0xfffbe8).setStrokeStyle(8, 0xffc02b),
@@ -103,7 +103,7 @@ export class DuckBoatScene extends AttractionScene {
       this.say('어머, 얘들 또 어디 갔지?');
     } else {
       this.mother.setTexture('duck-mom-watch');
-      this.say('우리 다시 데리러 갈까?');
+      this.say('같이 데리러 갈까?');
     }
   }
 
@@ -136,7 +136,7 @@ export class DuckBoatScene extends AttractionScene {
         this.burst(pond.boat.x, pond.boat.y - 45, 'heart');
         if (pond.gathered) {
           this.guide.setVisible(true);
-          this.say('이제 엄마한테 데려다주자!');
+          this.say('다 모였네! 엄마한테 가자.');
         } else {
           Voice.speak('꽥!');
           this.hint.setText('태리야, 아기 오리들 좀 찾아 줄래?');
