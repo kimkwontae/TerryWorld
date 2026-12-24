@@ -167,8 +167,6 @@ def fire(a):
 
 
 if __name__=='__main__':
-    from festival import models, grounds
+    from festival import build_map
     compile_renderer()
-    models()
-    grounds(False)
-    grounds(True)
+    build_map()

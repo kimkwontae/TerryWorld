@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { band, marchers, insidePlace, MARCH_SPACING, paradePoint, ROAD, type Place } from '../data/parkMap';
+import { band, marchers, insidePlace, MARCH_SPACING, paradePoint, type District, type Place } from '../data/parkMap';
 import { findGameById } from '../game/GameRegistry';
 import type { StickerDefinition } from '../types';
 import { gameText } from './gameText';
@@ -12,21 +12,21 @@ export function landmark(scene: Phaser.Scene, p: Place, earned: boolean) {
   const title = game?.title ?? (p.zone === 'park' ? '태리자니아' : '놀이동산');
   const model = scene.add.image(x, y + size * 42, 'scene-place-' + p.id)
     .setOrigin(.5, gate ? 515 / 640 : 435 / 560).setScale(size / 2);
-  const label = scene.add.container(x, y + size * 57).setDepth(45);
+  const label = scene.add.container(x, p.labelY).setDepth(45);
   if (gate) {
     const sign = scene.add.graphics();
-    sign.fillStyle(0x854434).fillRoundedRect(-116, -23, 232, 60, 25);
-    sign.fillStyle(0xffbf35).fillRoundedRect(-116, -29, 232, 60, 25);
-    sign.fillStyle(0xfff6bf).fillRoundedRect(-110, -24, 220, 48, 21);
-    sign.fillStyle(0xe95548).fillTriangle(77, -15, 99, 0, 77, 15);
+    sign.fillStyle(0x854434).fillRoundedRect(-100, -21, 200, 53, 23);
+    sign.fillStyle(0xffbf35).fillRoundedRect(-100, -27, 200, 53, 23);
+    sign.fillStyle(0xfff6bf).fillRoundedRect(-95, -22, 190, 43, 19);
+    sign.fillStyle(0xe95548).fillTriangle(68, -13, 87, 0, 68, 13);
     label.add(sign);
     scene.tweens.add({ targets: label, y: label.y - 6, duration: 820, yoyo: true, repeat: -1 });
   }
   label.add(gameText(scene, gate ? -13 : 0, 0, title, {
-    fontSize: gate ? '32px' : p.zone === 'town' ? '33px' : '28px',
+    fontSize: gate ? '29px' : p.zone === 'town' ? '33px' : '28px',
     color: INK, stroke: '#fffdf2', strokeThickness: 8,
     shadow: { offsetY: 3, color: '#739960', fill: true, stroke: true },
-  }).setOrigin(.5).fitTo(gate ? 171 : width - 8));
+  }).setOrigin(.5).fitTo(gate ? 151 : width - 8));
   if (earned) scene.add.image(x + 69 * size, y - 48 * size, 'star').setDisplaySize(42, 42).setDepth(5);
   const zone = scene.add.zone(x, p.hitY, width, height).setInteractive(
     new Phaser.Geom.Rectangle(0, 0, width, height),
@@ -46,7 +46,7 @@ export function loadMarchers(scene: Phaser.Scene, stickers: StickerDefinition[])
   }
 }
 
-export function parade(scene: Phaser.Scene, stickers: StickerDefinition[], newcomers: Set<string>) {
+export function parade(scene: Phaser.Scene, district: District, stickers: StickerDefinition[], newcomers: Set<string>) {
   const cast = [
     ...band.map(([actor, prop]) => ({ actor, prop, fresh: false })),
     ...stickers.map(s => ({ actor: marchers[s.gameId], prop: s.texture, fresh: newcomers.has(s.id) })),
@@ -85,11 +85,10 @@ export function parade(scene: Phaser.Scene, stickers: StickerDefinition[], newco
     walkers.forEach((w, i) => {
       const { group, body, toy, trim, shadow, actor, accents } = w;
       const at = distance - i * MARCH_SPACING;
-      const { x, y } = paradePoint(at);
-      const depth = Phaser.Math.Clamp((y - ROAD.top) / (ROAD.bottom - ROAD.top), 0, 1);
-      const size = .47 + depth * .42;
-      const dir = y < 395 ? -1 : 1;
-      const step = at / 17 + i * .62;
+      const { x, y, dir } = paradePoint(district, at);
+      const depth = Phaser.Math.Clamp((y - 245) / 390, 0, 1);
+      const size = .49 + depth * .26;
+      const step = t * 6.5 + i * .62;
       const turn = (t + i * 1.57) % 8.7;
       w.dance = Math.max(0, w.dance - dt);
       const dance = w.dance > 0 ? 1.1 - w.dance : turn;

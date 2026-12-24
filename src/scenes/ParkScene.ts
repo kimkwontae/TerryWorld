@@ -18,12 +18,12 @@ import { Button } from '../ui/Button';
 import { drawToyPanel } from '../ui/toyPanel';
 import { parkLogo } from '../ui/parkArt';
 import { landmark, loadMarchers, parade } from '../ui/parkMap';
-import { band, LAP, PLACES, MARCH_SPACING, type District, type Place } from '../data/parkMap';
+import { band, ROUTES, PLACES, MARCH_SPACING, type District, type Place } from '../data/parkMap';
 import { CREAM, FONT, INK, TEAL } from '../ui/theme';
 
 export class ParkScene extends Phaser.Scene {
   private district: District = 'park';
-  private distance = 835;
+  private distance = 120;
   private world?: ParkWorld;
   private visit = 0;
   private moveParade?: (distance: number, dt: number) => void;
@@ -86,8 +86,8 @@ export class ParkScene extends Phaser.Scene {
     const ids = new Set(earned.map(s => s.id));
     const newcomers = new Set([...ids].filter(id => this.previous && !this.previous.has(id)));
     this.previous = ids;
-    this.moveParade = parade(this, earned, newcomers);
-    if (newcomers.size) this.distance = 490 + (earned.length + band.length - 1) * MARCH_SPACING;
+    this.moveParade = parade(this, this.district, earned, newcomers);
+    if (newcomers.size) this.distance = (earned.length + band.length - 1) * MARCH_SPACING;
     this.moveParade(this.distance, 0);
     if (this.district === 'park') parkLogo(this).setY(32).setScale(.59).setDepth(60);
     else gameText(this, 640, 34, '태리자니아', {
@@ -104,7 +104,7 @@ export class ParkScene extends Phaser.Scene {
   update(_time: number, delta: number): void {
     this.world?.update(delta);
     const dt = Math.min(delta, 80) / 1000;
-    this.distance = (this.distance + dt * 121) % LAP;
+    this.distance = (this.distance + dt * 96) % ROUTES[this.district].length;
     this.moveParade?.(this.distance, dt);
   }
 

@@ -805,3 +805,10 @@ Termux Xvfb + Firefox 160(소프트웨어 WebGL 2, zink/llvmpipe) + Vite 개발 
 - [오리 보트](screenshots/duck-boat.png)에서 부두를 먼저 방문하고 다섯 마리를 모아 [엄마 오리에게 데려다줬다](screenshots/duck-home.png). [다시 탈출](screenshots/duck-escape.png)한 후에도 모아서 돌아오는 과정을 확인했다.
 - [아이스크림 가게](screenshots/ice-cream.png)에서 잘못된 맛을 고른 뒤 다시 담기, 끌어서 담기, [세 단 주문](screenshots/ice-cream-three.png)을 포함한 열 가지 주문을 확인했다.
 - Android 실기기의 터치 감도와 프레임 속도는 확인하지 않았다. 기존 범퍼카·식물원·소방차는 이번 검사에서 장면 진입과 복귀까지만 확인했다.
+
+## 성 앞 광장과 구역별 산책길 (2026-12-24)
+
+- `node --experimental-strip-types --test tests/*.test.mjs`로 자동 검사 34개를 통과했다. 두 구역의 경로를 1픽셀 간격으로 확인해 중앙 광장 통과, 시설 터치 영역과의 분리, 최대 22명의 간격, 걷는 방향, 출발점 연결을 검사했다. `npm run build`도 통과했다.
+- Firefox에서 스티커가 모두 있는 저장소로 [22명 퍼레이드](screenshots/park-parade.png)를 확인했다. 행렬을 눌러도 지도에 머물렀고 시설 모형과 간판을 번갈아 눌러 16개 게임에 진입했다. 매번 집 버튼으로 같은 구역에 돌아왔고 새로고침 후에도 스티커 순서가 유지됐다.
+- 1280×720에서 두 구역을 왕복하고 1560×720과 1120×845에서도 지도를 확인했다. Android 실기기 터치 감도와 프레임 속도는 별도로 측정하지 않았다.
+- 배포용 웹 빌드에서 Firefox와 Mesa의 WebGL 2 소프트웨어 렌더링으로 [놀이동산](screenshots/park.png)과 [태리자니아](screenshots/terrizania.png)를 왕복했다. 아이스크림 가게에 들어갈 때 3D 지도가 숨겨지고 나올 때 복원되는 것을 확인했다.

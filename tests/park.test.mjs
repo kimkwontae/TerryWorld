@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import test from 'node:test';
 import { MINI_GAMES, PARK_GAMES, TERRIZANIA_GAMES } from '../src/data/games.ts';
 import {
-  band, marchers, MARCH_SPACING, insidePlace, inCollectionOrder, LAP, paradePoint, PLACES, ROAD,
+  band, marchers, MARCH_SPACING, insidePlace, inCollectionOrder, ROUTES, paradePoint, PLACES,
 } from '../src/data/parkMap.ts';
 
 test('every game has one map landmark, artwork and a distinct touch region', () => {
@@ -14,7 +14,7 @@ test('every game has one map landmark, artwork and a distinct touch region', () 
     assert.ok(existsSync(new URL(`../public/assets/toy/scene-place-${p.id}.webp`, import.meta.url)), p.id);
     assert.ok(p.x >= p.width / 2 && p.x <= 1280 - p.width / 2);
     assert.ok(p.hitY >= p.height / 2 && p.hitY <= 720 - p.height / 2);
-    assert.ok(insidePlace(p.width, p.height, 0, p.y + p.size * 57 - p.hitY));
+    assert.ok(insidePlace(p.width, p.height, 0, p.labelY - p.hitY));
     for (const q of PLACES) {
       if (q === p || q.zone !== p.zone) continue;
       assert.ok(!insidePlace((p.width + q.width) / 2, (p.height + q.height) / 2,
@@ -34,22 +34,43 @@ test('saved stickers join once, in acquisition order, even with legacy IDs', () 
   assert.deepEqual(inCollectionOrder(all, all.map(s => s.id)), all);
 });
 
-test('the entire parade can round every bend and wrap without jumps or crossing a landmark', () => {
-  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  assert.ok((MINI_GAMES.length + band.length) * MARCH_SPACING < LAP);
-  for (let d = 0; d < LAP; d++) {
-    const here = paradePoint(d);
-    assert.ok(here.x >= ROAD.left && here.x <= ROAD.right);
-    assert.ok(here.y >= ROAD.top && here.y <= ROAD.bottom);
-    assert.ok(Math.abs(dist(here, paradePoint(d - 1)) - 1) < .001);
-    assert.ok(dist(here, paradePoint(d + LAP)) < .001);
-    assert.ok(dist(here, paradePoint(d - MARCH_SPACING)) > 78);
-    for (const place of PLACES) {
-      assert.ok(!insidePlace(place.width, place.height, place.x - here.x, place.hitY - here.y), place.id);
+for (const [zone, { length }] of Object.entries(ROUTES)) {
+  test(`${zone} parade takes interior paths on both sides and passes the castle entrance`, () => {
+    const sites = PLACES.filter(p => p.zone === zone);
+    const gate = sites.find(p => p.id === 'gate');
+    assert.equal(gate.x, 640);
+    const points = Array.from({ length: Math.ceil(length) }, (_, d) => paradePoint(zone, d));
+    for (const side of [-1, 1]) {
+      assert.ok(points.some(p => side * (p.x - gate.x) > 300 && p.y < 400));
+      assert.ok(points.some(p => side * (p.x - gate.x) > 100 && Math.abs(p.x - gate.x) < 175 && p.y < gate.y + 50));
     }
-  }
-});
+    assert.ok(points.some(p => Math.abs(p.x - gate.x) < 30 && p.y > gate.labelY + 60 && p.y < gate.labelY + 165));
+    for (const p of points) {
+      assert.ok(p.x > 150 && p.x < 1130 && p.y > 140 && p.y < 675);
+      for (const place of sites) {
+        for (const y of [p.y, p.y - 34]) {
+          assert.ok(!insidePlace(place.width, place.height, place.x - p.x, place.hitY - y), place.id);
+        }
+      }
+    }
+  });
 
+  test(`${zone} keeps the entire procession spaced, facing forward and continuous across the seam`, () => {
+    const count = MINI_GAMES.length + band.length;
+    assert.ok(count * MARCH_SPACING < length);
+    for (let d = 0; d < length; d++) {
+      const p = paradePoint(zone, d);
+      const dist = q => Math.hypot(p.x - q.x, p.y - q.y);
+      const next = paradePoint(zone, d + 1);
+      assert.ok(Math.abs(dist(next) - 1) < .01);
+      assert.ok(dist(paradePoint(zone, d + length)) < .001);
+      if (Math.abs(next.x - p.x) > .1) assert.equal(p.dir, Math.sign(next.x - p.x));
+      for (let i = 1; i < count; i++) {
+        assert.ok(dist(paradePoint(zone, d - i * MARCH_SPACING)) > 65);
+      }
+    }
+  });
+}
 
 test('the family, band and each sticker have distinct walking and spinning characters', () => {
   assert.deepEqual(Object.keys(marchers).sort(), MINI_GAMES.map(g => g.id).sort());

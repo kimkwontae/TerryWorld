@@ -5,16 +5,24 @@ from friends import animal, person, CAST
 from scenery import tree, pine, house, flower
 from outdoors import canvas
 import park, attractions
+from promenade import paths, avenue, fountain, lake
 
 def castle(a):
     for x in [-80,80,-40,40,0]:
         h=76+(80-abs(x))*1.1
         with a.at(x,0,-36 if abs(x)<80 else 0):
-            dye=ROSE if abs(x)==40 else '5b79ef'
-            a.drum(0,-h/2,0,52,h,52,'ffdeb3',5)
+            dye='ed568a' if abs(x)==40 else '5365dc'
+            a.drum(0,-h/2,0,52,h,52,'fff0cd',5)
+            for j in [-1,1]:
+                a.box(j*17,-h+41,20,6,26,7,ROSE,2)
             for y in [-h+15,-12]:a.drum(0,y,0,55,10,55,'ff9890')
             a.drum(0,-h,0,65,15,65,GOLD)
-            a.drum(0,-h-26,0,37,56,37,dye,4,t=.87)
+            a.drum(0,-h-26,0,34,56,34,dye,4,t=.88)
+            a.drum(0,-h-17,0,48,5,48,'ffce55',2)
+            if abs(x)==80:
+                a.drum(0,-h-65,0,3,32,3,GOLD)
+                a.box(12,-h-74,0,24,13,6,RED,3)
+                a.ball(0,-h-81,0,7,7,7,SUN)
             a.ball(0,-h-53,0,13,13,13,SUN)
             a.box(0,-h+40,26,17,28,5,WHITE,7)
             a.box(0,-h+40,29,11,22,5,TEAL,5)
@@ -23,10 +31,14 @@ def castle(a):
                 a.box(16,-h-84,0,32,19,5,RED,3)
     a.box(0,-39,16,132,85,63,'ffae99',12)
     a.box(0,-86,17,142,18,69,MILK,9)
+    for x in range(-60,61,20):
+        a.box(x,-98,44,13,19,15,WHITE,3)
+    for w,z,color in [(61,51,GOLD),(52,55,WHITE),(45,58,'6177dd')]:
+        a.drum(0,-98,z,w,10,w,color,rx=90)
     for w,c,z in [(72,WHITE,49),(59,'79405e',57)]:
         a.box(0,-27,z,w,62,12,c,8)
         a.drum(0,-48,z,w,12,w,c,rx=90)
-    star(a,0,-97,61,22)
+    star(a,0,-98,66,17)
     for x in [-49,49]:
         a.box(x,-51,52,20,47,6,'5982e8',2)
         star(a,x,-51,58,8)
@@ -125,15 +137,18 @@ def rides():
     a.save('scene-canopy')
 
 def render():
-    models()
+    build_map()
     march()
     rides()
-    for town in [False,True]:grounds(town)
 
-def grounds(town):
+def build_map():
+    models()
+    for zone,path in paths().items():grounds(zone,path)
+
+def grounds(zone,path):
     a=canvas()
     rand=random.Random(29)
-    zone='town' if town else 'park'
+    town=zone=='town'
     places=json.loads((ROOT/'src/data/districts.json').read_text())[zone]
     a.box(640,360,-2200,2100,1150,96,'84dbfa')
     for x,y in [(-110,21),(260,24),(742,-31),(1140,15),(1450,-9)]:
@@ -154,16 +169,12 @@ def grounds(town):
     for i in range(170):
         x,y=rand.randint(-195,1480),rand.randrange(144,595)
         a.ball(x,y,-1250,rand.randrange(15,55),rand.randrange(5,18),5,'b5e88d' if not town else 'ccefa0')
-    # Broad winding footpaths with cream edges.
-    def trail(points,width,shade,edge,z):
-        for dz,w,c in [(0,width+9,edge),(15,width,shade)]:
-            a.path([(x,y,z+dz) for x,y in points],w,c)
-    for row in ([places[:3],places[3:]] if town else [places[:4],places[4:9],places[9:]]):
-        trail([(x,y+33) for _,x,y,s in row],60 if town else 36,'ffdeb0','fff7ce',-1130)
+    # Connect each play area to the nearest stretch of the parade.
     for key,x,y,s in places:
-        dest=min([p for p in places if p[2]>y+95],key=lambda p:abs(p[1]-x),default=['',x+26,644,1])
-        trail([(x,y+32),((x+dest[1])*.5,y+65),(dest[1],dest[2]+26)],50 if town else 36,'ffdeb0','fff7ce',-1130)
-        if y<270:trail([(x,y+30),(x-24,103)],34,'ffdeb0','fff7ce',-1130)
+        base=np.array([x,y+40*s])
+        dest=path[np.argmin(np.linalg.norm(path-base,axis=1))]
+        for w,z,c in [(45,-1120,'fff7ce'),(35,-1100,'ffe0af')]:
+            a.rod((*base,z),(*dest,z),w,c)
         if key in ['aquarium','duck-boat']:
             for i in range(3):
                 a.ball(x,y+37,-1010+7*i,234-i*13,94-i*9,12,[MILK,TEAL,'52ddf7'][i])
@@ -172,25 +183,20 @@ def grounds(town):
             a.ball(x,y+46,-1010,w,83*s,27,'fff2c9')
             a.ball(x,y+44,-994,w-11,79*s,24,'ffce99' if town else 'ffd696')
         a.ball(x,y+44,-975,178*s,56*s,12,'c69b70' if key not in ['aquarium','duck-boat'] else '33adb8')
-    # Foreground and distant portions of the same processional avenue.
-    road='ffad92' if town else 'ffc787'
-    for side in (-1,1):
-        for end,h in [(-1,45),(1,102)]:
-            # Continuously vary the width as the path recedes into the distance.
-            for edge,z,color in [(9,-941,'78c06a'),(6,-927,MILK),(3,-915,'e09156'),(0,-897,road)]:
-                grid=[]
-                for j in range(77):
-                    angle=min(1,max(0,(j-36)/24))*pi/2
-                    x=640+side*(min(j,36)*14+106*sin(angle))
-                    y=382+end*(min(16,76-j)*10.9+106*cos(angle))
-                    w=h/2+(34-h/2)*sin(angle)+edge
-                    grid.append([(x+256+sign*side*w*sin(angle),y+120+sign*end*w*cos(angle),z,0,0,1) for sign in [-1,1]])
-                    if edge==0 and j%2==1:
-                        for sign in [-1,1]:
-                            a.box(x+sign*side*(w-5)*sin(angle),y+sign*end*(w-5)*cos(angle),z+8,
-                                  18 if j<36 else 10,5,5,WHITE if j%4==1 else GOLD,2,rz=-side*end*angle*180/pi)
-                a.surfaces.append((np.array(grid),color))
-    for j in range(-8,9):a.box(640+j*57,663,-893,3,81,4,'f9b375',2,rz=9)
+    # The central gate opens onto a round sunburst plaza.
+    cy=366 if town else 486
+    for w,z,col in [(213,-926,WHITE),(202,-920,'ffb879'),(187,-914,'ffe2ae')]:
+        a.ball(640,cy,z,w,w*.56,6,col)
+    avenue(a,path,town)
+    for j in range(12):
+        t=pi*j/6
+        a.ball(640+87*sin(t),cy+47*cos(t),-905,9,6,5,WHITE)
+    with a.at(640,cy,-882,rx=-54):star(a,0,0,0,35,'ffb54a')
+    if town:
+        for x in [436,844]:fountain(a,x,356,1.06)
+    else:
+        fountain(a,640,561,.92)
+        lake(a)
     for side in [-1,1]:
         for j in range(14):
             y=110+j*42
@@ -198,29 +204,38 @@ def grounds(town):
             with a.at(x,y,-616+j*22,rx=-16,ry=side*23,s=rand.uniform(.72,1.12)):
                 if j%3==0:house(a,rand.choice([RED,BLUE,ROSE]))
                 else:pine(a) if j%2 else tree(a)
-    coords=([(100,238),(383,260),(462,315),(821,303),(912,236),(1206,240),(96,452),(155,549),(460,488),(803,505),(1143,493),(1171,420)] if town else
-            [(91,221),(291,249),(560,210),(721,192),(990,230),(1196,230),(95,452),(261,396),(511,384),(768,404),(1023,395),(1180,464),(131,541),(451,532),(809,525),(1169,518)])
-    for i,(x,y) in enumerate(coords):
-        for j in range(2):
-            with a.at(x+j*35-17,y+j*17,-615,rx=-18,s=(.6 if town else .45)-.12*j):
-                if (i+j)%3==0:pine(a)
-                else:tree(a,rand.choice([GREEN,'37b782','76cd57','faa0af']))
-            a.ball(x+j*26-17,y+5+j*16,-578,56,19,15,'5ebc68')
-    for i in range(110):
-        x,y=rand.randrange(-100,1350),rand.randrange(150,597)
-        if min(abs(x-30),abs(x-1250))<40:continue
-        if any(abs(x-px)<91*s and abs(y-py)<69*s for _,px,py,s in places):continue
+    coords=([(51,280),(354,155),(530,128),(292,583),(473,453),(301,638)] if town else
+            [(25,296),(166,302),(237,142),(491,168),(540,226),(37,501),(272,565),(476,676)])
+    for side in [-1,1]:
+        for i,(u,y) in enumerate(coords):
+            x=640+side*(u-640)
+            if not town and x>760 and y>600:continue
+            for j in range(2):
+                with a.at(x+j*35-17,y+j*17,-615,rx=-18,s=(.67 if town else .51)-.13*j):
+                    if (i+j)%3==0:pine(a)
+                    else:tree(a,rand.choice([GREEN,'37b782','76cd57','faa0af']))
+                a.ball(x+j*26-17,y+5+j*16,-578,56,19,15,'5ebc68')
+    for i in range(200):
+        x,y=rand.randrange(-100,1350),rand.randrange(108,695)
+        if town and 294<min(x,1280-x)<520 and 263<y<400:continue
+        if town and 488<x<787 and 487<y<600:continue
+        if not town and 542<x<991 and y>495:continue
+        if np.min(np.linalg.norm(path-[x+13,y],axis=1))<42+y*.025:continue
+        if any(abs(x+13-px)<93*s and abs(y-py)<69*s for _,px,py,s in places):continue
         for j in range(3):
             with a.at(x+j*13,y+rand.randint(-6,6),-480,rx=-42,s=rand.uniform(.42,.66)):flower(a,rand.choice([WHITE,ROSE,SUN]))
     for x in range(-215,1550,44):
         a.ball(x,745+rand.randint(-12,9),-240,85,69,62,rand.choice([GREEN,LEAF,'7cd86f']))
         with a.at(x,732,-194,rx=-44,s=.63):flower(a,rand.choice([PINK,WHITE,SUN]))
-    for x in [-58,92,465,811,1187,1338]:
-        a.drum(x,563,-431,10,81,10,TEAL)
-        a.drum(x,604,-431,26,17,26,TEAL)
-        a.ball(x,522,-431,27,30,27,MILK)
-        a.drum(x,510,-431,33,17,33,RED,4,t=.5)
-        a.ball(x,498,-431,10,10,10,GOLD)
+    # Festival pennants frame the entry without blocking the path.
+    for side in [-1,1]:
+        for x,y in [(268,660),(12,562)] if not town else [(359,657),(49,438)]:
+            with a.at(640+side*(x-640),y,-435):
+                a.drum(0,-50,0,7,100,7,TEAL)
+                a.drum(0,0,0,21,12,21,TEAL)
+                a.ball(0,-101,0,14,14,14,SUN)
+                for j,col in enumerate([ROSE,SKY,GOLD]):
+                    a.box(9+j*12,-86+j*3,0,13,25,6,col,3)
     a.save('scene-district-'+zone,radius=32)
 
 if __name__=='__main__':

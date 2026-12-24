@@ -30,6 +30,7 @@ npm run build
 ### 태리월드 지도와 퍼레이드
 
 - `python3 tools/assetgen/toy/park.py`는 두 구역의 배경, 각 시설 모형의 WebP와 실시간 3D용 `src/three/play/parkModels.json`을 함께 만듭니다. `src/data/districts.json`에서 시설 좌표나 크기를 바꾸면 이 명령으로 길과 받침대도 맞춰 주세요.
+- 각 구역의 산책길은 `tools/assetgen/toy/promenade.py`의 `EAST`에서 조정합니다. 분수나 아이스크림 가게 앞에서 출발해 오른쪽을 지나 성 앞까지 가는 지점을 지정하면 왼쪽은 대칭으로 연결됩니다. `python3 tools/assetgen/toy/park.py`를 실행하면 배경과 이동 경로 `src/data/paradePaths.json`이 함께 갱신됩니다. `node --experimental-strip-types --test tests/park.test.mjs`로 행렬 간격과 터치 영역을 확인하세요.
 - `python3 tools/assetgen/toy/festival.py`는 여기에 퍼레이드, 회전목마 탑승객, 오리 가족까지 함께 생성합니다. 아이스크림과 보트는 `python3 tools/assetgen/toy/attractions.py`로 생성합니다. 전체 생성은 `python3 tools/assetgen/toy/build.py`를 사용합니다.
 - `march-<이름>.webp`는 120×144 픽셀 프레임을 8열 2행으로 배치합니다. 위는 걷기, 아래는 회전 인사입니다. 기본 악대와 획득한 스티커의 캐릭터만 불러옵니다.
 

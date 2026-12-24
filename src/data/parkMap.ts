@@ -1,12 +1,14 @@
+import paths from './paradePaths.json' with { type: 'json' };
 import districts from './districts.json' with { type: 'json' };
 
 export type District = keyof typeof districts;
 export const PLACES = (Object.keys(districts) as District[]).flatMap(zone =>
   districts[zone].map(([id, x, y, size]) => ({
     id: String(id), zone, x: Number(x), y: Number(y), size: Number(size),
-    hitY: Number(y) - (id === 'gate' ? (zone === 'park' ? 55 : 21) : 0),
-    width: id === 'gate' ? 212 : zone === 'town' ? 282 : 192,
-    height: id === 'gate' ? (zone === 'park' ? 268 : 210) : zone === 'town' ? 194 : 144,
+    labelY: Number(y) + Number(size) * (id === 'gate' ? 10 : zone === 'town' ? 48 : 54),
+    hitY: Number(y) - (id === 'gate' ? (zone === 'park' ? 81 : 54) : 0),
+    width: id === 'gate' ? (zone === 'park' ? 244 : 224) : zone === 'town' ? 282 : 192,
+    height: id === 'gate' ? (zone === 'park' ? 282 : 208) : zone === 'town' ? 194 : 144,
   })),
 );
 export type Place = typeof PLACES[number];
@@ -27,37 +29,36 @@ export const marchers: Record<string, string> = {
   mart: 'grandma', 'ice-cream': 'kid', garden: 'sheep', fire: 'firefighter',
 };
 
-export const MARCH_SPACING = 112;
-export const ROAD = { left: 30, right: 1250, top: 108, bottom: 686, radius: 106 };
-const { left, right, top, bottom, radius } = ROAD;
-const straight = right - left - 2 * radius;
-const side = bottom - top - 2 * radius;
-const bend = Math.PI * radius / 2;
-const half = straight + side + 2 * bend;
-export const LAP = 2 * half;
+export const MARCH_SPACING = 94;
 
-// Travel along the bottom and right, then mirror both axes for the other
-// half. Distance is in pixels, so spacing stays constant around corners.
-export function paradePoint(distance: number) {
-  const d = ((distance % LAP) + LAP) % LAP;
-  const p = d % half;
-  let x: number, y: number;
-  if (p < straight) {
-    x = left + radius + p;
-    y = bottom;
-  } else if (p < straight + bend) {
-    const angle = (p - straight) / radius;
-    x = right - radius + radius * Math.sin(angle);
-    y = bottom - radius + radius * Math.cos(angle);
-  } else if (p < straight + bend + side) {
-    x = right;
-    y = bottom - radius - (p - straight - bend);
-  } else {
-    const angle = (p - straight - bend - side) / radius;
-    x = right - radius + radius * Math.cos(angle);
-    y = top + radius - radius * Math.sin(angle);
+// The ground renderer exports the same closed curves it uses for the paving.
+// Measure each stretch once so the band keeps its pace on tight bends.
+function route(points: number[][]) {
+  let length = 0;
+  const segments = points.map(([x, y], i) => {
+    const [nextX, nextY] = points[(i + 1) % points.length];
+    const dx = nextX - x, dy = nextY - y;
+    const span = Math.hypot(dx, dy);
+    const start = length;
+    length += span;
+    return { start, x, y, vx: dx / span, vy: dy / span };
+  });
+  return { segments, length };
+}
+
+export const ROUTES = { park: route(paths.park), town: route(paths.town) };
+
+export function paradePoint(zone: District, distance: number) {
+  const { segments, length } = ROUTES[zone];
+  const d = ((distance % length) + length) % length;
+  let lo = 0, hi = segments.length;
+  while (hi - lo > 1) {
+    const mid = (hi + lo) >> 1;
+    if (segments[mid].start <= d) lo = mid;
+    else hi = mid;
   }
-  return d < half ? { x, y } : { x: left + right - x, y: top + bottom - y };
+  const { x, y, vx, vy, start } = segments[lo];
+  return { x: x + vx * (d - start), y: y + vy * (d - start), dir: vx < 0 ? -1 : 1 };
 }
 
 export function inCollectionOrder<T extends { id: string }>(all: T[], saved: string[]): T[] {
