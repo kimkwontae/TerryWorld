@@ -6,6 +6,9 @@ import { FONT, INK, TEAL } from './theme';
 import Phaser from 'phaser';
 import { Button } from './Button';
 import { HomeButton } from './HomeButton';
+import { AudioManager } from '../systems/AudioManager';
+import { Voice } from '../systems/Voice';
+import { actionIcon } from './actionIcon';
 
 export class Hud {
   constructor(
@@ -15,6 +18,20 @@ export class Hud {
     onPause: () => void,
   ) {
     new HomeButton(scene, onHome);
+
+    const voiceButton = new Button(scene, 1096, 64, 84, 78, '', () => {
+      AudioManager.sfx('click');
+      Voice.replay();
+    }, {
+      fill: 0xffffff,
+      hoverFill: 0xe0f2fe,
+      fontSize: 34,
+      strokeColor: 0xbfe3f7,
+      strokeWidth: 3,
+      radius: 36,
+    });
+    voiceButton.add(actionIcon(scene, 'sound').setScale(1.15));
+    voiceButton.setDepth(1000);
 
     const pauseButton = new Button(scene, 1200, 64, 96, 78, '', onPause, {
       fill: 0xffffff,

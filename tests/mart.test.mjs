@@ -72,3 +72,22 @@ test('free play and overpayment, including nine pieces of change', () => {
   first.pay(500);
   assert.deepEqual(first.change, [100, 100, 100]);
 });
+
+test('shopping lets the child take an unscanned item back out of the cart', () => {
+  const free = new Shopping();
+  free.add('apple');
+  free.add('banana');
+  assert.equal(free.remove(0), 'apple');
+  assert.deepEqual(free.cart, ['banana']);
+  assert.equal(free.remove(5), undefined);
+  const mission = new Shopping(missions[0]);
+  mission.add('apple');
+  mission.add('banana');
+  assert.equal(mission.ready, true);
+  assert.equal(mission.remove(1), 'banana');
+  assert.equal(mission.ready, false);
+  mission.add('banana');
+  mission.scan(0);
+  assert.equal(mission.remove(0), undefined);
+  assert.equal(mission.cart.length, 2);
+});

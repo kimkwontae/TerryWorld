@@ -53,10 +53,19 @@ export class Shop {
 export type Point = { x: number; y: number };
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
+export interface CarouselSeat {
+  x: number;
+  y: number;
+  depth: number;
+  rider: number;
+  /** Screen-space center of the visible boarding marker, updated by the scene. */
+  hit?: Point;
+}
+
 export const riders = ['kid', 'mom', 'dad', 'grandma', 'teacher', 'firefighter'];
 
 export class Carousel {
-  readonly seats = riders.map(() => ({ x: 0, y: 0, depth: 0, rider: -1 }));
+  readonly seats: CarouselSeat[] = riders.map(() => ({ x: 0, y: 0, depth: 0, rider: -1 }));
   count = 0;
   angle = 0;
   private time = 0;
@@ -74,10 +83,12 @@ export class Carousel {
   }
 
   nearest(point: Point) {
-    let best = -1, range = 136;
+    let best = -1, range = 150;
     this.seats.forEach((s, i) => {
       if (s.rider !== -1) return;
-      const d = Math.hypot(s.x - point.x, (s.y - 22 - point.y) * .84);
+      const x = s.hit?.x ?? s.x;
+      const y = s.hit?.y ?? s.y - 22;
+      const d = Math.hypot(x - point.x, (y - point.y) * .84);
       if (d < range) { best = i; range = d; }
     });
     return best;

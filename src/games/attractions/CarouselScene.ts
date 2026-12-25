@@ -21,6 +21,7 @@ export class CarouselScene extends AttractionScene {
   private hint!: Phaser.GameObjects.Text;
   private idle = 0;
   private endAngle = Infinity;
+  private misses = 0;
 
   constructor() { super('CarouselScene'); }
 
@@ -37,6 +38,7 @@ export class CarouselScene extends AttractionScene {
     this.endAngle = Infinity;
     this.pointer = undefined;
     this.idle = 0;
+    this.misses = 0;
     this.add.image(640, 286, 'scene-roundabout').setDisplaySize(1178, 490);
     this.add.image(640, 48, 'scene-canopy').setDisplaySize(1220, 175).setDepth(21);
     this.mounts = riders.map((_, i) => this.mount(i));
@@ -80,8 +82,9 @@ export class CarouselScene extends AttractionScene {
     person.setDepth(40);
     this.hand.setVisible(false);
     const move = (q: Point) => {
-      this.pointer = { x: q.x, y: q.y };
-      person.setPosition(q.x, q.y - 54);
+      const snapped = this.snapToNearest(q);
+      this.pointer = snapped;
+      person.setPosition(snapped.x, snapped.y - 54);
     };
     const reset = () => {
       this.pointer = undefined;
@@ -94,8 +97,14 @@ export class CarouselScene extends AttractionScene {
     this.gesture.begin(p, {
       move, cancel: reset,
       release: q => {
-        const slot = this.carousel.board(index, q);
-        if (slot === -1) { reset(); return; }
+        const snapped = this.snapToNearest(q);
+        const slot = this.carousel.board(index, snapped);
+        if (slot === -1) {
+          this.misses += 1;
+          reset();
+          return;
+        }
+        this.misses = 0;
         this.pointer = undefined;
         this.idle = 0;
         this.line.shift()!.destroy();
@@ -118,19 +127,36 @@ export class CarouselScene extends AttractionScene {
     });
   }
 
+  private snapToNearest(point: Point): Point {
+    const index = this.carousel.nearest(point);
+    if (index === -1) return point;
+    const seat = this.carousel.seats[index];
+    const target = seat.hit ?? { x: seat.x, y: seat.y - 22 };
+    const dx = target.x - point.x;
+    const dy = target.y - point.y;
+    if (Math.hypot(dx, dy) > 170) return point;
+    return { x: point.x + dx * 0.35, y: point.y + dy * 0.35 };
+  }
+
   update(_time: number, delta: number) {
     const c = this.carousel;
     if (c.angle >= this.endAngle) return;
     const dt = Math.min(delta, 90) / 1000;
-    c.step(dt, !!this.pointer);
+    const pace = this.misses >= 2 ? 0.55 : 1;
+    c.step(dt * pace, !!this.pointer);
     const focus = this.pointer ? c.nearest(this.pointer) : -1;
     this.mounts.forEach(({ root, saddle, marker }, i) => {
       const seat = c.seats[i];
       const scale = .89 + .15 * seat.depth;
-      root.setPosition(seat.x, 327 + seat.depth * 82).setDepth(10 + seat.depth * 5).setScale(scale);
+      const rootY = 327 + seat.depth * 82;
+      root.setPosition(seat.x, rootY).setDepth(10 + seat.depth * 5).setScale(scale);
       const direction = seat.depth < 0 ? -1 : 1;
-      saddle.setY((seat.y - root.y) / scale)
-        .setScale(direction * (.68 + .32 * Math.min(1, Math.abs(seat.depth) * 4)), 1);
+      const saddleScaleX = direction * (.68 + .32 * Math.min(1, Math.abs(seat.depth) * 4));
+      saddle.setY((seat.y - rootY) / scale).setScale(saddleScaleX, 1);
+      seat.hit = {
+        x: root.x + -21 * saddleScaleX * scale,
+        y: seat.y - 52 * scale,
+      };
       if (seat.rider === -1) marker.setFillStyle(i === focus ? 0x79ffab : 0xfffbdd)
         .setScale(i === focus ? 1.4 : 1);
     });

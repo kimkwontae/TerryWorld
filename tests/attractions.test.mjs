@@ -145,3 +145,16 @@ test('art and English cues are available and three new stickers append to an old
     assert.ok(en[g.title] && en[g.stickerLabel] && images.includes(g.iconTexture));
   }
 });
+
+test('carousel boarding uses the visible marker point when the scene provides it', () => {
+  const c = new Carousel();
+  c.step(0, false);
+  c.seats.forEach((seat, i) => {
+    seat.hit = { x: 100 + i * 190, y: 420 + (i % 2) * 70 };
+  });
+  const target = c.seats[2].hit;
+  assert.equal(c.nearest({ x: target.x + 4, y: target.y - 3 }), 2);
+  assert.equal(c.board(0, target), 2);
+  assert.equal(c.seats[2].rider, 0);
+  assert.equal(c.nearest({ x: target.x + 2, y: target.y }), -1);
+});

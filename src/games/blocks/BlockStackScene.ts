@@ -12,6 +12,8 @@ import { ScenePointerGesture } from '../../systems/ScenePointerGesture';
 import { PASTEL } from '../../ui/isometric';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { Button } from '../../ui/Button';
+import { SaveManager } from '../../systems/SaveManager';
+import { firstStickerCount } from '../../game/firstSticker';
 
 interface BlockType {
   key: string;
@@ -66,6 +68,7 @@ export class BlockStackScene extends BaseGameScene {
   private settledMs = 0;
   private completed = false;
   private lastBumpAt = 0;
+  private goalCount = STACK_GOALS.length;
 
   constructor() {
     super({
@@ -93,6 +96,11 @@ export class BlockStackScene extends BaseGameScene {
     this.stage = 0;
     this.stageStars = [];
     this.lastBumpAt = 0;
+    this.goalCount = firstStickerCount(
+      'blocks',
+      STACK_GOALS.length,
+      SaveManager.hasSticker('sticker-blocks'),
+    );
 
     this.setupCommonUi('블록 쌓기');
     Voice.speak('아래에 있는 블록을 끌어서 별까지 쌓아 봐.');
@@ -206,7 +214,7 @@ export class BlockStackScene extends BaseGameScene {
       fontSize: '22px',
       color: '#14507a',
     }).setOrigin(0.5).setDepth(50);
-    for (let index = 0; index < STACK_GOALS.length; index += 1) {
+    for (let index = 0; index < this.goalCount; index += 1) {
       this.stageStars.push(
         this.add.image(1050 + index * 34, 286, 'star')
           .setDisplaySize(24, 24)
@@ -228,7 +236,7 @@ export class BlockStackScene extends BaseGameScene {
       .setDisplaySize(goal.reach * 2, 14)
       .setFillStyle(0xfff2c9)
       .setStrokeStyle(2, 0x50617d, 0.35);
-    this.stageText.setText(`${index + 1}단계 / ${STACK_GOALS.length}`);
+    this.stageText.setText(`${index + 1}단계 / ${this.goalCount}`);
     this.stageStars.forEach((star, starIndex) => {
       const done = starIndex < index;
       const current = starIndex === index;
@@ -247,7 +255,7 @@ export class BlockStackScene extends BaseGameScene {
     this.showStageBanner(this.stage + 1);
     Voice.speak('와, 별에 닿았어!');
     this.time.delayedCall(1150, () => {
-      if (this.stage >= STACK_GOALS.length - 1) {
+      if (this.stage >= this.goalCount - 1) {
         this.finish();
         return;
       }
@@ -450,7 +458,9 @@ export class BlockStackScene extends BaseGameScene {
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'blocks',
         title: '블록 쌓기',
-        message: '다섯 단계를 모두 통과했어요!',
+        message: this.goalCount === 1
+          ? '별까지 블록을 쌓았어요!'
+          : '다섯 단계를 모두 통과했어요!',
         emoji: '🧱',
         accent: 0x8b5cf6,
       });

@@ -20,6 +20,7 @@ import { parkLogo } from '../ui/parkArt';
 import { landmark, loadMarchers, parade } from '../ui/parkMap';
 import { band, ROUTES, PLACES, MARCH_SPACING, type District, type Place } from '../data/parkMap';
 import { CREAM, FONT, INK, TEAL } from '../ui/theme';
+import { withinTouchSlop } from '../systems/touch';
 
 export class ParkScene extends Phaser.Scene {
   private district: District = 'park';
@@ -154,11 +155,11 @@ export class ParkScene extends Phaser.Scene {
     const restore = () => place.setScale(1);
     place.setScale(.94);
     this.gesture.begin(pointer, {
-      move: p => { if (Math.hypot(p.x - x, p.y - y) > 45) restore(); },
+      move: p => { if (!withinTouchSlop(x, y, p.x, p.y)) restore(); },
       cancel: restore,
       release: p => {
         restore();
-        if (Math.hypot(p.x - x, p.y - y) > 45 || !canNavigate() || this.album) return;
+        if (!withinTouchSlop(x, y, p.x, p.y) || !canNavigate() || this.album) return;
         lockNavigation();
         AudioManager.sfx('click');
         if (site.id === 'gate') {

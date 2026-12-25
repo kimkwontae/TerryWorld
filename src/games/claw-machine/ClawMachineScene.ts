@@ -10,6 +10,9 @@ import { drawToyPanel } from '../../ui/toyPanel';
 import { Button } from '../../ui/Button';
 import { applyViewportCamera } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
+import { SaveManager } from '../../systems/SaveManager';
+import { firstStickerCount } from '../../game/firstSticker';
+import { IdleAssistant, playFingerDemo } from '../../systems/IdleAssistant';
 
 interface ClawItem {
   id: string;
@@ -127,6 +130,12 @@ export class ClawMachineScene extends BaseGameScene {
   private banner: Phaser.GameObjects.Text | null = null;
   private busy = false;
   private completed = false;
+  private pulled = 0;
+  private goal = 3;
+  private misses = 0;
+  private firstRound = true;
+  private choiceForItem = new Map<string, Button>();
+  private assistant?: IdleAssistant;
 
   constructor() {
     super('ClawMachineScene');
@@ -146,6 +155,17 @@ export class ClawMachineScene extends BaseGameScene {
     this.banner = null;
     this.busy = false;
     this.completed = false;
+    this.pulled = 0;
+    this.misses = 0;
+    this.firstRound = !SaveManager.hasSticker('sticker-claw-machine');
+    this.goal = firstStickerCount(
+      'claw-machine',
+      Number.POSITIVE_INFINITY,
+      !this.firstRound,
+    );
+    this.choiceForItem.clear();
+    this.assistant?.destroy();
+    this.assistant = undefined;
 
     // Recover after the common auto-pause has appeared and the child resumes.
     this.game.events.on(GAME_EVENTS.APP_VISIBLE, this.handleAppVisible, this);
@@ -153,6 +173,8 @@ export class ClawMachineScene extends BaseGameScene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.game.events.off(GAME_EVENTS.APP_VISIBLE, this.handleAppVisible, this);
       this.events.off(Phaser.Scenes.Events.RESUME, this.handleSceneResume, this);
+      this.assistant?.destroy();
+      this.assistant = undefined;
     });
 
     this.setupCommonUi('인형뽑기');
@@ -181,6 +203,10 @@ export class ClawMachineScene extends BaseGameScene {
       .setDepth(1000);
 
     this.startCategory(0);
+    this.assistant = new IdleAssistant(this, {
+      nudge: () => this.gentleNudge(),
+      demo: () => this.fingerDemo(),
+    });
   }
 
   private drawTargetPanel(): void {
@@ -235,6 +261,8 @@ export class ClawMachineScene extends BaseGameScene {
     this.heldItem = null;
     this.resetClaw();
     this.busy = false;
+    this.misses = 0;
+    this.choiceForItem.clear();
 
     this.createPile(category);
     this.categoryText.setText(category.title);
@@ -282,11 +310,14 @@ export class ClawMachineScene extends BaseGameScene {
     const target = this.targetItem;
     this.targetImage.setTexture(target.texture).setDisplaySize(104, 104);
     this.categoryText.setText(
-      `${category.title} · ${this.remaining.length}/${category.items.length}`,
+      this.firstRound
+        ? `${category.title} · ${Math.min(this.pulled, this.goal)}/${this.goal}`
+        : `${category.title} · ${this.remaining.length}/${category.items.length}`,
     );
 
     this.choiceButtons.forEach((button) => button.destroy());
     this.choiceButtons = [];
+    this.choiceForItem.clear();
 
     const distractors = Phaser.Utils.Array.Shuffle(
       category.items.filter((item) => item.id !== target.id),
@@ -298,26 +329,30 @@ export class ClawMachineScene extends BaseGameScene {
       const button = new Button(
         this,
         xs[index],
-        622,
-        210,
-        64,
+        628,
+        206,
+        96,
         item.label,
         () => this.handleChoice(item.id),
         {
+          image: item.texture,
           fill: 0xfef3c7,
           hoverFill: 0xffffff,
           textColor: '#7c2d12',
-          fontSize: 26,
+          fontSize: 22,
           strokeColor: 0xf59e0b,
           strokeWidth: 3,
+          radius: 26,
         },
       );
       button.setDepth(1000);
       this.choiceButtons.push(button);
+      this.choiceForItem.set(item.id, button);
     });
 
     this.busy = false;
     this.setButtonsEnabled(true);
+    this.assistant?.reset();
   }
 
   private handleChoice(choiceId: string): void {
@@ -333,10 +368,15 @@ export class ClawMachineScene extends BaseGameScene {
       this.busy = false;
       return;
     }
+    const chosen = CATEGORIES[this.categoryIndex].items.find(
+      (candidate) => candidate.id === choiceId,
+    );
+    if (chosen) Voice.speak(chosen.label);
 
     if (choiceId === item.id) {
       void this.animateSuccess(item, view);
     } else {
+      this.misses += 1;
       void this.animateMiss(item, view);
     }
   }
@@ -367,10 +407,16 @@ export class ClawMachineScene extends BaseGameScene {
     view.destroy();
     this.itemViews.delete(item.id);
     this.remaining = this.remaining.filter((remaining) => remaining.id !== item.id);
+    this.pulled += 1;
+    this.misses = 0;
     this.showBanner('뽑기 성공!');
     AudioManager.sfx('success');
     await this.wait(620);
     this.resetClaw();
+    if (this.firstRound && this.pulled >= this.goal) {
+      this.finishGame();
+      return;
+    }
     this.nextMission();
   }
 
@@ -392,7 +438,7 @@ export class ClawMachineScene extends BaseGameScene {
     this.heldItem = null;
     view.setDepth(20);
     this.showBanner('앗, 놓쳤어요! 다시 해 볼까요?');
-    Voice.speak('아깝다! 한 번 더 해 볼까?');
+    Voice.follow('아깝다! 한 번 더 해 볼까?');
     AudioManager.sfx('reject');
 
     this.tweens.add({
@@ -408,6 +454,55 @@ export class ClawMachineScene extends BaseGameScene {
     this.resetClaw();
     this.busy = false;
     this.setButtonsEnabled(true);
+    if (this.misses >= 2) this.highlightTarget();
+  }
+
+  private highlightTarget(): void {
+    if (this.completed || !this.targetItem) {
+      return;
+    }
+    const view = this.itemViews.get(this.targetItem.id);
+    if (view) {
+      this.tweens.killTweensOf(view);
+      this.tweens.add({
+        targets: view,
+        angle: 16,
+        duration: 150,
+        yoyo: true,
+        repeat: 2,
+        ease: 'Sine.inOut',
+        onComplete: () => view.setAngle(view.getData('baseAngle') as number),
+      });
+    }
+    const button = this.choiceForItem.get(this.targetItem.id);
+    if (button) {
+      this.tweens.killTweensOf(button);
+      this.tweens.add({
+        targets: button,
+        scaleX: 1.1,
+        scaleY: 1.1,
+        duration: 230,
+        yoyo: true,
+        repeat: 2,
+      });
+    }
+  }
+
+  private gentleNudge(): void {
+    if (this.completed || this.busy) return;
+    this.highlightTarget();
+  }
+
+  private fingerDemo(): void {
+    if (this.completed || this.busy || !this.targetItem) return;
+    const button = this.choiceForItem.get(this.targetItem.id);
+    const view = this.itemViews.get(this.targetItem.id);
+    if (!button || !view) return;
+    playFingerDemo(
+      this,
+      { x: button.x, y: button.y - 40 },
+      { x: view.x, y: view.y - 8 },
+    );
   }
 
   private moveClaw(x: number, y: number, duration: number): Promise<void> {
@@ -603,7 +698,7 @@ export class ClawMachineScene extends BaseGameScene {
     this.completed = true;
     stageGameReward('claw-machine');
     this.busy = true;
-    this.categoryText.setText('모두 뽑았어요!');
+    this.categoryText.setText(this.firstRound ? '인형을 뽑았어요!' : '모두 뽑았어요!');
     AudioManager.sfx('success');
 
     this.time.delayedCall(900, () => {
@@ -611,7 +706,7 @@ export class ClawMachineScene extends BaseGameScene {
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'claw-machine',
         title: '인형뽑기',
-        message: '인형을 모두 뽑았어요!',
+        message: this.firstRound ? '인형을 뽑았어요!' : '인형을 모두 뽑았어요!',
         emoji: '🧸',
         accent: 0xf59e0b,
       });

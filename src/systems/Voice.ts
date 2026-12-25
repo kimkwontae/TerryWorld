@@ -39,6 +39,7 @@ let nextPrompt: string | undefined;
 let generation = 0;
 let nativeSpeaking = false;
 let keepAcrossNextSceneExit = false;
+let lastPrompt: string | undefined;
 
 function releaseRecording(keepQuiet = false) {
   if (!playing) return;
@@ -61,6 +62,10 @@ function stop() {
 
 export const Voice = {
   stop,
+  /** Replay the most recent instruction so a child can listen again. */
+  replay(): void {
+    if (lastPrompt) Voice.speak(lastPrompt);
+  },
   /** Let the current success sentence finish while the game hands off to ResultScene. */
   keepForSceneChange(): void {
     keepAcrossNextSceneExit = true;
@@ -79,6 +84,7 @@ export const Voice = {
     else Voice.speak(source);
   },
   speak(source: string): void {
+    lastPrompt = source;
     stop();
     if (!SaveManager.getSettings().sfx) return;
     const token = generation;

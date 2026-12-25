@@ -5,6 +5,8 @@ import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
 import { Voice } from '../../systems/Voice';
 import { stageGameReward } from '../../systems/RewardManager';
+import { SaveManager } from '../../systems/SaveManager';
+import { firstStickerCount } from '../../game/firstSticker';
 import { BaseGameScene } from '../BaseGameScene';
 import { applyViewportCamera, VIEW } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
@@ -71,6 +73,7 @@ export class TrainTravelScene extends BaseGameScene {
   private countBadge: Phaser.GameObjects.Container | null = null;
   private seatedDrag: SeatedDrag | null = null;
   private completed = false;
+  private rewardGoal = TRAVELERS.length;
 
   constructor() {
     super('TrainTravelScene');
@@ -92,6 +95,11 @@ export class TrainTravelScene extends BaseGameScene {
     this.windowSlots = [];
     this.seated = new Set<string>();
     this.completed = false;
+    this.rewardGoal = firstStickerCount(
+      'train-travel',
+      TRAVELERS.length,
+      SaveManager.hasSticker('sticker-train-travel'),
+    );
     this.spawnTimer = null;
     this.decorTimer = null;
     this.smokeTimer = null;
@@ -119,7 +127,7 @@ export class TrainTravelScene extends BaseGameScene {
       .setOrigin(0.5)
       .setDepth(1000);
 
-    this.countText = gameText(this, 640, 236, `승객 0/${TRAVELERS.length}`, {
+    this.countText = gameText(this, 640, 236, `승객 0/${this.rewardGoal}`, {
         fontFamily: FONT,
         fontSize: '24px',
         color: '#1e3a8a',
@@ -565,9 +573,9 @@ export class TrainTravelScene extends BaseGameScene {
     });
     this.announceCount(this.seated.size, 1);
 
-    if (this.seated.size >= TRAVELERS.length) {
+    if (this.seated.size >= this.rewardGoal) {
       this.time.delayedCall(900, () => {
-        if (this.seated.size >= TRAVELERS.length) {
+        if (this.seated.size >= this.rewardGoal) {
           this.finishGame();
         }
       });
@@ -730,7 +738,7 @@ export class TrainTravelScene extends BaseGameScene {
   }
 
   private announceCount(count: number, delta: number): void {
-    this.countText.setText(`승객 ${count}/${TRAVELERS.length}`);
+    this.countText.setText(`승객 ${Math.min(count, this.rewardGoal)}/${this.rewardGoal}`);
     this.tweens.killTweensOf(this.countText);
     this.countText.setScale(1);
     this.tweens.add({
@@ -1007,7 +1015,12 @@ export class TrainTravelScene extends BaseGameScene {
 
     const icon = this.add.image(0, -44, 'train-locomotive').setDisplaySize(98, 74);
 
-    const title = gameText(this, 0, 18, '모두 기차에 탔어요!', {
+    const title = gameText(
+      this,
+      0,
+      18,
+      this.rewardGoal === TRAVELERS.length ? '모두 기차에 탔어요!' : '첫 승객들이 탔어요!',
+      {
         fontFamily: FONT,
         fontSize: '38px',
         color: '#14507a',
@@ -1039,7 +1052,9 @@ export class TrainTravelScene extends BaseGameScene {
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'train-travel',
         title: '기차여행',
-        message: '사람들을 모두 기차에 태웠어요!',
+        message: this.rewardGoal === TRAVELERS.length
+          ? '사람들을 모두 기차에 태웠어요!'
+          : '첫 승객들을 기차에 태웠어요!',
         emoji: '🚂',
         accent: 0x3b82f6,
       });

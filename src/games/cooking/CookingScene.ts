@@ -12,6 +12,10 @@ import { ScenePointerGesture } from '../../systems/ScenePointerGesture';
 import { PASTEL, drawSoftShadow } from '../../ui/isometric';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { Button } from '../../ui/Button';
+import { TOUCH_SLOP } from '../../systems/touch';
+import { SaveManager } from '../../systems/SaveManager';
+import { firstStickerCount } from '../../game/firstSticker';
+import { IdleAssistant, playFingerDemo } from '../../systems/IdleAssistant';
 import { MomChef } from './entities/MomChef';
 import { FOOD_LABELS, RECIPES, type Ingredient } from './recipes';
 
@@ -22,7 +26,6 @@ const TRAY_Y = 604;
 const POT_X = 700;
 const POT_Y = 420;
 const POT_DROP = new Phaser.Geom.Rectangle(548, 300, 304, 234);
-const TAP_SLOP = 48;
 const POT_SLOTS = [[-62, -66], [0, -66], [62, -66], [-32, -28], [32, -28], [0, 8]];
 
 export class CookingScene extends BaseGameScene {
@@ -43,6 +46,16 @@ export class CookingScene extends BaseGameScene {
   private steam!: Phaser.GameObjects.Container;
   private resultLayer: Phaser.GameObjects.Container | null = null;
   private phase: 'ingredients' | 'cooking' | 'result' | 'complete' = 'ingredients';
+  private goalCount = RECIPES.length;
+  private trayTiles = new Map<
+    Ingredient,
+    {
+      tile: Phaser.GameObjects.Rectangle;
+      image: Phaser.GameObjects.Image;
+      label: Phaser.GameObjects.Text;
+    }
+  >();
+  private assistant?: IdleAssistant;
 
   constructor() {
     super('CookingScene');
@@ -56,17 +69,24 @@ export class CookingScene extends BaseGameScene {
     this.trayLayer = null;
     this.recipeLayer = null;
     this.resultLayer = null;
+    this.trayTiles.clear();
+    this.goalCount = firstStickerCount(
+      'cooking',
+      RECIPES.length,
+      SaveManager.hasSticker('sticker-cooking'),
+    );
     this.gesture = new ScenePointerGesture(this);
 
     this.setupCommonUi('요리교실');
     Voice.speak('그림에 있는 재료를 냄비에 넣어 보자.');
 
-    gameText(this, 640, 112, '재료를 톡 누르거나 냄비로 끌어다 놓아요', {
+    gameText(this, 640, 110, '재료를 톡 누르거나 냄비로 끌어다 놓아요\n냄비 속 재료를 톡 누르면 뺄 수 있어요', {
         fontFamily: FONT,
-        fontSize: '22px',
+        fontSize: '20px',
         color: '#7c2d12',
         stroke: '#ffffff',
         strokeThickness: 6,
+        align: 'center',
       })
       .setOrigin(0.5)
       .setDepth(150);
@@ -92,6 +112,10 @@ export class CookingScene extends BaseGameScene {
     if (data) delete data.shoppingRecipe;
     this.recipeOrder = [...RECIPES.slice(first), ...RECIPES.slice(0, first)];
     this.startRecipe(0);
+    this.assistant = new IdleAssistant(this, {
+      nudge: () => this.gentleNudge(),
+      demo: () => this.fingerDemo(),
+    });
   }
 
   private createPot(): void {
@@ -141,6 +165,7 @@ export class CookingScene extends BaseGameScene {
 
     this.buildRecipeCard();
     this.buildTray();
+    this.assistant?.reset();
   }
 
   private buildRecipeCard(): void {
@@ -153,7 +178,7 @@ export class CookingScene extends BaseGameScene {
     g.lineStyle(4, recipe.accent, 0.5);
     g.strokeRoundedRect(-370, -56, 740, 112, 20);
 
-    const progress = gameText(this, -346, -42, `레시피 ${this.recipeIndex + 1}/${RECIPES.length}`, {
+    const progress = gameText(this, -346, -42, `레시피 ${this.recipeIndex + 1}/${this.goalCount}`, {
         fontFamily: FONT,
         fontSize: '18px',
         color: '#14507a',
@@ -203,6 +228,7 @@ export class CookingScene extends BaseGameScene {
 
   private buildTray(): void {
     this.trayLayer?.destroy(true);
+    this.trayTiles.clear();
 
     const recipe = this.recipeOrder[this.recipeIndex];
     const distractors = Phaser.Utils.Array.Shuffle(
@@ -231,6 +257,7 @@ export class CookingScene extends BaseGameScene {
         })
         .setOrigin(0.5);
       tray.add([card, tile, image, label]);
+      this.trayTiles.set(key, { tile, image, label });
       tile.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
         this.pickIngredient(pointer, key, tile, image, label);
       });
@@ -261,7 +288,7 @@ export class CookingScene extends BaseGameScene {
     };
     const began = this.gesture.begin(pointer, {
       move: (point) => {
-        if (!dragged && Phaser.Math.Distance.BetweenPoints(start, point) <= TAP_SLOP) {
+        if (!dragged && Phaser.Math.Distance.BetweenPoints(start, point) <= TOUCH_SLOP) {
           return;
         }
         dragged = true;
@@ -270,7 +297,7 @@ export class CookingScene extends BaseGameScene {
       },
       release: (point) => {
         this.potHighlight.setVisible(false);
-        const tapped = !dragged && Phaser.Math.Distance.BetweenPoints(start, point) <= TAP_SLOP;
+        const tapped = !dragged && Phaser.Math.Distance.BetweenPoints(start, point) <= TOUCH_SLOP;
         if (!tapped && !POT_DROP.contains(point.x, point.y)) {
           cancel();
           return;
@@ -305,10 +332,68 @@ export class CookingScene extends BaseGameScene {
       ease: 'Quad.easeIn',
       onComplete: () => {
         preview.destroy();
-        icon.setAlpha(1);
+        icon.setAlpha(1).setInteractive({ useHandCursor: true });
+        icon.on('pointerdown', () => this.removeFromPot(key, icon));
         this.showSplash(POT_X + x, POT_Y + y);
       },
     });
+  }
+
+  private removeFromPot(key: Ingredient, icon: Phaser.GameObjects.Image): void {
+    if (this.phase !== 'ingredients' || this.gesture.active) {
+      return;
+    }
+    const index = this.pot.indexOf(key);
+    if (index < 0) {
+      return;
+    }
+    this.pot.splice(index, 1);
+    icon.destroy();
+    const tile = this.trayTiles.get(key);
+    if (tile) {
+      tile.tile.setInteractive();
+      tile.image.setVisible(true);
+      tile.label.setAlpha(1);
+    }
+    this.updateRecipeChecks();
+    AudioManager.sfx('pop');
+    Voice.speak(FOOD_LABELS[key]);
+    if (this.matchesRecipe()) Voice.follow('이제 불 켜기 버튼을 눌러 봐.');
+  }
+
+  private nextNeededIngredient(): Ingredient | undefined {
+    const recipe = this.recipeOrder[this.recipeIndex];
+    return recipe.ingredients.find((key) => !this.pot.includes(key));
+  }
+
+  private gentleNudge(): void {
+    if (this.phase !== 'ingredients' || this.gesture.active) return;
+    const key = this.nextNeededIngredient();
+    const tile = key ? this.trayTiles.get(key) : undefined;
+    if (tile) {
+      this.tweens.killTweensOf(tile.image);
+      this.tweens.add({
+        targets: tile.image,
+        scaleX: tile.image.scaleX * 1.14,
+        scaleY: tile.image.scaleY * 1.14,
+        duration: 240,
+        yoyo: true,
+        repeat: 2,
+        ease: 'Sine.inOut',
+      });
+    }
+  }
+
+  private fingerDemo(): void {
+    if (this.phase !== 'ingredients' || this.gesture.active) return;
+    const key = this.nextNeededIngredient();
+    const tile = key ? this.trayTiles.get(key) : undefined;
+    if (!tile) return;
+    playFingerDemo(
+      this,
+      { x: 640 + tile.image.x, y: TRAY_Y + tile.image.y },
+      { x: POT_X, y: POT_Y - 24 },
+    );
   }
 
   private updateRecipeChecks(): void {
@@ -468,7 +553,7 @@ export class CookingScene extends BaseGameScene {
       panel.add(wobble);
     }
 
-    const successLabel = this.recipeIndex === RECIPES.length - 1 ? '완성!' : '다음 요리';
+    const successLabel = this.recipeIndex === this.goalCount - 1 ? '완성!' : '다음 요리';
     const button = new Button(this, 640, 482, 220, 62, success ? successLabel : '다시 해 볼까?', () => {
       if (success) {
         this.nextRecipe();
@@ -491,14 +576,17 @@ export class CookingScene extends BaseGameScene {
 
   private nextRecipe(): void {
     const next = this.recipeIndex + 1;
-    if (next >= RECIPES.length) {
+    if (next >= this.goalCount) {
       this.phase = 'complete';
       stageGameReward('cooking');
       Voice.keepForSceneChange();
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'cooking',
         title: '요리교실',
-        message: `${RECIPES.length}가지 요리를 모두 만들었어요!`,
+        message:
+          this.goalCount === 1
+            ? '요리를 완성했어요!'
+            : `${this.goalCount}가지 요리를 모두 만들었어요!`,
         emoji: '🍳',
         accent: 0xf97316,
       });

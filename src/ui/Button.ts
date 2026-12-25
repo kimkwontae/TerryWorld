@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 
 export interface ButtonOptions {
   icon?: ActionIcon;
+  image?: string;
   fill?: number;
   hoverFill?: number;
   textColor?: string;
@@ -19,7 +20,7 @@ export class Button extends Phaser.GameObjects.Container {
   private readonly buttonHeight: number;
   private readonly background: Phaser.GameObjects.Graphics;
   private readonly labelText: Phaser.GameObjects.Text;
-  private readonly options: Required<Omit<ButtonOptions, 'icon'>>;
+  private readonly options: Required<Omit<ButtonOptions, 'icon' | 'image'>>;
   private currentFill: number;
 
   constructor(
@@ -55,12 +56,17 @@ export class Button extends Phaser.GameObjects.Container {
         align: 'center',
       })
       .setOrigin(0.5)
-      .fitTo(width - (options.icon ? 100 : 22));
+      .fitTo(width - (options.icon || options.image ? 100 : 22));
 
     this.add([this.background, this.labelText]);
     if (options.icon) {
       this.labelText.setX(20);
       this.add(actionIcon(scene, options.icon).setX(-width / 2 + 39));
+    } else if (options.image) {
+      this.labelText.setX(24);
+      this.add(
+        scene.add.image(-width / 2 + 50, 0, options.image).setDisplaySize(64, 64),
+      );
     }
     this.draw(this.currentFill);
     this.setSize(width, height);

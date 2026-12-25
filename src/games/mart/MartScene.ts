@@ -145,7 +145,20 @@ export class MartScene extends MartStage {
     const slot = (i: number) => 266 + 101 * i;
     for (let i = 0; i < capacity; i++) {
       this.put(this.add.circle(slot(i), 631, 46, 0xffffff, .72));
-      if (cart[i]) this.picture(slot(i), 631, products[cart[i]][2], 99);
+      if (cart[i]) {
+        this.picture(slot(i), 631, products[cart[i]][2], 99);
+        this.put(this.add.circle(slot(i) + 32, 599, 16, 0xf87171))
+          .setStrokeStyle(3, 0xffffff);
+        this.put(this.label(slot(i) + 32, 598, '×', 20, 22, '#ffffff'));
+        this.zone(slot(i), 631, 96, 96).on('pointerdown', () => {
+          if (this.gesture.active) return;
+          const removed = this.trip.remove(i);
+          if (!removed) return;
+          AudioManager.sfx('pop');
+          Voice.speak(products[removed][0]);
+          this.shop();
+        });
+      }
     }
     const checkout = this.button(1060, 630, 304, '계산하러 가기', () => this.scanPage(), gold);
     checkout.setEnabled(ready);
@@ -156,6 +169,16 @@ export class MartScene extends MartStage {
       if (target) this.pulse(target);
     };
     this.hint(suggest);
+    this.idleHelp(suggest, () => {
+      if (this.gesture.active) return;
+      if (ready) {
+        this.demoFinger({ x: 1060, y: 582 }, { x: 1060, y: 628 });
+        return;
+      }
+      const item = this.nextItem();
+      const target = item ? pictures.get(item) ?? shortcuts.get(item) : pictures.get(stock[0]);
+      if (target) this.demoFinger({ x: target.x, y: target.y - 46 }, { x: 133, y: 618 });
+    });
 
     const produce = this.aisle === section('apple') || this.aisle === section('carrot');
     const bakery = this.aisle === section('bread');
@@ -330,9 +353,15 @@ export class MartScene extends MartStage {
       const i = cart.findIndex((_, n) => !scanned.has(n));
       if (i >= 0) scan(i);
     }, near);
-    this.hint(() => {
+    const nudge = () => {
       const next = targets.find((_, i) => !scanned.has(i));
       if (next) this.pulse(next.image);
+    };
+    this.hint(nudge);
+    this.idleHelp(nudge, () => {
+      if (this.gesture.active) return;
+      const next = targets.find((_, i) => !scanned.has(i));
+      if (next) this.demoFinger({ x: 233, y: 590 }, { x: next.x, y: 359 });
     });
     Voice.speak('물건을 톡 누르거나, 리더기로 찍어 볼까?');
   }
@@ -394,6 +423,13 @@ export class MartScene extends MartStage {
     };
     if (mission?.level === 1) suggest();
     this.hint(suggest, mission?.level === 1 ? 1900 : 4200);
+    this.idleHelp(suggest, () => {
+      if (this.trip.paid >= total || this.gesture.active) return;
+      const amount = denominations.filter(n => n <= total - this.trip.paid).at(-1);
+      if (amount === undefined) return;
+      const target = pieces[denominations.indexOf(amount)];
+      if (target) this.demoFinger({ x: target.x, y: target.y - 20 }, { x: 640, y: 425 });
+    });
     Voice.follow(['모두 얼마일까?', won(total), '돈을 누르거나 여기로 옮겨 볼까?'].join('\n'));
   }
 

@@ -113,6 +113,13 @@ export class Shopping {
     return true;
   }
 
+  /** Take an unscanned item out of the cart so the child can undo a selection. */
+  remove(index: number): Product | undefined {
+    if (this.scanned.size || this.paid || this.total) return undefined;
+    if (index < 0 || index >= this.cart.length) return undefined;
+    return this.cart.splice(index, 1)[0];
+  }
+
   scan(index: number): boolean {
     if (!this.ready || !this.cart[index] || this.scanned.has(index)) return false;
     this.scanned.add(index);

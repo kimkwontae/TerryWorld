@@ -11,6 +11,8 @@ import { drawToyPanel } from '../../ui/toyPanel';
 import { gameText } from '../../ui/gameText';
 import { CREAM, INK, TEAL } from '../../ui/theme';
 import { won } from './shopping';
+import { TOUCH_SLOP } from '../../systems/touch';
+import { IdleAssistant, playFingerDemo } from '../../systems/IdleAssistant';
 
 export const mint = 0x96f0cf;
 export const gold = 0xffd965;
@@ -23,6 +25,7 @@ export abstract class MartStage extends BaseGameScene {
   private homeArt!: ReturnType<typeof showSet>;
   private storeArt!: ReturnType<typeof showSet>;
   private hintTimer?: Phaser.Time.TimerEvent;
+  protected assistant?: IdleAssistant;
 
   preload(): void {
     loadSet(this, 'scene-opening');
@@ -40,6 +43,8 @@ export abstract class MartStage extends BaseGameScene {
   }
 
   protected clearPage(home = false): void {
+    this.assistant?.destroy();
+    this.assistant = undefined;
     this.gesture.cancel();
     this.time.removeAllEvents();
     this.tweens.killAll();
@@ -55,6 +60,15 @@ export abstract class MartStage extends BaseGameScene {
   protected hint(fn: () => void, delay = 4500): void {
     this.hintTimer?.remove();
     this.hintTimer = this.time.addEvent({ delay, loop: true, callback: fn });
+  }
+
+  protected idleHelp(nudge: () => void, demo: () => void): void {
+    this.assistant?.destroy();
+    this.assistant = new IdleAssistant(this, { nudge, demo });
+  }
+
+  protected demoFinger(from: { x: number; y: number }, to: { x: number; y: number }): void {
+    playFingerDemo(this, from, to);
   }
 
   protected put<T extends Phaser.GameObjects.GameObject>(obj: T): T {
@@ -106,7 +120,7 @@ export abstract class MartStage extends BaseGameScene {
       let moved = false;
       this.gesture.begin(pointer, {
         move: p => {
-          if (Math.hypot(p.x - startX, p.y - startY) >= 32) moved = true;
+          if (Math.hypot(p.x - startX, p.y - startY) >= TOUCH_SLOP) moved = true;
           this.page.bringToTop(piece);
           piece.setPosition(p.x + x - startX, p.y + y - startY);
           move?.(p);
@@ -114,7 +128,7 @@ export abstract class MartStage extends BaseGameScene {
         release: p => {
           const dx = p.x - startX;
           const dy = p.y - startY;
-          const hit = (!moved && Math.hypot(dx, dy) < 32) || accept(p);
+          const hit = (!moved && Math.hypot(dx, dy) < TOUCH_SLOP) || accept(p);
           reset();
           if (hit) done();
           else miss?.(dx, dy);

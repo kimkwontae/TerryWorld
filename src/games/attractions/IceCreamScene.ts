@@ -6,6 +6,7 @@ import { Voice } from '../../systems/Voice';
 import { ScenePointerGesture } from '../../systems/ScenePointerGesture';
 import { actionIcon } from '../../ui/actionIcon';
 import { drawToyPanel } from '../../ui/toyPanel';
+import { TOUCH_SLOP } from '../../systems/touch';
 
 const scoop = (i: number) => 'scoop-' + flavors[i].key;
 const coneX = 1040;
@@ -125,7 +126,7 @@ export class IceCreamScene extends AttractionScene {
     const dig = this.tweens.add({ targets: held, x: x + 12, y: 540, scale: 1, duration: 170 });
     let dragged = false;
     const move = (p: Point) => {
-      if (distance(p, start) > 43) dragged = true;
+      if (distance(p, start) > TOUCH_SLOP) dragged = true;
       if (dragged) {
         dig.stop();
         held.setScale(1).setPosition(p.x, p.y - 55);

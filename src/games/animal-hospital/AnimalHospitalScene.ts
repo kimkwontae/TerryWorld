@@ -10,6 +10,8 @@ import { AudioManager } from '../../systems/AudioManager';
 import { ScenePointerGesture } from '../../systems/ScenePointerGesture';
 import { WebAudioBus } from '../../systems/WebAudioBus';
 import { completeGame } from '../../systems/RewardManager';
+import { SaveManager } from '../../systems/SaveManager';
+import { firstStickerCount } from '../../game/firstSticker';
 import { Button } from '../../ui/Button';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { createToolIcon } from './hospitalArt';
@@ -70,6 +72,7 @@ export class AnimalHospitalScene extends BaseGameScene {
   private visitCount = 0;
   private discovered = new Set<number>();
   private milestoneHandled = false;
+  private rewardGoal = HOSPITAL_PATIENTS.length;
   private pendingReward = false;
   private rewardOpen = false;
   private rewardOverlay: Phaser.GameObjects.Container | null = null;
@@ -144,6 +147,11 @@ export class AnimalHospitalScene extends BaseGameScene {
     this.step = 0;
     this.visitCount = 0;
     this.discovered = new Set<number>();
+    this.rewardGoal = firstStickerCount(
+      'animal-hospital',
+      HOSPITAL_PATIENTS.length,
+      SaveManager.hasSticker('sticker-animal-hospital'),
+    );
     this.milestoneHandled = false;
     this.pendingReward = false;
     this.rewardOpen = false;
@@ -610,7 +618,7 @@ export class AnimalHospitalScene extends BaseGameScene {
       const noteIndex = Phaser.Math.Clamp(this.discovered.size - 1, 0, 7);
       this.later(90, () => WebAudioBus.note(noteIndex, 0.45));
       if (
-        this.discovered.size === HOSPITAL_PATIENTS.length &&
+        this.discovered.size >= this.rewardGoal &&
         !this.milestoneHandled
       ) {
         this.milestoneHandled = true;
