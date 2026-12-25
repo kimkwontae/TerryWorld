@@ -1,6 +1,7 @@
 import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
+import { Voice } from '../../systems/Voice';
 import { BaseGameScene } from '../BaseGameScene';
 import { SCENE_KEYS } from '../../game/events';
 import { applyViewportCamera, VIEW } from '../../game/viewport';
@@ -111,6 +112,7 @@ export class AnimalHospitalScene extends BaseGameScene {
 
     this.createNextButton();
     this.setupCommonUi('동물병원');
+    Voice.speak('반짝이는 도구를 골라서 동물을 톡 눌러 줘.');
     this.gesture = new ScenePointerGesture(this);
     this.ambientTweens.push(
       this.tweens.add({
@@ -467,6 +469,8 @@ export class AnimalHospitalScene extends BaseGameScene {
         this.destroyGhost();
         if (this.phase === 'treating' && !this.busy && PATIENT_HIT.contains(x, y)) {
           this.applyTool(toolId);
+        } else if (this.phase === 'treating' && !this.busy) {
+          Voice.speak('이제 동물을 눌러 봐.');
         }
       },
       cancel: () => {
@@ -546,6 +550,7 @@ export class AnimalHospitalScene extends BaseGameScene {
       }
     } else {
       this.tray.setPrompt('괜찮아요! 반짝이는 도구를 눌러요', 'oops');
+      Voice.speak('반짝이는 도구를 골라서 동물을 톡 눌러 줘.');
       this.later(460, () => {
         this.busy = false;
         if (this.phase === 'treating') {
@@ -569,6 +574,7 @@ export class AnimalHospitalScene extends BaseGameScene {
     }
     this.phase = 'healed';
     this.busy = true;
+    Voice.speak('다 나았어! 돌봐 줘서 고마워.');
     this.clearGuide();
     this.deselectTool(false);
     this.destroyGhost();

@@ -1,3 +1,4 @@
+import { Voice } from '../../systems/Voice';
 import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
@@ -57,6 +58,7 @@ export class CookingScene extends BaseGameScene {
     this.gesture = new ScenePointerGesture(this);
 
     this.setupCommonUi('요리교실');
+    Voice.speak('그림에 있는 재료를 냄비에 넣어 보자.');
 
     gameText(this, 640, 112, '재료를 톡 누르거나 냄비로 끌어다 놓아요', {
         fontFamily: FONT,
@@ -292,6 +294,7 @@ export class CookingScene extends BaseGameScene {
     const icon = this.add.image(x, y, key).setDisplaySize(40, 40).setAlpha(0);
     this.potContents.add(icon);
     this.updateRecipeChecks();
+    if (this.matchesRecipe()) Voice.speak('이제 불 켜기 버튼을 눌러 봐.');
     this.tweens.add({
       targets: preview,
       x: POT_X + x,
@@ -323,17 +326,24 @@ export class CookingScene extends BaseGameScene {
     });
   }
 
+  private matchesRecipe(): boolean {
+    const { ingredients } = this.recipeOrder[this.recipeIndex];
+    return this.pot.length === ingredients.length && ingredients.every(key => this.pot.includes(key));
+  }
+
   private cook(): void {
     if (this.phase !== 'ingredients' || this.gesture.active) {
       return;
     }
     if (this.pot.length === 0) {
       this.showHint('재료를 먼저 넣어요');
+      Voice.speak('그림에 있는 재료를 냄비에 넣어 보자.');
       AudioManager.sfx('reject');
       return;
     }
 
     this.phase = 'cooking';
+    Voice.stop();
     this.stoveButton.setEnabled(false);
     this.stoveButton.setLabel('요리 중…');
     AudioManager.sfx('whoosh');
@@ -364,15 +374,13 @@ export class CookingScene extends BaseGameScene {
     });
 
     this.time.delayedCall(900, () => {
-      const { ingredients } = this.recipeOrder[this.recipeIndex];
-      const matchesRecipe = this.pot.length === ingredients.length &&
-        ingredients.every((key) => this.pot.includes(key));
-      this.showResult(matchesRecipe);
+      this.showResult(this.matchesRecipe());
     });
   }
 
   private showResult(success: boolean): void {
     this.phase = 'result';
+    if (!success) Voice.speak('어떤 재료가 필요한지 다시 볼까?');
     this.tweens.killTweensOf([this.fire, this.steam, this.potContents]);
     this.fire.setAlpha(0.25);
     this.steam.setAlpha(0).setY(-76);

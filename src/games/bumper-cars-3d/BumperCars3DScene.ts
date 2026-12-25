@@ -1,3 +1,4 @@
+import { Voice } from '../../systems/Voice';
 import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
@@ -110,6 +111,7 @@ export class BumperCars3DScene extends BaseGameScene {
         return;
       }
       this.ready = true;
+      if (!this.scene.isPaused()) Voice.speak('화면을 꾹 누르고, 옆으로 움직여서 별을 모아 봐!');
       this.starsTotal = world.starsTotal;
       this.updateStarText(0);
       this.destroyLoadingText();
@@ -373,6 +375,7 @@ export class BumperCars3DScene extends BaseGameScene {
       return;
     }
     this.completed = true;
+    Voice.speak('우와, 별을 다 모았어!');
     this.clearPointers();
     AudioManager.sfx('success');
 
@@ -459,6 +462,8 @@ export class BumperCars3DScene extends BaseGameScene {
       return;
     }
     this.fallbackStarted = true;
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, Voice.stop);
+    if (!this.scene.isPaused()) Voice.speak('이 기기에서는 3D 놀이를 열 수 없어요');
     this.ready = false;
     this.pointers.clear();
     this.destroyLoadingText();
@@ -475,7 +480,7 @@ export class BumperCars3DScene extends BaseGameScene {
       })
       .setOrigin(0.5)
       .setDepth(3000);
-    this.time.delayedCall(1500, () => {
+    this.time.delayedCall(3500, () => {
       this.scene.start(SCENE_KEYS.PARK);
     });
   }

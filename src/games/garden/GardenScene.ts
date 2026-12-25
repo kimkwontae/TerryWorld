@@ -11,11 +11,11 @@ import { gameText } from '../../ui/gameText';
 import { INK } from '../../ui/theme';
 import { THREE_PERFORMANCE } from '../../three/config';
 import type { GardenWorld } from '../../three/play/GardenWorld';
-import { grow, growthWords, harvest, plant, plants, restoreGarden, ripe, stage, starter,
+import { grow, growthWords, harvest, plant, plants, restoreGarden, ripe, stage, starter, starterLine,
   type GardenSave, type Species } from './plants';
 
-const plantHint = '씨앗을 골라 흙에 심어요';
-const waterHint = '오른쪽 아래 분무기를 눌러 물을 줘요!';
+const plantHint = '우리 뭐 심어 볼까? 씨앗을 골라 봐.';
+const waterHint = '오른쪽 아래 분무기로 물을 줘 볼까?';
 const nozzle = { x: 1107, y: 532 };
 const friends = ['나비', '꿀벌', '개구리', '달팽이', '무당벌레', '바람개비'];
 
@@ -67,7 +67,7 @@ export class GardenScene extends PlayScene<GardenWorld> {
     cloud.on('pointerdown', () => {
       if (this.book) return;
       world.rain = 4;
-      this.say('비가 내려요!');
+      this.say('어? 비가 오네!');
       AudioManager.sfx('splash');
       this.tweens.add({ targets: cloud, angle: 12, duration: 180, yoyo: true, repeat: 2 });
     });
@@ -122,7 +122,7 @@ export class GardenScene extends PlayScene<GardenWorld> {
   }
 
   private hint() {
-    this.say(this.garden.plots.some(p => p?.water === ripe) ? '반짝이는 식물을 눌러요!' :
+    this.say(this.garden.plots.some(p => p?.water === ripe) ? '반짝이는 식물을 톡 눌러 봐.' :
       this.garden.plots.some(Boolean) ? waterHint : plantHint);
   }
 
@@ -155,8 +155,9 @@ export class GardenScene extends PlayScene<GardenWorld> {
         if (this.garden.plots.every(Boolean)) { this.hint(); return; }
         this.selected = id;
         this.selection.clear().lineStyle(6, 0x12aa88).strokeRoundedRect(x - 53, 581, 106, 112, 20);
-        Voice.speak(name + '\n' + starter(id));
-        this.say('빈 흙을 눌러요!', false);
+        Voice.speak(name + '\n' + starterLine(id));
+        this.say('빈 화분에 심어 보자.', false);
+        Voice.follow('빈 화분에 심어 보자.');
         const ghost = this.add.image(x, 619, icon).setDisplaySize(92, 92).setVisible(false).setDepth(810);
         const reset = () => { ghost.destroy(); if (this.world) this.world.highlight = -1; };
         this.gesture.begin(p, {
@@ -176,7 +177,7 @@ export class GardenScene extends PlayScene<GardenWorld> {
   }
 
   private sow(i: number, id: Species) {
-    if (this.garden.plots[i]) { this.say('빈 흙을 눌러요!'); return; }
+    if (this.garden.plots[i]) { this.say('빈 화분에 심어 보자.'); return; }
     this.garden.plots[i] = { id, water: 0 };
     this.selected = undefined;
     this.selection.clear();
@@ -224,8 +225,8 @@ export class GardenScene extends PlayScene<GardenWorld> {
         const seed = this.starterArt(id).setPosition(pos.x, pos.y - 65).setDepth(804);
         this.tweens.add({ targets: seed, x: 199 + n % 7 * 116, y: 624, angle: 360, scale: .64,
           delay: 450, duration: 720, ease: 'Sine.inOut', onComplete: () => seed.destroy() });
-        this.say('다시 심을 수 있어요!', false);
-        Voice.speak(plant(id)[1] + '\n' + '다시 심을 수 있어요!');
+        this.say('또 심어 볼까?', false);
+        Voice.speak(plant(id)[1] + '\n' + '또 심어 볼까?');
       };
       if (plant(plot.id)[3] === 'root') {
         this.gesture.begin(p, { move: point => { if (point.y < y - 50) collect(); }, release: collect, cancel: () => {} });
@@ -291,7 +292,9 @@ export class GardenScene extends PlayScene<GardenWorld> {
         if (grow(plot, dt)) {
           const n = stage(plot.water);
           if (!transition) {
-            this.say(growthWords(plot.id)[n]);
+            const line = growthWords(plot.id)[n];
+            this.say(line, false);
+            Voice.follow(line);
             WebAudioBus.note(n);
           }
           transition = true;

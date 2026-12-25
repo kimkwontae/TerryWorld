@@ -1,10 +1,10 @@
 export const missions = [
-  { title: '공원의 작은 나무', count: 1 },
-  { title: '빵집 지붕', count: 2 },
-  { title: '농장의 건초 더미', count: 2 },
-  { title: '태리마트', count: 3 },
-  { title: '숲속 캠핑장', count: 3 },
-  { title: '마을의 큰 집', count: 4 },
+  { title: '공원의 작은 나무', call: '공원 나무에 불이 났어!', count: 1 },
+  { title: '빵집 지붕', call: '빵집 지붕으로 가자!', count: 2 },
+  { title: '농장의 건초 더미', call: '농장에 있는 건초 더미야!', count: 2 },
+  { title: '태리마트', call: '태리마트로 가자!', count: 3 },
+  { title: '숲속 캠핑장', call: '숲속 캠핑장으로 가자!', count: 3 },
+  { title: '마을의 큰 집', call: '마을에 있는 큰 집이야!', count: 4 },
 ] as const;
 export const radius = 42;
 export const sector = Math.PI / 3;

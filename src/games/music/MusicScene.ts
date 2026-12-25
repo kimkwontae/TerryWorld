@@ -1,3 +1,4 @@
+import { Voice } from '../../systems/Voice';
 import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
@@ -565,6 +566,7 @@ export class MusicScene extends BaseGameScene {
     const song = SONGS[this.songIndex];
     this.songTitle.setText(song.title);
     this.prompt.setText('빛나는 곳을 눌러요!');
+    Voice.speak('반짝이는 곳을 톡 눌러 봐.');
     this.noteChipLayer.setVisible(true);
     this.renderSongChips();
     this.updateProgressStars();
@@ -587,12 +589,14 @@ export class MusicScene extends BaseGameScene {
       this.noteChipLayer.setVisible(false);
       this.songTitle.setText('자유 연주');
       this.prompt.setText('마음대로 악기를 눌러요!');
+      Voice.speak('이번엔 마음대로 연주해 봐!');
       this.updateProgressStars();
     } else {
       this.songMode = true;
       const song = SONGS[this.songIndex];
       this.songTitle.setText(song.title);
       this.prompt.setText('빛나는 곳을 눌러요!');
+      Voice.speak('반짝이는 곳을 톡 눌러 봐.');
       this.noteChipLayer.setVisible(true);
       this.renderSongChips();
       this.updateProgressStars();
@@ -609,6 +613,7 @@ export class MusicScene extends BaseGameScene {
     }
     AudioManager.sfx('click');
     const panel = this.add.container(0, 0).setDepth(2000);
+    Voice.speak('어떤 노래를 연주해 볼까?');
     const overlay = this.add
       .rectangle(640, 360, VIEW.width, VIEW.height, 0x0f172a, 0.35)
       .setInteractive();

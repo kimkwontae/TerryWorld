@@ -106,6 +106,7 @@ export class TrainTravelScene extends BaseGameScene {
     this.drawProgress();
     this.drawTrain();
     this.setupCommonUi('기차여행');
+    Voice.speak('사람들을 기차에 태워 볼까? 내릴 땐 창문을 톡 눌러 봐.');
 
     gameText(this, 640, 198, '승객을 기차에 태워요. 내릴 때는 창문을 눌러요!', {
         fontFamily: FONT,
@@ -490,6 +491,7 @@ export class TrainTravelScene extends BaseGameScene {
 
     if (!slot) {
       this.showToast('이 칸에는 빈자리가 없어요');
+      Voice.speak('어, 여기는 꽉 찼네. 옆 칸에 태워 볼까?');
       AudioManager.sfx('neutral');
       return false;
     }

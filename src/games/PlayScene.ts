@@ -54,7 +54,7 @@ export abstract class PlayScene<T extends ThreeSceneBase> extends BaseGameScene 
       this.scene.setVisible(true, 'BackdropScene');
       this.line.setY(360);
       this.say('이 기기에서는 3D 놀이를 열 수 없어요');
-      this.time.delayedCall(2300, () => this.goHome());
+      this.time.delayedCall(3500, () => this.goHome());
     }
   }
 
@@ -63,7 +63,7 @@ export abstract class PlayScene<T extends ThreeSceneBase> extends BaseGameScene 
 
   protected say(text: string, read = true): void {
     this.line.setText(text);
-    if (read) Voice.speak(text);
+    if (read && !this.scene.isPaused()) Voice.speak(text);
   }
 
   protected reward(id: string, x: number, y: number): void {

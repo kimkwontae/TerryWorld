@@ -10,10 +10,10 @@ import { Button } from '../../ui/Button';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { gameText } from '../../ui/gameText';
 import { CREAM, INK, TEAL } from '../../ui/theme';
+import { won } from './shopping';
 
 export const mint = 0x96f0cf;
 export const gold = 0xffd965;
-export const won = (amount: number) => amount.toLocaleString('en-US') + '원';
 type Point = Phaser.Math.Vector2;
 type Piece = Phaser.GameObjects.Container | Phaser.GameObjects.Image;
 

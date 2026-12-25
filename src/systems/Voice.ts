@@ -2,7 +2,7 @@ import { language, speechLocale, translate } from '../i18n/language';
 import { SaveManager } from './SaveManager';
 import { Capacitor } from '@capacitor/core';
 import { AudioManager } from './AudioManager';
-import { speechPath } from './speechPath';
+import { speechSequence } from './speechPath';
 import { TerriNative } from './TerriNative';
 
 function speakWithWeb(text: string): void {
@@ -27,29 +27,29 @@ function speakWithWeb(text: string): void {
     }
     window.speechSynthesis.speak(utterance);
   } catch {
-    // The visual number badge still teaches the count when TTS is unavailable.
+    // The game can still show the visual cue on devices without speech services.
   }
 }
 
-// Vite bundles only files that exist. Missing phrases and variable amounts
-// can use device speech without a failed network request or a silent pause.
 const recordings = import.meta.glob<string>('./speech/*/*.mp3', {
-  eager: true, import: 'default', query: '?url',
+  eager: true, import: 'default', query: '?url&no-inline',
 });
 let playing: HTMLAudioElement | undefined;
+let nextPrompt: string | undefined;
 let generation = 0;
 let nativeSpeaking = false;
 
-function releaseRecording() {
+function releaseRecording(keepQuiet = false) {
   if (!playing) return;
   playing.onended = playing.onerror = null;
   playing.pause();
   playing = undefined;
-  AudioManager.setNarrating(false);
+  if (!keepQuiet) AudioManager.setNarrating(false);
 }
 
 function stop() {
   ++generation;
+  nextPrompt = undefined;
   releaseRecording();
   if (nativeSpeaking) {
     nativeSpeaking = false;
@@ -60,6 +60,12 @@ function stop() {
 
 export const Voice = {
   stop,
+  // Automatic scene changes can wait for a price or instruction. A new
+  // touch still interrupts immediately and cancels any outdated prompt.
+  follow(source: string): void {
+    if (playing) nextPrompt = source;
+    else Voice.speak(source);
+  },
   speak(source: string): void {
     stop();
     if (!SaveManager.getSettings().sfx) return;
@@ -67,28 +73,35 @@ export const Voice = {
     const text = translate(source);
     const locale = speechLocale();
     const current = () => token === generation && locale === speechLocale() && SaveManager.getSettings().sfx;
-    const fallback = () => {
+    const fallback = (remaining: string) => {
       if (!current()) return;
       if (Capacitor.getPlatform() === 'android') {
         nativeSpeaking = true;
-        void TerriNative.speak({ text, locale }).catch(() => {
-          if (current()) speakWithWeb(text);
+        void TerriNative.speak({ text: remaining, locale }).catch(() => {
+          if (current()) speakWithWeb(remaining);
         });
-      } else speakWithWeb(text);
+      } else speakWithWeb(remaining);
     };
-    const url = recordings[speechPath(language(), text)];
-    if (!url) return fallback();
-    const clip = playing = new Audio(url);
-    const finish = (failed: boolean) => {
-      // A delayed error from an interrupted line must not restart old speech
-      // or change the volume while a newer line is playing.
-      if (playing !== clip) return;
-      releaseRecording();
-      if (failed) fallback();
+    const clips = speechSequence(language(), text, recordings);
+    if (!clips.length) return fallback(text);
+    const play = (i: number) => {
+      const clip = playing = new Audio(clips[i].url);
+      const finish = (failed: boolean) => {
+        if (playing !== clip) return;
+        const more = !failed && current() && i + 1 < clips.length;
+        releaseRecording(more);
+        if (more) return play(i + 1);
+        const follow = nextPrompt;
+        nextPrompt = undefined;
+        if (!current()) return;
+        if (failed) fallback(clips.slice(i).map(c => c.line).join('\n'));
+        else if (follow) Voice.speak(follow);
+      };
+      clip.onended = () => finish(false);
+      clip.onerror = () => finish(true);
+      void clip.play().catch(() => finish(true));
     };
-    clip.onended = () => finish(false);
-    clip.onerror = () => finish(true);
     AudioManager.setNarrating(true);
-    void clip.play().catch(() => finish(true));
+    play(0);
   },
 };

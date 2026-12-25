@@ -1,3 +1,4 @@
+import { Voice } from '../systems/Voice';
 import { gameText } from '../ui/gameText';
 import { bakeSceneGraphics } from '../ui/bakeGraphics';
 import { showSet } from '../game/toySets';
@@ -34,6 +35,10 @@ export class ResultScene extends Phaser.Scene {
     setBackdrop(this, 0xbfe9ff, 0xfff6d8);
     AudioManager.sfx('success');
 
+    if (this.result.gameId === 'drawing') {
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, Voice.stop);
+      Voice.speak('우와, 멋진 그림이다!');
+    }
     const game = findGameById(this.result.gameId);
     const accent = this.result.accent ?? game?.accent ?? 0x60a5fa;
 

@@ -9,7 +9,7 @@ import { gameText } from '../../ui/gameText';
 import { missions } from './route';
 import type { FireWorld } from '../../three/play/FireWorld';
 
-const steerHint = '화면을 누른 채 좌우로 움직여요!';
+const steerHint = '화면을 꾹 누르고 옆으로 움직여 봐.';
 
 export class FireScene extends PlayScene<FireWorld> {
   private controls!: Phaser.GameObjects.Container;
@@ -80,7 +80,7 @@ export class FireScene extends PlayScene<FireWorld> {
 
   private change(mode: FireWorld['mode']) {
     const world = this.world!;
-    const title = missions[world.mission].title;
+    const { title, call } = missions[world.mission];
     this.controls.setVisible(mode === 'alarm' || mode === 'drive');
     this.destination.setVisible(mode === 'drive' || mode === 'alarm');
     switch (mode) {
@@ -93,23 +93,24 @@ export class FireScene extends PlayScene<FireWorld> {
         world.gas = this.holding;
         this.destination.setText(title);
         this.say(steerHint, false);
-        Voice.speak(title + '\n' + steerHint);
+        Voice.follow(call + '\n' + steerHint);
         break;
       case 'park':
         this.gesture.cancel();
-        this.say('도착했어요!');
+        this.say('다 왔다!');
         break;
       case 'hose':
-        this.say('불꽃을 꾹 눌러 물을 뿌려요!');
+        this.say('불꽃을 꾹 눌러서 물을 뿌려 줘!', false);
+        Voice.follow('불꽃을 꾹 눌러서 물을 뿌려 줘!');
         break;
       case 'cheer':
         this.gesture.cancel();
         this.reward('fire', 640, 364);
-        this.say('불이 다 꺼졌어요! 고마워요!');
+        this.say('우와, 다 껐다! 고마워, 태리야!');
         WebAudioBus.sparkle();
         break;
       case 'depart':
-        this.say('다음 출동을 준비해요!');
+        this.say('다음은 어디지?');
         WebAudioBus.siren();
         break;
     }

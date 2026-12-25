@@ -1,3 +1,4 @@
+import { Voice } from '../../systems/Voice';
 import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
@@ -63,6 +64,7 @@ export class DrawingScene extends BaseGameScene {
     this.gesture = new ScenePointerGesture(this);
 
     this.setupCommonUi('그림 그리기');
+    Voice.speak('좋아하는 색을 고르고 손가락으로 그려 봐.');
     gameText(this, 640, 109, '좋아하는 색으로 그려요!', {
       fontFamily: FONT,
       fontSize: '22px',
@@ -173,6 +175,7 @@ export class DrawingScene extends BaseGameScene {
     }
     this.gesture.cancel();
     AudioManager.sfx('click');
+    Voice.speak('그림을 다 지울까?');
     const layer = this.add.container(0, 0).setDepth(3000);
     const overlay = this.add.rectangle(640, 360, VIEW.width, VIEW.height, 0x3f4c63, 0.28)
       .setInteractive();

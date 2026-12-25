@@ -1,3 +1,4 @@
+import { Voice } from '../../systems/Voice';
 import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
@@ -154,6 +155,7 @@ export class ClawMachineScene extends BaseGameScene {
     });
 
     this.setupCommonUi('인형뽑기');
+    Voice.speak('그림을 보고, 어울리는 낱말을 골라 봐.');
     this.drawTargetPanel();
     this.drawClaw();
 
@@ -389,6 +391,7 @@ export class ClawMachineScene extends BaseGameScene {
     this.heldItem = null;
     view.setDepth(20);
     this.showBanner('앗, 놓쳤어요! 다시 해 볼까요?');
+    Voice.speak('아깝다! 한 번 더 해 볼까?');
     AudioManager.sfx('reject');
 
     this.tweens.add({

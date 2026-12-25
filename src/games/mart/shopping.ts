@@ -29,6 +29,11 @@ export const products = {
   ball: ['공', 300, 'mart-ball'],
 } as const;
 export type Product = keyof typeof products;
+export const won = (amount: number) => amount.toLocaleString('en-US') + '원';
+export const weights: Partial<Record<Product, number>> = {
+  apple: 200, banana: 150, strawberry: 30, orange: 180, pineapple: 950, lemon: 100,
+  tomato: 150, carrot: 120, onion: 180, corn: 250,
+};
 export const aisles: { name: string; stock: Product[] }[] = [
   { name: '과일', stock: ['apple', 'banana', 'strawberry', 'orange', 'pineapple', 'lemon'] },
   { name: '채소', stock: ['tomato', 'carrot', 'onion', 'corn'] },
@@ -42,21 +47,22 @@ export function section(item: Product): number {
 }
 export interface Mission {
   title: string;
+  request: string;
   level: 1 | 2 | 3 | 4;
   list: Product[];
 }
 export const missions: Mission[] = [
-  { title: '첫 심부름', level: 1, list: ['apple', 'banana'] },
-  { title: '아침 식사 준비', level: 2, list: ['milk', 'egg', 'bread'] },
-  { title: '맛있는 저녁', level: 2, list: ['tomato', 'carrot', 'onion'] },
-  { title: '과일 파티', level: 3, list: ['apple', 'apple', 'banana', 'strawberry'] },
-  { title: '소풍 가는 날', level: 3, list: ['bread', 'ham', 'juice'] },
-  { title: '목욕할 시간', level: 3, list: ['soap', 'shampoo', 'towel'] },
-  { title: '강아지 돌보기', level: 3, list: ['kibble', 'treat', 'ball'] },
-  { title: '생일 파티', level: 4, list: ['cake', 'candle', 'candle', 'cookies', 'juice'] },
-  { title: '깨끗한 우리 집', level: 4, list: ['detergent', 'tissue', 'tissue', 'wipes'] },
-  { title: '토마토 수프', level: 4, list: ['tomato', 'corn', 'carrot', 'bread'] },
-  { title: '오렌지 주스', level: 4, list: ['orange', 'orange', 'pineapple', 'lemon'] },
+  { title: '첫 심부름', request: '태리야, 사과랑 바나나 좀 사다 줄래?', level: 1, list: ['apple', 'banana'] },
+  { title: '아침 식사 준비', request: '아침에 먹을 우유랑 달걀, 식빵이 필요해.', level: 2, list: ['milk', 'egg', 'bread'] },
+  { title: '맛있는 저녁', request: '저녁에는 토마토랑 당근, 양파를 넣어 보자.', level: 2, list: ['tomato', 'carrot', 'onion'] },
+  { title: '과일 파티', request: '사과 두 개랑 바나나, 딸기로 과일 파티 하자!', level: 3, list: ['apple', 'apple', 'banana', 'strawberry'] },
+  { title: '소풍 가는 날', request: '소풍 가자! 식빵이랑 햄, 주스도 챙겨 줄래?', level: 3, list: ['bread', 'ham', 'juice'] },
+  { title: '목욕할 시간', request: '목욕할 시간이야. 비누랑 샴푸, 수건 좀 부탁해.', level: 3, list: ['soap', 'shampoo', 'towel'] },
+  { title: '강아지 돌보기', request: '강아지 줄 사료랑 간식, 공도 하나 사 올까?', level: 3, list: ['kibble', 'treat', 'ball'] },
+  { title: '생일 파티', request: '케이크랑 초 두 개 사 오자! 과자랑 주스도 부탁해.', level: 4, list: ['cake', 'candle', 'candle', 'cookies', 'juice'] },
+  { title: '깨끗한 우리 집', request: '청소할 때 쓸 세제랑 휴지 두 개, 물티슈도 필요해.', level: 4, list: ['detergent', 'tissue', 'tissue', 'wipes'] },
+  { title: '토마토 수프', request: '토마토 수프 만들자! 토마토랑 옥수수, 당근, 식빵 좀 사다 줄래?', level: 4, list: ['tomato', 'corn', 'carrot', 'bread'] },
+  { title: '오렌지 주스', request: '오렌지 두 개랑 파인애플, 레몬으로 주스 만들까?', level: 4, list: ['orange', 'orange', 'pineapple', 'lemon'] },
 ];
 
 export const capacity = 6;

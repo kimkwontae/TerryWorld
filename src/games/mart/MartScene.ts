@@ -6,14 +6,8 @@ import { WebAudioBus } from '../../systems/WebAudioBus';
 import { Voice } from '../../systems/Voice';
 import { arrow } from '../../ui/parkArt';
 import { RECIPES } from '../cooking/recipes';
-import { MartStage, gold, mint, won } from './MartStage';
-import { aisles, capacity, missions, products, section, Shopping, type Product } from './shopping';
-
-const weights: Partial<Record<Product, number>> = {
-  apple: 200, banana: 150, strawberry: 30, orange: 180, pineapple: 950, lemon: 100,
-  tomato: 150, carrot: 120, onion: 180, corn: 250,
-};
-const request = '태리야, 이걸 사다 줄래?';
+import { MartStage, gold, mint } from './MartStage';
+import { aisles, capacity, missions, products, section, Shopping, weights, won, type Product } from './shopping';
 
 export class MartScene extends MartStage {
   private trip!: Shopping;
@@ -36,7 +30,8 @@ export class MartScene extends MartStage {
     this.family();
     const mission = missions[this.selected];
     const list = [...new Set(mission.list)];
-    this.heading(request, 145, 616);
+    this.heading(mission.request, 145, 880);
+    this.zone(640, 145, 880, 62).on('pointerdown', () => Voice.speak(mission.request));
     this.panel(640, 375, 618, 323);
     this.picture(640, 216, 'heart', 57);
     this.label(640, 271, mission.title, 34, 420, '#136459');
@@ -68,12 +63,12 @@ export class MartScene extends MartStage {
       this.aisle = free ? 0 : section(mission.list[0]);
       this.fridgeOpen = false;
       this.shop();
-      Voice.speak(free ? '마음껏 골라요!' : products[mission.list[0]][0]);
+      Voice.speak(free ? '태리야, 사고 싶은 걸 골라 봐!' : products[mission.list[0]][0]);
     };
     this.button(484, 626, 248, '자유 놀이', () => start(true), 0xbde7ff);
     const go = this.button(776, 626, 296, '장보러 가기', () => start(false), gold);
     this.hint(() => this.pulse(go));
-    Voice.speak([request, ...mission.list.map(id => products[id][0])].join('\n'));
+    Voice.speak(mission.request);
   }
 
   private nextItem(): Product | undefined {
@@ -111,6 +106,7 @@ export class MartScene extends MartStage {
     this.panel(1050, 329, 354, 440);
     this.picture(1050, 107, 'heart', 48);
     this.label(1050, 154, note, 31, 304, '#146c66');
+    if (mission) this.zone(1050, 149, 320, 68).on('pointerdown', () => Voice.speak(mission.request));
     const items = mission ? [...new Set(mission.list)] : [...new Set(cart)];
     const spacing = Math.min(81, 337 / Math.max(1, items.length));
     const shortcuts = new Map<Product, Phaser.GameObjects.Image>();
@@ -130,6 +126,7 @@ export class MartScene extends MartStage {
       this.zone(1050, y, 326, spacing).on('pointerdown', () => {
         if (this.gesture.active) return;
         Voice.speak(products[id][0]);
+        Voice.follow('여기서 찾아보자!');
         this.aisle = section(id);
         this.shop();
       });
@@ -177,13 +174,14 @@ export class MartScene extends MartStage {
       const select = () => {
         if (!this.trip.add(id)) {
           const next = this.nextItem();
-          Voice.speak(next ? [label, '다음 물건을 찾아봐요!', products[next][0]].join('\n')
-            : '계산하러 가요!');
+          Voice.speak(next ? [label, '우리 쪽지를 다시 볼까?', products[next][0]].join('\n')
+            : '다 담았다! 계산하러 가자.');
           suggest();
           return;
         }
         AudioManager.sfx('pop');
         Voice.speak(label);
+        if (this.trip.ready && (mission || cart.length === capacity)) Voice.follow('다 담았다! 계산하러 가자.');
         this.shop();
         this.fly(texture, x, y, slot(cart.length - 1), 631, 126);
         if (this.trip.ready) this.stars(1060, 627);
@@ -336,7 +334,7 @@ export class MartScene extends MartStage {
       const next = targets.find((_, i) => !scanned.has(i));
       if (next) this.pulse(next.image);
     });
-    Voice.speak('리더기를 옮기거나 물건을 눌러요');
+    Voice.speak('물건을 톡 누르거나, 리더기로 찍어 볼까?');
   }
 
   private payPage(): void {
@@ -369,12 +367,12 @@ export class MartScene extends MartStage {
           if (left < 0) {
             message.setText('거스름돈을 돌려받았어요!');
             tray.setText(won(-left));
-            Voice.speak('거스름돈' + '\n' + won(-left));
+            Voice.speak('거스름돈이야.\n' + won(-left));
             this.returnChange();
           } else {
             message.setText('딱 맞게 냈어요!');
             tray.setText(won(total));
-            Voice.speak('딱 맞게 냈어요!');
+            Voice.speak('딱 맞네!');
             this.stars(640, 440);
           }
           this.later(1250, () => this.receipt());
@@ -396,7 +394,7 @@ export class MartScene extends MartStage {
     };
     if (mission?.level === 1) suggest();
     this.hint(suggest, mission?.level === 1 ? 1900 : 4200);
-    Voice.speak('내야 할 돈' + '\n' + won(total));
+    Voice.follow(['모두 얼마일까?', won(total), '돈을 누르거나 여기로 옮겨 볼까?'].join('\n'));
   }
 
   private returnChange(): void {
@@ -448,21 +446,21 @@ export class MartScene extends MartStage {
       this.tweens.add({ targets: paper, y: 960, angle: 8, duration: 340, onComplete: () => this.finish() });
     });
     this.hint(() => this.pulse(paper));
-    Voice.speak('영수증을 아래로 당겨요');
+    Voice.follow('영수증을 아래로 쭉 당겨 봐.');
   }
 
   private finish(): void {
     this.clearPage(true);
     const reward = completeGame('mart');
     this.family();
-    this.heading('태리야, 도와줘서 고마워!');
+    this.heading('태리야, 장 봐 줘서 고마워!');
     this.panel(640, 365, 560, 329);
     this.picture(640, 319, 'mart-icon', 210);
     this.label(640, 448, '장보기 달인', 37, 485, '#146c66');
     this.label(640, 494, reward.isNew ? '새 스티커를 받았어요!' : '스티커를 또 만났어요!', 23, 496);
     this.stars(640, 300);
     AudioManager.sfx('success');
-    Voice.speak('태리야, 도와줘서 고마워!');
+    Voice.speak('태리야, 장 봐 줘서 고마워!');
     const recipe = RECIPES.findIndex(r => r.ingredients.every(key =>
       this.trip.cart.some(id => products[id][2] === key)));
     this.button(recipe < 0 ? 482 : 342, 627, 262, '놀이동산으로', () => this.goHome(), 0xbde7ff);

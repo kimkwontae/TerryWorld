@@ -1,3 +1,4 @@
+import { Voice } from '../../systems/Voice';
 import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
@@ -62,6 +63,7 @@ export class AquariumScene extends BaseGameScene {
 
     this.drawTank();
     this.setupCommonUi('아쿠아리움');
+    Voice.speak('먹이를 물고기 위로 옮겨 볼까?');
 
     gameText(this, 640, 126, '먹이를 물고기에게 끌어다 주세요', {
         fontFamily: FONT,
@@ -443,6 +445,7 @@ export class AquariumScene extends BaseGameScene {
     this.completed = true;
     fish.eating = true;
     this.food.disableInteractive();
+    Voice.speak('우와, 물고기가 이만큼 컸어!');
     AudioManager.sfx('success');
     this.spawnBubbles(fish.container.x, fish.container.y, 24);
     this.spawnFishGlow(fish);

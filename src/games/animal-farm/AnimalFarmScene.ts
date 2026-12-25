@@ -1,3 +1,4 @@
+import { Voice } from '../../systems/Voice';
 import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
@@ -56,6 +57,7 @@ export class AnimalFarmScene extends BaseGameScene {
     this.fedAnimals = new Set<string>();
     this.completed = false;
     this.setupCommonUi('동물농장');
+    Voice.speak('먹이를 동물한테 끌어다 줘 볼까?');
 
     gameText(this, 640, 124, '먹이를 동물에게 끌어다 주세요', {
         fontFamily: FONT,
@@ -527,6 +529,7 @@ export class AnimalFarmScene extends BaseGameScene {
 
   private playDislikeReaction(view: AnimalView): void {
     AudioManager.sfx('reject');
+    Voice.speak('어라? 다른 먹이를 줘 보자.');
 
     this.tweens.add({
       targets: view.container,

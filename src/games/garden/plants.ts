@@ -60,9 +60,14 @@ export function starter(id: Species): string {
   return '씨앗';
 }
 
+export function starterLine(id: Species): string {
+  const name = starter(id);
+  return name + (name === '씨감자' || name === '알뿌리' ? '야.' : '이야.');
+}
+
 export function growthWords(id: Species) {
   const type = plant(id)[3];
-  if (type === 'root') return ['심었어요!', '새싹이 나왔어요!', '잎이 자라요!', '땅속에서 자라요!', '쑥쑥 자라요!', '조금만 더!', '쏙 뽑아 볼까요?'];
-  if (type === 'flower') return ['심었어요!', '새싹이 나왔어요!', '잎이 자라요!', '꽃봉오리가 생겼어요!', '꽃이 피었어요!', '활짝 피었어요!', '꽃을 톡 눌러요!'];
-  return ['심었어요!', '새싹이 나왔어요!', '잎이 자라요!', '꽃봉오리가 생겼어요!', '꽃이 피었어요!', '열매가 열렸어요!', '다 익었어요!'];
+  if (type === 'root') return ['잘 심었어!', '어, 싹이 났다!', '잎이 커졌네!', '흙 속에서 자라고 있어.', '쑥쑥 자라네!', '조금만 더!', '쏙 뽑아 볼까?'];
+  if (type === 'flower') return ['잘 심었어!', '어, 싹이 났다!', '잎이 커졌네!', '꽃봉오리가 생겼어!', '우와, 꽃이 피었다!', '활짝 폈네!', '꽃을 톡 눌러 봐.'];
+  return ['잘 심었어!', '어, 싹이 났다!', '잎이 커졌네!', '꽃봉오리가 생겼어!', '우와, 꽃이 피었다!', '열매가 열렸네!', '다 익었다!'];
 }
