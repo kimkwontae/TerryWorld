@@ -1,6 +1,6 @@
 {
   "name": "terri-amusement",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Terri Amusement Park - offline mini-game collection for young children",
@@ -12,7 +12,8 @@
     "cap:sync": "npm run build && node ./node_modules/@capacitor/cli/bin/capacitor sync android",
     "assets:setup": "tools/assetgen/setup.sh",
     "assets:server": "tools/assetgen/start-server.sh",
-    "assets:gen": "tools/assetgen/generate.sh"
+    "assets:gen": "tools/assetgen/generate.sh",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

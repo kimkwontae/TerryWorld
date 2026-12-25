@@ -103,7 +103,7 @@ export class BlockStackScene extends BaseGameScene {
     );
 
     this.setupCommonUi('블록 쌓기');
-    Voice.speak('아래에 있는 블록을 끌어서 별까지 쌓아 봐.');
+    Voice.speakId('start-blocks');
 
     gameText(this, 640, 112, '아래 블록을 끌어 별까지 쌓아요!', {
         fontFamily: FONT,
@@ -253,7 +253,7 @@ export class BlockStackScene extends BaseGameScene {
     this.transitioning = true;
     AudioManager.sfx('success');
     this.showStageBanner(this.stage + 1);
-    Voice.speak('와, 별에 닿았어!');
+    Voice.speakId('success-blocks');
     this.time.delayedCall(1150, () => {
       if (this.stage >= this.goalCount - 1) {
         this.finish();

@@ -1,5 +1,28 @@
-// Use the translated sentence so different scripts can share the same scene.
+import manifest from './speech/manifest.json' with { type: 'json' };
+
+interface VoiceLine {
+  ko: string;
+  en: string;
+  file: string;
+}
+
+const VOICE_LINES = manifest.lines as Record<string, VoiceLine>;
+const STABLE_PATHS = new Map<string, string>();
+for (const line of Object.values(VOICE_LINES)) {
+  STABLE_PATHS.set(`ko:${line.ko}`, `./speech/ko/${line.file}`);
+  STABLE_PATHS.set(`en:${line.en}`, `./speech/en/${line.file}`);
+}
+
+/** Resolve a stable voice id to its Korean source sentence. */
+export function voicePrompt(id: string): string | undefined {
+  return VOICE_LINES[id]?.ko;
+}
+
+// Curated lines use stable id filenames; other lines keep the sentence slug
+// for backwards compatibility while they are migrated incrementally.
 export function speechPath(language: string, text: string) {
+  const stable = STABLE_PATHS.get(`${language}:${text}`);
+  if (stable) return stable;
   const name = text.replace(/[^가-힣a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
   return `./speech/${language}/${name}.mp3`;
 }

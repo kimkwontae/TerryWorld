@@ -2,7 +2,7 @@ import { language, speechLocale, translate } from '../i18n/language';
 import { SaveManager } from './SaveManager';
 import { Capacitor } from '@capacitor/core';
 import { AudioManager } from './AudioManager';
-import { speechSequence } from './speechPath';
+import { speechSequence, voicePrompt } from './speechPath';
 import { TerriNative } from './TerriNative';
 
 function speakWithWeb(text: string): void {
@@ -65,6 +65,15 @@ export const Voice = {
   /** Replay the most recent instruction so a child can listen again. */
   replay(): void {
     if (lastPrompt) Voice.speak(lastPrompt);
+  },
+  /** Speak a stable catalog id without depending on its recording filename. */
+  speakId(id: string): void {
+    const source = voicePrompt(id);
+    if (source) Voice.speak(source);
+  },
+  followId(id: string): void {
+    const source = voicePrompt(id);
+    if (source) Voice.follow(source);
   },
   /** Let the current success sentence finish while the game hands off to ResultScene. */
   keepForSceneChange(): void {

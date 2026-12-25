@@ -112,7 +112,7 @@ export class BumperCars3DScene extends BaseGameScene {
         return;
       }
       this.ready = true;
-      if (!this.scene.isPaused()) Voice.speak('화면을 꾹 누르고, 옆으로 움직여서 별을 모아 봐!');
+      if (!this.scene.isPaused()) Voice.speakId('start-bumper-cars');
       this.starsTotal = world.starsTotal;
       this.updateStarText(0);
       this.destroyLoadingText();
@@ -380,7 +380,7 @@ export class BumperCars3DScene extends BaseGameScene {
     }
     this.completed = true;
     stageGameReward('bumper-cars');
-    Voice.speak('우와, 별을 다 모았어!');
+    Voice.speakId('success-bumper-cars');
     this.clearPointers();
     AudioManager.sfx('success');
 

@@ -58,7 +58,7 @@ export class AnimalFarmScene extends BaseGameScene {
     this.fedAnimals = new Set<string>();
     this.completed = false;
     this.setupCommonUi('동물농장');
-    Voice.speak('먹이를 동물한테 끌어다 줘 볼까?');
+    Voice.speakId('start-animal-farm');
 
     gameText(this, 640, 124, '먹이를 동물에게 끌어다 주세요', {
         fontFamily: FONT,

@@ -31,6 +31,13 @@ android {
                 keyPassword keystoreProperties['keyPassword']
                 storeType keystoreProperties['storeType'] ?: 'PKCS12'
             }
+            releasePersistent {
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeType keystoreProperties['storeType'] ?: 'PKCS12'
+            }
         }
     }
     buildTypes {
@@ -40,6 +47,9 @@ android {
             }
         }
         release {
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.releasePersistent
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

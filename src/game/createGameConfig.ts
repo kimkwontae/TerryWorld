@@ -1,22 +1,6 @@
-import { CarouselScene } from '../games/attractions/CarouselScene';
-import { DuckBoatScene } from '../games/attractions/DuckBoatScene';
-import { IceCreamScene } from '../games/attractions/IceCreamScene';
-import { FireScene } from '../games/fire/FireScene';
-import { GardenScene } from '../games/garden/GardenScene';
 import Phaser from 'phaser';
-import { AnimalFarmScene } from '../games/animal-farm/AnimalFarmScene';
 import { BackdropScene } from './backdrop';
-import { AquariumScene } from '../games/aquarium/AquariumScene';
-import { BumperCars3DScene } from '../games/bumper-cars-3d/BumperCars3DScene';
-import { TrainTravelScene } from '../games/train-travel/TrainTravelScene';
 import { BootScene } from '../scenes/BootScene';
-import { ClawMachineScene } from '../games/claw-machine/ClawMachineScene';
-import { CookingScene } from '../games/cooking/CookingScene';
-import { BlockStackScene } from '../games/blocks/BlockStackScene';
-import { DrawingScene } from '../games/drawing/DrawingScene';
-import { MusicScene } from '../games/music/MusicScene';
-import { MartScene } from '../games/mart/MartScene';
-import { AnimalHospitalScene } from '../games/animal-hospital/AnimalHospitalScene';
 import { CreditsScene } from '../scenes/CreditsScene';
 import { OpeningScene } from '../scenes/OpeningScene';
 import { ParkScene } from '../scenes/ParkScene';
@@ -26,9 +10,16 @@ import { ResultScene } from '../scenes/ResultScene';
 import { SettingsScene } from '../scenes/SettingsScene';
 import { VIEW } from './viewport';
 import { getPerformanceProfile } from '../systems/PerformanceProfile';
+import { GAME_SCENES } from './gameScenes';
+import { MINI_GAMES } from '../data/games';
 
 export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
   const perf = getPerformanceProfile();
+  for (const game of MINI_GAMES) {
+    if (!(game.sceneKey in GAME_SCENES)) {
+      throw new Error(`Missing scene for ${game.id}: ${game.sceneKey}`);
+    }
+  }
   return {
     type: Phaser.AUTO,
     parent,
@@ -74,22 +65,7 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
       PreloadScene,
       OpeningScene,
       ParkScene,
-      AnimalFarmScene,
-      AquariumScene,
-      BumperCars3DScene,
-      TrainTravelScene,
-      ClawMachineScene,
-      CookingScene,
-      BlockStackScene,
-      DrawingScene,
-      MusicScene,
-      AnimalHospitalScene,
-      MartScene,
-      GardenScene,
-      FireScene,
-      IceCreamScene,
-      DuckBoatScene,
-      CarouselScene,
+      ...Object.values(GAME_SCENES),
       ResultScene,
       PauseScene,
       SettingsScene,

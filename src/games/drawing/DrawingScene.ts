@@ -72,7 +72,7 @@ export class DrawingScene extends BaseGameScene {
     this.gesture = new ScenePointerGesture(this);
 
     this.setupCommonUi('그림 그리기');
-    Voice.speak('좋아하는 색을 고르고 손가락으로 그려 봐.');
+    Voice.speakId('start-drawing');
     gameText(this, 640, 109, '좋아하는 색으로 그려요!', {
       fontFamily: FONT,
       fontSize: '22px',

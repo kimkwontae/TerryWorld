@@ -7,6 +7,7 @@ import { Hud } from '../ui/Hud';
 import { canNavigate, lockNavigation } from '../systems/NavigationGuard';
 import { findGameByScene } from '../game/GameRegistry';
 import { loadStickerMarcher } from '../ui/parkMap';
+import { loadToyImages, toyImagesForGame } from '../game/assets';
 
 export abstract class BaseGameScene extends Phaser.Scene {
   private readonly appHiddenHandler = (): void => {
@@ -30,7 +31,10 @@ export abstract class BaseGameScene extends Phaser.Scene {
   preload(): void {
     if (this.toySet) loadSet(this, this.toySet);
     const game = findGameByScene(this.sys.settings.key);
-    if (game) loadStickerMarcher(this, game.id);
+    if (game) {
+      loadToyImages(this, toyImagesForGame(game.id));
+      loadStickerMarcher(this, game.id);
+    }
   }
 
   protected setupCommonUi(title: string): void {

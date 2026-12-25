@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { orders, flavors } from '../src/games/attractions/play.ts';
 import en from '../src/i18n/en.json' with { type: 'json' };
-import { speechPath, speechSequence } from '../src/systems/speechPath.ts';
+import { speechPath, speechSequence, voicePrompt } from '../src/systems/speechPath.ts';
 import { aisles, capacity, missions, products, weights, won } from '../src/games/mart/shopping.ts';
 import { growthWords, plants, starterLine } from '../src/games/garden/plants.ts';
 import { missions as rescues } from '../src/games/fire/route.ts';
@@ -127,4 +127,25 @@ test('every built-in Korean prompt has a matching built-in English recording', (
   assert.equal(Object.keys(koFiles).length, 240);
   assert.equal(Object.keys(enFiles).length, 240);
   assert.ok(checked >= 171, `checked ${checked}`);
+});
+
+test('curated voice lines have stable id filenames for both languages', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../src/systems/speech/manifest.json', import.meta.url)));
+  const lines = manifest.lines;
+  const ids = Object.keys(lines);
+  assert.ok(ids.length >= 20);
+  const seen = new Set();
+  for (const id of ids) {
+    const line = lines[id];
+    assert.equal(line.file, `${id}.mp3`);
+    assert.equal(voicePrompt(id), line.ko);
+    for (const [lang, text] of [['ko', line.ko], ['en', line.en]]) {
+      const key = `${lang}:${text}`;
+      assert.ok(!seen.has(key), `duplicate voice text ${key}`);
+      seen.add(key);
+      const path = speechPath(lang, text);
+      assert.equal(path, `./speech/${lang}/${line.file}`);
+      assert.ok(existsSync(new URL('../src/systems/' + path.slice(2), import.meta.url)), path);
+    }
+  }
 });

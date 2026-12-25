@@ -125,3 +125,25 @@ tmux ls
 - Termux에서 Android SDK/Gradle 네이티브 빌드가 성공하는지 확인하지
   않았다. 현재 전략은 원격 빌드다.
 - GitHub Actions workflow는 Phase 8에서 작성한다.
+
+
+## 7. 릴리스 빌드 환경 (2026-12-25 추가)
+
+- 로컬 Termux에서는 계속 `npm test`, `npm run typecheck`, `npm run build`만 수행하고
+  Android 빌드는 GitHub Actions에서 진행한다.
+- 디버그 APK: `.github/workflows/android-debug.yml`이 `main` 푸시마다 단위 테스트 →
+  웹 빌드 → Capacitor sync → `assembleDebug` → 서명/버전 검증 → 아티팩트 업로드.
+  버전은 `versionName=1.0.<run_number>`, `versionCode=<run_number>`.
+- 릴리스 AAB/APK: `.github/workflows/android-release.yml`을 수동 실행한다.
+  `package.json`의 버전(현재 1.0.0)과 실행 번호를 기본값으로 사용하며 입력값으로
+  덮어쓸 수 있다. 테스트·웹 빌드 후 `bundleRelease`와 `assembleRelease`를 만들고
+  `apksigner`/`jarsigner`로 서명을 확인해 `terri-amusement-release` 아티팩트로 올린다.
+- 필요한 GitHub Actions secrets:
+  - `ANDROID_RELEASE_KEYSTORE_BASE64`: PKCS12/JKS 업로드 키스토어 base64
+  - `ANDROID_RELEASE_STORE_PASSWORD`
+  - `ANDROID_RELEASE_KEY_ALIAS`
+  - `ANDROID_RELEASE_KEY_PASSWORD`
+- 워크플로가 `android/release.keystore`와 임시 `android/keystore.properties`를
+  실행 중에만 생성한다. 저장소에 업로드 키나 비밀번호를 커밋하지 않는다.
+- 실제 기기 장시간 검증은 디버그/릴리스 APK에서 `?diag=1&perf=low`를 붙여
+  FPS·텍스처 수·JS heap을 확인하고 `docs/RELEASE_TEST_CHECKLIST.md` §10에 기록한다.

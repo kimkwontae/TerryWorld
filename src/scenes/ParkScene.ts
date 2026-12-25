@@ -2,7 +2,7 @@ import { gameText } from '../ui/gameText';
 import { loadSet, showSet } from '../game/toySets';
 import { Capacitor } from '@capacitor/core';
 import Phaser from 'phaser';
-import { findGameById } from '../game/GameRegistry';
+import { MINI_GAMES, findGameById } from '../game/GameRegistry';
 import { isThreeEnabled } from '../three/config';
 import { getPerformanceProfile } from '../systems/PerformanceProfile';
 import type { ParkWorld } from '../three/play/ParkWorld';
@@ -22,6 +22,7 @@ import { band, ROUTES, PLACES, MARCH_SPACING, type District, type Place } from '
 import { CREAM, FONT, INK, TEAL } from '../ui/theme';
 import { withinTouchSlop } from '../systems/touch';
 import type { StickerDefinition } from '../types';
+import { loadToyImages } from '../game/assets';
 
 export class ParkScene extends Phaser.Scene {
   private district: District = 'park';
@@ -41,6 +42,7 @@ export class ParkScene extends Phaser.Scene {
   preload(): void {
     loadSet(this, 'scene-district-' + this.district);
     for (const p of PLACES) if (p.zone === this.district) loadSet(this, 'scene-place-' + p.id);
+    loadToyImages(this, MINI_GAMES.map((game) => game.iconTexture));
     loadMarchers(this, getEarnedStickers());
   }
 

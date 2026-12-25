@@ -78,7 +78,7 @@ export class CookingScene extends BaseGameScene {
     this.gesture = new ScenePointerGesture(this);
 
     this.setupCommonUi('요리교실');
-    Voice.speak('그림에 있는 재료를 냄비에 넣어 보자.');
+    Voice.speakId('start-cooking');
 
     gameText(this, 640, 110, '재료를 톡 누르거나 냄비로 끌어다 놓아요\n냄비 속 재료를 톡 누르면 뺄 수 있어요', {
         fontFamily: FONT,
@@ -423,7 +423,7 @@ export class CookingScene extends BaseGameScene {
     }
     if (this.pot.length === 0) {
       this.showHint('재료를 먼저 넣어요');
-      Voice.speak('그림에 있는 재료를 냄비에 넣어 보자.');
+      Voice.speakId('start-cooking');
       AudioManager.sfx('reject');
       return;
     }

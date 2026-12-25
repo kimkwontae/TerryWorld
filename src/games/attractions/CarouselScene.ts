@@ -54,7 +54,7 @@ export class CarouselScene extends AttractionScene {
       .on('pointerdown', (p: Phaser.Input.Pointer) => this.pickUp(p));
     this.hint = this.label(640, 138, '우리 맨 앞에 있는 친구부터 태워 볼까?', 559).setDepth(22);
     this.hand = this.add.image(0, 0, 'help-hand').setDisplaySize(73, 85).setDepth(41).setVisible(false);
-    Voice.speak('우리 맨 앞에 있는 친구부터 태워 볼까?');
+    Voice.speakId('start-carousel');
   }
 
   private mount(i: number) {
@@ -119,7 +119,7 @@ export class CarouselScene extends AttractionScene {
         if (this.carousel.full) {
           this.hint.setText('우와, 다 탔다! 출발!');
           this.ring.setVisible(false);
-          Voice.speak('우와, 다 탔다! 출발!');
+          Voice.speakId('success-carousel');
           this.endAngle = this.carousel.angle + 2 * Math.PI;
           this.finish(7350);
         }

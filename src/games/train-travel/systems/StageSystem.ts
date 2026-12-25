@@ -1,4 +1,4 @@
-import { STAGES, type StageDefinition } from '../data/stages';
+import { STAGES, type StageDefinition } from '../data/stages.ts';
 
 export interface StageUpdateResult {
   changed: boolean;

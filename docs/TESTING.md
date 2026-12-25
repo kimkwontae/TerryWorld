@@ -890,3 +890,45 @@ Termux Xvfb + Firefox 160(소프트웨어 WebGL 2, zink/llvmpipe) + Vite 개발 
 - 그림 그리기: 완성 시 그림을 localStorage에 최대 8장 보관하고, 상단 `내 그림`
   보관함에서 썸네일·큰 그림 감상·닫기를 지원한다.
 - 검증: `npm run typecheck`, `npm run build`, 단위 테스트 54건 통과.
+
+
+## 37. 릴리스 전 개선 4차 — 성능/구조 (2026-12-25)
+
+- 게임별 에셋 지연 로딩: `src/game/gameAssets.json`에 공통 24개와 16개 게임별
+  이미지 목록을 분리했다. `PreloadScene`은 공통 UI·악대·동물/물고기 원본만
+  불러오고, 각 게임은 `BaseGameScene.preload`에서 필요한 이미지만 추가 로드한다.
+  여행객 스프라이트시트와 애니메이션도 `TrainTravelScene`에서 지연 로드한다.
+  `ParkScene`은 지도 아이콘, `ResultScene`은 해당 게임 아이콘과 행진 캐릭터만 로드한다.
+- 과대 클래스 분리:
+  - `FireFx.ts` → `fireFxTextures.ts`(절차적 불·연기·물 텍스처), `fireFxBatch.ts`
+    (인스턴스 배치 셰이더) 분리 (1,128 → 827줄)
+  - `BumperArena3D.ts` → `bumperTextures.ts`(바닥·하늘·별 텍스처),
+    `bumperDriver.ts`(운전자 스타일·재질·좌석 배치) 분리 (1,654 → 1,347줄)
+  - `AnimalHospitalScene.ts` → `hospitalReward.ts`(보상 오버레이) 분리 (878 → 742줄)
+  - `TrainTravelScene.ts` → `trainSceneParts.ts`(열차/객차 구성·풍경·연기) 분리
+    (1,062 → 934줄)
+  - `ClawMachineScene.ts` → `clawData.ts`(분류·인형 목록·좌표) 분리 (715 → 627줄)
+  - `MusicScene.ts` → `songs.ts`(곡·음높이·색 데이터) 분리
+- 게임 등록 단일화: 각 `MiniGameDefinition`에 `marcher`를 포함하고
+  `src/data/parkMap.ts`의 `marchers`를 게임 목록에서 파생한다. 새
+  `src/game/gameScenes.ts`가 게임 장면 16개를 한곳에 등록하며
+  `createGameConfig`가 누락을 즉시 검사한다. `tests/registration.test.mjs`가
+  장면·지도·모델·에셋·마스코트·영어 UI·이미지 파일 연결을 검증한다.
+- 음성 stable ID: `src/systems/speech/manifest.json`과 27개 대표 안내(게임 시작
+  15개, 주요 성공·반응 12개)를 `speech/{ko,en}/<id>.mp3`로 이동했다.
+  `speechPath`가 manifest를 우선 조회하고 `Voice.speakId/followId`를 제공한다.
+  나머지 대사는 기존 문장 파일명 방식을 유지하며 점진 이전할 수 있다.
+- 릴리스 빌드 환경: `package.json` 버전을 1.0.0으로 정리하고 `npm test` 스크립트를
+  추가했다. `android/app/build.gradle`에 `releasePersistent` 서명 설정을 연결했고,
+  `.github/workflows/android-release.yml`(workflow_dispatch)이 테스트·웹 빌드·
+  Capacitor sync 후 서명된 Release AAB/APK를 생성·검증·업로드한다.
+- 장시간 검증: `?diag=1`(선택 `&perf=low`)로 FPS·텍스처 수·JS heap·활성 씬을
+  표시하는 진단 오버레이를 추가했다(`src/systems/Diagnostics.ts`).
+- 검증:
+  - `npm test` 60건 통과 (에셋/등록/음성 manifest/소크 로직 테스트 포함)
+  - `npm run typecheck` 통과, `npm run build` 통과
+  - Xvfb + Firefox 소프트웨어 WebGL2에서 16개 게임 장면을 차례로 실행: 모든
+    장면 활성화, 콘솔 error/누락 텍스처 0건. 초기 허브 텍스처 95개에서
+    방문한 게임별 에셋이 필요할 때만 증가하고 종료 시 씬 텍스처가 정리됨.
+  - 실제 Android 기기의 30분 이상 장시간 플레이·메모리·FPS는 별도 확인 필요
+    (`docs/RELEASE_TEST_CHECKLIST.md` §10, `?diag=1` 사용).

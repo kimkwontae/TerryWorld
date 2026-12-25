@@ -17,6 +17,7 @@ import { canNavigate, lockNavigation } from '../systems/NavigationGuard';
 import { isLowPerformance } from '../systems/PerformanceProfile';
 import { createStickerCard } from '../ui/StickerCelebration';
 import { loadStickerMarcher } from '../ui/parkMap';
+import { loadToyImages } from '../game/assets';
 
 const CONFETTI_COLORS = [0xf87171, 0xfbbf24, 0x34d399, 0x60a5fa, 0xa78bfa, 0xfb7185];
 
@@ -32,7 +33,10 @@ export class ResultScene extends Phaser.Scene {
   }
 
   preload(): void {
-    if (this.result && this.result.awardSticker !== false) {
+    if (!this.result) return;
+    const game = findGameById(this.result.gameId);
+    if (game) loadToyImages(this, [game.iconTexture]);
+    if (this.result.awardSticker !== false) {
       loadStickerMarcher(this, this.result.gameId);
     }
   }
@@ -45,7 +49,7 @@ export class ResultScene extends Phaser.Scene {
 
     if (this.result.gameId === 'drawing') {
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, Voice.stop);
-      Voice.speak('우와, 멋진 그림이다!');
+      Voice.speakId('success-drawing');
     }
     const game = findGameById(this.result.gameId);
     const accent = this.result.accent ?? game?.accent ?? 0x60a5fa;

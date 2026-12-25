@@ -9,6 +9,7 @@ import { applyViewport, refreshViewport } from './game/viewport';
 import { installInputRecovery, resetGameInput } from './systems/InputRecovery';
 import { WebAudioBus } from './systems/WebAudioBus';
 import { installExitGuard } from './systems/ExitGuard';
+import { installDiagnostics } from './systems/Diagnostics';
 
 // On Android the WebView can resize once the system bars are hidden. Wait for
 // two stable frames so the game world is built for the final screen size.
@@ -53,6 +54,7 @@ async function start(): Promise<void> {
   refreshViewport();
 
   const game = new Phaser.Game(createGameConfig('game-container'));
+  installDiagnostics(game);
   installInputRecovery(game);
   installExitGuard({
     onPause: () => game.loop.sleep(),

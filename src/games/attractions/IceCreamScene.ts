@@ -184,7 +184,7 @@ export class IceCreamScene extends AttractionScene {
         this.add.circle(218, 294, 10, [0x854327, 0xff8299, 0xffefcf, 0xffd72c, 0x9369cd, 0x6aba64, 0xff971a, 0x54dbbc][i]);
         this.burst(218, 211, 'heart');
         this.tweens.add({ targets: this.guest, y: 290, yoyo: true, duration: 260 });
-        Voice.speak('우와, 진짜 맛있겠다! 고마워!');
+        Voice.speakId('success-ice-cream');
       } });
   }
 

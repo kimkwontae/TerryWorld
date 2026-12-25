@@ -64,7 +64,8 @@ export class MartScene extends MartStage {
       this.aisle = free ? 0 : section(mission.list[0]);
       this.fridgeOpen = false;
       this.shop();
-      Voice.speak(free ? '태리야, 사고 싶은 걸 골라 봐!' : products[mission.list[0]][0]);
+      if (free) Voice.speakId('mart-free-play');
+      else Voice.speak(products[mission.list[0]][0]);
     };
     this.button(484, 626, 248, '자유 놀이', () => start(true), 0xbde7ff);
     const go = this.button(776, 626, 296, '장보러 가기', () => start(false), gold);

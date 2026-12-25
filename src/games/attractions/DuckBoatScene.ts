@@ -39,7 +39,7 @@ export class DuckBoatScene extends AttractionScene {
     this.counters = this.babies.map((_, i) => this.add.image(73 + i * 63, 657, 'duck-baby')
       .setDisplaySize(71, 64).setAlpha(.28).setDepth(6));
     this.hint = this.label(684, 665, '태리야, 아기 오리들 좀 찾아 줄래?', 568).setDepth(5);
-    Voice.speak('태리야, 아기 오리들 좀 찾아 줄래?');
+    Voice.speakId('start-duck-boat');
     this.add.zone(640, 360, 4096, 4096).setInteractive().on('pointerdown', (p: Phaser.Input.Pointer) => {
       if (this.pond.stage !== 'collect' || gesture.active) return;
       const point = { x: p.worldX, y: p.worldY };

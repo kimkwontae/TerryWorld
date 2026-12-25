@@ -1,21 +1,18 @@
-import { gameText } from '../../ui/gameText';
-import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { Voice } from '../../systems/Voice';
 import { BaseGameScene } from '../BaseGameScene';
 import { SCENE_KEYS } from '../../game/events';
-import { applyViewportCamera, VIEW } from '../../game/viewport';
+import { applyViewportCamera } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
 import { AudioManager } from '../../systems/AudioManager';
 import { ScenePointerGesture } from '../../systems/ScenePointerGesture';
 import { WebAudioBus } from '../../systems/WebAudioBus';
-import { completeGame, getStickerForGame } from '../../systems/RewardManager';
+import { completeGame } from '../../systems/RewardManager';
 import { SaveManager } from '../../systems/SaveManager';
 import { firstStickerCount } from '../../game/firstSticker';
 import { Button } from '../../ui/Button';
-import { drawToyPanel } from '../../ui/toyPanel';
-import { createStickerBadge, createStickerMarcher } from '../../ui/StickerCelebration';
 import { createToolIcon } from './hospitalArt';
+import { createHospitalRewardOverlay, PARTICLE_COLORS } from './hospitalReward';
 import { HospitalFx } from './hospitalFx';
 import { HospitalProgress, HospitalTray } from './hospitalUi';
 import {
@@ -32,17 +29,6 @@ import {
 
 const PATIENT_HIT = new Phaser.Geom.Rectangle(450, 150, 380, 340);
 const PATIENT_Y = 304;
-const PARTICLE_COLORS = [
-  0xff7185,
-  0xf97316,
-  0xfacc15,
-  0x22c55e,
-  0x38bdf8,
-  0xa855f7,
-  0xf472b6,
-  0xffffff,
-];
-
 type HospitalPhase = 'idle' | 'transition' | 'treating' | 'healed' | 'reward';
 
 export class AnimalHospitalScene extends BaseGameScene {
@@ -116,7 +102,7 @@ export class AnimalHospitalScene extends BaseGameScene {
 
     this.createNextButton();
     this.setupCommonUi('동물병원');
-    Voice.speak('반짝이는 도구를 골라서 동물을 톡 눌러 줘.');
+    Voice.speakId('start-animal-hospital');
     this.gesture = new ScenePointerGesture(this);
     this.ambientTweens.push(
       this.tweens.add({
@@ -559,7 +545,7 @@ export class AnimalHospitalScene extends BaseGameScene {
       }
     } else {
       this.tray.setPrompt('괜찮아요! 반짝이는 도구를 눌러요', 'oops');
-      Voice.speak('반짝이는 도구를 골라서 동물을 톡 눌러 줘.');
+      Voice.speakId('start-animal-hospital');
       this.later(460, () => {
         this.busy = false;
         if (this.phase === 'treating') {
@@ -704,135 +690,13 @@ export class AnimalHospitalScene extends BaseGameScene {
       return;
     }
     this.rewardOpen = true;
-
-    const overlay = this.add.container(0, 0).setDepth(1500);
-    const dim = this.add
-      .rectangle(640, 360, VIEW.width + 240, VIEW.height + 240, 0x0f172a, 0.42)
-      .setInteractive();
-    const card = this.add.container(640, 360);
-
-    const graphics = this.add.graphics();
-    drawToyPanel(graphics, -330, -228, 660, 456, 40, 0xfffaf0);
-    graphics.lineStyle(6, 0x14b8a6, 0.7);
-    graphics.strokeRoundedRect(-314, -212, 628, 424, 30);
-
-    const title = gameText(this, 0, -168, '동물 의사 선생님!', {
-        fontFamily: FONT,
-        fontSize: '38px',
-        color: '#14507a',
-      })
-      .setOrigin(0.5);
-
-    const sticker = getStickerForGame('animal-hospital')!;
-    const badge = createStickerBadge(this, sticker, 0, -82, 132);
-    badge.setScale(0.2);
-    this.tweens.add({
-      targets: badge,
-      scaleX: 1,
-      scaleY: 1,
-      duration: 420,
-      delay: 140,
-      ease: 'Back.easeOut',
-    });
-    this.tweens.add({
-      targets: badge,
-      angle: { from: -4, to: 4 },
-      duration: 900,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.inOut',
-    });
-    const marcher = createStickerMarcher(this, sticker, 196, -24, 0.9);
-    if (marcher) {
-      marcher.setFlipX(true).setAlpha(0).setX(250);
-      this.tweens.add({ targets: marcher, x: 196, alpha: 1, duration: 420, delay: 260, ease: 'Back.easeOut' });
-      this.tweens.add({ targets: marcher, y: marcher.y - 7, duration: 300, delay: 720, yoyo: true, repeat: 4, ease: 'Sine.inOut' });
-    }
-    const label = gameText(this, 0, -4, '동물 의사 스티커를 받았어요!', {
-        fontFamily: FONT,
-        fontSize: '22px',
-        color: '#0f766e',
-      })
-      .setOrigin(0.5);
-    const message = gameText(this, 0, 30, '동물 친구를 돌봐 줘서 고마워요!', {
-        fontFamily: FONT,
-        fontSize: '21px',
-        color: '#475569',
-      })
-      .setOrigin(0.5);
-
-    const continueButton = new Button(
+    const { overlay, fxLayer } = createHospitalRewardOverlay(
       this,
-      -118,
-      128,
-      280,
-      68,
-      '계속 놀기',
       () => this.closeRewardOverlay(true),
-      {
-        fill: 0xa9e3bd,
-        hoverFill: 0xcdf2d8,
-        textColor: '#14532d',
-        fontSize: 25,
-        strokeColor: 0x6fae86,
-        strokeWidth: 3,
-        radius: 22,
-      },
-    );
-    const homeButton = new Button(
-      this,
-      152,
-      128,
-      200,
-      68,
-      '놀이동산으로',
       () => this.goHome(),
-      {
-        fill: 0xbfdbfe,
-        hoverFill: 0xdbeafe,
-        textColor: '#1e3a8a',
-        fontSize: 23,
-        strokeColor: 0x93c5fd,
-        strokeWidth: 3,
-        radius: 22,
-      },
     );
-
-    card.add([graphics, title, badge]);
-    if (marcher) card.add(marcher);
-    card.add([label, message, continueButton, homeButton]);
-    overlay.add([dim, card]);
     this.rewardOverlay = overlay;
-
-    const fx = this.add.container(0, 0).setDepth(1550);
-    this.rewardFxLayer = fx;
-    const keys = ['star', 'heart', 'spark'] as const;
-    for (let index = 0; index < 24; index += 1) {
-      const piece = this.add
-        .image(
-          640 + Phaser.Math.Between(-300, 300),
-          360 + Phaser.Math.Between(-210, 210),
-          keys[index % keys.length],
-        )
-        .setDisplaySize(Phaser.Math.Between(18, 34), Phaser.Math.Between(18, 34))
-        .setTint(PARTICLE_COLORS[index % PARTICLE_COLORS.length] ?? 0xffd93d)
-        .setAlpha(0.95)
-        .setScale(0.2);
-      fx.add(piece);
-      this.tweens.add({
-        targets: piece,
-        x: piece.x + Phaser.Math.Between(-80, 80),
-        y: piece.y + Phaser.Math.Between(-80, 80),
-        scaleX: 1,
-        scaleY: 1,
-        angle: Phaser.Math.Between(-220, 220),
-        alpha: 0,
-        duration: Phaser.Math.Between(700, 1300),
-        ease: 'Quad.easeOut',
-        onComplete: () => piece.destroy(),
-      });
-    }
-    AudioManager.sfx('success');
+    this.rewardFxLayer = fxLayer;
   }
 
   private closeRewardOverlay(continuePlaying: boolean): void {

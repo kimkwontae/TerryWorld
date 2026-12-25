@@ -1,5 +1,6 @@
 import paths from './paradePaths.json' with { type: 'json' };
 import districts from './districts.json' with { type: 'json' };
+import { MINI_GAMES } from './games.ts';
 
 export type District = keyof typeof districts;
 export const PLACES = (Object.keys(districts) as District[]).flatMap(zone =>
@@ -22,12 +23,10 @@ export const band = [
   ['terri', 'star'], ['mom', 'heart'], ['dad', 'music-bells'],
   ['lion', 'music-drum'], ['tiger', 'icon-music'], ['rabbit', 'charm-1'],
 ];
-export const marchers: Record<string, string> = {
-  'animal-farm': 'cow', 'train-travel': 'grandpa', carousel: 'horse', aquarium: 'penguin',
-  'bumper-cars': 'police', 'claw-machine': 'bear', cooking: 'chef', music: 'monkey',
-  drawing: 'elephant', 'duck-boat': 'duck', blocks: 'panda', 'animal-hospital': 'doctor',
-  mart: 'grandma', 'ice-cream': 'kid', garden: 'sheep', fire: 'firefighter',
-};
+// Derived from the single game catalog so a new game cannot forget its marcher.
+export const marchers: Record<string, string> = Object.fromEntries(
+  MINI_GAMES.map((game) => [game.id, game.marcher]),
+);
 
 export const MARCH_SPACING = 94;
 

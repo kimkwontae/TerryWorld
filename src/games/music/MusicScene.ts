@@ -31,51 +31,18 @@ interface NoteChip {
   label: Phaser.GameObjects.Text | Phaser.GameObjects.Image;
 }
 
-type SongStep = number | 'drum' | 'tambourine';
-
-interface SongDefinition {
-  id: string;
-  title: string;
-  texture: string;
-  color: number;
-  steps: SongStep[];
-}
-
-const SONGS: SongDefinition[] = [
-  {
-    id: 'twinkle',
-    title: '반짝반짝 작은 별',
-    texture: 'star',
-    color: 0xfacc15,
-    steps: [0, 0, 4, 4, 5, 5, 4],
-  },
-  {
-    id: 'animal-march',
-    title: '동물 행진곡',
-    texture: 'animal-bear',
-    color: 0xfb923c,
-    steps: [0, 2, 4, 2, 3, 1, 0, 'drum'],
-  },
-  {
-    id: 'rainbow-song',
-    title: '무지개 노래',
-    texture: 'icon-music',
-    color: 0xec4899,
-    steps: [4, 4, 5, 4, 2, 0, 1, 2, 'tambourine'],
-  },
-];
-
-const BAR_COLORS = [
-  0xef4444, 0xfb923c, 0xfacc15, 0x4ade80,
-  0x38bdf8, 0x60a5fa, 0xa78bfa, 0xf472b6,
-];
-const BAR_HEIGHTS = [206, 192, 178, 164, 150, 136, 122, 108];
-const NOTE_LABELS = ['도', '레', '미', '파', '솔', '라', '시', '도'];
-const ANIMAL_SIZE = 92;
-const ANIMAL_DANCE_SCALE = 1.07;
-const CHIP_SIZE = 44;
-const CHIP_HEIGHT = 38;
-const CHIP_GAP = 8;
+import {
+  ANIMAL_DANCE_SCALE,
+  ANIMAL_SIZE,
+  BAR_COLORS,
+  BAR_HEIGHTS,
+  CHIP_GAP,
+  CHIP_HEIGHT,
+  CHIP_SIZE,
+  NOTE_LABELS,
+  SONGS,
+  type SongStep,
+} from './songs';
 
 export class MusicScene extends BaseGameScene {
   protected readonly toySet = 'scene-music';
@@ -590,7 +557,7 @@ export class MusicScene extends BaseGameScene {
       this.noteChipLayer.setVisible(false);
       this.songTitle.setText('자유 연주');
       this.prompt.setText('마음대로 악기를 눌러요!');
-      Voice.speak('이번엔 마음대로 연주해 봐!');
+      Voice.speakId('music-free-play');
       this.updateProgressStars();
     } else {
       this.songMode = true;
@@ -614,7 +581,7 @@ export class MusicScene extends BaseGameScene {
     }
     AudioManager.sfx('click');
     const panel = this.add.container(0, 0).setDepth(2000);
-    Voice.speak('어떤 노래를 연주해 볼까?');
+    Voice.speakId('start-music');
     const overlay = this.add
       .rectangle(640, 360, VIEW.width, VIEW.height, 0x0f172a, 0.35)
       .setInteractive();
