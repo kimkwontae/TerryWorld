@@ -15,8 +15,10 @@
 
 ## 1. 한눈에 보기
 
-- 미니게임 13개 — 동물농장, 범퍼카(3D), 기차여행, 아쿠아리움, 인형뽑기,
-  요리교실, 블록 쌓기, 그림 그리기, 연주회, 동물병원, 태리마트, 식물원 가꾸기(3D), 소방차 출동(3D)
+- 미니게임 16개 — 동물농장, 범퍼카(3D), 기차여행, 아쿠아리움, 인형뽑기,
+  요리교실, 블록 쌓기, 그림 그리기, 연주회, 동물병원, 태리마트, 식물원 가꾸기(3D), 소방차 출동(3D),
+  회전목마, 오리 보트, 아이스크림 가게
+- 2026-12-25 릴리스 전 개선 1~4차 요약은 이 문서 맨 아래 §14를 참고한다.
 - 공통: 놀이동산 허브, 설정, 일시정지, 결과, 스티커 보상, 저장
 - 비주얼: 입체 장난감 모형 WebP 배경/그림, Three.js 게임 3종, 둥근 UI
 - 현재 그림은 `tools/assetgen/toy/build.py`로 생성한 `public/assets/toy/*.webp`를 쓴다. 아래의 이전 그림 제작 기록보다 [현재 가이드](docs/ASSET_GUIDE.md)를 우선한다. Vite는 `assets/toy`, `assets/audio`, `assets/park/NanumSquareRoundB.woff2`, `licenses`만 배포본에 복사한다.
@@ -851,3 +853,31 @@ gh run watch <run-id> --exit-status
 
 문의/인수인계 시 실제 `git log`와 이 문서의 기준 시점(2026-12-21)을 먼저
 대조하세요.
+
+
+---
+
+## 14. 2026-12-25 릴리스 전 개선 1~4차
+
+Codex 분석 리포트(v1.0.88)를 바탕으로 1차 안정성 → 2차 게임성 → 3차 감성/시청각 →
+4차 성능/구조 순으로 배포했다. 각 차수는 `npm test`·`npm run typecheck`·`npm run build`
+통과 후 `main`에 푸시하고 Android Debug APK를 받아 `/sdcard/Download/terri-amusement-debug.apk`에
+덮어썼다(1차 v1.0.89, 2차 v1.0.90, 3차 v1.0.91).
+
+- 안정성: 세이브 타임스탬프 화해·재시도(`saveData.ts`, `SaveManager.ts`), 성공 즉시
+  보상 저장(`stageGameReward`/`claimGameReward`), 정상 `touchend` 입력 리셋 제외,
+  범퍼 포인터 초기화, 성공 음성 화면 전환 유지, CI 단위 테스트 추가.
+- 게임성: `firstSticker.ts` 첫 스티커 목표 완화, 인형뽑기 그림+낱말 카드/힌트,
+  회전목마 실제 탑승 표시 좌표/자동 흡착/감속, `touch.ts` 공통 46px 허용 범위,
+  HUD 음성 다시 듣기, 마트·요리 되돌리기, `IdleAssistant` 3초/6초 도움.
+- 감성/시청각: 영어 내장 음성 240개(총 480개), 설정 4항목(음악/효과음/목소리/언어),
+  공용 `StickerCelebration`, `parkMap.ts` 역할별 퍼레이드 연출·방문객·성 깃발·합류
+  배너, `DrawingStore.ts` 그림 보관함(최대 8장).
+- 성능/구조: `gameAssets.json` 게임별 이미지 지연 로딩과 여행객 지연 로딩,
+  `fireFxTextures.ts`/`fireFxBatch.ts`, `bumperTextures.ts`/`bumperDriver.ts`,
+  `hospitalReward.ts`, `trainSceneParts.ts`, `clawData.ts`, `songs.ts` 분리,
+  `MiniGameDefinition.marcher`와 `gameScenes.ts` 등록 단일화, `speech/manifest.json`
+  stable ID 27개와 `Voice.speakId/followId`, `Diagnostics.ts`(`?diag=1`),
+  `.github/workflows/android-release.yml` 릴리스 AAB 빌드.
+- 자동 테스트 60건. 실제 Android 기기 30분 이상 장시간 플레이·메모리·FPS 검증은
+  릴리스 체크리스트 §10에 따라 `?diag=1&perf=low`로 수행해야 한다.
