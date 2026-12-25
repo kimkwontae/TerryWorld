@@ -113,3 +113,18 @@ test('Korean requests name the scoops from the bottom up and each hint names the
     assert.deepEqual(mentioned, scoops.map(i => names[i]), line);
   }
 });
+
+test('every built-in Korean prompt has a matching built-in English recording', () => {
+  const koFiles = recordings('ko');
+  const enFiles = recordings('en');
+  let checked = 0;
+  for (const [ko, enText] of Object.entries(en)) {
+    if (ko.includes('\n')) continue;
+    if (!koFiles[speechPath('ko', ko)]) continue;
+    checked += 1;
+    assert.ok(enFiles[speechPath('en', enText)], `${ko} -> ${enText}`);
+  }
+  assert.equal(Object.keys(koFiles).length, 240);
+  assert.equal(Object.keys(enFiles).length, 240);
+  assert.ok(checked >= 171, `checked ${checked}`);
+});

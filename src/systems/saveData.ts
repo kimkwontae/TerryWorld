@@ -7,7 +7,7 @@ export function cloneDefault(): SaveData {
 
 export const DEFAULT_SAVE: SaveData = {
   version: 2,
-  settings: { language: 'ko', music: true, sfx: true },
+  settings: { language: 'ko', music: true, sfx: true, voice: true },
   playedGames: {},
   stickers: [],
   updatedAt: 0,
@@ -30,12 +30,15 @@ export function normalizeSave(raw: unknown): SaveData {
       }
     }
   }
+  const sfx = typeof settings?.sfx === 'boolean' ? settings.sfx : true;
   return {
     version: 2,
     settings: {
       language: settings?.language === 'en' ? 'en' : 'ko',
       music: typeof settings?.music === 'boolean' ? settings.music : true,
-      sfx: typeof settings?.sfx === 'boolean' ? settings.sfx : true,
+      sfx,
+      // Older saves used the sfx flag for both effects and voice.
+      voice: typeof settings?.voice === 'boolean' ? settings.voice : sfx,
     },
     playedGames,
     stickers: Array.isArray(value.stickers)

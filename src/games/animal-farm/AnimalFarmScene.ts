@@ -7,6 +7,7 @@ import { applyViewportCamera } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
 import { AudioManager } from '../../systems/AudioManager';
 import { completeGame } from '../../systems/RewardManager';
+import { showStickerCelebrationOverlay } from '../../ui/StickerCelebration';
 import { drawSoftShadow } from '../../ui/isometric';
 import {
   ANIMALS,
@@ -722,51 +723,22 @@ export class AnimalFarmScene extends BaseGameScene {
     this.completed = true;
     const reward = completeGame('animal-farm');
     AudioManager.sfx('success');
+    if (!reward.sticker) return;
 
-    const banner = this.add.container(640, 210).setDepth(2500);
-    const background = this.add.graphics();
-    background.fillStyle(0xffffff, 0.96);
-    background.fillRoundedRect(-290, -58, 580, 116, 28);
-    background.lineStyle(5, 0x7bc96f, 0.6);
-    background.strokeRoundedRect(-290, -58, 580, 116, 28);
-
-    const text = gameText(this, 0, -14, '모든 동물을 만났어요!', {
-        fontFamily: FONT,
-        fontSize: '30px',
-        color: '#14532d',
-      })
-      .setOrigin(0.5);
-
-    const subtitle = gameText(this, 0,
-        28,
-        reward.isNew ? '새 스티커를 받았어요!' : '스티커를 또 만났어요!',
-        {
-          fontFamily: FONT,
-          fontSize: '20px',
-          color: '#3f6212',
-        },
-      )
-      .setOrigin(0.5);
-
-    banner.add([background, text, subtitle]);
-    banner.setScale(0.8);
-    banner.setAlpha(0);
-
-    this.tweens.add({
-      targets: banner,
-      scaleX: 1,
-      scaleY: 1,
-      alpha: 1,
-      duration: 260,
-      ease: 'Back.easeOut',
-    });
-
-    this.tweens.add({
-      targets: banner,
-      alpha: 0,
-      delay: 2600,
-      duration: 450,
-      onComplete: () => banner.destroy(),
+    const sticker = reward.sticker;
+    this.time.delayedCall(450, () => {
+      showStickerCelebrationOverlay(this, {
+        sticker,
+        isNew: reward.isNew,
+        title: '모든 동물을 만났어요!',
+        message: reward.isNew
+          ? '동물 친구들과 즐거운 하루를 보냈어요!'
+          : '동물 친구들을 또 만났어요!',
+        continueLabel: '다시 놀기',
+        onContinue: () => this.scene.restart(),
+        onHome: () => this.goHome(),
+        depth: 2500,
+      });
     });
   }
 }

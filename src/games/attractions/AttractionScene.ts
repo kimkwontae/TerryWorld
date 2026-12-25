@@ -7,6 +7,7 @@ import { Button } from '../../ui/Button';
 import { gameText } from '../../ui/gameText';
 import { INK } from '../../ui/theme';
 import { findGameByScene } from '../../game/GameRegistry';
+import { createStickerCard } from '../../ui/StickerCelebration';
 
 export abstract class AttractionScene extends BaseGameScene {
   protected open(music: string) {
@@ -36,10 +37,7 @@ export abstract class AttractionScene extends BaseGameScene {
     AudioManager.sfx('success');
     this.time.delayedCall(delay, () => {
       if (sticker && isNew) {
-        this.add.circle(640, 460, 65, 0xfffbe8).setStrokeStyle(9, 0xffc02b).setDepth(80);
-        const toy = this.add.image(640, 460, sticker.texture).setDisplaySize(111, 111).setDepth(81);
-        this.tweens.add({ targets: toy, angle: 12, duration: 220, yoyo: true, repeat: 1 });
-        this.label(640, 550, sticker.label).setDepth(82);
+        createStickerCard(this, sticker, true, { x: 640, y: 420, depth: 80 });
       }
       new Button(this, 478, 629, 268, 92, '지도', () => this.goHome(),
         { icon: 'home', fill: 0xfff4cd }).setDepth(90);

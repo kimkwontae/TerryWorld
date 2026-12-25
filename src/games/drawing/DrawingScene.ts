@@ -13,6 +13,7 @@ import { isLowPerformance } from '../../systems/PerformanceProfile';
 import { PASTEL } from '../../ui/isometric';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { Button } from '../../ui/Button';
+import { loadDrawings, storeDrawing, MAX_DRAWINGS } from '../../systems/DrawingStore';
 
 const PAPER = new Phaser.Geom.Rectangle(120, 138, 1040, 426);
 const TOOLBAR_Y = 633;
@@ -44,6 +45,9 @@ export class DrawingScene extends BaseGameScene {
   private selection!: Phaser.GameObjects.Graphics;
   private eraserButton!: Button;
   private modal: Phaser.GameObjects.Container | null = null;
+  private gallery: Phaser.GameObjects.Container | null = null;
+  private galleryTextures: string[] = [];
+  private galleryToken = 0;
   private needsRefresh = false;
   private finished = false;
 
@@ -60,6 +64,9 @@ export class DrawingScene extends BaseGameScene {
     this.color = COLORS[0];
     this.stamp = STAMPS[0];
     this.modal = null;
+    this.gallery = null;
+    this.galleryTextures = [];
+    this.galleryToken = 0;
     this.needsRefresh = false;
     this.finished = false;
     this.gesture = new ScenePointerGesture(this);
@@ -74,10 +81,14 @@ export class DrawingScene extends BaseGameScene {
 
     this.createPaper();
     this.createToolbar();
-    new Button(this, 1056, 89, 152, 44, '모두 지우기', () => this.askClear(), {
+    new Button(this, 285, 64, 150, 44, '내 그림', () => this.openGallery(), {
+      fill: 0xfff6f8, hoverFill: 0xffffff, textColor: '#8b2457', fontSize: 18,
+    }).setDepth(30);
+    new Button(this, 904, 64, 152, 44, '모두 지우기', () => this.askClear(), {
       fill: 0xfff6f8, hoverFill: 0xffffff, textColor: '#8b2457', fontSize: 17,
-    });
+    }).setDepth(30);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.cleanupGallery();
       this.textures.remove(TEXTURE_KEY);
       this.undoStack = [];
     });
@@ -290,12 +301,173 @@ export class DrawingScene extends BaseGameScene {
     }
   }
 
+  private openGallery(): void {
+    if (this.gallery || this.modal || this.finished) return;
+    this.gesture.cancel();
+    AudioManager.sfx('click');
+    const layer = this.add.container(0, 0).setDepth(3000);
+    this.gallery = layer;
+    const token = ++this.galleryToken;
+    const overlay = this.add
+      .rectangle(640, 360, VIEW.width, VIEW.height, 0x3f4c63, 0.32)
+      .setInteractive();
+    overlay.on('pointerdown', () => this.closeGallery());
+    const frame = this.add.graphics();
+    drawToyPanel(frame, 80, 54, 1120, 612, 38, PASTEL.cream);
+    const title = gameText(this, 640, 106, '내 그림', {
+      fontFamily: FONT,
+      fontSize: '34px',
+      color: '#14507a',
+    }).setOrigin(0.5);
+    const close = new Button(this, 640, 610, 180, 58, '닫기', () => this.closeGallery(), {
+      fill: 0x96c6f2,
+      hoverFill: 0xbcdcf8,
+      textColor: '#1e3a8a',
+      fontSize: 24,
+    });
+    layer.add([overlay, frame, title, close]);
+
+    const drawings = loadDrawings();
+    if (!drawings.length) {
+      layer.add(
+        gameText(this, 640, 348, '아직 보관한 그림이 없어요', {
+          fontFamily: FONT,
+          fontSize: '27px',
+          color: '#475569',
+        }).setOrigin(0.5),
+      );
+      return;
+    }
+
+    drawings.slice(0, MAX_DRAWINGS).forEach((drawing, index) => {
+      const col = index % 4;
+      const row = Math.floor(index / 4);
+      const x = 640 + (col - 1.5) * 258;
+      const y = 234 + row * 174;
+      const key = `drawing-thumb-${token}-${index}`;
+      const thumbFrame = this.add.graphics();
+      thumbFrame
+        .fillStyle(0xffffff, 0.85)
+        .fillRoundedRect(x - 118, y - 54, 236, 108, 18);
+      thumbFrame.lineStyle(3, 0xd9c7b4, 0.8).strokeRoundedRect(x - 118, y - 54, 236, 108, 18);
+      const placeholder = this.add
+        .rectangle(x, y, 224, 92, 0xfffdf7)
+        .setStrokeStyle(2, 0xe4ccb4, 0.6)
+        .setInteractive();
+      thumbFrame.setInteractive(
+        new Phaser.Geom.Rectangle(x - 118, y - 54, 236, 108),
+        Phaser.Geom.Rectangle.Contains,
+      );
+      const open = () => {
+        if (this.textures.exists(key)) this.showDrawingPreview(key);
+      };
+      thumbFrame.on('pointerdown', open);
+      placeholder.on('pointerdown', open);
+      layer.add([thumbFrame, placeholder]);
+      void this.addImageTexture(key, drawing.dataUrl).then((loaded) => {
+        if (!loaded || token !== this.galleryToken || !this.gallery) return;
+        this.galleryTextures.push(key);
+        const image = this.add.image(x, y, key);
+        const scale = Math.min(224 / image.width, 92 / image.height);
+        image.setDisplaySize(image.width * scale, image.height * scale);
+        image.setInteractive();
+        image.on('pointerdown', open);
+        this.gallery.add(image);
+        placeholder.destroy();
+      });
+    });
+  }
+
+  private showDrawingPreview(key: string): void {
+    if (!this.gallery) return;
+    const preview = this.add.container(0, 0);
+    const dim = this.add
+      .rectangle(640, 360, 4096, 4096, 0x17334d, 0.3)
+      .setInteractive();
+    dim.on('pointerdown', () => preview.destroy(true));
+    const background = this.add.graphics();
+    drawToyPanel(background, 220, 172, 840, 396, 32, 0xffffff);
+    const image = this.add.image(640, 362, key);
+    const scale = Math.min(780 / image.width, 320 / image.height);
+    image.setDisplaySize(image.width * scale, image.height * scale);
+    preview.add([dim, background, image]);
+    this.gallery.add(preview);
+    AudioManager.sfx('pop');
+  }
+
+  private closeGallery(): void {
+    this.galleryToken += 1;
+    this.gallery?.destroy(true);
+    this.gallery = null;
+    this.galleryTextures.forEach((key) => {
+      if (this.textures.exists(key)) this.textures.remove(key);
+    });
+    this.galleryTextures = [];
+  }
+
+  private cleanupGallery(): void {
+    this.galleryToken += 1;
+    this.gallery = null;
+    this.galleryTextures.forEach((key) => {
+      if (this.textures.exists(key)) this.textures.remove(key);
+    });
+    this.galleryTextures = [];
+  }
+
+  private addImageTexture(key: string, dataUrl: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      const image = new Image();
+      image.onload = () => {
+        if (!this.scene.isActive()) {
+          resolve(false);
+          return;
+        }
+        try {
+          if (this.textures.exists(key)) this.textures.remove(key);
+          this.textures.addImage(key, image);
+          resolve(true);
+        } catch {
+          resolve(false);
+        }
+      };
+      image.onerror = () => resolve(false);
+      image.src = dataUrl;
+    });
+  }
+
+  private captureDrawing(): string | undefined {
+    const data = this.ctx.getImageData(0, 0, PAPER.width, PAPER.height).data;
+    let painted = false;
+    for (let index = 3; index < data.length; index += 64) {
+      if (data[index] > 8) {
+        painted = true;
+        break;
+      }
+    }
+    if (!painted) return undefined;
+    const output = document.createElement('canvas');
+    output.width = 640;
+    output.height = Math.round((640 * PAPER.height) / PAPER.width);
+    const context = output.getContext('2d');
+    if (!context) return undefined;
+    context.fillStyle = '#fffdf7';
+    context.fillRect(0, 0, output.width, output.height);
+    context.drawImage(this.texture.getSourceImage() as CanvasImageSource, 0, 0, output.width, output.height);
+    try {
+      return output.toDataURL('image/jpeg', 0.82);
+    } catch {
+      return undefined;
+    }
+  }
+
   private finish(): void {
     if (this.finished) {
       return;
     }
     this.finished = true;
     this.gesture.cancel();
+    const snapshot = this.captureDrawing();
+    if (snapshot) storeDrawing(snapshot);
     stageGameReward('drawing');
     Voice.keepForSceneChange();
     AudioManager.sfx('happy');

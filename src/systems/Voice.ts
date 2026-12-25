@@ -86,11 +86,11 @@ export const Voice = {
   speak(source: string): void {
     lastPrompt = source;
     stop();
-    if (!SaveManager.getSettings().sfx) return;
+    if (!SaveManager.getSettings().voice) return;
     const token = generation;
     const text = translate(source);
     const locale = speechLocale();
-    const current = () => token === generation && locale === speechLocale() && SaveManager.getSettings().sfx;
+    const current = () => token === generation && locale === speechLocale() && SaveManager.getSettings().voice;
     const fallback = (remaining: string) => {
       if (!current()) return;
       if (Capacitor.getPlatform() === 'android') {

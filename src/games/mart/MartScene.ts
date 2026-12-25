@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import { AudioManager } from '../../systems/AudioManager';
-import { completeGame } from '../../systems/RewardManager';
+import { completeGame, getStickerForGame } from '../../systems/RewardManager';
 import { SaveManager } from '../../systems/SaveManager';
 import { WebAudioBus } from '../../systems/WebAudioBus';
 import { Voice } from '../../systems/Voice';
 import { arrow } from '../../ui/parkArt';
+import { createStickerBadge, createStickerMarcher } from '../../ui/StickerCelebration';
 import { RECIPES } from '../cooking/recipes';
 import { MartStage, gold, mint } from './MartStage';
 import { aisles, capacity, missions, products, section, Shopping, weights, won, type Product } from './shopping';
@@ -491,9 +492,20 @@ export class MartScene extends MartStage {
     this.family();
     this.heading('태리야, 장 봐 줘서 고마워!');
     this.panel(640, 365, 560, 329);
-    this.picture(640, 319, 'mart-icon', 210);
+    const sticker = getStickerForGame('mart')!;
+    const badge = createStickerBadge(this, sticker, 616, 316, 190);
+    badge.setScale(0.2);
+    this.put(badge);
+    this.tweens.add({ targets: badge, scaleX: 1, scaleY: 1, duration: 440, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: badge, angle: { from: -4, to: 4 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    const marcher = createStickerMarcher(this, sticker, 790, 378, 0.95);
+    if (marcher) {
+      marcher.setFlipX(true);
+      this.put(marcher);
+      this.tweens.add({ targets: marcher, y: marcher.y - 9, duration: 390, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    }
     this.label(640, 448, '장보기 달인', 37, 485, '#146c66');
-    this.label(640, 494, reward.isNew ? '새 스티커를 받았어요!' : '스티커를 또 만났어요!', 23, 496);
+    this.label(640, 494, reward.isNew ? '새 친구가 퍼레이드에 합류해요!' : '스티커를 또 만났어요!', 23, 496);
     this.stars(640, 300);
     AudioManager.sfx('success');
     Voice.speak('태리야, 장 봐 줘서 고마워!');

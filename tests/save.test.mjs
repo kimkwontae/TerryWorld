@@ -53,3 +53,22 @@ test('normalizeSave repairs corrupt fields and keeps the timestamp', () => {
   assert.equal(repaired.updatedAt, 1234);
   assert.deepEqual(normalizeSave(null).stickers, []);
 });
+
+test('legacy saves default the new voice setting from the old sfx setting', () => {
+  const quiet = normalizeSave({ settings: { language: 'ko', music: true, sfx: false }, updatedAt: 10 });
+  assert.equal(quiet.settings.sfx, false);
+  assert.equal(quiet.settings.voice, false);
+  const loud = normalizeSave({ settings: { language: 'ko', music: true, sfx: true }, updatedAt: 10 });
+  assert.equal(loud.settings.voice, true);
+});
+
+test('voice can be turned off independently from sound effects', () => {
+  const save = normalizeSave({
+    settings: { language: 'en', music: true, sfx: true, voice: false },
+    updatedAt: 20,
+  });
+  assert.equal(save.settings.sfx, true);
+  assert.equal(save.settings.voice, false);
+  const repaired = normalizeSave({ settings: { sfx: false, voice: 'no' } });
+  assert.equal(repaired.settings.voice, false);
+});

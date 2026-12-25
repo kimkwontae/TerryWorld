@@ -22,6 +22,7 @@ export interface SaveSettings {
   language: 'ko' | 'en';
   music: boolean;
   sfx: boolean;
+  voice: boolean;
 }
 
 export interface SaveData {

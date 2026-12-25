@@ -17,10 +17,11 @@ import { ScenePointerGesture } from '../systems/ScenePointerGesture';
 import { Button } from '../ui/Button';
 import { drawToyPanel } from '../ui/toyPanel';
 import { parkLogo } from '../ui/parkArt';
-import { landmark, loadMarchers, parade } from '../ui/parkMap';
+import { landmark, loadMarchers, parade, parkLife } from '../ui/parkMap';
 import { band, ROUTES, PLACES, MARCH_SPACING, type District, type Place } from '../data/parkMap';
 import { CREAM, FONT, INK, TEAL } from '../ui/theme';
 import { withinTouchSlop } from '../systems/touch';
+import type { StickerDefinition } from '../types';
 
 export class ParkScene extends Phaser.Scene {
   private district: District = 'park';
@@ -28,6 +29,7 @@ export class ParkScene extends Phaser.Scene {
   private world?: ParkWorld;
   private visit = 0;
   private moveParade?: (distance: number, dt: number) => void;
+  private moveLife?: (dt: number) => void;
   private previous?: Set<string>;
   private gesture!: ScenePointerGesture;
   private album?: Phaser.GameObjects.Container;
@@ -54,6 +56,7 @@ export class ParkScene extends Phaser.Scene {
       this.scene.setVisible(true, 'BackdropScene');
       this.album = undefined;
       this.moveParade = undefined;
+      this.moveLife = undefined;
     });
     this.gesture = new ScenePointerGesture(this);
     this.input.on('pointerdown', this.beginGesture, this);
@@ -88,8 +91,11 @@ export class ParkScene extends Phaser.Scene {
     const newcomers = new Set([...ids].filter(id => this.previous && !this.previous.has(id)));
     this.previous = ids;
     this.moveParade = parade(this, this.district, earned, newcomers);
+    this.moveLife = parkLife(this, this.district);
     if (newcomers.size) this.distance = (earned.length + band.length - 1) * MARCH_SPACING;
     this.moveParade(this.distance, 0);
+    const fresh = earned.find((sticker) => newcomers.has(sticker.id));
+    if (fresh) this.showParadeWelcome(fresh);
     if (this.district === 'park') parkLogo(this).setY(32).setScale(.59).setDepth(60);
     else gameText(this, 640, 34, '태리자니아', {
       fontSize: '48px', color: '#de4b73', stroke: '#fff9e3', strokeThickness: 10,
@@ -107,6 +113,38 @@ export class ParkScene extends Phaser.Scene {
     const dt = Math.min(delta, 80) / 1000;
     this.distance = (this.distance + dt * 96) % ROUTES[this.district].length;
     this.moveParade?.(this.distance, dt);
+    this.moveLife?.(dt);
+  }
+
+  private showParadeWelcome(sticker: StickerDefinition): void {
+    const banner = this.add.container(640, 12).setDepth(80);
+    const panel = this.add.graphics();
+    drawToyPanel(panel, -300, -38, 600, 76, 28, 0xfffaf0);
+    panel.lineStyle(4, sticker.color, 0.55);
+    panel.strokeRoundedRect(-291, -29, 582, 58, 22);
+    const icon = this.add.image(-248, 0, sticker.texture).setDisplaySize(56, 56);
+    const text = gameText(this, 22, 0, '새 친구가 퍼레이드에 합류했어요!', {
+      fontSize: '24px', color: INK,
+    }).setOrigin(0.5).fitTo(455);
+    banner.add([panel, icon, text]);
+    banner.setAlpha(0);
+    this.tweens.add({
+      targets: banner,
+      y: 88,
+      alpha: 1,
+      duration: 320,
+      ease: 'Back.easeOut',
+      onComplete: () => {
+        this.tweens.add({
+          targets: banner,
+          y: 66,
+          alpha: 0,
+          delay: 2500,
+          duration: 380,
+          onComplete: () => banner.destroy(),
+        });
+      },
+    });
   }
 
   private drawControls(count: number): void {

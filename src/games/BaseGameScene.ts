@@ -5,6 +5,8 @@ import { AudioManager } from '../systems/AudioManager';
 import { Voice } from '../systems/Voice';
 import { Hud } from '../ui/Hud';
 import { canNavigate, lockNavigation } from '../systems/NavigationGuard';
+import { findGameByScene } from '../game/GameRegistry';
+import { loadStickerMarcher } from '../ui/parkMap';
 
 export abstract class BaseGameScene extends Phaser.Scene {
   private readonly appHiddenHandler = (): void => {
@@ -27,6 +29,8 @@ export abstract class BaseGameScene extends Phaser.Scene {
 
   preload(): void {
     if (this.toySet) loadSet(this, this.toySet);
+    const game = findGameByScene(this.sys.settings.key);
+    if (game) loadStickerMarcher(this, game.id);
   }
 
   protected setupCommonUi(title: string): void {

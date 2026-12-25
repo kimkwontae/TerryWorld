@@ -28,6 +28,7 @@ export abstract class MartStage extends BaseGameScene {
   protected assistant?: IdleAssistant;
 
   preload(): void {
+    super.preload();
     loadSet(this, 'scene-opening');
     loadSet(this, 'scene-mart');
   }

@@ -15,6 +15,8 @@ import { applyViewportCamera, VIEW } from '../game/viewport';
 import { setBackdrop } from '../game/backdrop';
 import { canNavigate, lockNavigation } from '../systems/NavigationGuard';
 import { isLowPerformance } from '../systems/PerformanceProfile';
+import { createStickerCard } from '../ui/StickerCelebration';
+import { loadStickerMarcher } from '../ui/parkMap';
 
 const CONFETTI_COLORS = [0xf87171, 0xfbbf24, 0x34d399, 0x60a5fa, 0xa78bfa, 0xfb7185];
 
@@ -27,6 +29,12 @@ export class ResultScene extends Phaser.Scene {
 
   init(data: GameResultData): void {
     this.result = data;
+  }
+
+  preload(): void {
+    if (this.result && this.result.awardSticker !== false) {
+      loadStickerMarcher(this, this.result.gameId);
+    }
   }
 
   create(): void {
@@ -70,12 +78,11 @@ export class ResultScene extends Phaser.Scene {
     if (this.result.awardSticker !== false) {
       const reward = claimGameReward(this.result.gameId);
       if (reward.sticker) {
-        this.drawStickerCard(
-          reward.sticker.texture,
-          reward.sticker.label,
-          reward.isNew,
-          reward.sticker.color,
-        );
+        createStickerCard(this, reward.sticker, reward.isNew, {
+          x: 640,
+          y: 438,
+          depth: 5,
+        });
       }
     }
 
@@ -153,52 +160,6 @@ export class ResultScene extends Phaser.Scene {
         },
       });
     }
-  }
-
-  private drawStickerCard(
-    texture: string,
-    label: string,
-    isNew: boolean,
-    color: number,
-  ): void {
-    const card = this.add.container(640, 448);
-
-    const background = this.add.graphics();
-    drawToyPanel(background, -230, -48, 460, 96, 26, 0xffffff);
-    background.lineStyle(4, color, 0.5);
-    background.strokeRoundedRect(-222, -40, 444, 80, 20);
-
-    const icon = this.add
-      .image(-160, 0, texture)
-      .setDisplaySize(62, 62)
-      .setOrigin(0.5);
-
-    const title = gameText(this, -100, -14, label, {
-        fontFamily: FONT,
-        fontSize: '26px',
-        color: '#1e293b',
-      })
-      .setOrigin(0, 0.5);
-
-    const subtitle = gameText(this, -100, 22, isNew ? '새 스티커를 받았어요!' : '스티커를 또 만났어요!', {
-        fontFamily: FONT,
-        fontSize: '18px',
-        color: '#64748b',
-      })
-      .setOrigin(0, 0.5);
-
-    card.add([background, icon, title, subtitle]);
-    card.setDepth(5);
-
-    this.tweens.add({
-      targets: card,
-      scaleX: 1.04,
-      scaleY: 1.04,
-      duration: 700,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
   }
 
   private replay(): void {
