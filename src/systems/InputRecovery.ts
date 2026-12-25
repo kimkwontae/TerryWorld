@@ -8,7 +8,7 @@ interface InputPluginInternals {
   _drag?: Record<number, unknown[]>;
 }
 
-function resetSceneInput(scene: Phaser.Scene): void {
+function resetSceneInput(scene: Phaser.Scene, notify = true): void {
   const plugin = scene.input;
   if (!plugin) {
     return;
@@ -36,7 +36,9 @@ function resetSceneInput(scene: Phaser.Scene): void {
       input.dragStartCamera = null;
     }
   });
-  scene.events.emit(GAME_EVENTS.INPUT_RESET);
+  if (notify) {
+    scene.events.emit(GAME_EVENTS.INPUT_RESET);
+  }
 }
 
 /**
@@ -47,7 +49,7 @@ function resetSceneInput(scene: Phaser.Scene): void {
  * ignores new touches after the app returns. Resetting all pointers on
  * hide/show makes the next touch start from a clean state.
  */
-export function resetGameInput(game: Phaser.Game): void {
+export function resetGameInput(game: Phaser.Game, notify = true): void {
   const manager = game.input;
   if (!manager) {
     return;
@@ -59,7 +61,7 @@ export function resetGameInput(game: Phaser.Game): void {
   manager.activePointer = manager.mousePointer ?? manager.pointers[0];
   (manager as unknown as { isOver: boolean }).isOver = false;
 
-  game.scene.getScenes(false).forEach(resetSceneInput);
+  game.scene.getScenes(false).forEach((scene) => resetSceneInput(scene, notify));
 }
 
 export function installInputRecovery(game: Phaser.Game): void {
@@ -72,20 +74,20 @@ export function installInputRecovery(game: Phaser.Game): void {
   window.addEventListener('touchstart', recordPress, { capture: true, passive: true });
   window.addEventListener('mousedown', recordPress, { capture: true, passive: true });
 
-  const resetIfNoNewPress = (delay: number): number => {
+  const resetIfNoNewPress = (delay: number, notify = true): number => {
     const scheduledAfterPress = pressSequence;
     return window.setTimeout(() => {
       // A delayed recovery from a previous release or focus event must not
       // clear the pointer for a gesture the child has since started.
       if (scheduledAfterPress === pressSequence) {
-        resetGameInput(game);
+        resetGameInput(game, notify);
       }
     }, delay);
   };
 
   const scheduleReset = (): void => {
     timers.forEach((timer) => window.clearTimeout(timer));
-    timers = RESET_DELAYS_MS.map(resetIfNoNewPress);
+    timers = RESET_DELAYS_MS.map((delay) => resetIfNoNewPress(delay));
   };
 
   game.events.on(GAME_EVENTS.APP_HIDDEN, () => resetGameInput(game));
@@ -115,7 +117,9 @@ export function installInputRecovery(game: Phaser.Game): void {
   const releaseWhenAllTouchesEnd = (event: Event): void => {
     const touchEvent = event as TouchEvent;
     if (touchEvent.touches.length === 0) {
-      resetIfNoNewPress(0);
+      // A normal touchend must not emit INPUT_RESET: garden watering and
+      // other short-lived timers intentionally continue after lifting a finger.
+      resetIfNoNewPress(0, false);
     }
   };
   window.addEventListener('touchend', releaseWhenAllTouchesEnd, { passive: true });

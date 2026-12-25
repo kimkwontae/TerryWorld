@@ -7,7 +7,7 @@ import Phaser from 'phaser';
 import { findGameById } from '../game/GameRegistry';
 import { SCENE_KEYS } from '../game/events';
 import { AudioManager } from '../systems/AudioManager';
-import { completeGame } from '../systems/RewardManager';
+import { claimGameReward } from '../systems/RewardManager';
 import type { GameResultData } from '../types';
 import { Button } from '../ui/Button';
 import { drawToyPanel } from '../ui/toyPanel';
@@ -68,7 +68,7 @@ export class ResultScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     if (this.result.awardSticker !== false) {
-      const reward = completeGame(this.result.gameId);
+      const reward = claimGameReward(this.result.gameId);
       if (reward.sticker) {
         this.drawStickerCard(
           reward.sticker.texture,

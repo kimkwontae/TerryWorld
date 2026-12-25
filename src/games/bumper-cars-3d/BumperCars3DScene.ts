@@ -1,8 +1,9 @@
 import { Voice } from '../../systems/Voice';
+import { stageGameReward } from '../../systems/RewardManager';
 import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
-import { SCENE_KEYS } from '../../game/events';
+import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
 import { VIEW, applyViewportCamera } from '../../game/viewport';
 import { AudioManager } from '../../systems/AudioManager';
 import { getPerformanceProfile } from '../../systems/PerformanceProfile';
@@ -243,6 +244,7 @@ export class BumperCars3DScene extends BaseGameScene {
     this.input.on(Phaser.Input.Events.POINTER_UP, this.handlePointerUp, this);
     this.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, this.handlePointerUp, this);
     this.events.on(Phaser.Scenes.Events.PAUSE, this.clearPointers, this);
+    this.events.on(GAME_EVENTS.INPUT_RESET, this.clearPointers, this);
     this.cursors = this.input.keyboard?.createCursorKeys() ?? null;
   }
 
@@ -252,6 +254,7 @@ export class BumperCars3DScene extends BaseGameScene {
     this.input.off(Phaser.Input.Events.POINTER_UP, this.handlePointerUp, this);
     this.input.off(Phaser.Input.Events.POINTER_UP_OUTSIDE, this.handlePointerUp, this);
     this.events.off(Phaser.Scenes.Events.PAUSE, this.clearPointers, this);
+    this.events.off(GAME_EVENTS.INPUT_RESET, this.clearPointers, this);
     this.cursors = null;
   }
 
@@ -299,6 +302,7 @@ export class BumperCars3DScene extends BaseGameScene {
   private clearPointers(): void {
     this.pointers.clear();
     this.steerValue = 0;
+    this.cursors = this.cursors ? this.input.keyboard?.createCursorKeys() ?? null : null;
   }
 
   private readInput(): { accelerate: boolean; steer: number } {
@@ -375,6 +379,7 @@ export class BumperCars3DScene extends BaseGameScene {
       return;
     }
     this.completed = true;
+    stageGameReward('bumper-cars');
     Voice.speak('우와, 별을 다 모았어!');
     this.clearPointers();
     AudioManager.sfx('success');
@@ -433,6 +438,7 @@ export class BumperCars3DScene extends BaseGameScene {
     }
 
     this.time.delayedCall(1350, () => {
+      Voice.keepForSceneChange();
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'bumper-cars',
         title: '범퍼카',

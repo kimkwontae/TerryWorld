@@ -38,6 +38,7 @@ let playing: HTMLAudioElement | undefined;
 let nextPrompt: string | undefined;
 let generation = 0;
 let nativeSpeaking = false;
+let keepAcrossNextSceneExit = false;
 
 function releaseRecording(keepQuiet = false) {
   if (!playing) return;
@@ -60,6 +61,17 @@ function stop() {
 
 export const Voice = {
   stop,
+  /** Let the current success sentence finish while the game hands off to ResultScene. */
+  keepForSceneChange(): void {
+    keepAcrossNextSceneExit = true;
+  },
+  stopOnSceneExit(): void {
+    if (keepAcrossNextSceneExit) {
+      keepAcrossNextSceneExit = false;
+      return;
+    }
+    stop();
+  },
   // Automatic scene changes can wait for a price or instruction. A new
   // touch still interrupts immediately and cancels any outdated prompt.
   follow(source: string): void {

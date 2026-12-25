@@ -1,4 +1,5 @@
 import { Voice } from '../../systems/Voice';
+import { stageGameReward } from '../../systems/RewardManager';
 import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
@@ -600,11 +601,13 @@ export class ClawMachineScene extends BaseGameScene {
     }
 
     this.completed = true;
+    stageGameReward('claw-machine');
     this.busy = true;
     this.categoryText.setText('모두 뽑았어요!');
     AudioManager.sfx('success');
 
     this.time.delayedCall(900, () => {
+      Voice.keepForSceneChange();
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'claw-machine',
         title: '인형뽑기',

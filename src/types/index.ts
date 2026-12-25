@@ -31,4 +31,6 @@ export interface SaveData {
   stickers: string[];
   lastGame?: string;
   garden?: GardenSave;
+  /** Wall-clock time of the latest successful change; used to reconcile stores. */
+  updatedAt: number;
 }

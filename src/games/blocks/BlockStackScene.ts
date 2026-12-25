@@ -1,4 +1,5 @@
 import { Voice } from '../../systems/Voice';
+import { stageGameReward } from '../../systems/RewardManager';
 import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
@@ -406,6 +407,7 @@ export class BlockStackScene extends BaseGameScene {
       return;
     }
     this.completed = true;
+    stageGameReward('blocks');
     AudioManager.sfx('success');
     const rabbitScale = this.rabbit.scaleX;
     this.tweens.add({
@@ -444,6 +446,7 @@ export class BlockStackScene extends BaseGameScene {
     this.spawnConfetti(640, 330, 14);
 
     this.time.delayedCall(1500, () => {
+      Voice.keepForSceneChange();
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'blocks',
         title: '블록 쌓기',

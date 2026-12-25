@@ -837,3 +837,20 @@ Termux Xvfb + Firefox 160(소프트웨어 WebGL 2, zink/llvmpipe) + Vite 개발 
 - Firefox에서 16개 게임을 한국어와 영어로 실행했다. 한국어 16개와 영어 6개의 시작 녹음이 재생됐다. 나머지 영어 10개는 번역된 안내 요청까지 확인했다. WebGL 2가 필요한 세 게임은 소프트웨어 렌더링으로 확인했다.
 - 태리마트에서 사과와 바나나를 스캔하고 200원을 500원으로 결제했다. 두 언어 모두 상품별 가격, 합계, 결제 방법, 거스름돈 300원, 영수증 안내 순서를 확인했다. 부탁 문구와 쪽지를 눌러 다시 듣기, 일시정지 시 예약 취소와 음소거도 확인했다.
 - Firefox에서 MP3 456개를 모두 디코딩하고 음성 신호를 확인했다. Android 실기기 스피커와 기기별 음성 합성 동작은 확인하지 않았다.
+
+## 34. 릴리스 전 개선 1차 — 안정성 (2026-12-25)
+
+- `SaveManager`: IndexedDB/localStorage 세이브를 `updatedAt` 기준으로 화해하고,
+  구버전(타임스탬프 없음)은 스티커/플레이 횟수를 보수적으로 병합한다.
+  IndexedDB 쓰기 실패 시 지수 백오프로 재시도하고, localStorage 미러는 즉시 갱신한다.
+  (`src/systems/saveData.ts`, `tests/save.test.mjs` 4건)
+- 성공 즉시 `stageGameReward`로 보상/스티커를 저장하고, `ResultScene`은
+  `claimGameReward`로 같은 보상을 두 번 세지 않는다. 결과 화면 전에 홈으로
+  나가도 스티커가 유지된다.
+- 정상적인 `touchend`는 `INPUT_RESET`을 발생시키지 않아 식물원 물주기 3초
+  지속이 유지된다. 앱 전환/포커스 복귀 시에는 기존처럼 입력을 복구한다.
+- 소방차 범퍼 입력 초기화가 공통 `INPUT_RESET` 이벤트를 듣고 포인터를 비운다.
+- 성공 음성이 결과 화면 전환에서 끊기지 않도록 `Voice.keepForSceneChange()`를
+  사용한다.
+- Android Debug APK CI가 빌드 전에 단위 테스트를 실행한다.
+- 검증: `npm run typecheck`, `npm run build`, 단위 테스트 45건 통과.

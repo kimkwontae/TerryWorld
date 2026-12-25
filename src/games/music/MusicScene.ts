@@ -1,4 +1,5 @@
 import { Voice } from '../../systems/Voice';
+import { stageGameReward } from '../../systems/RewardManager';
 import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
@@ -937,12 +938,14 @@ export class MusicScene extends BaseGameScene {
       return;
     }
     this.completed = true;
+    stageGameReward('music');
     this.cancelStepPreview();
     this.clearTargetHighlight();
     this.closeCompletionPanel();
     this.closeSongbookPanel();
     AudioManager.sfx('success');
     this.time.delayedCall(500, () => {
+      Voice.keepForSceneChange();
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'music',
         title: '연주회',

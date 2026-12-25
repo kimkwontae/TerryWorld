@@ -27,7 +27,7 @@ export function installExitGuard(options: ExitGuardOptions = {}): ExitGuardHandl
     return { handleBack: () => undefined, destroy: () => undefined };
   }
 
-  let lastBackAt = 0;
+  let lastBackAt = Number.NEGATIVE_INFINITY;
   let toastTimer = 0;
   let dialogOpen = false;
   let pausedByDialog = false;
@@ -185,8 +185,8 @@ export function installExitGuard(options: ExitGuardOptions = {}): ExitGuardHandl
       return;
     }
     const now = performance.now();
-    if (now - lastBackAt <= DOUBLE_BACK_WINDOW_MS) {
-      lastBackAt = 0;
+    if (Number.isFinite(lastBackAt) && now - lastBackAt <= DOUBLE_BACK_WINDOW_MS) {
+      lastBackAt = Number.NEGATIVE_INFINITY;
       hideToast();
       openDialog();
       return;

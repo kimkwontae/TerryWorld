@@ -43,7 +43,7 @@ export abstract class BaseGameScene extends Phaser.Scene {
     this.game.events.on(GAME_EVENTS.APP_VISIBLE, this.appVisibleHandler);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off(Phaser.Scenes.Events.PAUSE, Voice.stop);
-      Voice.stop();
+      Voice.stopOnSceneExit();
       this.game.events.off(GAME_EVENTS.APP_HIDDEN, this.appHiddenHandler);
       this.game.events.off(GAME_EVENTS.APP_VISIBLE, this.appVisibleHandler);
     });
@@ -68,6 +68,7 @@ export abstract class BaseGameScene extends Phaser.Scene {
       return;
     }
     lockNavigation();
+    Voice.stop();
     AudioManager.sfx('click');
     // A second finger may have opened the pause overlay at the same time.
     this.scene.stop(SCENE_KEYS.PAUSE);

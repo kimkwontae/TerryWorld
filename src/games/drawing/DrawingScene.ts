@@ -1,4 +1,5 @@
 import { Voice } from '../../systems/Voice';
+import { stageGameReward } from '../../systems/RewardManager';
 import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
@@ -295,6 +296,8 @@ export class DrawingScene extends BaseGameScene {
     }
     this.finished = true;
     this.gesture.cancel();
+    stageGameReward('drawing');
+    Voice.keepForSceneChange();
     AudioManager.sfx('happy');
     this.scene.start(SCENE_KEYS.RESULT, {
       gameId: 'drawing',

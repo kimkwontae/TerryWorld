@@ -1,4 +1,5 @@
 import { Voice } from '../../systems/Voice';
+import { stageGameReward } from '../../systems/RewardManager';
 import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
@@ -492,6 +493,8 @@ export class CookingScene extends BaseGameScene {
     const next = this.recipeIndex + 1;
     if (next >= RECIPES.length) {
       this.phase = 'complete';
+      stageGameReward('cooking');
+      Voice.keepForSceneChange();
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'cooking',
         title: '요리교실',

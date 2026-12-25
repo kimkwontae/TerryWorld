@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
 import { Voice } from '../../systems/Voice';
+import { stageGameReward } from '../../systems/RewardManager';
 import { BaseGameScene } from '../BaseGameScene';
 import { applyViewportCamera, VIEW } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
@@ -990,6 +991,7 @@ export class TrainTravelScene extends BaseGameScene {
     }
 
     this.completed = true;
+    stageGameReward('train-travel');
     this.spawnTimer?.remove();
     this.decorTimer?.remove();
     this.smokeTimer?.remove();
@@ -1033,6 +1035,7 @@ export class TrainTravelScene extends BaseGameScene {
     });
 
     this.time.delayedCall(1700, () => {
+      Voice.keepForSceneChange();
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'train-travel',
         title: '기차여행',

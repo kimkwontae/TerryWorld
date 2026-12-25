@@ -1,4 +1,5 @@
 import { Voice } from '../../systems/Voice';
+import { stageGameReward } from '../../systems/RewardManager';
 import { gameText } from '../../ui/gameText';
 import { FONT } from '../../ui/theme';
 import Phaser from 'phaser';
@@ -443,6 +444,7 @@ export class AquariumScene extends BaseGameScene {
     }
 
     this.completed = true;
+    stageGameReward('aquarium');
     fish.eating = true;
     this.food.disableInteractive();
     Voice.speak('우와, 물고기가 이만큼 컸어!');
@@ -480,6 +482,7 @@ export class AquariumScene extends BaseGameScene {
     });
 
     this.time.delayedCall(1900, () => {
+      Voice.keepForSceneChange();
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'aquarium',
         title: '아쿠아리움',
