@@ -52,3 +52,15 @@ test('game asset groups include every generated dish, bar, scoop, tub, block and
   }
   assert.ok(grouped.size >= 150);
 });
+
+test('the train scene lazy-loads traveler sheets and animations after startup preload', () => {
+  const train = readFileSync(new URL('../src/games/train-travel/TrainTravelScene.ts', import.meta.url), 'utf8');
+  const preload = readFileSync(new URL('../src/scenes/PreloadScene.ts', import.meta.url), 'utf8');
+  assert.match(train, /load\.spritesheet\(key, `assets\/toy\/traveler-\$\{person\.id\}\.webp`/);
+  assert.match(train, /anims\.create\(/);
+  assert.match(train, /TRAVELERS\.forEach/);
+  assert.doesNotMatch(preload, /traveler-\$\{/);
+  for (const id of ['dad','mom','grandma','grandpa','kid','uncle','aunt','teacher','doctor','firefighter','police','chef']) {
+    assert.ok(existsSync(new URL(`../public/assets/toy/traveler-${id}.webp`, import.meta.url)), id);
+  }
+});

@@ -932,3 +932,16 @@ Termux Xvfb + Firefox 160(소프트웨어 WebGL 2, zink/llvmpipe) + Vite 개발 
     방문한 게임별 에셋이 필요할 때만 증가하고 종료 시 씬 텍스처가 정리됨.
   - 실제 Android 기기의 30분 이상 장시간 플레이·메모리·FPS는 별도 확인 필요
     (`docs/RELEASE_TEST_CHECKLIST.md` §10, `?diag=1` 사용).
+
+
+## 38. 출시 후 QA 회귀 수정 — 기차여행 승객 검은 네모 (2026-12-26)
+
+- 원인: 4차 지연 로딩에서 `PreloadScene`의 여행객 스프라이트시트 로딩을 제거했으나,
+  `TrainTravelScene`을 분리 리팩터링하면서 지연 로딩 코드가 누락되어 `traveler-*.webp`와
+  `traveler-*-walk` 애니메이션이 생성되지 않았다. 그래서 승객 스프라이트가 검은 네모로 표시됐다.
+- 수정: `TrainTravelScene.preload`에서 12명 여행객 스프라이트시트를 지연 로드하고
+  `create`에서 walk/cheer 애니메이션을 생성하도록 복원했다. 회귀 방지 테스트를 추가했다.
+- 전체 검수: Xvfb + Firefox 소프트웨어 WebGL2에서 16개 게임 장면 + 결과 화면 +
+  그림 보관함 + 설정 화면을 실행하며 표시 객체의 모든 텍스처 존재 여부를 검사했다.
+  누락 텍스처 0건, 콘솔 오류 0건. 기차여행 12명 스프라이트시트 및 walk 애니메이션
+  존재 확인. `npm test` 61건, `npm run typecheck`, `npm run build` 통과.

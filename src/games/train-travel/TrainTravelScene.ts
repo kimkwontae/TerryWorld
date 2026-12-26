@@ -14,7 +14,7 @@ import { STAGES } from './data/stages';
 import { loadSet } from '../../game/toySets';
 import { StageSystem } from './systems/StageSystem';
 import { Person } from './entities/Person';
-import { CHEER_FRAME, TRAVELERS, passengerKey, type PersonDefinition } from './data/travelers';
+import { CHEER_FRAME, IDLE_FRAME, TRAVELERS, passengerKey, type PersonDefinition } from './data/travelers';
 import { TRAIN_CAR_DISPLAY, TRAIN_CAR_LEFTS } from './trainLayout';
 import {
   createTrain,
@@ -68,6 +68,14 @@ export class TrainTravelScene extends BaseGameScene {
   preload(): void {
     super.preload();
     STAGES.forEach(stage => loadSet(this, `scene-hills-${stage.id}`));
+    TRAVELERS.forEach((person) => {
+      const key = passengerKey(person);
+      if (!this.textures.exists(key)) {
+        this.load.spritesheet(key, `assets/toy/traveler-${person.id}.webp`, {
+          frameWidth: 96, frameHeight: 128,
+        });
+      }
+    });
   }
 
   create(): void {
@@ -109,6 +117,25 @@ export class TrainTravelScene extends BaseGameScene {
       callbackScope: this,
     });
     this.setupCommonUi('기차여행');
+    TRAVELERS.forEach((person) => {
+      const key = passengerKey(person);
+      if (!this.anims.exists(`${key}-walk`)) {
+        this.anims.create({
+          key: `${key}-walk`,
+          frames: this.anims.generateFrameNumbers(key, { start: 0, end: IDLE_FRAME - 1 }),
+          frameRate: 10,
+          repeat: -1,
+        });
+      }
+      if (!this.anims.exists(`${key}-cheer`)) {
+        this.anims.create({
+          key: `${key}-cheer`,
+          frames: this.anims.generateFrameNumbers(key, { start: CHEER_FRAME, end: CHEER_FRAME + 1 }),
+          frameRate: 2,
+          repeat: -1,
+        });
+      }
+    });
     Voice.speakId('start-train-travel');
 
     gameText(this, 640, 198, '승객을 기차에 태워요. 내릴 때는 창문을 눌러요!', {
