@@ -56,7 +56,7 @@ export class FireScene extends PlayScene<FireWorld> {
     for (const siren of [true, false]) {
       const button = new Button(this, siren ? 128 : 1152, 619, 175, 95, '', () => {
         if (siren) WebAudioBus.siren();
-        else AudioManager.sfx('horn');
+        else if (!WebAudioBus.horn()) AudioManager.sfx('horn');
       }, { fill: siren ? 0xffc6bf : 0xffe193, radius: 43 });
       const g = this.add.graphics();
       if (siren) {

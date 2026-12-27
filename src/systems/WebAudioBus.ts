@@ -44,25 +44,90 @@ class WebAudioBusImpl {
     return this.context?.state ?? 'missing';
   }
 
-  private nextSiren = 0;
+  private lastSirenAt = -1;
+  private lastHornAt = -1;
 
+  /** Loud, clear two-layer wail for the fire truck siren button. */
   siren(): void {
     if (!SaveManager.getSettings().sfx) return;
     const context = this.ensureContext();
-    if (!context || !this.master || context.currentTime < this.nextSiren) return;
+    if (!context || !this.master) return;
     const now = context.currentTime;
-    this.nextSiren = now + 1.2;
-    const tone = context.createOscillator();
-    const gain = context.createGain();
-    tone.frequency.setValueAtTime(465, now);
-    for (let i = 1; i <= 4; i++) tone.frequency.linearRampToValueAtTime(i % 2 ? 736 : 465, now + i * .27);
-    gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(.085, now + .13);
-    gain.gain.setValueAtTime(.085, now + .83);
-    gain.gain.linearRampToValueAtTime(0, now + 1.18);
-    tone.connect(gain).connect(this.master);
-    tone.start(now);
-    tone.stop(now + 1.2);
+    if (now - this.lastSirenAt < 0.12) return;
+    this.lastSirenAt = now;
+
+    const duration = 1.4;
+    const output = context.createGain();
+    output.gain.setValueAtTime(0.0001, now);
+    output.gain.exponentialRampToValueAtTime(0.42, now + 0.025);
+    output.gain.setValueAtTime(0.42, now + 1.22);
+    output.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    // Keep the horn bright on tiny phone speakers without becoming piercing.
+    const filter = context.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 2400;
+    filter.Q.value = 1.1;
+    filter.connect(output).connect(this.master);
+
+    const voices = [
+      { type: 'sawtooth' as OscillatorType, gain: 0.58, detune: 0 },
+      { type: 'square' as OscillatorType, gain: 0.24, detune: 9 },
+    ];
+    for (const voice of voices) {
+      const osc = context.createOscillator();
+      const voiceGain = context.createGain();
+      osc.type = voice.type;
+      osc.detune.value = voice.detune;
+      osc.frequency.setValueAtTime(620, now);
+      const steps = 4;
+      for (let i = 1; i <= steps; i++) {
+        osc.frequency.linearRampToValueAtTime(i % 2 ? 980 : 620, now + i * 0.34);
+      }
+      voiceGain.gain.value = voice.gain;
+      osc.connect(voiceGain).connect(filter);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+  }
+
+  /** Bright two-tone fire truck horn synthesised locally for clarity. */
+  horn(): boolean {
+    if (!SaveManager.getSettings().sfx) return false;
+    const context = this.ensureContext();
+    if (!context || !this.master) return false;
+    const now = context.currentTime;
+    if (now - this.lastHornAt < 0.08) return true;
+    this.lastHornAt = now;
+
+    const duration = 0.72;
+    const output = context.createGain();
+    output.gain.setValueAtTime(0.0001, now);
+    output.gain.exponentialRampToValueAtTime(0.4, now + 0.018);
+    output.gain.setValueAtTime(0.4, now + 0.5);
+    output.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    const filter = context.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1900;
+    filter.Q.value = 0.9;
+    filter.connect(output).connect(this.master);
+
+    const tones = [
+      { frequency: 392, gain: 0.42, type: 'sawtooth' as OscillatorType, detune: 0 },
+      { frequency: 494, gain: 0.36, type: 'sawtooth' as OscillatorType, detune: 7 },
+      { frequency: 196, gain: 0.18, type: 'triangle' as OscillatorType, detune: 0 },
+    ];
+    for (const tone of tones) {
+      const osc = context.createOscillator();
+      const voiceGain = context.createGain();
+      osc.type = tone.type;
+      osc.detune.value = tone.detune;
+      osc.frequency.setValueAtTime(tone.frequency, now);
+      voiceGain.gain.value = tone.gain;
+      osc.connect(voiceGain).connect(filter);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+    return true;
   }
 
   beep(): void {

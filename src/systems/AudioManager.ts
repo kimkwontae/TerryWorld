@@ -35,6 +35,7 @@ const SFX_FILES: Record<SfxName, string> = {
 
 const MUSIC_VOLUME = 0.35;
 const SFX_VOLUME = 0.6;
+const SFX_VOLUME_OVERRIDES: Partial<Record<SfxName, number>> = { horn: 1 };
 const SFX_POOL_SIZE = 3;
 
 class AudioManagerImpl {
@@ -148,7 +149,7 @@ class AudioManagerImpl {
 
     try {
       audio.currentTime = 0;
-      audio.volume = SFX_VOLUME;
+      audio.volume = SFX_VOLUME_OVERRIDES[name] ?? SFX_VOLUME;
       void audio.play().catch(() => {
         // The WebView can reject the very first play before a gesture.
       });
@@ -190,7 +191,8 @@ class AudioManagerImpl {
     for (let index = 0; index < SFX_POOL_SIZE; index += 1) {
       const audio = new Audio(`assets/audio/sfx/${file}.ogg`);
       audio.preload = 'auto';
-      audio.volume = SFX_VOLUME;
+      const name = (Object.keys(SFX_FILES) as SfxName[]).find((key) => SFX_FILES[key] === file);
+      audio.volume = (name && SFX_VOLUME_OVERRIDES[name]) ?? SFX_VOLUME;
       pool.push(audio);
     }
     this.sfxCache.set(file, pool);
