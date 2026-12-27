@@ -297,7 +297,7 @@ export function showStickerCelebrationOverlay(
       options.message ? 196 : 188,
       262,
       62,
-      '놀이동산으로',
+      '지도',
       run(options.onHome),
       {
         icon: 'home',
@@ -318,7 +318,7 @@ export function showStickerCelebrationOverlay(
       options.message ? 196 : 188,
       280,
       62,
-      '놀이동산으로',
+      '지도',
       run(options.onHome),
       {
         icon: 'home',

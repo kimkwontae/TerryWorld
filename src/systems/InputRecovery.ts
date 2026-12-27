@@ -119,7 +119,7 @@ export function installInputRecovery(game: Phaser.Game): void {
     if (touchEvent.touches.length === 0) {
       // A normal touchend must not emit INPUT_RESET: garden watering and
       // other short-lived timers intentionally continue after lifting a finger.
-      resetIfNoNewPress(0, false);
+      resetIfNoNewPress(0, event.type === 'touchcancel');
     }
   };
   window.addEventListener('touchend', releaseWhenAllTouchesEnd, { passive: true });

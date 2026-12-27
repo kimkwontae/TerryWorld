@@ -124,8 +124,8 @@ test('every built-in Korean prompt has a matching built-in English recording', (
     checked += 1;
     assert.ok(enFiles[speechPath('en', enText)], `${ko} -> ${enText}`);
   }
-  assert.equal(Object.keys(koFiles).length, 240);
-  assert.equal(Object.keys(enFiles).length, 240);
+  assert.equal(Object.keys(koFiles).length, 242);
+  assert.equal(Object.keys(enFiles).length, 242);
   assert.ok(checked >= 171, `checked ${checked}`);
 });
 
@@ -137,6 +137,7 @@ test('curated voice lines have stable id filenames for both languages', () => {
   const seen = new Set();
   for (const id of ids) {
     const line = lines[id];
+    assert.equal(en[line.ko], line.en);
     assert.equal(line.file, `${id}.mp3`);
     assert.equal(voicePrompt(id), line.ko);
     for (const [lang, text] of [['ko', line.ko], ['en', line.en]]) {

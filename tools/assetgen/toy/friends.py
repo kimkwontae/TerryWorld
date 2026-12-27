@@ -99,7 +99,8 @@ CAST={
  'doctor':(WHITE,TEAL,'573636','e8ac7d'),'firefighter':(RED,NAVY,'6c3228','ffce9e'),
  'police':(BLUE,NAVY,'3f2c29','d38d58'),'chef':(WHITE,COCOA,'9e523c','ffddb8'),
  'baby':(SKY,BLUE,'9f4a24','ffd9ad'),'terri':('ff7960',RED,'3e2330','ffd0a0'),
- 'mom-chef':(WHITE,ROSE,'834132','ffd6b1')
+ 'mom-chef':(WHITE,ROSE,'834132','ffd6b1'),
+ 'racer':(RED,NAVY,'583422','ffd7ad'),'thief':(NAVY,BLACK,'56352e','ffcf99')
 }
 
 def person(a,k,step=0,wave=0,riding=False):
@@ -135,6 +136,13 @@ def person(a,k,step=0,wave=0,riding=False):
             a.rod((i*28,132,27),(i*24,158,38),12,pants)
             b(i*24,158,46,10,10,6,GOLD)
         star(a,0,178,47,13)
+    elif k=='thief':
+        for y in (150,174,193):a.box(0,y,0,102,11,80,WHITE,5)
+        b(-57,155,-34,112,113,103,GOLD)
+        b(-77,99,-34,60,47,44,ORANGE,t=-.38)
+        star(a,-90,158,10,20)
+    elif k=='racer':
+        a.box(0,167,40,20,63,8,WHITE)
     elif k=='doctor':
         a.box(0,168,40,34,12,5,RED,3)
         a.box(0,168,40,12,34,5,RED,3)
@@ -186,6 +194,19 @@ def person(a,k,step=0,wave=0,riding=False):
             b(0,25,78,22,20,14,ROSE)
         else:
             a.path([(-9,25,65),(-5,29,64),(0,30,64),(5,29,64),(9,25,65)],4,'923540')
+        if k=='thief':
+            b(0,-47,0,155,90,141,'803c93')
+            a.drum(0,-29,3,159,24,148,PURPLE,10)
+            a.box(0,5,64,119,38,11,INK,15)
+            for i in (-1,1):
+                b(i*26,5,71,29,26,9,WHITE)
+                b(i*26,5,76,15,20,6,INK)
+                b(i*26-2,1,80,5,5,4,WHITE)
+        if k=='racer':
+            b(0,-28,-14,177,142,154,RED)
+            a.drum(0,-36,6,185,18,159,WHITE,8)
+            for i in (-1,1):b(i*73,8,0,30,77,73,RED)
+            star(a,0,-51,78,18)
         if k in ('police','firefighter','kid','uncle'):
             c={'police':NAVY,'firefighter':RED,'kid':SUN,'uncle':ORANGE}[k]
             b(0,-40,3,154,72,143,c)

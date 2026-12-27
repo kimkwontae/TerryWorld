@@ -50,7 +50,7 @@ def models():
         ('bumper-cars',park.cars,-4),('claw-machine',park.claw,15),('cooking',park.kitchen,0),
         ('music',park.music,-5),('drawing',park.art,-12),('blocks',park.blocks,-14),
         ('animal-hospital',park.clinic,7),('mart',park.mart,-5),('garden',park.greenhouse,10),('fire',park.fire,-8),
-        ('gate',castle,-5),('carousel',None,7),('duck-boat',None,-7),('ice-cream',None,4)]:
+        ('police',park.police,-8),('gate',castle,-5),('carousel',None,7),('duck-boat',None,-7),('ice-cream',None,4)]:
         top=80 if key=='gate' else 0
         a=Scene(512,560+top)
         with a.at(256,435+top,0,rx=-18,ry=angle,s=2):
@@ -63,8 +63,8 @@ def models():
         a.save('scene-place-'+key,radius=21)
     (ROOT/'src/three/play/parkModels.json').write_text(json.dumps(result,separators=(',',':'))+'\n')
 
-def march():
-    for name in ['terri','mom','dad','tiger','lion','rabbit','cow','police','grandpa','penguin','bear',
+def march(names=None):
+    for name in names or ['terri','mom','dad','tiger','lion','rabbit','cow','police','racer','thief','grandpa','penguin','bear',
                  'chef','elephant','monkey','panda','horse','duck','doctor','grandma','sheep','firefighter','kid']:
         sheet=Image.new('RGBA',(8*120,2*144))
         for n in range(16):
@@ -136,8 +136,32 @@ def rides():
         a.box(0,9,393,1192,25,28,GOLD,12)
     a.save('scene-canopy')
 
+def streets():
+    # Repeatable diorama tiles, with a clear lane on all four edges.
+    for i,shop in enumerate([None,park.mart,park.clinic,None,park.fire,park.police,None,park.kitchen]):
+        a=Scene(384,288)
+        a.box(192,156,-168,280,180,22,'7296a2',38)
+        a.box(192,149,-149,280,180,20,MILK,38)
+        a.box(192,147,-134,256,157,20,'a5da77' if i%2 else '8ed58c',30)
+        a.box(192,200,-119,47,56,8,CREAM,6)
+        for side in (-1,1):
+            with a.at(192+side*96,153+side*23,-40,rx=-20,s=.51):
+                if (i+side)%3:tree(a,LEAF if side<0 else GREEN)
+                else:pine(a)
+            for j in range(3):
+                with a.at(192+side*(44+20*j),201-j%2*9,36,rx=-43,s=.67):
+                    flower(a,[WHITE,SUN,ROSE][(j+i)%3])
+        if i==6:
+            with a.at(0,0,530):fountain(a,192,156,1.03)
+        else:
+            with a.at(192,161,0,rx=-23,ry=12 if i%2 else -14,s=.96 if shop else .76):
+                if shop:shop(a)
+                else:house(a,ROSE if i==0 else TEAL)
+        a.save('patrol-'+str(i),radius=15)
+
 def render():
     build_map()
+    streets()
     march()
     rides()
 
@@ -193,7 +217,7 @@ def grounds(zone,path):
         a.ball(640+87*sin(t),cy+47*cos(t),-905,9,6,5,WHITE)
     with a.at(640,cy,-882,rx=-54):star(a,0,0,0,35,'ffb54a')
     if town:
-        for x in [436,844]:fountain(a,x,356,1.06)
+        for x in [406,874]:fountain(a,x,349,.85)
     else:
         fountain(a,640,561,.92)
         lake(a)
@@ -204,7 +228,7 @@ def grounds(zone,path):
             with a.at(x,y,-616+j*22,rx=-16,ry=side*23,s=rand.uniform(.72,1.12)):
                 if j%3==0:house(a,rand.choice([RED,BLUE,ROSE]))
                 else:pine(a) if j%2 else tree(a)
-    coords=([(51,280),(354,155),(530,128),(292,583),(473,453),(301,638)] if town else
+    coords=([(52,271),(305,127),(520,128),(267,499),(495,425),(47,674)] if town else
             [(25,296),(166,302),(237,142),(491,168),(540,226),(37,501),(272,565),(476,676)])
     for side in [-1,1]:
         for i,(u,y) in enumerate(coords):
@@ -215,6 +239,12 @@ def grounds(zone,path):
                     if (i+j)%3==0:pine(a)
                     else:tree(a,rand.choice([GREEN,'37b782','76cd57','faa0af']))
                 a.ball(x+j*26-17,y+5+j*16,-578,56,19,15,'5ebc68')
+    if not town:
+        for j,(x,y) in enumerate([(1055,638),(1112,604),(1166,631),(1201,597)]):
+            a.ball(x,y,-619,105,30,14,'73c681')
+            with a.at(x,y,-610+j*16,rx=-18,s=.66):
+                if j%2:pine(a)
+                else:tree(a,'76cd57')
     for i in range(200):
         x,y=rand.randrange(-100,1350),rand.randrange(108,695)
         if town and 294<min(x,1280-x)<520 and 263<y<400:continue
@@ -229,7 +259,7 @@ def grounds(zone,path):
         with a.at(x,732,-194,rx=-44,s=.63):flower(a,rand.choice([PINK,WHITE,SUN]))
     # Festival pennants frame the entry without blocking the path.
     for side in [-1,1]:
-        for x,y in [(268,660),(12,562)] if not town else [(359,657),(49,438)]:
+        for x,y in [(351,660),(12,562)] if not town else [(277,657),(49,482)]:
             with a.at(640+side*(x-640),y,-435):
                 a.drum(0,-50,0,7,100,7,TEAL)
                 a.drum(0,0,0,21,12,21,TEAL)

@@ -473,11 +473,7 @@ export class TrainTravelScene extends BaseGameScene {
     this.announceCount(this.seated.size, 1);
 
     if (this.seated.size >= this.rewardGoal) {
-      this.time.delayedCall(900, () => {
-        if (this.seated.size >= this.rewardGoal) {
-          this.finishGame();
-        }
-      });
+      this.finishGame();
     }
 
     return true;
@@ -707,7 +703,7 @@ export class TrainTravelScene extends BaseGameScene {
   }
 
   private speakNumber(count: number): void {
-    Voice.speak(NUMBER_WORDS[count] ?? `${count}`);
+    Voice.feedback(NUMBER_WORDS[count] ?? `${count}`);
   }
 
   private showToast(message: string): void {

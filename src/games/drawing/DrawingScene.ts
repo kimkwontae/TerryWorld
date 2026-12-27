@@ -66,7 +66,6 @@ export class DrawingScene extends BaseGameScene {
     this.modal = null;
     this.gallery = null;
     this.galleryTextures = [];
-    this.galleryToken = 0;
     this.needsRefresh = false;
     this.finished = false;
     this.gesture = new ScenePointerGesture(this);
@@ -187,7 +186,7 @@ export class DrawingScene extends BaseGameScene {
     }
     this.gesture.cancel();
     AudioManager.sfx('click');
-    Voice.speak('그림을 다 지울까?');
+    Voice.feedback('그림을 다 지울까?');
     const layer = this.add.container(0, 0).setDepth(3000);
     const overlay = this.add.rectangle(640, 360, VIEW.width, VIEW.height, 0x3f4c63, 0.28)
       .setInteractive();
@@ -364,7 +363,7 @@ export class DrawingScene extends BaseGameScene {
       thumbFrame.on('pointerdown', open);
       placeholder.on('pointerdown', open);
       layer.add([thumbFrame, placeholder]);
-      void this.addImageTexture(key, drawing.dataUrl).then((loaded) => {
+      void this.addImageTexture(key, drawing.dataUrl, token).then((loaded) => {
         if (!loaded || token !== this.galleryToken || !this.gallery) return;
         this.galleryTextures.push(key);
         const image = this.add.image(x, y, key);
@@ -414,11 +413,11 @@ export class DrawingScene extends BaseGameScene {
     this.galleryTextures = [];
   }
 
-  private addImageTexture(key: string, dataUrl: string): Promise<boolean> {
+  private addImageTexture(key: string, dataUrl: string, token: number): Promise<boolean> {
     return new Promise((resolve) => {
       const image = new Image();
       image.onload = () => {
-        if (!this.scene.isActive()) {
+        if (token !== this.galleryToken || !this.gallery) {
           resolve(false);
           return;
         }
@@ -438,7 +437,7 @@ export class DrawingScene extends BaseGameScene {
   private captureDrawing(): string | undefined {
     const data = this.ctx.getImageData(0, 0, PAPER.width, PAPER.height).data;
     let painted = false;
-    for (let index = 3; index < data.length; index += 64) {
+    for (let index = 3; index < data.length; index += 4) {
       if (data[index] > 8) {
         painted = true;
         break;
@@ -464,17 +463,21 @@ export class DrawingScene extends BaseGameScene {
     if (this.finished) {
       return;
     }
-    this.finished = true;
     this.gesture.cancel();
     const snapshot = this.captureDrawing();
-    if (snapshot) storeDrawing(snapshot);
+    if (!snapshot) {
+      Voice.speakId('start-drawing');
+      return;
+    }
+    this.finished = true;
+    const saved = storeDrawing(snapshot);
     stageGameReward('drawing');
     Voice.keepForSceneChange();
     AudioManager.sfx('happy');
     this.scene.start(SCENE_KEYS.RESULT, {
       gameId: 'drawing',
       title: '그림 그리기',
-      message: '멋진 그림을 그렸어요!',
+      message: saved ? '그림을 보관했어요!' : '그림을 저장할 수 없어요',
       emoji: '🎨',
       accent: 0xec4899,
     });

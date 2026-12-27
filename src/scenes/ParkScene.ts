@@ -231,8 +231,10 @@ export class ParkScene extends Phaser.Scene {
     games.forEach((place, i) => {
       const s = getStickerForGame(place.id)!;
       const got = owned.has(s.id);
-      const x = i < 6 ? (i - 2.5) * 141 : i < 11 ? (i - 8) * 150 : (i - 13) * 150;
-      const y = (i < 6 ? -1 : i < 11 ? 0 : 1) * 145 - 22;
+      const row = Math.floor(i / 6);
+      const columns = Math.min(6, games.length - row * 6);
+      const x = (i % 6 - (columns - 1) / 2) * 145;
+      const y = (row - 1) * 145 - 22;
       const frame = this.add.graphics();
       frame.fillStyle(s.color, got ? .21 : .07).fillRoundedRect(x - 64, y - 66, 128, 132, 30);
       album.add([frame, this.add.image(x, y - 14, s.texture).setDisplaySize(94, 94).setAlpha(got ? 1 : .2),

@@ -51,6 +51,7 @@ function releaseRecording(keepQuiet = false) {
 
 function stop() {
   ++generation;
+  keepAcrossNextSceneExit = false;
   nextPrompt = undefined;
   releaseRecording();
   if (nativeSpeaking) {
@@ -64,7 +65,14 @@ export const Voice = {
   stop,
   /** Replay the most recent instruction so a child can listen again. */
   replay(): void {
-    if (lastPrompt) Voice.speak(lastPrompt);
+    const prompt = nextPrompt ?? lastPrompt;
+    if (prompt) Voice.speak(prompt);
+  },
+  // Names, prices and animal noises should not displace the current instruction.
+  feedback(source: string): void {
+    const guide = lastPrompt;
+    Voice.speak(source);
+    lastPrompt = guide;
   },
   /** Speak a stable catalog id without depending on its recording filename. */
   speakId(id: string): void {
@@ -80,6 +88,7 @@ export const Voice = {
     keepAcrossNextSceneExit = true;
   },
   stopOnSceneExit(): void {
+    lastPrompt = undefined;
     if (keepAcrossNextSceneExit) {
       keepAcrossNextSceneExit = false;
       return;

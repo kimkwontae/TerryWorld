@@ -32,7 +32,7 @@ export class IdleAssistant {
     });
     scene.input.on('pointerdown', this.onPress);
     scene.events.on(GAME_EVENTS.INPUT_RESET, this.onReset);
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroy());
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
   }
 
   reset(): void {
@@ -56,6 +56,7 @@ export class IdleAssistant {
   }
 
   destroy(): void {
+    this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
     this.timer.remove(false);
     this.scene.input.off('pointerdown', this.onPress);
     this.scene.events.off(GAME_EVENTS.INPUT_RESET, this.onReset);

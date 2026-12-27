@@ -14,6 +14,7 @@ import { FireScene } from '../games/fire/FireScene';
 import { IceCreamScene } from '../games/attractions/IceCreamScene';
 import { DuckBoatScene } from '../games/attractions/DuckBoatScene';
 import { CarouselScene } from '../games/attractions/CarouselScene';
+import { PoliceScene } from '../games/police/PoliceScene';
 
 /** One scene registry: keys must match MiniGameDefinition.sceneKey. */
 export const GAME_SCENES = {
@@ -33,4 +34,5 @@ export const GAME_SCENES = {
   IceCreamScene,
   DuckBoatScene,
   CarouselScene,
+  PoliceScene,
 } as const;

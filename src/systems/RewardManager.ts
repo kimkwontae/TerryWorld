@@ -24,12 +24,9 @@ export interface GameReward {
 
 const stagedRewards = new Map<string, GameReward>();
 
-export function completeGame(gameId: string): GameReward {
-  const playCount = SaveManager.markGamePlayed(gameId);
+export function completeGame(gameId: string, nextMartMission?: number): GameReward {
   const sticker = getStickerForGame(gameId);
-  const isNew = sticker ? SaveManager.addSticker(sticker.id) : false;
-
-  return { sticker, isNew, playCount };
+  return { sticker, ...SaveManager.recordCompletion(gameId, sticker?.id, nextMartMission) };
 }
 
 /**

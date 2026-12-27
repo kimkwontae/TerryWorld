@@ -1,6 +1,16 @@
 {
   "version": 1,
   "lines": {
+    "start-police": {
+      "ko": "도둑을 톡 눌러 봐! 경찰이 달려갈 거야.",
+      "en": "Tap the thief and watch the officer run!",
+      "file": "start-police.mp3"
+    },
+    "success-police": {
+      "ko": "잡았다! 별을 되찾았어!",
+      "en": "Gotcha! We got the star back!",
+      "file": "success-police.mp3"
+    },
     "start-animal-farm": {
       "ko": "먹이를 동물한테 끌어다 줘 볼까?",
       "en": "Drag some food over to an animal.",

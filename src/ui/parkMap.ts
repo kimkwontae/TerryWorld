@@ -234,7 +234,13 @@ export function parade(scene: Phaser.Scene, district: District, stickers: Sticke
         spawnFlower(scene, group.x - dir * 18, group.y + 2);
       }
       accents.clear().setScale(dir, 1).setY(-bounce);
-      if (actor === 'firefighter') {
+      if (actor === 'police') {
+        for (const side of [-1, 1]) {
+          const glow = .5 + side * .36 * Math.sin(t * 5);
+          accents.fillStyle(side < 0 ? 0x368bff : 0xff5578, glow).fillCircle(side * 12, -140, 10);
+          accents.lineStyle(4, 0xfff7bb, glow).lineBetween(side * 21, -146, side * 30, -154);
+        }
+      } else if (actor === 'firefighter') {
         for (let j = 0; j < 5; j += 1) {
           const f = (t * 1.6 + j * 0.2) % 1;
           accents.fillStyle(0x7ee7ff, 0.9 - f * 0.5)

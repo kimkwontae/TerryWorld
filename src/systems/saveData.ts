@@ -46,6 +46,8 @@ export function normalizeSave(raw: unknown): SaveData {
       : [],
     garden: restoreGarden(value.garden),
     lastGame: typeof value.lastGame === 'string' ? value.lastGame : undefined,
+    nextMartMission: typeof value.nextMartMission === 'number' && Number.isSafeInteger(value.nextMartMission)
+      && value.nextMartMission >= 0 ? value.nextMartMission : undefined,
     updatedAt:
       typeof value.updatedAt === 'number' && Number.isFinite(value.updatedAt)
         ? value.updatedAt
@@ -82,12 +84,8 @@ export function reconcileSaves(
   if (local.updatedAt > database.updatedAt) {
     return { save: local, source: 'local' };
   }
-  if (database.updatedAt > 0) {
-    return { save: database, source: 'db' };
-  }
-
-  // Legacy saves have no timestamp. Merge non-conflicting progress and use
-  // the copy with more activity for preferences such as language.
+  // Legacy saves and multiple writes within a millisecond can tie.
+  // Merge progress and prefer settings from the more active copy.
   const stickers = Array.from(new Set([...database.stickers, ...local.stickers]));
   const playedGames: Record<string, number> = { ...database.playedGames };
   for (const [id, count] of Object.entries(local.playedGames)) {
@@ -96,7 +94,7 @@ export function reconcileSaves(
   const score = (save: SaveData) =>
     save.stickers.length * 100 +
     Object.values(save.playedGames).reduce((sum, count) => sum + count, 0);
-  const preferred = score(local) > score(database) ? local : database;
+  const preferred = score(local) >= score(database) ? local : database;
   return {
     save: {
       ...preferred,

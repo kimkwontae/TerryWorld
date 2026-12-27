@@ -8,8 +8,8 @@ export const PLACES = (Object.keys(districts) as District[]).flatMap(zone =>
     id: String(id), zone, x: Number(x), y: Number(y), size: Number(size),
     labelY: Number(y) + Number(size) * (id === 'gate' ? 10 : zone === 'town' ? 48 : 54),
     hitY: Number(y) - (id === 'gate' ? (zone === 'park' ? 81 : 54) : 0),
-    width: id === 'gate' ? (zone === 'park' ? 244 : 224) : zone === 'town' ? 282 : 192,
-    height: id === 'gate' ? (zone === 'park' ? 282 : 208) : zone === 'town' ? 194 : 144,
+    width: id === 'gate' ? (zone === 'park' ? 244 : 224) : zone === 'town' ? 224 : 192,
+    height: id === 'gate' ? (zone === 'park' ? 282 : 208) : zone === 'town' ? 168 : 144,
   })),
 );
 export type Place = typeof PLACES[number];

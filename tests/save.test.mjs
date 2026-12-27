@@ -11,6 +11,16 @@ const base = (patch = {}) => normalizeSave({
   ...patch,
 });
 
+test('a same-millisecond completion keeps the sticker and play count together', () => {
+  const db = base({ updatedAt: 123, playedGames: { cooking: 1 } });
+  const local = base({ ...db, stickers: ['sticker-cooking'] });
+  for (const pair of [[db, local], [local, db]]) {
+    const { save } = reconcileSaves(...pair);
+    assert.deepEqual(save.stickers, ['sticker-cooking']);
+    assert.equal(save.playedGames.cooking, 1);
+  }
+});
+
 test('newer localStorage progress beats a stale IndexedDB copy', () => {
   const db = base({ updatedAt: 100, stickers: ['sticker-mart'], settings: { language: 'ko', music: true, sfx: true } });
   const local = base({ updatedAt: 200, stickers: ['sticker-mart', 'sticker-fire'], settings: { language: 'en', music: false, sfx: true } });
@@ -37,6 +47,13 @@ test('legacy saves without timestamps merge stickers and keep the highest play c
   assert.deepEqual(result.save.stickers.sort(), ['sticker-fire', 'sticker-mart']);
   assert.equal(result.save.playedGames.mart, 2);
   assert.equal(result.save.playedGames.fire, 3);
+});
+
+test('the next mart mission survives free play counts and invalid indices are ignored', () => {
+  const local = base({ nextMartMission: 0, playedGames: { mart: 5 } });
+  assert.equal(normalizeSave(local).nextMartMission, 0);
+  assert.equal(base({ nextMartMission: 7 }).nextMartMission, 7);
+  for (const value of [-2, NaN, 1.5, '3']) assert.equal(base({ nextMartMission: value }).nextMartMission, undefined);
 });
 
 test('normalizeSave repairs corrupt fields and keeps the timestamp', () => {

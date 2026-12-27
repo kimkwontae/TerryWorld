@@ -1,17 +1,12 @@
 import { restoreGarden, type GardenSave } from '../games/garden/plants';
 import type { SaveData, SaveSettings } from '../types';
-import { DEFAULT_SAVE, normalizeSave, reconcileSaves } from './saveData';
+import { cloneDefault, normalizeSave, reconcileSaves } from './saveData';
 
 const DB_NAME = 'terri-amusement';
 const DB_VERSION = 1;
 const STORE_NAME = 'save';
 const SAVE_KEY = 'profile';
 const LOCAL_STORAGE_KEY = 'terri-amusement-save-v1';
-
-
-function cloneDefault(): SaveData {
-  return JSON.parse(JSON.stringify(DEFAULT_SAVE)) as SaveData;
-}
 
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -75,9 +70,12 @@ class SaveManagerImpl {
     this.data = reconciled.save;
     this.initialized = true;
 
-    // Always mirror to localStorage and queue an IndexedDB write. This repairs
-    // a stale database after a previous write failure and migrates old saves.
-    this.persist();
+    // Do not timestamp a stale or empty local copy when the database timed out.
+    if (this.db && (reconciled.source === 'merged' || reconciled.source === 'local')) {
+      this.persist();
+    } else if (database) {
+      this.mirrorToLocalStorage();
+    }
   }
 
   get(): Readonly<SaveData> {
@@ -98,21 +96,15 @@ class SaveManagerImpl {
     this.persist();
   }
 
-  markGamePlayed(gameId: string): number {
+  recordCompletion(gameId: string, stickerId?: string, nextMartMission?: number) {
     const nextCount = (this.data.playedGames[gameId] ?? 0) + 1;
     this.data.playedGames[gameId] = nextCount;
     this.data.lastGame = gameId;
+    if (gameId === 'mart') this.data.nextMartMission = nextMartMission;
+    const isNew = !!stickerId && !this.data.stickers.includes(stickerId);
+    if (isNew) this.data.stickers = [...this.data.stickers, stickerId];
     this.persist();
-    return nextCount;
-  }
-
-  addSticker(stickerId: string): boolean {
-    if (this.data.stickers.includes(stickerId)) {
-      return false;
-    }
-    this.data.stickers = [...this.data.stickers, stickerId];
-    this.persist();
-    return true;
+    return { playCount: nextCount, isNew };
   }
 
   hasSticker(stickerId: string): boolean {
@@ -120,7 +112,7 @@ class SaveManagerImpl {
   }
 
   private persist(): void {
-    this.data.updatedAt = Date.now();
+    this.data.updatedAt = Math.max(Date.now(), this.data.updatedAt + 1);
     this.mirrorToLocalStorage();
     if (!this.db) {
       return;

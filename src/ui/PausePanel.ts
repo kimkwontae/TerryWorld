@@ -60,7 +60,7 @@ export class PausePanel extends Phaser.GameObjects.Container {
       strokeWidth: 3,
     });
 
-    const homeButton = new Button(scene, 0, 164, 300, 76, '놀이동산으로', options.onHome, {
+    const homeButton = new Button(scene, 0, 164, 300, 76, '지도', options.onHome, {
       icon: 'home',
       fill: 0xb9daf8,
       hoverFill: 0xd9ecfc,

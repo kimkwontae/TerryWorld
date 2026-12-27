@@ -26,6 +26,18 @@
     "star"
   ],
   "games": {
+    "police": [
+      "bg-tree",
+      "vehicle-police",
+      "patrol-0",
+      "patrol-1",
+      "patrol-2",
+      "patrol-3",
+      "patrol-4",
+      "patrol-5",
+      "patrol-6",
+      "patrol-7"
+    ],
     "animal-farm": [
       "food-apple",
       "food-banana",

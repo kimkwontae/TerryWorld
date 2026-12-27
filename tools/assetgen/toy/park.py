@@ -155,6 +155,19 @@ def greenhouse(a):
     for x in range(-3,4):a.box(x*22,-11,51,14,29,8,MILK,4)
 
 
+def police(a):
+    with a.at(-18,0,-16,ry=10):
+        a.box(0,-44,0,126,88,80,WHITE,10)
+        a.box(0,-80,0,138,23,92,BLUE,9)
+        a.box(0,-31,40,46,62,9,NAVY)
+        for i in (-1,1):
+            a.box(i*43,-41,41,23,37,8,SKY)
+            a.drum(i*16,-101,0,30,24,28,RED if i<0 else BLUE,8)
+        a.drum(0,-85,48,58,12,58,NAVY,rx=90)
+        star(a,0,-85,58,21)
+    with a.at(23,-31,32,ry=-20,s=.55):vehicle(a,'police')
+
+
 def fire(a):
     with a.at(-21,0,-19,ry=12):
         a.box(0,-45,0,121,90,80,CREAM,8)

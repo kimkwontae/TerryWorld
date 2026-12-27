@@ -616,15 +616,15 @@ export class AnimalHospitalScene extends BaseGameScene {
     this.tray.setVisible(false);
     if (this.pendingReward) {
       this.pendingReward = false;
-      this.later(1050, () => this.completeMilestone());
+      const { isNew } = completeGame('animal-hospital');
+      this.later(1050, () => this.completeMilestone(isNew));
     } else {
       this.later(380, () => this.showNextFriendButton());
     }
   }
 
-  private completeMilestone(): void {
-    const reward = completeGame('animal-hospital');
-    if (reward.isNew) {
+  private completeMilestone(isNew: boolean): void {
+    if (isNew) {
       this.phase = 'reward';
       this.showRewardOverlay();
       return;

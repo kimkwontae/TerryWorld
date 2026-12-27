@@ -13,7 +13,11 @@ const en = JSON.parse(read('../src/i18n/en.json'));
 const gameSceneSource = read('../src/game/gameScenes.ts');
 
 test('the game catalog is complete across scenes, map, models, assets, marchers and English UI', () => {
-  assert.equal(MINI_GAMES.length, 16);
+  assert.equal(MINI_GAMES.length, 17);
+  assert.equal(PARK_GAMES.length, 9);
+  for (const id of ['police', 'cooking', 'drawing']) {
+    assert.ok(TERRIZANIA_GAMES.some(game => game.id === id));
+  }
   assert.equal(new Set(MINI_GAMES.map(g => g.id)).size, MINI_GAMES.length);
   assert.equal(new Set(MINI_GAMES.map(g => g.sceneKey)).size, MINI_GAMES.length);
   const placed = [...districts.park, ...districts.town].map(([id]) => id).filter(id => id !== 'gate');

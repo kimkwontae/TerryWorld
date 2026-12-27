@@ -31,6 +31,7 @@ export interface SaveData {
   playedGames: Record<string, number>;
   stickers: string[];
   lastGame?: string;
+  nextMartMission?: number;
   garden?: GardenSave;
   /** Wall-clock time of the latest successful change; used to reconcile stores. */
   updatedAt: number;

@@ -57,11 +57,13 @@ jobs:
       - name: Compute release version
         id: version
         shell: bash
+        env:
+          NAME: ${{ inputs.version_name }}
+          CODE: ${{ inputs.version_code }}
         run: |
-          NAME="${{ inputs.version_name }}"
           if [ -z "$NAME" ]; then NAME=$(node -p "require('./package.json').version"); fi
-          CODE="${{ inputs.version_code }}"
           if [ -z "$CODE" ]; then CODE="${{ github.run_number }}"; fi
+          [[ "$NAME" =~ ^[a-zA-Z0-9._+-]+$ && "$CODE" =~ ^[1-9][0-9]{0,9}$ && "$CODE" -le 2100000000 ]]
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           echo "Release version: $NAME ($CODE)"
@@ -78,18 +80,15 @@ jobs:
             echo "::error::Set ANDROID_RELEASE_KEYSTORE_BASE64, ANDROID_RELEASE_STORE_PASSWORD, ANDROID_RELEASE_KEY_ALIAS and ANDROID_RELEASE_KEY_PASSWORD secrets."
             exit 1
           fi
-          echo "$KEYSTORE_BASE64" | base64 -d > android/release.keystore
-          cat > android/keystore.properties <<EOF
-          storeFile=../release.keystore
-          storePassword=$STORE_PASSWORD
-          keyAlias=$KEY_ALIAS
-          keyPassword=$KEY_PASSWORD
-          storeType=PKCS12
-          EOF
-          chmod 600 android/release.keystore android/keystore.properties
+          umask 077
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
 
       - name: Build release AAB and APK
         env:
+          ANDROID_RELEASE_STORE_FILE: ${{ runner.temp }}/release.keystore
+          ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+          ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
           VERSION_CODE: ${{ steps.version.outputs.code }}
           VERSION_NAME: ${{ steps.version.outputs.name }}
         run: |
@@ -99,15 +98,18 @@ jobs:
 
       - name: Verify signed outputs
         shell: bash
+        env:
+          STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
         run: |
           AAB=android/app/build/outputs/bundle/release/app-release.aab
           APK=android/app/build/outputs/apk/release/app-release.apk
           test -s "$AAB"
           test -s "$APK"
           BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -1)
-          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | head -8
-          "$BUILD_TOOLS/aapt" dump badging "$APK" | head -1
-          jarsigner -verify -strict "$AAB" | head -5
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | sed -n '1p'
+          jarsigner -verify -strict -keystore "$RUNNER_TEMP/release.keystore" -storepass:env STORE_PASSWORD "$AAB" "$KEY_ALIAS"
 
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4

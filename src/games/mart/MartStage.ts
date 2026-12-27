@@ -69,7 +69,7 @@ export abstract class MartStage extends BaseGameScene {
   }
 
   protected demoFinger(from: { x: number; y: number }, to: { x: number; y: number }): void {
-    playFingerDemo(this, from, to);
+    this.put(playFingerDemo(this, from, to));
   }
 
   protected put<T extends Phaser.GameObjects.GameObject>(obj: T): T {
@@ -202,7 +202,7 @@ export abstract class MartStage extends BaseGameScene {
     this.panel(x, y, w, 128, 0x214763);
     this.label(x, y - 31, caption, 24, w - 15, '#e0faff');
     const text = this.label(x, y + 20, won(amount), 42, w - 17, '#ffea84');
-    this.zone(x, y, w, 128).on('pointerdown', () => Voice.speak(text.text));
+    this.zone(x, y, w, 128).on('pointerdown', () => Voice.feedback(text.text));
     return text;
   }
 

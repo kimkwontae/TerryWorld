@@ -47,8 +47,8 @@ export class ResultScene extends Phaser.Scene {
     setBackdrop(this, 0xbfe9ff, 0xfff6d8);
     AudioManager.sfx('success');
 
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, Voice.stop);
     if (this.result.gameId === 'drawing') {
-      this.events.once(Phaser.Scenes.Events.SHUTDOWN, Voice.stop);
       Voice.speakId('success-drawing');
     }
     const game = findGameById(this.result.gameId);
@@ -115,7 +115,7 @@ export class ResultScene extends Phaser.Scene {
       608,
       260,
       82,
-      '놀이동산으로',
+      '지도',
       () => this.goHome(),
       {
         icon: 'home',

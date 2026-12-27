@@ -75,7 +75,7 @@ for (const [zone, { length }] of Object.entries(ROUTES)) {
 test('the family, band and each sticker have distinct walking and spinning characters', () => {
   assert.deepEqual(Object.keys(marchers).sort(), MINI_GAMES.map(g => g.id).sort());
   const cast = [...band.map(([name]) => name), ...Object.values(marchers)];
-  assert.equal(new Set(cast).size, 22);
+  assert.equal(new Set(cast).size, cast.length);
   for (const name of cast) {
     assert.ok(existsSync(new URL(`../public/assets/toy/march-${name}.webp`, import.meta.url)), name);
   }

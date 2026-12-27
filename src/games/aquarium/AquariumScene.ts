@@ -388,6 +388,11 @@ export class AquariumScene extends BaseGameScene {
         this.spawnFishGlow(fish);
         this.showEatBubble(fish.container.x, fish.container.y - 42);
 
+        if (fish.size >= WIN_SIZE) {
+          this.completeWithFish(fish);
+          return;
+        }
+
         this.tweens.add({
           targets: fish.container,
           angle: 360,
@@ -408,9 +413,6 @@ export class AquariumScene extends BaseGameScene {
           fish.eating = false;
         });
 
-        if (fish.size >= WIN_SIZE) {
-          this.time.delayedCall(520, () => this.completeWithFish(fish));
-        }
       },
     });
   }

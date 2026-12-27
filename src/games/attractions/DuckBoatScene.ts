@@ -138,7 +138,7 @@ export class DuckBoatScene extends AttractionScene {
           this.guide.setVisible(true);
           this.say('다 모였네! 엄마한테 가자.');
         } else {
-          Voice.speak('꽥!');
+          Voice.feedback('꽥!');
           this.hint.setText('태리야, 아기 오리들 좀 찾아 줄래?');
         }
       }

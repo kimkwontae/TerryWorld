@@ -283,7 +283,7 @@ export class ClawMachineScene extends BaseGameScene {
     const chosen = CATEGORIES[this.categoryIndex].items.find(
       (candidate) => candidate.id === choiceId,
     );
-    if (chosen) Voice.speak(chosen.label);
+    if (chosen) Voice.feedback(chosen.label);
 
     if (choiceId === item.id) {
       void this.animateSuccess(item, view);
@@ -322,13 +322,15 @@ export class ClawMachineScene extends BaseGameScene {
     this.pulled += 1;
     this.misses = 0;
     this.showBanner('뽑기 성공!');
-    AudioManager.sfx('success');
-    await this.wait(620);
-    this.resetClaw();
-    if (this.firstRound && this.pulled >= this.goal) {
+    if ((this.firstRound && this.pulled >= this.goal) ||
+        (!this.remaining.length && this.categoryIndex === CATEGORIES.length - 1)) {
+      this.resetClaw();
       this.finishGame();
       return;
     }
+    AudioManager.sfx('success');
+    await this.wait(620);
+    this.resetClaw();
     this.nextMission();
   }
 

@@ -22,7 +22,8 @@ export class MartScene extends MartStage {
 
   create(): void {
     this.setupMart();
-    this.selected = (SaveManager.get().playedGames.mart ?? 0) % missions.length;
+    const save = SaveManager.get();
+    this.selected = (save.nextMartMission ?? save.playedGames.mart ?? 0) % missions.length;
     this.intro();
   }
 
@@ -51,7 +52,7 @@ export class MartScene extends MartStage {
         this.put(this.add.circle(x + 40, 408, 22, gold));
         this.label(x + 40, 408, '×' + n, 22, 38);
       }
-      this.zone(x, 390, 138, 169).on('pointerdown', () => Voice.speak(products[id][0]));
+      this.zone(x, 390, 138, 169).on('pointerdown', () => Voice.feedback(products[id][0]));
     });
     for (let i = 0; i < 4; i++) {
       this.picture(510 + 39 * i, 499, 'star', 38).setAlpha(i < mission.level ? 1 : .17);
@@ -65,7 +66,7 @@ export class MartScene extends MartStage {
       this.fridgeOpen = false;
       this.shop();
       if (free) Voice.speakId('mart-free-play');
-      else Voice.speak(products[mission.list[0]][0]);
+      else Voice.feedback(products[mission.list[0]][0]);
     };
     this.button(484, 626, 248, '자유 놀이', () => start(true), 0xbde7ff);
     const go = this.button(776, 626, 296, '장보러 가기', () => start(false), gold);
@@ -84,7 +85,7 @@ export class MartScene extends MartStage {
     const turn = (dir: number) => {
       this.aisle = Phaser.Math.Wrap(this.aisle + dir, 0, aisles.length);
       this.shop();
-      Voice.speak(aisles[this.aisle].name);
+      Voice.feedback(aisles[this.aisle].name);
     };
     this.panel(445, 133, 552, 66, mint);
     this.label(445, 123, name, 28, 350);
@@ -157,7 +158,8 @@ export class MartScene extends MartStage {
           const removed = this.trip.remove(i);
           if (!removed) return;
           AudioManager.sfx('pop');
-          Voice.speak(products[removed][0]);
+          Voice.feedback(products[removed][0]);
+          if (mission) Voice.follow(mission.request);
           this.shop();
         });
       }
@@ -205,7 +207,7 @@ export class MartScene extends MartStage {
           return;
         }
         AudioManager.sfx('pop');
-        Voice.speak(label);
+        Voice.feedback(label);
         if (this.trip.ready && (mission || cart.length === capacity)) Voice.follow('다 담았다! 계산하러 가자.');
         this.shop();
         this.fly(texture, x, y, slot(cart.length - 1), 631, 126);
@@ -232,7 +234,7 @@ export class MartScene extends MartStage {
       reading.add(this.picture(251, 22, key, 51));
       reading.add(this.label(361, 52, grams + ' g', 24, 105));
       WebAudioBus.note(6);
-      Voice.speak(products[id][0] + '\n' + grams + ' g');
+      Voice.feedback(products[id][0] + '\n' + grams + ' g');
     };
     if (produce || bakery) {
       this.panel(304, 51, 254, 67, 0xfff1cc);
@@ -317,7 +319,7 @@ export class MartScene extends MartStage {
       touch.disableInteractive();
       const [name, price, key] = products[cart[index]];
       WebAudioBus.beep();
-      Voice.speak(name + '\n' + won(price));
+      Voice.feedback(name + '\n' + won(price));
       const priceTag = this.label(x, 222, won(price), 24, 149, '#184c60').setStroke('#ffffff', 7);
       this.tweens.add({ targets: priceTag, y: 201, alpha: 0, delay: 800, duration: 360,
         onComplete: () => priceTag.destroy() });
@@ -408,7 +410,7 @@ export class MartScene extends MartStage {
           }
           this.later(1250, () => this.receipt());
         } else {
-          Voice.speak(won(this.trip.paid));
+          Voice.feedback(won(this.trip.paid));
           suggest();
         }
       });
@@ -481,15 +483,16 @@ export class MartScene extends MartStage {
       paper.disableInteractive();
       WebAudioBus.wipe(.7);
       AudioManager.sfx('whoosh');
-      this.tweens.add({ targets: paper, y: 960, angle: 8, duration: 340, onComplete: () => this.finish() });
+      if (this.trip.mission) this.selected = (this.selected + 1) % missions.length;
+      const { isNew } = completeGame('mart', this.selected);
+      this.tweens.add({ targets: paper, y: 960, angle: 8, duration: 340, onComplete: () => this.finish(isNew) });
     });
     this.hint(() => this.pulse(paper));
     Voice.follow('영수증을 아래로 쭉 당겨 봐.');
   }
 
-  private finish(): void {
+  private finish(isNew: boolean): void {
     this.clearPage(true);
-    const reward = completeGame('mart');
     this.family();
     this.heading('태리야, 장 봐 줘서 고마워!');
     this.panel(640, 365, 560, 329);
@@ -506,15 +509,14 @@ export class MartScene extends MartStage {
       this.tweens.add({ targets: marcher, y: marcher.y - 9, duration: 390, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     }
     this.label(640, 448, '장보기 달인', 37, 485, '#146c66');
-    this.label(640, 494, reward.isNew ? '새 친구가 퍼레이드에 합류해요!' : '스티커를 또 만났어요!', 23, 496);
+    this.label(640, 494, isNew ? '새 친구가 퍼레이드에 합류해요!' : '스티커를 또 만났어요!', 23, 496);
     this.stars(640, 300);
     AudioManager.sfx('success');
     Voice.speak('태리야, 장 봐 줘서 고마워!');
     const recipe = RECIPES.findIndex(r => r.ingredients.every(key =>
       this.trip.cart.some(id => products[id][2] === key)));
-    this.button(recipe < 0 ? 482 : 342, 627, 262, '놀이동산으로', () => this.goHome(), 0xbde7ff);
+    this.button(recipe < 0 ? 482 : 342, 627, 262, '지도', () => this.goHome(), 0xbde7ff);
     this.button(recipe < 0 ? 798 : 640, 627, 268, '다시 장보기', () => {
-      this.selected = (this.selected + 1) % missions.length;
       this.intro();
     }, gold);
     if (recipe >= 0) {

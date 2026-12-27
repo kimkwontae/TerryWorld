@@ -251,6 +251,7 @@ export class BlockStackScene extends BaseGameScene {
       return;
     }
     this.transitioning = true;
+    if (this.stage >= this.goalCount - 1) stageGameReward('blocks');
     AudioManager.sfx('success');
     this.showStageBanner(this.stage + 1);
     Voice.speakId('success-blocks');
@@ -415,7 +416,6 @@ export class BlockStackScene extends BaseGameScene {
       return;
     }
     this.completed = true;
-    stageGameReward('blocks');
     AudioManager.sfx('success');
     const rabbitScale = this.rabbit.scaleX;
     this.tweens.add({

@@ -108,7 +108,7 @@ export function createHospitalRewardOverlay(
       128,
       200,
       68,
-      '놀이동산으로',
+      '지도',
       onHome,
       {
         fill: 0xbfdbfe,

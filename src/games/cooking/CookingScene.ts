@@ -349,6 +349,10 @@ export class CookingScene extends BaseGameScene {
     }
     this.pot.splice(index, 1);
     icon.destroy();
+    this.potContents.list.forEach((child, i) => {
+      const [x, y] = POT_SLOTS[i];
+      (child as Phaser.GameObjects.Image).setPosition(x, y);
+    });
     const tile = this.trayTiles.get(key);
     if (tile) {
       tile.tile.setInteractive();
@@ -357,8 +361,9 @@ export class CookingScene extends BaseGameScene {
     }
     this.updateRecipeChecks();
     AudioManager.sfx('pop');
-    Voice.speak(FOOD_LABELS[key]);
+    Voice.feedback(FOOD_LABELS[key]);
     if (this.matchesRecipe()) Voice.follow('이제 불 켜기 버튼을 눌러 봐.');
+    else Voice.followId('start-cooking');
   }
 
   private nextNeededIngredient(): Ingredient | undefined {
@@ -465,6 +470,7 @@ export class CookingScene extends BaseGameScene {
   }
 
   private showResult(success: boolean): void {
+    if (success && this.recipeIndex + 1 === this.goalCount) stageGameReward('cooking');
     this.phase = 'result';
     if (!success) Voice.speak('어떤 재료가 필요한지 다시 볼까?');
     this.tweens.killTweensOf([this.fire, this.steam, this.potContents]);
@@ -578,7 +584,6 @@ export class CookingScene extends BaseGameScene {
     const next = this.recipeIndex + 1;
     if (next >= this.goalCount) {
       this.phase = 'complete';
-      stageGameReward('cooking');
       Voice.keepForSceneChange();
       this.scene.start(SCENE_KEYS.RESULT, {
         gameId: 'cooking',
