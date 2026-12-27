@@ -9,6 +9,7 @@ import { growthWords, plants, starterLine } from '../src/games/garden/plants.ts'
 import { missions as rescues } from '../src/games/fire/route.ts';
 
 const prompts = [
+  '친구를 끌어서 롤러코스터에 태워 줘!', '자, 출발한다!', '우와, 신난다!', '도착했어! 한 번 더 탈까?',
   '우리 맨 앞에 있는 친구부터 태워 볼까?', '우와, 다 탔다! 출발!',
   '태리야, 아기 오리들 좀 찾아 줄래?', '꽥!', '다 모였네! 엄마한테 가자.',
   '아휴, 우리 아기들! 찾아 줘서 고마워.', '어머, 얘들 또 어디 갔지?', '같이 데리러 갈까?',
@@ -124,8 +125,8 @@ test('every built-in Korean prompt has a matching built-in English recording', (
     checked += 1;
     assert.ok(enFiles[speechPath('en', enText)], `${ko} -> ${enText}`);
   }
-  assert.equal(Object.keys(koFiles).length, 248);
-  assert.equal(Object.keys(enFiles).length, 248);
+  assert.equal(Object.keys(koFiles).length, 252);
+  assert.equal(Object.keys(enFiles).length, 251);
   assert.ok(checked >= 171, `checked ${checked}`);
 });
 

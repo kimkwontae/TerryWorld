@@ -1,6 +1,6 @@
 """Little landmarks on the garden map, in the same light as the toys inside."""
 from studio import *
-from scenery import house, ferris
+from scenery import house
 from friends import animal
 from rides import engine, vehicle
 from props import icon
@@ -95,15 +95,40 @@ def kitchen(a):
 
 
 def music(a):
-    with a.at(0,-3,-16,s=.56):ferris(a)
-    a.drum(0,-4,0,180,20,106,PURPLE,9)
-    for i in range(-5,6):
-        a.box(i*14,-9,40,13,18,22,WHITE,2)
-        if i%4 in [0,1]:a.box(i*14+6,-19,35,6,8,14,NAVY,2)
+    a.box(0,-22,0,182,36,100,PURPLE,14)
+    a.box(0,-65,-31,158,87,37,'514196',15)
+    for x in (-73,73):
+        a.box(x,-63,1,39,84,41,TEAL,9)
+        for y,r in [(-80,21),(-49,30)]:
+            a.drum(x,y,23,r,7,r,NAVY,rx=90)
+            a.drum(x,y,27,r*.55,7,r*.55,GOLD,rx=90)
     for i in (-1,1):
-        a.rod((i*76,-44,0),(i*76,-71,0),5,PURPLE)
-        a.ball(i*76-6,-42,0,19,13,12,PURPLE)
-        a.ball(i*76+6,-69,0,18,10,10,PURPLE,rz=25)
+        a.ball(i*24-9,-69-i*7,12,40,30,22,SUN,rz=-20)
+        a.box(i*24+4,-97-i*7,11,12,62,13,GOLD,4)
+    a.box(4,-126,11,62,18,15,SUN,4,rz=-15)
+    for i in (-1,1):star(a,i*62,-119,-6,15,ROSE)
+    for i in range(-5,6):
+        a.box(i*14,-27,46,13,27,37,WHITE,2)
+        if i%7 not in [1,5]:a.box(i*14+6,-37,54,8,21,23,NAVY,2)
+
+def coaster(a):
+    a.drum(0,0,0,206,16,100,TEAL,6)
+    for z in [-12,17]:
+        pts=[]
+        for i in range(25):
+            x=i*8-96
+            y=-72-45*sin(i*pi/11-.7)
+            pts.append((x,y,z))
+            if i%3==0:a.rod((x,0,z),(x,y,z),9,BLUE)
+            if i%2==0 and z==17:a.rod((x,y,-12),(x,y,17),7,GOLD)
+        a.path(pts,10,RED)
+    for i in [9,13,17]:
+        x,y,_=pts[i]
+        with a.at(x+5,y-22,7,rz=28 if i<17 else 4):
+            a.box(0,0,0,33,29,42,[ROSE,GOLD,RED][(i-9)//4],6)
+            a.ball(0,-16,0,23,23,23,MILK)
+            for dx in [-9,9]:a.ball(dx,14,20,11,11,7,NAVY)
+    star(a,-53,-143,0,17)
 
 
 def art(a):

@@ -9,7 +9,7 @@ import { extinguish, fireTime, missions, radius, Route, sector } from '../src/ga
 test('Terrizania has eight games and all games keep unique save and scene IDs', () => {
   assert.deepEqual(TERRIZANIA_GAMES.map(g => g.id), ['police', 'cooking', 'drawing', 'animal-hospital', 'mart', 'garden', 'fire', 'ice-cream']);
   assert.deepEqual(PARK_GAMES.map(g => g.id), [
-    'animal-farm', 'bumper-cars', 'train-travel', 'aquarium', 'claw-machine', 'blocks', 'music', 'carousel', 'duck-boat',
+    'animal-farm', 'bumper-cars', 'train-travel', 'aquarium', 'claw-machine', 'blocks', 'music', 'carousel', 'duck-boat', 'coaster',
   ]);
   assert.deepEqual(MINI_GAMES, [...PARK_GAMES, ...TERRIZANIA_GAMES]);
   for (const game of MINI_GAMES) {

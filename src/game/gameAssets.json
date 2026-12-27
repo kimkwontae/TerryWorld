@@ -26,6 +26,9 @@
     "star"
   ],
   "games": {
+    "coaster": [
+      "coaster-car", "coaster-front", "coaster-seat", "person-kid", "rider-kid", "bg-tree"
+    ],
     "police": [
       "bg-tree",
       "vehicle-police",

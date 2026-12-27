@@ -120,6 +120,18 @@ export const PARK_GAMES: MiniGameDefinition[] = [
     color: 0xcffaff,
     accent: 0x15b2c7,
   },
+  {
+    id: 'coaster',
+    stickerLabel: '하늘 레이서',
+    title: '롤러코스터',
+    sceneKey: 'CoasterScene',
+    description: '친구를 태우고 태리월드를 달려요',
+    icon: '🎢',
+    iconTexture: 'coaster-car',
+    marcher: 'teacher',
+    color: 0xffe3d2,
+    accent: 0xf45755,
+  },
 ];
 
 export const TERRIZANIA_GAMES: MiniGameDefinition[] = [

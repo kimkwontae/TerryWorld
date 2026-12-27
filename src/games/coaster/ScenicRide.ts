@@ -1,0 +1,84 @@
+import * as T from 'three';
+import type Phaser from 'phaser';
+import { aim, sites } from './CoasterWorld';
+import { clearOfTrack, frame, type Ride } from './track';
+import { VIEW } from '../../game/viewport';
+
+// Project the same banked course on the Phaser canvas when WebGL is unavailable.
+export class ScenicRide {
+  private readonly camera = new T.PerspectiveCamera();
+  private readonly rails: Phaser.GameObjects.Graphics;
+  private readonly hills: Phaser.GameObjects.Graphics;
+  private readonly scenery;
+  private readonly ride: Ride;
+
+  constructor(scene: Phaser.Scene, ride: Ride) {
+    this.ride = ride;
+    this.rails = scene.add.graphics().setDepth(-1);
+    this.hills = scene.add.graphics().setDepth(-4);
+    this.scenery = sites.map(p => ({
+      image: scene.add.image(0, 0, 'scene-place-' + p.id).setOrigin(.5, p.id === 'gate' ? 515 / 640 : 435 / 560),
+      point: new T.Vector3(p.x, 0, p.y), size: p.size * .5,
+    }));
+    for (let i = 0; i < 64; i++) {
+      const point = new T.Vector3((i * 127) % 1540 - 120, 0, (i * 203) % 985 - 105);
+      if (clearOfTrack(point.x, point.z, 65, 30)) {
+        this.scenery.push({ image: scene.add.image(0, 0, 'bg-tree').setOrigin(.5, 1), point, size: .23 });
+      }
+    }
+  }
+
+  private screen(p: T.Vector3) {
+    p.applyMatrix4(this.camera.matrixWorldInverse);
+    const depth = -p.z;
+    p.applyMatrix4(this.camera.projectionMatrix);
+    return { x: 640 + p.x * VIEW.width / 2, y: 360 - p.y * VIEW.height / 2, depth };
+  }
+
+  update() {
+    const { camera, ride } = this;
+    camera.aspect = VIEW.width / VIEW.height;
+    aim(camera, ride);
+    camera.updateMatrixWorld();
+    const horizon = this.screen(camera.position.clone().setY(0).addScaledVector(
+      camera.getWorldDirection(new T.Vector3()).setY(0), 2200));
+    const roll = Math.atan2(camera.matrixWorld.elements[1], camera.matrixWorld.elements[5]);
+    this.hills.clear().setPosition(horizon.x, horizon.y).setRotation(roll)
+      .fillStyle(0x97dc84).fillRect(-3000, 0, 6000, 3000);
+    for (let i = -11; i <= 11; i++) this.hills.fillStyle(i % 2 ? 0x78d59f : 0x5ac697)
+      .fillEllipse(i * 171, 0, 270, 80 + 100 * Math.abs(Math.sin(i * 2)));
+    for (const { image, point, size } of this.scenery) {
+      const { x, y, depth } = this.screen(point.clone());
+      image.setVisible(depth > 35 && depth < 1530);
+      if (image.visible) image.setPosition(x, y).setDepth(-2 - depth / 1600).setRotation(roll)
+        .setScale(size * VIEW.height * camera.projectionMatrix.elements[5] / (2 * depth));
+    }
+    const g = this.rails.clear();
+    let last;
+    for (let d = 518; d >= 8; d -= 10) {
+      const { center, side } = frame(ride.distance + d);
+      const pair = [-1, 1].map(s => this.screen(center.clone().addScaledVector(side, 13 * s)));
+      const [a, b] = pair;
+      if (a.depth < 8 || b.depth < 8) { last = undefined; continue; }
+      const w = Math.max(1, 1370 / a.depth);
+      if (d % 50 === 8 && d < 300) {
+        const foot = this.screen(center.clone().setY(0));
+        if (foot.depth > 8) g.lineStyle(w, 0x2076ab).lineBetween((a.x + b.x) / 2, (a.y + b.y) / 2, foot.x, foot.y);
+      }
+      g.lineStyle(w, d % 30 === 8 ? 0xffc531 : 0xfff4d3).lineBetween(a.x, a.y, b.x, b.y);
+      if (last) {
+        for (let i = 0; i < 2; i++) {
+          const p = pair[i], q = last[i];
+          const half = Math.max(.8, 1190 / p.depth), far = Math.max(.8, 1190 / q.depth);
+          const angle = Math.atan2(q.y - p.y, q.x - p.x);
+          const x = Math.sin(angle), y = -Math.cos(angle);
+          g.fillStyle(0xef4457).beginPath()
+            .moveTo(p.x - x * half, p.y - y * half).lineTo(p.x + x * half, p.y + y * half)
+            .lineTo(q.x + x * far, q.y + y * far).lineTo(q.x - x * far, q.y - y * far)
+            .closePath().fillPath().fillCircle(p.x, p.y, half);
+        }
+      }
+      last = pair;
+    }
+  }
+}

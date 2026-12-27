@@ -48,7 +48,7 @@ def models():
     result={}
     for key,draw,angle in [('animal-farm',park.farm,4),('train-travel',park.rail,-4),('aquarium',park.aquarium,-8),
         ('bumper-cars',park.cars,-4),('claw-machine',park.claw,15),('cooking',park.kitchen,0),
-        ('music',park.music,-5),('drawing',park.art,-12),('blocks',park.blocks,-14),
+        ('music',park.music,-5),('coaster',park.coaster,5),('drawing',park.art,-12),('blocks',park.blocks,-14),
         ('animal-hospital',park.clinic,7),('mart',park.mart,-5),('garden',park.greenhouse,10),('fire',park.fire,-8),
         ('police',park.police,-8),('gate',castle,-5),('carousel',None,7),('duck-boat',None,-7),('ice-cream',None,4)]:
         top=80 if key=='gate' else 0
@@ -65,7 +65,7 @@ def models():
 
 def march(names=None):
     for name in names or ['terri','mom','dad','tiger','lion','rabbit','cow','police','racer','grandpa','penguin','bear',
-                 'chef','elephant','monkey','panda','horse','duck','doctor','grandma','sheep','firefighter','kid']:
+                 'chef','elephant','monkey','panda','horse','duck','doctor','grandma','sheep','firefighter','kid','teacher']:
         sheet=Image.new('RGBA',(8*120,2*144))
         for n in range(16):
             t=2*pi*(n%8)/8
@@ -183,6 +183,8 @@ def streets():
 
 def render():
     build_map()
+    from express import toys
+    toys(castle)
     patrol()
     streets()
     march()

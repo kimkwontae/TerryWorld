@@ -9,7 +9,7 @@ export function landmark(scene: Phaser.Scene, p: Place, earned: boolean) {
   const { x, y, width, height, size } = p;
   const gate = p.id === 'gate';
   const game = findGameById(p.id);
-  const title = game?.title ?? (p.zone === 'park' ? '태리자니아' : '놀이동산');
+  const title = game?.title ?? (p.zone === 'park' ? '태리자니아' : '태리월드');
   const model = scene.add.image(x, y + size * 42, 'scene-place-' + p.id)
     .setOrigin(.5, gate ? 515 / 640 : 435 / 560).setScale(size / 2);
   const label = scene.add.container(x, p.labelY).setDepth(45);

@@ -20,7 +20,13 @@ export class OpeningScene extends Phaser.Scene {
   }
 
   preload(): void {
+    this.load.on('progress', this.loading, this);
+    this.load.once('complete', () => this.load.off('progress', this.loading, this));
     loadSet(this, 'scene-opening');
+  }
+
+  private loading(progress: number) {
+    document.getElementById('welcome')?.style.setProperty('--loaded', String(.85 + .15 * progress));
   }
 
   create(): void {
@@ -32,6 +38,12 @@ export class OpeningScene extends Phaser.Scene {
     this.createFamily();
     this.createTitle();
     this.createSkipButton();
+    this.loading(1);
+    const welcome = document.getElementById('welcome');
+    if (welcome) {
+      welcome.classList.add('ready');
+      window.setTimeout(() => welcome.remove(), 490);
+    }
 
     this.time.delayedCall(650, () => this.askWhere());
     this.time.delayedCall(2750, () => this.answerWhere());

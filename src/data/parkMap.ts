@@ -28,7 +28,7 @@ export const marchers: Record<string, string> = Object.fromEntries(
   MINI_GAMES.map((game) => [game.id, game.marcher]),
 );
 
-export const MARCH_SPACING = 94;
+export const MARCH_SPACING = 93;
 
 // The ground renderer exports the same closed curves it uses for the paving.
 // Measure each stretch once so the band keeps its pace on tight bends.

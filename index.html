@@ -11,8 +11,18 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>태리월드</title>
+    <link rel="stylesheet" href="/src/welcome.css" />
   </head>
   <body>
+    <div id="welcome" role="status">
+      <div class="welcome-clouds"></div>
+      <img src="/assets/toy/scene-welcome.webp" alt="" fetchpriority="high" />
+      <strong lang="ko"><b>태</b><b>리</b><b>월</b><b>드</b></strong>
+      <strong lang="en"><b>Terri</b> <b>World</b></strong>
+      <div class="loading-track"><div></div></div>
+      <span lang="ko">놀이기구를 준비하고 있어요</span>
+      <span lang="en">Getting the rides ready…</span>
+    </div>
     <div id="game-container"></div>
     <div id="rotate-hint" aria-hidden="true">
       <div class="rotate-card">
