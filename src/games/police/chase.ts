@@ -41,58 +41,133 @@ function run(a: Point, b: Point, amount: number) {
   }
 }
 
+export const CAPS = ['thief', 'thief-mint', 'thief-orange'];
+export const stations = [[1, 0], [4, 0], [2, 2], [1, 4], [4, 4]].map(([u, v]) =>
+  ({ x: (u + .5) * BLOCK.x, y: (v + 1) * BLOCK.y }));
+
+type Phase = 'chase' | 'cuff' | 'escort' | 'arrival' | 'celebrate' | 'complete';
+export interface Runner extends Point {
+  id: number;
+  escape: Point;
+  previous: Point;
+  left: boolean;
+}
+
 export class Chase {
   private readonly random: () => number;
+  readonly officer = { x: BLOCK.x * 2, y: BLOCK.y * 2 };
+  readonly thieves: Runner[] = [];
+  wave = 1;
+  phase: Phase = 'chase';
+  age = 0;
+  following?: Runner;
+  captive?: Runner;
+  station = stations[0];
+  target?: Point;
 
   constructor(random = Math.random) {
     this.random = random;
+    this.spawn();
   }
 
-  readonly officer = { x: BLOCK.x * 2, y: BLOCK.y * 2 };
-  readonly thief = { x: BLOCK.x * 3, y: BLOCK.y * 2 };
-  private escape = { ...this.thief };
-  private previous = { ...this.officer };
-  private started = false;
-  following = false;
-  caught = false;
-  target?: Point;
-
-  steer(point: Point, follow = false) {
-    if (this.caught) return;
-    this.started = true;
-    this.following = follow || distance(point, this.thief) < 95;
-    this.target = this.following ? this.thief : road(point);
+  private spawn() {
+    const { x, y } = this.officer;
+    const u = Math.round(x / BLOCK.x) * BLOCK.x;
+    // After the first round the officer is halfway along a block at the station.
+    // Start on screen, then head for an intersection before choosing a turn.
+    const starts = [
+      { x: x + BLOCK.x, y, escape: { x: u + BLOCK.x, y } },
+      { x: x - BLOCK.x, y, escape: { x: u - 2 * BLOCK.x, y } },
+      { x: u, y: y - 168, escape: { x: u, y } },
+    ];
+    for (const p of starts.slice(0, this.wave)) {
+      this.thieves.push({ ...p, id: this.thieves.length, previous: { x: p.x, y: p.y },
+        left: p.escape.x < p.x });
+    }
   }
 
-  private turn() {
-    const { x, y } = this.thief;
+  steer(point: Point, selected?: Runner) {
+    if (this.phase !== 'chase') return;
+    if (selected && !this.thieves.includes(selected)) return;
+    this.following = selected ?? this.thieves.find(p => distance(p, point) < 95);
+    this.target = this.following ?? road(point);
+  }
+
+  private turn(thief: Runner) {
+    const { x, y } = thief;
     const options = [
       { x: x + BLOCK.x, y }, { x: x - BLOCK.x, y },
       { x, y: y + BLOCK.y }, { x, y: y - BLOCK.y },
     ].filter(p => p.x >= 0 && p.y >= 0 && p.x <= TOWN.x && p.y <= TOWN.y &&
-      distance(p, this.previous) > 0);
-    this.previous = { x, y };
+      distance(p, thief.previous) > 0);
+    thief.previous = { x, y };
     const score = (p: Point) => {
       const d = distance(p, this.officer);
-      // Circle nearby while waiting for the child's first touch.
-      return (d < 220 ? -900 : -Math.abs(d - (this.started ? 920 : 400))) + this.random() * 340;
+      const crowded = this.thieves.some(other => other !== thief &&
+        (distance(other.escape, p) < 1 || distance(other, p) < 130));
+      return (crowded ? -600 : 0) + (d < 200 ? -900 : -Math.abs(d - (thief === this.following ? 930 : 480)))
+        + this.random() * 315;
     };
-    this.escape = options.map(p => ({ p, value: score(p) })).sort((a, b) => b.value - a.value)[0].p;
+    thief.escape = options.map(p => ({ p, value: score(p) })).sort((a, b) => b.value - a.value)[0].p;
+    if (thief.escape.x !== x) thief.left = thief.escape.x < x;
+  }
+
+  private enter(phase: Phase) {
+    this.phase = phase;
+    this.age = 0;
+  }
+
+  private chase(dt: number) {
+    for (const runner of this.thieves) {
+      if (!distance(runner, runner.escape)) this.turn(runner);
+      const speed = this.following === runner ? 132 + 11 * runner.id : 84 + 7 * runner.id;
+      run(runner, runner.escape, dt * speed);
+    }
+    if (!this.target) return;
+    run(this.officer, waypoint(this.officer, this.target), dt * 302);
+    const caught = this.following ?? this.thieves.find(p => distance(this.officer, p) < 78);
+    if (caught && distance(this.officer, caught) < 78) {
+      this.captive = caught;
+      this.thieves.splice(this.thieves.indexOf(caught), 1);
+      this.target = this.following = undefined;
+      const cost = (p: Point) => {
+        const turn = waypoint(this.officer, p);
+        return distance(this.officer, turn) + Math.abs(p.x - turn.x) + Math.abs(p.y - turn.y);
+      };
+      this.station = stations.reduce((a, b) => cost(a) < cost(b) ? a : b);
+      this.enter('cuff');
+    } else if (!this.following && !distance(this.officer, this.target)) this.target = undefined;
   }
 
   step(seconds: number) {
-    if (this.caught) return;
     const dt = Math.min(.08, seconds);
-    if (!distance(this.thief, this.escape)) this.turn();
-    run(this.thief, this.escape, dt * (this.started ? 142 : 86));
-    if (this.target) {
-      run(this.officer, waypoint(this.officer, this.target), dt * 302);
-      if (!this.following && !distance(this.officer, this.target)) this.target = undefined;
-    }
-    if (this.started && distance(this.officer, this.thief) < 78) {
-      this.caught = true;
-      this.target = undefined;
-      this.following = false;
+    this.age += dt;
+    switch (this.phase) {
+      case 'chase':
+        this.chase(dt);
+        break;
+      case 'cuff':
+        if (this.age >= 1.18) this.enter('escort');
+        break;
+      case 'escort':
+        run(this.officer, waypoint(this.officer, this.station), dt * 376);
+        if (!distance(this.officer, this.station) && this.age >= .52) this.enter('arrival');
+        break;
+      case 'arrival':
+        if (this.age < 1.34) break;
+        this.captive = undefined;
+        if (this.thieves.length) this.enter('chase');
+        else this.enter('celebrate');
+        break;
+      case 'celebrate':
+        if (this.age < 1.4) break;
+        if (this.wave === CAPS.length) this.enter('complete');
+        else {
+          this.wave++;
+          this.spawn();
+          this.enter('chase');
+        }
+        break;
     }
   }
 }

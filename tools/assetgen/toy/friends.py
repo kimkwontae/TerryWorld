@@ -103,7 +103,7 @@ CAST={
  'racer':(RED,NAVY,'583422','ffd7ad'),'thief':(NAVY,BLACK,'56352e','ffcf99')
 }
 
-def person(a,k,step=0,wave=0,riding=False):
+def person(a,k,step=0,wave=0,riding=False,cap=PURPLE,cuffed=False):
     shirt,pants,hair,skin=CAST[k]
     b=a.ball
     female=k in ('mom','mom-chef','aunt','teacher','doctor','terri')
@@ -124,6 +124,19 @@ def person(a,k,step=0,wave=0,riding=False):
         b(dx,foot+19,i*step*11+7,47,13,66,WHITE)
     a.box(0,164,0,98,80,76,shirt,27,t=.06)
     for i in (-1,1):
+        if cuffed:
+            a.rod((i*45,148,0),(i*58,180,24),31,shirt)
+            a.rod((i*58,180,24),(i*31,173,62),29,shirt)
+            b(i*27,171,76,35,35,35,skin)
+            # Chunky silver wrist bands with blue enamel locks and a gold link.
+            for r,col,z in [(48,NAVY,87),(41,'c3d8f7',91),(30,INK,95),(24,skin,98)]:
+                b(i*30,171,z,r,r,12,col)
+            b(i*36,157,99,16,7,5,WHITE,rz=i*20)
+            a.box(i*29,190,97,26,17,13,BLUE,5)
+            b(i*29,190,104,8,8,5,NAVY)
+            a.rod((i*23,191,97),(0,195,97),8,GOLD)
+            b(0,194,97,15,15,10,SUN)
+            continue
         raised=wave and i==1
         x=78 if raised else i*59+step*18*i
         y=103 if raised else 182-abs(step)*6
@@ -138,9 +151,10 @@ def person(a,k,step=0,wave=0,riding=False):
         star(a,0,178,47,13)
     elif k=='thief':
         for y in (150,174,193):a.box(0,y,0,102,11,80,WHITE,5)
-        b(-57,155,-34,112,113,103,GOLD)
-        b(-77,99,-34,60,47,44,ORANGE,t=-.38)
-        star(a,-90,158,10,20)
+        if not cuffed:
+            b(-57,155,-34,112,113,103,GOLD)
+            b(-77,99,-34,60,47,44,ORANGE,t=-.38)
+            star(a,-90,158,10,20)
     elif k=='racer':
         a.box(0,167,40,20,63,8,WHITE)
     elif k=='doctor':
@@ -187,7 +201,9 @@ def person(a,k,step=0,wave=0,riding=False):
                     for j in range(16):
                         with a.at(rz=22.5*j):a.rod((-4,-19,0),(4,-19,0),3.4,COCOA)
             a.rod((-7,5,70),(7,5,70),4,COCOA)
-        if k=='grandpa':
+        if cuffed:
+            b(0,26,68,15,18,6,'923540')
+        elif k=='grandpa':
             for i in (-1,1):b(i*12,26,66,32,15,14,WHITE,rz=16*i)
         elif k=='baby':
             b(0,25,69,40,29,11,MINT)
@@ -195,8 +211,8 @@ def person(a,k,step=0,wave=0,riding=False):
         else:
             a.path([(-9,25,65),(-5,29,64),(0,30,64),(5,29,64),(9,25,65)],4,'923540')
         if k=='thief':
-            b(0,-47,0,155,90,141,'803c93')
-            a.drum(0,-29,3,159,24,148,PURPLE,10)
+            b(0,-47,0,155,90,141,{PURPLE:'803c93',TEAL:'107d78',ORANGE:'e65024'}[cap])
+            a.drum(0,-29,3,159,24,148,cap,10)
             a.box(0,5,64,119,38,11,INK,15)
             for i in (-1,1):
                 b(i*26,5,71,29,26,9,WHITE)

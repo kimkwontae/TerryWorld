@@ -1,6 +1,36 @@
 {
   "version": 1,
   "lines": {
+    "police-pair": {
+      "ko": "어? 이번엔 두 명이네!",
+      "en": "Oh! There are two this time!",
+      "file": "police-pair.mp3"
+    },
+    "police-trio": {
+      "ko": "우와, 세 명이야! 누구부터 잡을까?",
+      "en": "Wow, three! Who should we catch first?",
+      "file": "police-trio.mp3"
+    },
+    "police-escort": {
+      "ko": "찰칵! 경찰서로 가자.",
+      "en": "Let's go to the station.",
+      "file": "police-escort.mp3"
+    },
+    "police-more": {
+      "ko": "또 한 명 찾으러 가 볼까?",
+      "en": "Let's go find another one!",
+      "file": "police-more.mp3"
+    },
+    "police-last": {
+      "ko": "이제 한 명 남았어!",
+      "en": "Just one more to go!",
+      "file": "police-last.mp3"
+    },
+    "police-done": {
+      "ko": "다 잡았다!",
+      "en": "You caught them all! Thanks, Terri!",
+      "file": "police-done.mp3"
+    },
     "start-police": {
       "ko": "도둑을 톡 눌러 봐! 경찰이 달려갈 거야.",
       "en": "Tap the thief and watch the officer run!",

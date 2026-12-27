@@ -64,7 +64,7 @@ def models():
     (ROOT/'src/three/play/parkModels.json').write_text(json.dumps(result,separators=(',',':'))+'\n')
 
 def march(names=None):
-    for name in names or ['terri','mom','dad','tiger','lion','rabbit','cow','police','racer','thief','grandpa','penguin','bear',
+    for name in names or ['terri','mom','dad','tiger','lion','rabbit','cow','police','racer','grandpa','penguin','bear',
                  'chef','elephant','monkey','panda','horse','duck','doctor','grandma','sheep','firefighter','kid']:
         sheet=Image.new('RGBA',(8*120,2*144))
         for n in range(16):
@@ -136,9 +136,31 @@ def rides():
         a.box(0,9,393,1192,25,28,GOLD,12)
     a.save('scene-canopy')
 
+def patrol():
+    for name,cap in [('thief',PURPLE),('thief-mint',TEAL),('thief-orange',ORANGE)]:
+        sheet=Image.new('RGBA',(8*160,2*192))
+        for n in range(16):
+            a=Scene(160,192)
+            with a.at(80,15,0,rx=-6,ry=26 if n<8 else 8,s=.68):
+                person(a,'thief',step=sin(n*pi/4),cap=cap,cuffed=n>=8)
+            sheet.paste(a.image(radius=12),((n%8)*160,(n//8)*192))
+        sheet.save(OUT/('march-'+name+'.webp'),quality=93,method=4)
+
+def station(a):
+    a.box(0,-54,0,168,108,90,WHITE,12)
+    a.box(0,-96,0,182,28,103,BLUE,10)
+    a.box(0,-32,43,71,72,9,NAVY,10)
+    a.box(0,-5,55,82,10,25,'b1dcfa',4)
+    for i in (-1,1):
+        a.box(i*58,-44,46,32,47,8,SKY)
+        a.box(i*58,-45,51,33,6,6,WHITE)
+        a.drum(i*47,-118,0,32,24,32,RED if i<0 else BLUE,9)
+    a.drum(0,-98,54,58,12,58,NAVY,rx=90)
+    star(a,0,-98,63,21)
+
 def streets():
     # Repeatable diorama tiles, with a clear lane on all four edges.
-    for i,shop in enumerate([None,park.mart,park.clinic,None,park.fire,park.police,None,park.kitchen]):
+    for i,shop in enumerate([None,park.mart,park.clinic,None,park.fire,station,None,park.kitchen]):
         a=Scene(384,288)
         a.box(192,156,-168,280,180,22,'7296a2',38)
         a.box(192,149,-149,280,180,20,MILK,38)
@@ -154,13 +176,14 @@ def streets():
         if i==6:
             with a.at(0,0,530):fountain(a,192,156,1.03)
         else:
-            with a.at(192,161,0,rx=-23,ry=12 if i%2 else -14,s=.96 if shop else .76):
+            with a.at(192,161,0,rx=-23,ry=0 if i==5 else 12 if i%2 else -14,s=.96 if shop else .76):
                 if shop:shop(a)
                 else:house(a,ROSE if i==0 else TEAL)
         a.save('patrol-'+str(i),radius=15)
 
 def render():
     build_map()
+    patrol()
     streets()
     march()
     rides()
