@@ -14,8 +14,19 @@ export class ParkWorld extends ThreeSceneBase {
 
   constructor(scene: Phaser.Scene) { super(scene); }
 
-  build(places: Place[], key: string) {
-    const texture = new T.Texture(this.phaser.textures.get(key).getSourceImage());
+  build(places: Place[], key: string, track?: HTMLCanvasElement) {
+    const image = this.phaser.textures.get(key).getSourceImage() as HTMLImageElement;
+    let surface: HTMLCanvasElement | HTMLImageElement = image;
+    if (track) {
+      const ground = document.createElement('canvas');
+      ground.width = image.width;
+      ground.height = image.height;
+      const ctx = ground.getContext('2d')!;
+      ctx.drawImage(image, 0, 0);
+      ctx.drawImage(track, (ground.width - track.width) / 2, (ground.height - track.height) / 2);
+      surface = ground;
+    }
+    const texture = new T.Texture(surface);
     texture.colorSpace = T.SRGBColorSpace;
     texture.needsUpdate = true;
     this.ground.material.map = texture;

@@ -13,6 +13,10 @@ export const PLACES = (Object.keys(districts) as District[]).flatMap(zone =>
   })),
 );
 export type Place = typeof PLACES[number];
+// Draw the entire procession under the coaster. Keep labels and controls above it.
+export const MAP_DEPTH = {
+  parade: 20, confetti: 40, rails: 41, station: 42, star: 42.5, train: 44, label: 45, hit: 46,
+} as const;
 export const HIT_RADIUS = 57;
 export function insidePlace(width: number, height: number, dx: number, dy: number) {
   const x = Math.max(0, Math.abs(dx) - width / 2 + HIT_RADIUS);

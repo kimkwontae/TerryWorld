@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { band, marchers, insidePlace, MARCH_SPACING, paradePoint, type District, type Place } from '../data/parkMap';
+import { band, marchers, insidePlace, MAP_DEPTH, MARCH_SPACING, paradePoint, type District, type Place } from '../data/parkMap';
 import { findGameById } from '../game/GameRegistry';
 import type { StickerDefinition } from '../types';
 import { gameText } from './gameText';
@@ -12,7 +12,7 @@ export function landmark(scene: Phaser.Scene, p: Place, earned: boolean) {
   const title = game?.title ?? (p.zone === 'park' ? '태리자니아' : '태리월드');
   const model = scene.add.image(x, y + size * 42, 'scene-place-' + p.id)
     .setOrigin(.5, gate ? 515 / 640 : 435 / 560).setScale(size / 2);
-  const label = scene.add.container(x, p.labelY).setDepth(45);
+  const label = scene.add.container(x, p.labelY).setDepth(MAP_DEPTH.label);
   if (gate) {
     const sign = scene.add.graphics();
     sign.fillStyle(0x854434).fillRoundedRect(-100, -21, 200, 53, 23);
@@ -42,11 +42,12 @@ export function landmark(scene: Phaser.Scene, p: Place, earned: boolean) {
     color: INK, stroke: '#fffdf2', strokeThickness: 8,
     shadow: { offsetY: 3, color: '#739960', fill: true, stroke: true },
   }).setOrigin(.5).fitTo(gate ? 151 : width - 8));
-  if (earned) scene.add.image(x + 69 * size, y - 48 * size, 'star').setDisplaySize(42, 42).setDepth(5);
+  if (earned) scene.add.image(x + 69 * size, y - 48 * size, 'star').setDisplaySize(42, 42)
+    .setDepth(p.zone === 'park' ? MAP_DEPTH.star : 5);
   const zone = scene.add.zone(x, p.hitY, width, height).setInteractive(
     new Phaser.Geom.Rectangle(0, 0, width, height),
     (_rect: Phaser.Geom.Rectangle, u: number, v: number) => insidePlace(width, height, u - width / 2, v - height / 2),
-  ).setDepth(46);
+  ).setDepth(MAP_DEPTH.hit);
   zone.setData({ place: p, label });
   return model;
 }
@@ -134,7 +135,7 @@ export function parade(scene: Phaser.Scene, district: District, stickers: Sticke
     ...stickers.map(s => ({ actor: marchers[s.gameId], prop: s.texture, fresh: newcomers.has(s.id) })),
   ];
   const walkers = cast.map(({ actor, prop, fresh }, i) => {
-    const group = scene.add.container().setDepth(20).setName('march-' + actor);
+    const group = scene.add.container().setDepth(MAP_DEPTH.parade).setName('march-' + actor);
     const shadow = scene.add.ellipse(0, 0, 70, 14, 0x86411a, .23);
     const companion = actor === 'doctor'
       ? scene.add.image(0, -10, 'animal-rabbit').setDisplaySize(78, 78)
@@ -189,7 +190,7 @@ export function parade(scene: Phaser.Scene, district: District, stickers: Sticke
     return walker;
   });
   const confetti = Array.from({ length: 30 }, (_, i) =>
-    scene.add.rectangle(0, 0, 6, 11, [0xff4384, 0xffef6a, 0x389ff8, 0xfffbef, 0x22d9a0][i % 5]).setDepth(40));
+    scene.add.rectangle(0, 0, 6, 11, [0xff4384, 0xffef6a, 0x389ff8, 0xfffbef, 0x22d9a0][i % 5]).setDepth(MAP_DEPTH.confetti));
   let t = 0;
   return (distance: number, dt: number) => {
     t += dt;

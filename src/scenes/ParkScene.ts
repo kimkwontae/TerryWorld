@@ -76,16 +76,20 @@ export class ParkScene extends Phaser.Scene {
     const track = this.district === 'park'
       ? import('../ui/mapTrain').then(({ mapTrain }) => {
           if (visit !== this.visit) return;
-          const train = mapTrain(this, key);
+          const train = mapTrain(this, models);
           this.moveTrain = train.update;
-          return train.surface;
+          return train;
         }).catch(error => { console.warn('Could not load map train', error); })
       : undefined;
-    if (isThreeEnabled('hub') && getPerformanceProfile().webgl) {
-      void Promise.all([import('../three/play/ParkWorld'), track]).then(([{ ParkWorld }, surface]) => {
-        if (visit !== this.visit) return;
-        const world = this.world = new ParkWorld(this);
-        world.build(places, surface?.texture.key ?? key);
+    const renderer = isThreeEnabled('hub') && getPerformanceProfile().webgl
+      ? import('../three/play/ParkWorld').catch(error => { console.warn('Using pre-rendered park', error); })
+      : undefined;
+    void Promise.all([renderer, track]).then(([module, train]) => {
+      if (visit !== this.visit) return;
+      try {
+        if (!module) return;
+        const world = this.world = new module.ParkWorld(this);
+        world.build(places, key, train?.canvas);
         if (!world.start()) {
           world.dispose();
           this.world = undefined;
@@ -93,15 +97,15 @@ export class ParkScene extends Phaser.Scene {
         }
         this.scene.setVisible(false, 'BackdropScene');
         terrain(false);
-        surface?.setVisible(false);
         models.forEach(model => model.setVisible(false));
-      }).catch(error => {
-        if (visit !== this.visit) return;
+      } catch (error) {
         this.world?.dispose();
         this.world = undefined;
         console.warn('Using pre-rendered park', error);
-      });
-    }
+      } finally {
+        train?.showTrack(!!this.world);
+      }
+    });
     const ids = new Set(earned.map(s => s.id));
     const newcomers = new Set([...ids].filter(id => this.previous && !this.previous.has(id)));
     this.previous = ids;
