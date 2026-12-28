@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { orders, flavors } from '../src/games/attractions/play.ts';
 import en from '../src/i18n/en.json' with { type: 'json' };
-import { speechPath, speechSequence, voicePrompt } from '../src/systems/speechPath.ts';
+import { speechPath, speechSequence, voicePrompt, rideHints } from '../src/systems/speechPath.ts';
 import { aisles, capacity, missions, products, weights, won } from '../src/games/mart/shopping.ts';
 import { growthWords, plants, starterLine } from '../src/games/garden/plants.ts';
 import { missions as rescues } from '../src/games/fire/route.ts';
@@ -115,17 +115,17 @@ test('Korean requests name the scoops from the bottom up and each hint names the
   }
 });
 
-test('every built-in Korean prompt has a matching built-in English recording', () => {
+test('every bilingual prompt has a matching built-in English recording', () => {
   const koFiles = recordings('ko');
   const enFiles = recordings('en');
   let checked = 0;
   for (const [ko, enText] of Object.entries(en)) {
-    if (ko.includes('\n')) continue;
+    if (ko.includes('\n') || Object.values(rideHints).includes(ko)) continue;
     if (!koFiles[speechPath('ko', ko)]) continue;
     checked += 1;
     assert.ok(enFiles[speechPath('en', enText)], `${ko} -> ${enText}`);
   }
-  assert.equal(Object.keys(koFiles).length, 256);
+  assert.equal(Object.keys(koFiles).length, 256 + Object.keys(rideHints).length);
   assert.equal(Object.keys(enFiles).length, 255);
   assert.ok(checked >= 171, `checked ${checked}`);
 });
@@ -149,5 +149,14 @@ test('curated voice lines have stable id filenames for both languages', () => {
       assert.equal(path, `./speech/${lang}/${line.file}`);
       assert.ok(existsSync(new URL('../src/systems/' + path.slice(2), import.meta.url)), path);
     }
+  }
+});
+
+test('extra ride hints have offline Korean audio and English captions', () => {
+  const files = recordings('ko');
+  for (const [id, text] of Object.entries(rideHints)) {
+    assert.ok(en[text]);
+    assert.ok(files['./speech/ko/' + id + '.mp3']);
+    assert.equal(speechPath('ko', text), './speech/ko/' + id + '.mp3');
   }
 });

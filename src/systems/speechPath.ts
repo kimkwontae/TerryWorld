@@ -7,6 +7,7 @@ interface VoiceLine {
 }
 
 const VOICE_LINES = manifest.lines as Record<string, VoiceLine>;
+export const rideHints = manifest.rideHints;
 const STABLE_PATHS = new Map<string, string>();
 for (const line of Object.values(VOICE_LINES)) {
   STABLE_PATHS.set(`ko:${line.ko}`, `./speech/ko/${line.file}`);
@@ -17,6 +18,8 @@ for (const line of Object.values(VOICE_LINES)) {
 export function voicePrompt(id: string): string | undefined {
   return VOICE_LINES[id]?.ko;
 }
+
+for (const [id, text] of Object.entries(rideHints)) STABLE_PATHS.set(`ko:${text}`, `./speech/ko/${id}.mp3`);
 
 // Curated lines use stable id filenames; other lines keep the sentence slug
 // for backwards compatibility while they are migrated incrementally.

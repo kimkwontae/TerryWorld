@@ -1,5 +1,13 @@
 {
   "version": 1,
+  "rideHints": {
+    "wheel-friend": "열기구에 탄 친구한테 인사해 볼까?",
+    "wheel-pop": "풍선을 톡톡 터뜨려 봐!",
+    "wheel-lights": "화면을 톡 눌러서 불꽃을 터뜨려 봐!",
+    "carousel-wish": "그림이랑 같은 목마를 찾아볼까?",
+    "carousel-jump": "목마를 톡 누르면 폴짝 뛰어!",
+    "carousel-fly": "우와, 날개가 생겼어! 같이 날아 보자!"
+  },
   "lines": {
     "start-wheel": {
       "ko": "관람차를 타 볼까? 마음에 드는 칸을 톡 눌러 봐!",

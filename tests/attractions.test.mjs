@@ -147,7 +147,7 @@ test('art and English cues are available and new stickers append to an old album
 });
 
 test('carousel boarding uses the visible marker point when the scene provides it', () => {
-  const c = new Carousel();
+  const c = new Carousel(2);
   c.step(0, false);
   c.seats.forEach((seat, i) => {
     seat.hit = { x: 100 + i * 190, y: 420 + (i % 2) * 70 };
@@ -157,4 +157,47 @@ test('carousel boarding uses the visible marker point when the scene provides it
   assert.equal(c.board(0, target), 2);
   assert.equal(c.seats[2].rider, 0);
   assert.equal(c.nearest({ x: target.x + 2, y: target.y }), -1);
+});
+
+test('each round offers two ponies per colour, with retry and tap assistance', () => {
+  for (let round = 0; round < 3; round++) {
+    const c = new Carousel(round);
+    const colours = [0, 0, 0];
+    for (let i = 0; i < riders.length; i++) {
+      c.step(.4, false);
+      const wish = c.wish;
+      assert.equal(wish, (round + i) % 3);
+      const wrong = c.seats.find((seat, j) => seat.rider < 0 && j % 3 !== wish);
+      if (wrong) {
+        assert.equal(c.board(i, { x: wrong.x, y: wrong.y - 22 }), -1);
+        assert.equal(c.count, i);
+        assert.equal(c.wish, wish);
+      }
+      const target = c.suggested();
+      assert.ok(c.matches(target));
+      assert.equal(c.board(i), target);
+      assert.equal(target % 3, wish);
+      assert.equal(c.seats[target].rider, i);
+      colours[wish]++;
+    }
+    assert.deepEqual(colours, [2, 2, 2]);
+    assert.equal(c.suggested(), -1);
+    assert.equal(c.board(c.count), -1);
+  }
+});
+
+test('a seated pony jumps once, returns to its usual orbit and can jump again', () => {
+  const c = new Carousel(), base = new Carousel();
+  assert.equal(c.jump(0), false);
+  for (const ride of [c, base]) {
+    ride.step(0, false);
+    assert.equal(ride.board(0), 0);
+  }
+  assert.equal(c.jump(0), true);
+  for (const ride of [c, base]) ride.step(.36, false);
+  assert.ok(c.seats[0].y < base.seats[0].y - 60);
+  assert.equal(c.jump(0), false);
+  for (const ride of [c, base]) ride.step(.36, false);
+  assert.deepEqual(c.seats[0], base.seats[0]);
+  assert.equal(c.jump(0), true);
 });

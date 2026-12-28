@@ -1,6 +1,6 @@
 """Rebuild the offline WebP library with Python, NumPy, Pillow and a C++17 compiler."""
 import json
-import friends, produce, props, rides, scenery, indoors, outdoors, mart, garden, attractions, festival
+import friends, produce, props, rides, scenery, indoors, outdoors, mart, garden, attractions, sky, festival
 from studio import ROOT, OUT, compile_renderer
 
 def manifest():
@@ -12,7 +12,7 @@ def manifest():
 
 if __name__ == '__main__':
     compile_renderer()
-    for group in (friends, produce, rides, props, scenery, outdoors, indoors, mart, garden, attractions, festival):
+    for group in (friends, produce, rides, props, scenery, outdoors, indoors, mart, garden, attractions, sky, festival):
         print('Rendering', group.__name__, flush=True)
         group.render()
     manifest()

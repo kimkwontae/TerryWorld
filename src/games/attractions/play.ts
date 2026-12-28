@@ -58,6 +58,7 @@ export interface CarouselSeat {
   y: number;
   depth: number;
   rider: number;
+  jump: number;
   /** Screen-space center of the visible boarding marker, updated by the scene. */
   hit?: Point;
 }
@@ -65,11 +66,34 @@ export interface CarouselSeat {
 export const riders = ['kid', 'mom', 'dad', 'grandma', 'teacher', 'firefighter'];
 
 export class Carousel {
-  readonly seats: CarouselSeat[] = riders.map(() => ({ x: 0, y: 0, depth: 0, rider: -1 }));
+  readonly seats: CarouselSeat[] = riders.map(() => ({ x: 0, y: 0, depth: 0, rider: -1, jump: 0 }));
   count = 0;
   angle = 0;
   private time = 0;
+  private readonly first: number;
+  constructor(round = 0) { this.first = round % 3; }
   get full() { return this.count === this.seats.length; }
+  get wish() { return (this.first + this.count) % 3; }
+
+  matches(index: number) {
+    return index % 3 === this.wish && this.seats[index].rider === -1;
+  }
+
+  // Frontmost free pony of the requested colour for the guide and tap assist.
+  suggested() {
+    let best = -1;
+    this.seats.forEach((seat, i) => {
+      if (this.matches(i) && (best < 0 || seat.depth > this.seats[best].depth)) best = i;
+    });
+    return best;
+  }
+
+  jump(index: number) {
+    const seat = this.seats[index];
+    if (!seat || seat.rider === -1 || seat.jump > 0) return false;
+    seat.jump = 1;
+    return true;
+  }
 
   step(dt: number, dragging: boolean) {
     this.time += dt;
@@ -78,7 +102,9 @@ export class Carousel {
       const a = this.angle + i * Math.PI * 2 / this.seats.length;
       seat.depth = Math.cos(a);
       seat.x = 640 + Math.sin(a) * 452;
-      seat.y = 320 + seat.depth * 68 + Math.sin(3.2 * this.time + i * 2) * 17;
+      seat.jump = Math.max(0, seat.jump - dt / .72);
+      const lift = 4 * seat.jump * (1 - seat.jump) * (66 + 18 * seat.depth);
+      seat.y = 320 + seat.depth * 68 + Math.sin(3.2 * this.time + i * 2) * 17 - lift;
     });
   }
 
@@ -91,12 +117,12 @@ export class Carousel {
       const d = Math.hypot(x - point.x, (y - point.y) * .84);
       if (d < range) { best = i; range = d; }
     });
-    return best;
+    return best >= 0 && this.matches(best) ? best : -1;
   }
 
-  board(person: number, point: Point) {
+  board(person: number, point?: Point) {
     if (person !== this.count || this.full) return -1;
-    const index = this.nearest(point);
+    const index = point ? this.nearest(point) : this.suggested();
     if (index !== -1) this.seats[index].rider = this.count++;
     return index;
   }

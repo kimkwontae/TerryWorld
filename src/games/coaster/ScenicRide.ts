@@ -58,8 +58,8 @@ export class ScenicRide {
       camera.getWorldDirection(new T.Vector3()).setY(0), 2200));
     const roll = Math.atan2(camera.matrixWorld.elements[1], camera.matrixWorld.elements[5]);
     this.hills.clear().setPosition(horizon.x, horizon.y).setRotation(roll)
-      .fillStyle(0x97dc84).fillRect(-3000, 0, 6000, 3000);
-    for (let i = -11; i <= 11; i++) this.hills.fillStyle(i % 2 ? 0x78d59f : 0x5ac697)
+      .fillStyle(this.orbit?.sky.hill ?? 0x97dc84).fillRect(-3000, 0, 6000, 3000);
+    for (let i = -11; i <= 11; i++) this.hills.fillStyle(this.orbit?.light === 2 ? 0x375482 : i % 2 ? 0x78d59f : 0x5ac697)
       .fillEllipse(i * 171, 0, 270, 80 + 100 * Math.abs(Math.sin(i * 2)));
     for (const { image, point, size } of this.scenery) {
       const { x, y, depth } = this.screen(point.clone());
@@ -78,6 +78,11 @@ export class ScenicRide {
         paving.lineStyle(width, 0xffdb98).lineBetween(p.x, p.y, q.x, q.y)
           .fillCircle(p.x, p.y, width / 2);
       });
+      if (this.orbit?.light) {
+        path.forEach((p, i) => {
+          if (i % 8 === 0 && p.depth > 65) paving.fillStyle(0xffed97).fillCircle(p.x, p.y, 4);
+        });
+      }
       const points = samples.map(p => this.screen(p.center.clone()));
       points.forEach((p, i) => {
         if (p.depth < 40 || i % 6 !== 0) return;
@@ -89,6 +94,7 @@ export class ScenicRide {
         if (p.depth < 40 || q.depth < 40) return;
         g.lineStyle(6, 0xffdf94).lineBetween(p.x, p.y, q.x, q.y);
         g.lineStyle(3, 0xf04a52).lineBetween(p.x, p.y, q.x, q.y);
+        if (this.orbit?.light && i % 4 === 0) g.fillStyle(0xffea89).fillCircle(p.x, p.y, 3.5);
       });
       this.train.forEach((car, i) => {
         const s = ride.distance - coachSpacing * i;

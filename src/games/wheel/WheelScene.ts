@@ -10,11 +10,18 @@ import { Voice } from '../../systems/Voice';
 import { voicePrompt } from '../../systems/speechPath';
 import { AudioManager } from '../../systems/AudioManager';
 import { cabins, paints } from '../../data/rides';
+import { SaveManager } from '../../systems/SaveManager';
+import { setBackdrop } from '../../game/backdrop';
+import { withinTouchSlop } from '../../systems/touch';
+import { SkyPlay } from './SkyPlay';
 import { Orbit, duration } from './orbit';
 import type { Ride, ScenicRide, CoasterWorld } from '../coaster/ride';
 
 export class WheelScene extends AttractionScene {
   private orbit?: Orbit;
+  private phase: Orbit['activity'] = 'view';
+  private skyPlay!: SkyPlay;
+  private rideNumber?: number;
   private train?: Ride;
   private world?: CoasterWorld;
   private fallback?: ScenicRide;
@@ -109,7 +116,9 @@ export class WheelScene extends AttractionScene {
   private readyToBoard = false;
   private board(module: typeof import('../coaster/ride')) {
     this.readyToBoard = false;
-    const orbit = this.orbit = new Orbit();
+    this.rideNumber ??= SaveManager.get().playedGames.wheel ?? 0;
+    const orbit = this.orbit = new Orbit(this.rideNumber++);
+    setBackdrop(this, orbit.sky.sky, orbit.sky.horizon);
     const train = this.train = new module.Ride();
     train.distance = 640;
     train.speed = 148;
@@ -125,7 +134,13 @@ export class WheelScene extends AttractionScene {
       if (!this.world) world.dispose();
     }
     if (!this.world) this.fallback = new module.ScenicRide(this, train, orbit);
+    if (!this.world && orbit.light) {
+      this.add.rectangle(640, 360, 4096, 4096, orbit.light === 2 ? 0x241353 : 0xff6329,
+        orbit.light === 2 ? .35 : .16).setDepth(.5);
+    }
     this.station.destroy();
+    this.phase = 'view';
+    this.skyPlay = new SkyPlay(this, orbit);
     this.cabinFrame = this.add.graphics().setDepth(5);
     this.cameras.main.fadeIn(490, 255, 250, 221);
     this.hint.setY(620).setText(voicePrompt('wheel-look')!);
@@ -133,15 +148,21 @@ export class WheelScene extends AttractionScene {
     this.add.zone(640, 360, 4096, 4096).setInteractive()
       .on('pointerdown', (p: Phaser.Input.Pointer) => {
         if (this.gesture.active || orbit.finished) return;
-        let x = p.worldX, y = p.worldY;
+        const startX = p.worldX, startY = p.worldY;
+        let x = startX, y = startY, panning = false;
         this.gesture.begin(p, {
           move: q => {
+            if (!panning && withinTouchSlop(startX, startY, q.x, q.y)) return;
+            panning = true;
             orbit.pan(q.x - x, q.y - y);
             x = q.x;
             y = q.y;
             this.hint.setVisible(false);
           },
-          release: () => {}, cancel: () => {},
+          release: q => {
+            if (!panning && withinTouchSlop(startX, startY, q.x, q.y)) this.skyPlay.tap(startX, startY);
+          },
+          cancel: () => {},
         });
       });
   }
@@ -163,11 +184,16 @@ export class WheelScene extends AttractionScene {
     const bar = top + height - 30;
     g.fillStyle(0xfffbec).fillRoundedRect(482, bar - 5, 316, 10, 5)
       .fillStyle(0x235681).fillCircle(490 + orbit.time / duration * 300, bar, 14);
-    if (orbit.time >= 5) this.hint.setVisible(false);
-    if (previous < duration / 2 && orbit.time >= duration / 2) {
-      Voice.speakId('wheel-sky');
-      this.burst(640, 166);
+    if (this.phase !== orbit.activity) {
+      this.phase = orbit.activity;
+      if (orbit.activity === 'view' || orbit.time >= 19) this.hint.setVisible(false);
+      else this.rideHint(this.hint, `wheel-${orbit.activity}`);
     }
+    if (previous < duration / 2 && orbit.time >= duration / 2) {
+      Voice.followId('wheel-sky');
+      this.skyPlay.firework(640, 243);
+    }
+    this.skyPlay.update();
     if (orbit.finished) {
       this.gesture.cancel();
       Voice.speakId('wheel-done');

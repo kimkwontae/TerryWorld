@@ -30,7 +30,9 @@ Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
 
 ## 관람차
 
-블록 쌓기 오른쪽에 있는 관람차를 누르고 [다섯 가지 색의 탑승 칸](docs/screenshots/wheel-board.png) 중 하나를 고르세요. 약 29초 동안 한 바퀴를 돕니다. 창밖을 손가락으로 밀면 시선을 옮길 수 있습니다. 손을 떼고 잠시 기다리면 다시 성 쪽을 바라봅니다. 한 바퀴를 마치면 ‘하늘 탐험가’ 스티커를 받고 삼촌이 퍼레이드에 합류합니다.
+블록 쌓기 오른쪽에 있는 관람차를 누르고 [다섯 가지 색의 탑승 칸](docs/screenshots/wheel-board.png) 중 하나를 고르세요. 약 29초 동안 한 바퀴를 돕니다. 탈 때마다 낮, 노을, 밤 순으로 풍경이 바뀝니다. 창밖을 손가락으로 밀면 시선을 옮길 수 있습니다. 손을 떼고 잠시 기다리면 다시 성 쪽을 바라봅니다.
+
+[열기구에 탄 친구](docs/screenshots/wheel-friend.png)를 누르면 손을 흔듭니다. 색색의 풍선을 터뜨려 별을 만들고, 정상에서는 원하는 곳을 톡 눌러 [불꽃놀이](docs/screenshots/wheel-fireworks.png)를 해 보세요. 풍경만 구경해도 한 바퀴를 마치면 ‘하늘 탐험가’ 스티커를 받고 삼촌이 퍼레이드에 합류합니다.
 
 ![관람차에서 내려다본 태리월드와 롤러코스터](docs/screenshots/wheel.png)
 
@@ -40,7 +42,9 @@ Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
 
 ## 회전목마와 오리 보트
 
-[회전목마](docs/screenshots/carousel.png)에서 노란 원 안에 있는 첫 손님을 빈 목마로 끌어다 놓으세요. 여섯 마리의 목마가 위아래로 움직이며 회전합니다. 손님을 끌고 있을 때는 천천히 돌고, 여섯 명이 다 타면 [모두 함께 한 바퀴](docs/screenshots/carousel-full.png) 돕니다.
+[회전목마](docs/screenshots/carousel.png)에서 맨 앞 손님의 말풍선을 보세요. 그림과 같은 색의 목마에 `+` 표시가 보이면 손님을 그 자리로 끌어다 놓으세요. 드래그하는 동안 회전이 느려지고, 다른 색을 골라도 다시 해 볼 수 있습니다. 손님을 한 번 누르면 알맞은 자리에 바로 탑니다.
+
+손님이 탄 목마를 누르면 폴짝 뛰며 하트가 나옵니다. 여섯 명 모두 타면 목마에 날개가 펼쳐지고 [무지개 위를 함께 날아갑니다](docs/screenshots/carousel-full.png).
 
 [오리 보트](docs/screenshots/duck-boat.png)로 헤엄치는 아기 오리 다섯 마리를 찾아보세요. 물을 누르거나 끌어도 되고, 아기 오리를 바로 누르면 그 오리를 따라갑니다. 별이 뜨면 오른쪽 아래 오리 집으로 가세요. [엄마가 반겨 준 뒤](docs/screenshots/duck-home.png) 아기들이 [다시 달아나면](docs/screenshots/duck-escape.png) 새로 찾아 주세요.
 

@@ -57,3 +57,24 @@ test('all vehicles have the matching 3D parts and home or boarding assets', () =
     assert.ok(parts['coach-' + color]?.length);
   }
 });
+
+test('wheel play follows the ascent and descent and finishes without requiring taps', () => {
+  for (const fps of [15, 60]) {
+    const ride = new Orbit();
+    const phases = [];
+    for (let i = 0; i <= duration * fps; i++) {
+      if (ride.activity !== phases.at(-1)) phases.push(ride.activity);
+      if (i === fps * duration / 2) assert.equal(ride.activity, 'lights');
+      ride.step(1 / fps, false);
+    }
+    assert.ok(ride.finished);
+    assert.deepEqual(phases, ['view', 'friend', 'pop', 'lights', 'pop', 'friend', 'view']);
+  }
+});
+
+test('the park cycles from daylight through sunset and night, then back to daylight', () => {
+  const rides = [0, 1, 2, 3].map(i => new Orbit(i));
+  assert.deepEqual(rides.map(ride => ride.light), [0, 1, 2, 0]);
+  assert.equal(new Set(rides.map(ride => ride.sky.sky)).size, 3);
+  assert.deepEqual(rides[0].sky, rides[3].sky);
+});

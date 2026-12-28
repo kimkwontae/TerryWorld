@@ -63,14 +63,69 @@ export class CoasterWorld extends ThreeSceneBase {
   }
 
   build() {
-    this.scene.background = new T.Color(0x83dbff);
-    this.scene.fog = new T.Fog(0xbfefff, 770, 1920);
+    const sky = this.orbit?.sky;
+    this.scene.background = new T.Color(sky?.sky ?? 0x83dbff);
+    this.scene.fog = new T.Fog(sky?.horizon ?? 0xbfefff, 770, 1920);
+    if (this.orbit?.light) {
+      const night = this.orbit.light === 2;
+      for (const node of this.scene.children) {
+        if (node instanceof T.HemisphereLight) {
+          node.color.setHex(night ? 0xadb5ff : 0xffdfbb);
+          node.groundColor.setHex(night ? 0xb884c8 : 0xffabaa);
+          node.intensity = night ? .75 : 1.45;
+        }
+        if (node instanceof T.DirectionalLight) {
+          node.color.setHex(night ? 0x9bb7ff : 0xffaf64);
+          node.intensity *= night ? .44 : .94;
+          node.position.y *= .4;
+        }
+      }
+    }
     this.toys.begin();
     this.land();
     this.rails();
+    if (this.orbit?.light) this.illuminate();
     this.toys.end();
     this.onUpdate();
   }
+
+  private illuminate() {
+    const a = this.toys;
+    const night = this.orbit?.light === 2;
+    // Strings of bulbs on the actual rails and the promenade.
+    railway.forEach(({ left, right }, i) => {
+      if (i % 3) return;
+      for (const p of [left, right]) a.light(p.x, p.y + 3, p.z, 7, 7, 7,
+        [0xffea86, 0xff86b0, 0x69fff6][i / 3 % 3]);
+    });
+    paths.park.forEach(([x, z], i) => {
+      if (i % 8) return;
+      a.flat(x, 11, z, 3, 22, 3, 0x264080);
+      a.light(x, 24, z, 12, 14, 12, 0xffeb90);
+    });
+    for (const p of sites) {
+      if (p.id === 'wheel') continue;
+      for (let i = 0; i < 10; i++) {
+        const phi = i * Math.PI / 5;
+        a.light(p.x + 102 * p.size * Math.cos(phi), 7, p.y + 75 * p.size * Math.sin(phi), 9, 9, 9, 0xffdc68);
+      }
+    }
+    this.landmarks.children.forEach(child => {
+      if (child.name !== 'gate') return;
+      const paint = this.paint.clone();
+      paint.emissive.setHex(night ? 0x6a324a : 0x52230c);
+      (child as T.Mesh).material = paint;
+      this.castlePaint = paint;
+    });
+    if (night) {
+      for (let i = 0; i < 86; i++) {
+        const t = i * 2.4;
+        a.light(640 + 935 * Math.sin(t), 196 + i * 77 % 592, 360 + 935 * Math.cos(t), 7, 7, 7, 0xffffcc);
+      }
+    }
+  }
+
+  private castlePaint?: T.MeshPhongMaterial;
 
   private land() {
     const a = this.toys;
@@ -125,7 +180,7 @@ export class CoasterWorld extends ThreeSceneBase {
         [0x56c69d, 0x89d6a3, 0x58c7bb][i % 3]);
       if (i % 3 === 0) {
         const x = 640 + 831 * c, z = 360 + 640 * s, y = 282 + 110 * Math.sin(i * 3);
-        for (let j = -1; j <= 1; j++) a.light(x + j * 53, y - Math.abs(j) * 16, z + 27 * j, 116, 88, 120, 0xfffdf6);
+        for (let j = -1; j <= 1; j++) a.light(x + j * 53, y - Math.abs(j) * 16, z + 27 * j, 116, 88, 120, this.orbit?.sky.cloud ?? 0xfffdf6);
       }
     }
     for (let i = 1; i <= 210; i++) {
@@ -206,6 +261,7 @@ export class CoasterWorld extends ThreeSceneBase {
     this.toys.dispose();
     this.meshes.forEach(g => g.dispose());
     this.rail.dispose();
+    this.castlePaint?.dispose();
     this.paint.dispose();
   }
 }

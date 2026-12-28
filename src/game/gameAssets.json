@@ -26,7 +26,9 @@
     "star"
   ],
   "games": {
-    "wheel": ["bg-ferris", "bg-tree", "wheel-red", "wheel-blue", "wheel-gold", "wheel-mint", "wheel-pink",
+    "wheel": ["sky-rabbit-0", "sky-rabbit-1", "sky-panda-0", "sky-panda-1", "sky-bear-0", "sky-bear-1",
+      "sky-pop-0", "sky-pop-1", "sky-pop-2", "sky-pop-3", "sky-pop-4",
+      "bg-ferris", "bg-tree", "wheel-red", "wheel-blue", "wheel-gold", "wheel-mint", "wheel-pink",
       "coach-red", "coach-blue", "coach-gold"],
     "coaster": [
       "coaster-car", "coaster-front", "coaster-seat", "person-kid", "rider-kid", "bg-tree"
@@ -246,6 +248,7 @@
       "vehicle-fire"
     ],
     "carousel": [
+      "pony-wing",
       "charm-0",
       "charm-2",
       "person-dad",
