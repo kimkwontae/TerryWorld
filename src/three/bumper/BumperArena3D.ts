@@ -20,7 +20,12 @@ import {
 
 import { paints } from '../../data/rides';
 import { Toys, gold, cream, mint } from '../play/Toys';
-import { attraction, toyPaint, wheelModel } from '../play/landmarks';
+import { parkPlacement } from './parkPlacement';
+import { Ride } from '../../games/coaster/track';
+import { railway, supportBlue } from '../../games/coaster/railway';
+import { wheelSite, scale as wheelScale } from '../../games/wheel/orbit';
+import { addRails, parkGround, parkParade, parkTrain } from '../play/parkScenery';
+import { toyPaint, wheelModel } from '../play/landmarks';
 import { makeCone, makeToyCar, WHEEL_RADIUS } from './toyCar';
 import {
   makeFloorTexture,
@@ -104,6 +109,9 @@ export class BumperArena3D extends ThreeSceneBase {
   private readonly allCars: CarEntity[] = [];
   private readonly paint = toyPaint();
   private readonly toys: Toys;
+  private readonly ride = new Ride();
+  private train?: ReturnType<typeof parkTrain>;
+  private parade?: ReturnType<typeof parkParade>;
   private readonly wheel = wheelModel(this.paint);
   private readonly desiredCameraPosition = new THREE.Vector3();
   private readonly desiredCameraLook = new THREE.Vector3();
@@ -207,9 +215,14 @@ export class BumperArena3D extends ThreeSceneBase {
     this.updateCamera(dt);
     this.updateEffects(dt);
     this.wheel.turn(this.clock * .29);
+    if (this.ride.finished) this.ride.distance = 0;
+    this.ride.step(dt);
+    this.train?.(this.ride.distance);
+    this.parade?.update(this.clock);
   }
 
   protected onDispose(): void {
+    this.parade?.dispose();
     if (this.scene.background instanceof THREE.Texture) {
       this.scene.background.dispose();
     }
@@ -240,18 +253,19 @@ export class BumperArena3D extends ThreeSceneBase {
   private buildScenery() {
     const a = this.toys;
     a.begin();
-    a.flat(0, -.18, 0, 160, .2, 160, 0x8ddc80);
+    a.flat(0, -.18, 0, 248, .2, 248, 0x8ddc80);
     a.rod(0, -.12, 0, 32, .14, 0xffdc9a);
     for (let i = 0; i < 38; i++) {
       const t = i * Math.PI / 19;
       const s = Math.sin(t), c = Math.cos(t);
-      a.ball(48 * s, -1, 48 * c, 16, 13 + 5 * s, 17, i % 2 ? mint : 0x74d77c);
+      const distance = c < -.32 ? 92 : 48;
+      a.ball(distance * s, -1, distance * c, 16, 13 + 5 * s, 17, i % 2 ? mint : 0x74d77c);
       if (i % 4 === 0) {
         for (let j = -1; j <= 1; j++) a.light(34 * s + j * 2, 10 + 2 * c - Math.abs(j),
           34 * c + j, 5, 4, 5, 0xfffdf6);
       }
       const x = 19 * s, z = 19 * c;
-      const h = 1.7 + .64 * Math.sin(i * 7);
+      const h = (c < -.48 ? 1.05 : 1.7) + .48 * Math.sin(i * 7);
       a.rod(x, h / 2, z, .35, h, 0xb97447);
       a.ball(x, h, z, 2.1, h * 1.24, 2.3, i % 2 ? 0x49bf89 : 0x83d468);
       a.ball(17 * s, .34, 17 * c, 3.5, 1.3, 2.8, 0x34ae7a);
@@ -269,18 +283,31 @@ export class BumperArena3D extends ThreeSceneBase {
       }
       a.pop();
     }
-    a.end();
-    const skyline = ['gate', 'carousel', 'music', 'aquarium', 'train-travel', 'duck-boat', 'wheel', 'coaster'];
-    skyline.forEach((id, i) => {
-      const t = (i + .42) * Math.PI / 4;
-      const landmark = id === 'wheel' ? this.wheel.root : attraction(id, this.paint);
-      landmark.scale.setScalar(id === 'wheel' ? .069 : .061);
-      landmark.rotation.order = 'YXZ';
-      landmark.rotation.x = id === 'wheel' ? 0 : -Math.PI / 10;
-      landmark.rotation.y = -t;
-      landmark.position.set(Math.sin(t) * 27, 0, -Math.cos(t) * 27);
-      this.scene.add(landmark);
+    const { site, yaw, size, x, z } = parkPlacement();
+    const park = new THREE.Group();
+    park.rotation.y = yaw;
+    park.scale.setScalar(size);
+    park.position.set(x, 0, z);
+    this.scene.add(park);
+    a.push(park.position.x, 0, park.position.z, yaw, size);
+    parkGround(a, park, this.paint, site.id);
+    for (const model of park.children) {
+      const position = model.position.clone().multiplyScalar(size).applyQuaternion(park.quaternion).add(park.position);
+      model.rotation.y = Math.atan2(-position.x, -position.z) - yaw;
+    }
+    addRails(park, true);
+    railway.forEach(({ base, support, tieLeft: l, tieRight: r, goldTie }, i) => {
+      if (support) a.rod(base.x, base.y / 2, base.z, 6, base.y, supportBlue);
+      if (i % 2 === 0) a.link(l.x, l.y, l.z, r.x, r.y, r.z, 3.6, goldTie ? gold : cream);
     });
+    a.pop();
+    a.end();
+    this.wheel.root.position.set(wheelSite.x, 0, wheelSite.y);
+    this.wheel.root.scale.setScalar(wheelScale);
+    this.wheel.root.rotation.y = Math.atan2(site.x - wheelSite.x, site.y - wheelSite.y);
+    park.add(this.wheel.root);
+    this.train = parkTrain(park, this.paint);
+    this.parade = parkParade(this.phaser, park);
   }
 
   private buildArena(): void {

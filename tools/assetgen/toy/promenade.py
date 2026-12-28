@@ -6,8 +6,8 @@ from scenery import flower
 # Begin on the approach to the central fountain, walk towards the right,
 # and return through the castle square. Mirror the bends on the west side.
 EAST = {
-    'park': [(640,649),(766,568),(867,513),(990,470),(1043,363),(1001,275),
-             (915,249),(822,267),(786,342),(766,434),(640,492)],
+    'park': [(640,642),(766,575),(877,516),(1000,489),(1029,355),(1012,263),
+             (917,237),(830,255),(801,345),(795,479),(640,500)],
     'town': [(640,652),(732,608),(769,485),(876,450),(971,415),(970,300),
              (951,205),(885,158),(805,190),(778,308),(726,362),(640,366)],
 }
@@ -34,10 +34,10 @@ def avenue(a,path,town):
     # foreground and use one continuous stone border instead of lane lines.
     tangent=np.roll(path,-1,axis=0)-np.roll(path,1,axis=0)
     normal=tangent[:,::-1]*[-1,1]/np.linalg.norm(tangent,axis=1)[:,None]
-    for extra,z,color in [(7,-955,'6cc079'),(5,-950,'fff3c7'),(0,-946,'ffcfad' if town else 'ffdb9d')]:
+    for extra,z,color in [(4,-955,'6cc079'),(3,-950,'fff3c7'),(0,-946,'ffcfad' if town else 'ffdb9d')]:
         grid=[]
         for (x,y),(nx,ny) in zip(path,normal):
-            width=17+y*.027+extra
+            width=10+y*.013+extra
             grid.append([(x+256+k*nx*width,y+120+k*ny*width,z,0,0,1) for k in [-1,1]])
         a.surfaces.append((np.array(grid+[grid[0]]),color))
 

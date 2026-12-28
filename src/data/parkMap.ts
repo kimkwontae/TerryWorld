@@ -6,7 +6,7 @@ export type District = keyof typeof districts;
 export const PLACES = (Object.keys(districts) as District[]).flatMap(zone =>
   districts[zone].map(([id, x, y, size]) => ({
     id: String(id), zone, x: Number(x), y: Number(y), size: Number(size),
-    labelY: Number(y) + Number(size) * (id === 'gate' ? 10 : zone === 'town' ? 48 : 54),
+    labelY: Number(y) + Number(size) * (id === 'gate' ? 10 : zone === 'town' ? 48 : id === 'carousel' || id === 'aquarium' ? 43 : 54),
     hitY: Number(y) - (id === 'gate' ? (zone === 'park' ? 81 : 54) : 0),
     width: id === 'gate' ? (zone === 'park' ? 244 : 224) : id === 'wheel' ? 170 : zone === 'town' ? 224 : 192,
     height: id === 'gate' ? (zone === 'park' ? 282 : 208) : id === 'wheel' ? 136 : zone === 'town' ? 168 : 144,
@@ -32,7 +32,9 @@ export const marchers: Record<string, string> = Object.fromEntries(
   MINI_GAMES.map((game) => [game.id, game.marcher]),
 );
 
-export const MARCH_SPACING = 89;
+export const MARCH_SPEED = 72;
+export const MARCH_SPACING = 74;
+export const marcherScale = (depth: number) => .29 + depth * .13;
 
 // The ground renderer exports the same closed curves it uses for the paving.
 // Measure each stretch once so the band keeps its pace on tight bends.

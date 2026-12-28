@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
+import { HOSPITAL_PATIENTS, HOSPITAL_TOOLS } from '../src/games/animal-hospital/patients.ts';
 import { MINI_GAMES } from '../src/data/games.ts';
 
 const toyImages = JSON.parse(readFileSync(new URL('../src/game/toyImages.json', import.meta.url)));
@@ -25,6 +26,15 @@ test('startup only preloads the small shared image set and every key is valid ar
     assert.ok(all.has('star'), `${game.id} star`);
   }
   assert.deepEqual(Object.keys(manifest.games).sort(), MINI_GAMES.map(g => g.id).sort());
+});
+
+test('a first visit to the hospital loads every tool, treatment and patient', () => {
+  const keys = new Set([...manifest.shared, ...manifest.games['animal-hospital']]);
+  for (const { id } of HOSPITAL_TOOLS) assert.ok(keys.has('tool-' + id), id);
+  for (const { animalKey, steps } of HOSPITAL_PATIENTS) {
+    assert.ok(keys.has(animalKey), animalKey);
+    for (const { tool } of steps) assert.ok(keys.has('tool-' + tool), tool);
+  }
 });
 
 test('game asset groups include every generated dish, bar, scoop, tub, block and pony key', () => {

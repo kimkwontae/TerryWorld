@@ -19,7 +19,7 @@ import { Button } from '../ui/Button';
 import { drawToyPanel } from '../ui/toyPanel';
 import { parkLogo } from '../ui/parkArt';
 import { landmark, loadMarchers, parade, parkLife } from '../ui/parkMap';
-import { band, ROUTES, PLACES, MARCH_SPACING, type District, type Place } from '../data/parkMap';
+import { band, MARCH_SPEED, ROUTES, PLACES, MARCH_SPACING, type District, type Place } from '../data/parkMap';
 import { CREAM, FONT, INK, TEAL } from '../ui/theme';
 import { withinTouchSlop } from '../systems/touch';
 import type { StickerDefinition } from '../types';
@@ -131,7 +131,7 @@ export class ParkScene extends Phaser.Scene {
     this.world?.update(delta);
     const dt = Math.min(delta, 80) / 1000;
     this.moveTrain?.(dt);
-    this.distance = (this.distance + dt * 96) % ROUTES[this.district].length;
+    this.distance = (this.distance + dt * MARCH_SPEED) % ROUTES[this.district].length;
     this.moveParade?.(this.distance, dt);
     this.moveLife?.(dt);
   }

@@ -1,3 +1,4 @@
+import { nearPromenade } from '../data/promenade.ts';
 import { railway, railRed, supportBlue } from '../games/coaster/railway.ts';
 
 type Point = { x: number; y: number };
@@ -42,7 +43,7 @@ export function drawMapTrack(ctx: CanvasRenderingContext2D) {
   spans.sort((a, b) => a.height - b.height);
   for (const { span, next } of spans) {
     for (const { support, foot, top, tieLeft, tieRight } of span) {
-      if (!support) continue;
+      if (!support || nearPromenade(foot.x, foot.y, 10)) continue;
       ctx.beginPath();
       ctx.ellipse(foot.x, foot.y, 7, 4, 0, 0, Math.PI * 2);
       ctx.fillStyle = '#108c90';

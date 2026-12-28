@@ -196,7 +196,7 @@ export class CoasterScene extends AttractionScene {
       if (Math.abs(this.wheels.playbackRate - rate) > .04) this.wheels.playbackRate = rate;
     }
     this.world?.update(delta);
-    this.fallback?.update();
+    this.fallback?.update(delta);
     for (const { distance, cheer } of this.route!.drops) {
       if (before < distance && r.distance >= distance) {
         AudioManager.sfx('whoosh');

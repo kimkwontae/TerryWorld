@@ -176,7 +176,7 @@ export class WheelScene extends AttractionScene {
     if (this.train.finished) this.train.distance = 0;
     this.train.step(delta / 1000);
     this.world?.update(delta);
-    this.fallback?.update();
+    this.fallback?.update(delta);
     const g = this.cabinFrame.clear();
     const { left, top, width, height } = VIEW;
     g.lineStyle(77, paints[this.selected]).strokeRoundedRect(left, top - 8, width, height + 8, 128)

@@ -187,7 +187,13 @@
       "animal-penguin",
       "animal-tiger",
       "icon-hospital",
-      "smoke"
+      "smoke",
+      "tool-bandage",
+      "tool-icepack",
+      "tool-tissue",
+      "tool-water",
+      "tool-comb",
+      "tool-toothbrush"
     ],
     "mart": [
       "food-apple",

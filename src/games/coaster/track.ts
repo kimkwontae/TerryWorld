@@ -1,15 +1,16 @@
 import { CatmullRomCurve3, MathUtils, Vector3 } from 'three';
 
 // X and Z use the same units as the two axes of the park map. The two long
-// descents point toward the castle. Keep the station straight for braking.
+// descents point toward the castle. The central flyover crosses the walking
+// route on the short axis. The side turns pass outside the two garden loops.
 const controls = [
-  [1069, 26, 582], [904, 27, 590], [705, 134, 733], [480, 245, 807],
-  [244, 270, 781], [40, 248, 634], [176, 192, 483], [347, 91, 465], [542, 29, 483],
-  [727, 48, 476], [824, 94, 343], [771, 150, 165], [621, 205, 71],
-  [405, 204, 45], [191, 174, 54], [-40, 130, 138], [-70, 73, 366],
-  [100, 51, 519], [229, 66, 357], [281, 116, 242], [479, 162, 187],
-  [735, 252, 201], [973, 207, 229], [1048, 86, 336], [1094, 44, 544],
-  [1315, 69, 437], [1456, 60, 545], [1234, 29, 585],
+  [1069, 26, 582], [924, 27, 600], [728, 134, 777], [480, 245, 823],
+  [244, 270, 794], [30, 248, 637], [140, 235, 477], [343, 172, 464],
+  [545, 163, 470], [747, 166, 454], [782, 170, 327], [766, 178, 154],
+  [621, 206, 71], [405, 204, 45], [191, 174, 54], [-52, 130, 138],
+  [-69, 73, 399], [94, 86, 586], [151, 185, 369], [148, 191, 219],
+  [410, 201, 119], [735, 295, 201], [1089, 207, 140], [1172, 178, 329],
+  [1145, 142, 584], [1353, 82, 430], [1456, 60, 545], [1234, 29, 585],
 ].map(([x, y, z]) => new Vector3(x, y, z));
 
 // Round the corners before interpolating. A single tight knot would whip

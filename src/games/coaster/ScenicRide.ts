@@ -1,11 +1,13 @@
 import * as T from 'three';
 import type Phaser from 'phaser';
-import { aim, sites } from './CoasterWorld';
+import { paradeSheets, sites } from '../../three/play/parkScenery';
+import { MARCH_SPACING, MARCH_SPEED, paradePoint } from '../../data/parkMap';
+import { aim } from './CoasterWorld';
 import { clearOfTrack, frame, samples, type Ride } from './track';
-import { coachSpacing, railOffset, railRed } from './railway';
+import { railway, coachSpacing, railOffset, railRed } from './railway';
 import type { Orbit } from '../wheel/orbit';
 import { coachNames } from '../../data/rides';
-import paths from '../../data/paradePaths.json';
+import { promenade, pathWidth, nearPromenade, lamps } from '../../data/promenade';
 import { VIEW } from '../../game/viewport';
 
 // Project the same banked course on the Phaser canvas when WebGL is unavailable.
@@ -16,14 +18,17 @@ export class ScenicRide {
   private readonly scenery;
   private readonly ride: Ride;
   private readonly orbit?: Orbit;
-  private readonly paving?: Phaser.GameObjects.Graphics;
+  private readonly paving: Phaser.GameObjects.Graphics;
+  private readonly walkers: Phaser.GameObjects.Image[];
+  private elapsed = 0;
   private readonly train: Phaser.GameObjects.Image[] = [];
 
   constructor(scene: Phaser.Scene, ride: Ride, orbit?: Orbit) {
     this.ride = ride;
     this.orbit = orbit;
+    this.paving = scene.add.graphics().setDepth(-3.5);
+    this.walkers = paradeSheets(scene).map(key => scene.add.image(0, 0, key, 0).setOrigin(.5, .91));
     if (orbit) {
-      this.paving = scene.add.graphics().setDepth(-3.5);
       for (const key of coachNames) {
         this.train.push(scene.add.image(0, 0, key).setOrigin(.5, .86));
       }
@@ -36,7 +41,7 @@ export class ScenicRide {
     }));
     for (let i = 0; i < 64; i++) {
       const point = new T.Vector3((i * 127) % 1540 - 120, 0, (i * 203) % 985 - 105);
-      if (clearOfTrack(point.x, point.z, 65, 30)) {
+      if (!nearPromenade(point.x, point.z, 20) && clearOfTrack(point.x, point.z, 65, 30)) {
         this.scenery.push({ image: scene.add.image(0, 0, 'bg-tree').setOrigin(.5, 1), point, size: .23 });
       }
     }
@@ -49,7 +54,8 @@ export class ScenicRide {
     return { x: 640 + p.x * VIEW.width / 2, y: 360 - p.y * VIEW.height / 2, depth };
   }
 
-  update() {
+  update(delta: number) {
+    this.elapsed += Math.min(delta, 80) / 1000;
     const { camera, ride } = this;
     camera.aspect = VIEW.width / VIEW.height;
     aim(camera, ride, this.orbit);
@@ -68,24 +74,34 @@ export class ScenicRide {
         .setScale(size * VIEW.height * camera.projectionMatrix.elements[5] / (2 * depth));
     }
     const g = this.rails.clear();
-    if (this.paving) {
-      const paving = this.paving.clear().fillStyle(0xffdb98);
-      const path = paths.park.map(([x, z]) => this.screen(new T.Vector3(x, 0, z)));
-      path.forEach((p, i) => {
-        const q = path[(i + 1) % path.length];
-        if (p.depth < 60 || q.depth < 60) return;
-        const width = 46 * VIEW.height / p.depth;
-        paving.lineStyle(width, 0xffdb98).lineBetween(p.x, p.y, q.x, q.y)
-          .fillCircle(p.x, p.y, width / 2);
-      });
-      if (this.orbit?.light) {
-        path.forEach((p, i) => {
-          if (i % 8 === 0 && p.depth > 65) paving.fillStyle(0xffed97).fillCircle(p.x, p.y, 4);
-        });
+    const paving = this.paving.clear().fillStyle(0xffdb98);
+    const focal = VIEW.height * camera.projectionMatrix.elements[5] / 2;
+    const path = promenade.map(([x, z]) => this.screen(new T.Vector3(x, 0, z)));
+    path.forEach((p, i) => {
+      const q = path[(i + 1) % path.length];
+      if (p.depth < 60 || q.depth < 60) return;
+      const width = pathWidth * focal / p.depth;
+      paving.lineStyle(width, 0xffdb98).lineBetween(p.x, p.y, q.x, q.y)
+        .fillCircle(p.x, p.y, width / 2);
+    });
+    this.walkers.forEach((image, i) => {
+      const point = paradePoint('park', this.elapsed * MARCH_SPEED - i * MARCH_SPACING);
+      const p = this.screen(new T.Vector3(point.x, 3, point.y));
+      image.setVisible(p.depth > 65 && p.depth < 1530);
+      if (image.visible) image.setPosition(p.x, p.y).setDepth(-2 - p.depth / 1600)
+        .setScale(.225 * focal / p.depth).setFlipX(point.dir < 0)
+        .setFrame(Math.floor(this.elapsed * 9 + i) % 8);
+    });
+    if (this.orbit) {
+      if (this.orbit.light) {
+        for (const { x, z } of lamps) {
+          const p = this.screen(new T.Vector3(x, 24, z));
+          if (p.depth > 65) paving.fillStyle(0xffed97).fillCircle(p.x, p.y, 4);
+        }
       }
       const points = samples.map(p => this.screen(p.center.clone()));
       points.forEach((p, i) => {
-        if (p.depth < 40 || i % 6 !== 0) return;
+        if (p.depth < 40 || !railway[i].support) return;
         const foot = this.screen(samples[i].center.clone().setY(0));
         if (foot.depth > 40) g.lineStyle(3, 0x338eba).lineBetween(p.x, p.y, foot.x, foot.y);
       });

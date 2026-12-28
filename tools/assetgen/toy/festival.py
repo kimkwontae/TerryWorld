@@ -224,7 +224,7 @@ def grounds(zone,path):
     for key,x,y,s in places:
         base=np.array([x,y+40*s])
         dest=path[np.argmin(np.linalg.norm(path-base,axis=1))]
-        for w,z,c in [(45,-1120,'fff7ce'),(35,-1100,'ffe0af')]:
+        for w,z,c in [(25,-1120,'fff7ce'),(19,-1100,'ffe0af')]:
             a.rod((*base,z),(*dest,z),w,c)
         if key in ['aquarium','duck-boat']:
             for i in range(3):
@@ -235,7 +235,7 @@ def grounds(zone,path):
             a.ball(x,y+44,-994,w-11,79*s,24,'ffce99' if town else 'ffd696')
         a.ball(x,y+44,-975,178*s,56*s,12,'c69b70' if key not in ['aquarium','duck-boat'] else '33adb8')
     # The central gate opens onto a round sunburst plaza.
-    cy=366 if town else 486
+    cy=366 if town else 500
     for w,z,col in [(213,-926,WHITE),(202,-920,'ffb879'),(187,-914,'ffe2ae')]:
         a.ball(640,cy,z,w,w*.56,6,col)
     avenue(a,path,town)
@@ -246,7 +246,7 @@ def grounds(zone,path):
     if town:
         for x in [406,874]:fountain(a,x,349,.85)
     else:
-        fountain(a,640,561,.92)
+        fountain(a,640,565,.79)
         lake(a)
     for side in [-1,1]:
         for j in range(14):

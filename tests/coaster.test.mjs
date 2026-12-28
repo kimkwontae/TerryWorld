@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PLACES } from '../src/data/parkMap.ts';
+import { PLACES, ROUTES, paradePoint } from '../src/data/parkMap.ts';
+import { lamps, nearPromenade } from '../src/data/promenade.ts';
 import { frame, length, drops, Ride, samples, clearOfTrack, needsSupport } from '../src/games/coaster/track.ts';
 import { railway } from '../src/games/coaster/railway.ts';
 import { project } from '../src/ui/mapTrack.ts';
+import { ARENA_RADIUS } from '../src/three/bumper/bumperPhysics.ts';
+import { parkPlacement } from '../src/three/bumper/parkPlacement.ts';
 import { onSeat } from '../src/games/coaster/boarding.ts';
 
 test('the drag target covers the seat and gives room for small fingers', () => {
@@ -74,5 +77,52 @@ test('home rails stay distinct and the train follows their midpoint through ever
       assert.ok(x > 8 && x < 1272 && y > 8 && y < 712);
     }
     if (section.support) assert.ok(needsSupport(section.center));
+  }
+});
+
+test('the parade shares short crossings with the coaster without running under it', () => {
+  const track = railway.map(s => project(s.center));
+  let close = 0, crossing = 0, longest = 0, span = 0;
+  // Sample by walked distance, not by spline knot, on the 1280 x 720 map.
+  // Allow 20 px around the walker centre and 16 for the track and ties.
+  for (let d = 0; d < ROUTES.park.length; d++) {
+    const p = paradePoint('park', d);
+    let gap = Infinity;
+    for (const q of track) gap = Math.min(gap, (q.x - p.x) ** 2 + (q.y - p.y + 20) ** 2);
+    if (gap < 10 ** 2) crossing++;
+    if (gap < 36 ** 2) {
+      close++;
+      longest = Math.max(longest, ++span);
+    } else span = 0;
+  }
+  assert.ok(crossing > 0, 'keep a visible underpass');
+  assert.ok(close < ROUTES.park.length * .1, String(close));
+  assert.ok(longest < 90, String(longest));
+});
+
+test('bridge piers and lamps leave the promenade clear and crossings have headroom', () => {
+  for (const { x, z } of lamps) assert.ok(!nearPromenade(x, z, 2));
+  railway.forEach(({ support, base, center }, i) => {
+    if (support) {
+      assert.ok(!nearPromenade(base.x, base.z, 8));
+      assert.ok(Math.hypot((base.x - 640) / 105, (base.z - 500) / 66) >= 1);
+    }
+    if (nearPromenade(center.x, center.z, 20)) assert.ok(center.y > 70);
+    for (let j = i + 14; j < Math.min(railway.length, railway.length + i - 14); j++) {
+      const q = railway[j].center;
+      if (Math.hypot(q.x - center.x, q.z - center.z) < 48) {
+        assert.ok(Math.abs(center.y - q.y) > 75, 'leave room for the gates on the lower track');
+      }
+    }
+  });
+});
+
+test('bumper cars have an unobstructed arena with the whole coaster beyond the garden', () => {
+  const { yaw, size, x, z } = parkPlacement();
+  for (const { base, tieLeft, tieRight } of railway) {
+    for (const p of [base, tieLeft, tieRight]) {
+      const at = p.clone().multiplyScalar(size).applyAxisAngle({ x: 0, y: 1, z: 0 }, yaw);
+      assert.ok(Math.hypot(at.x + x, at.z + z) > ARENA_RADIUS + 8);
+    }
   }
 });

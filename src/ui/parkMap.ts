@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { band, marchers, insidePlace, MAP_DEPTH, MARCH_SPACING, paradePoint, type District, type Place } from '../data/parkMap';
+import { band, marchers, insidePlace, MAP_DEPTH, MARCH_SPACING, marcherScale, paradePoint, type District, type Place } from '../data/parkMap';
 import { findGameById } from '../game/GameRegistry';
 import type { StickerDefinition } from '../types';
 import { gameText } from './gameText';
@@ -119,7 +119,7 @@ export function parkLife(scene: Phaser.Scene, district: District) {
     visitors.forEach((visitor, i) => {
       const point = paradePoint(district, visitor.offset + t * visitor.speed);
       const depth = Phaser.Math.Clamp((point.y - 245) / 390, 0, 1);
-      const size = 0.27 + depth * 0.13;
+      const size = 0.20 + depth * 0.08;
       const bob = Math.abs(Math.sin(t * 5 + visitor.phase)) * 4;
       visitor.group
         .setPosition(point.x + Math.sin(t * 1.2 + i) * 4, point.y - bob)
@@ -183,7 +183,7 @@ export function parade(scene: Phaser.Scene, district: District, stickers: Sticke
       flowerAt: 0,
       dance: fresh ? 1.1 : 0,
     };
-    group.setSize(90, 118).setInteractive(new Phaser.Geom.Rectangle(0, -52, 90, 118), Phaser.Geom.Rectangle.Contains);
+    group.setSize(90, 118).setInteractive(new Phaser.Geom.Rectangle(-40, -87, 170, 188), Phaser.Geom.Rectangle.Contains);
     group.on('pointerdown', () => {
       if (walker.dance <= 0) walker.dance = 1.1;
     });
@@ -199,7 +199,7 @@ export function parade(scene: Phaser.Scene, district: District, stickers: Sticke
       const at = distance - i * MARCH_SPACING;
       const { x, y, dir } = paradePoint(district, at);
       const depth = Phaser.Math.Clamp((y - 245) / 390, 0, 1);
-      const size = .49 + depth * .26;
+      const size = marcherScale(depth);
       const step = t * 6.5 + i * .62;
       const turn = (t + i * 1.57) % 8.7;
       w.dance = Math.max(0, w.dance - dt);
@@ -222,9 +222,9 @@ export function parade(scene: Phaser.Scene, district: District, stickers: Sticke
         companion.setPosition(-dir * 42, -20 - bounce * 0.45).setFlipX(dir < 0).setAngle(sway * 5);
       }
       ducklings.forEach((duckling, j) => {
-        const point = paradePoint(district, at - (j + 1) * 44);
+        const point = paradePoint(district, at - (j + 1) * 16);
         const ddepth = Phaser.Math.Clamp((point.y - 245) / 390, 0, 1);
-        const dsize = 0.24 + ddepth * 0.15;
+        const dsize = 0.18 + ddepth * 0.09;
         duckling
           .setPosition(point.x + Math.sin(t * 5 + j) * 4, point.y + Math.cos(t * 4 + j) * 3)
           .setScale(dsize * (point.dir < 0 ? -1 : 1), dsize)
@@ -299,7 +299,7 @@ export function parade(scene: Phaser.Scene, district: District, stickers: Sticke
     confetti.forEach((piece, i) => {
       const { group } = walkers[i % walkers.length];
       const age = (t * .84 + i * .279) % 1;
-      piece.setPosition(group.x + 47 * Math.sin(i * 7 + 3 * age), group.y - (165 - age * 168) * group.scaleY)
+      piece.setPosition(group.x + 76 * group.scaleY * Math.sin(i * 7 + 3 * age), group.y - (165 - age * 168) * group.scaleY)
         .setAngle(i * 45 + 380 * age).setScale(group.scaleY * (1 - age * .6)).setAlpha(1 - age);
     });
   };

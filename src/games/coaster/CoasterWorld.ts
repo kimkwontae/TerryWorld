@@ -1,16 +1,13 @@
 import * as T from 'three';
 import type Phaser from 'phaser';
-import { PLACES } from '../../data/parkMap';
+import { addRails, parkGround, parkParade, parkTrain, sites } from '../../three/play/parkScenery';
 import { ThreeSceneBase } from '../../three/ThreeSceneBase';
-import { attraction, disposeShapes, part, toyPaint, wheelModel } from '../../three/play/landmarks';
-import { coachColors } from '../../data/rides';
+import { disposeShapes, toyPaint, wheelModel } from '../../three/play/landmarks';
 import { scale, wheelSite, type Orbit } from '../wheel/orbit';
-import paths from '../../data/paradePaths.json';
+import { nearPromenade, lamps } from '../../data/promenade';
 import { Toys, gold, cream, mint } from '../../three/play/Toys';
 import { clearOfTrack, frame, type Ride } from './track';
-import { railway, railRed as red, supportBlue as blue, coachSpacing } from './railway';
-
-export const sites = PLACES.filter(p => p.zone === 'park' && p.id !== 'coaster');
+import { railway, railRed as red, supportBlue as blue } from './railway';
 
 export function aim(camera: T.PerspectiveCamera, ride: Ride, orbit?: Orbit) {
   if (orbit) {
@@ -48,11 +45,11 @@ export class CoasterWorld extends ThreeSceneBase {
   private readonly paint = toyPaint();
   private readonly landmarks = new T.Group();
   private wheel?: ReturnType<typeof wheelModel>;
-  private readonly train: T.Mesh[] = [];
+  private train?: ReturnType<typeof parkTrain>;
+  private parade?: ReturnType<typeof parkParade>;
   private readonly orbit?: Orbit;
   private elapsed = 0;
-  private readonly rail = new T.MeshPhongMaterial({ color: red, shininess: 40 });
-  private readonly meshes: T.BufferGeometry[] = [];
+  private rail?: T.Material;
   private ride: Ride;
 
   constructor(scene: Phaser.Scene, ride: Ride, orbit?: Orbit) {
@@ -98,8 +95,7 @@ export class CoasterWorld extends ThreeSceneBase {
       for (const p of [left, right]) a.light(p.x, p.y + 3, p.z, 7, 7, 7,
         [0xffea86, 0xff86b0, 0x69fff6][i / 3 % 3]);
     });
-    paths.park.forEach(([x, z], i) => {
-      if (i % 8) return;
+    lamps.forEach(({ x, z }) => {
       a.flat(x, 11, z, 3, 22, 3, 0x264080);
       a.light(x, 24, z, 12, 14, 12, 0xffeb90);
     });
@@ -131,20 +127,8 @@ export class CoasterWorld extends ThreeSceneBase {
     const a = this.toys;
     a.flat(640, -6, 360, 4800, 10, 4800, 0x8ddc80);
     this.scene.add(this.landmarks);
-    for (const p of sites) {
-      if (p.id === 'wheel') continue;
-      const mesh = attraction(p.id, this.paint);
-      const size = p.id === 'gate' ? p.size : p.size * .91;
-      mesh.scale.setScalar(size);
-      mesh.rotation.order = 'YXZ';
-      mesh.rotation.x = -Math.PI / 10;
-      mesh.rotation.y = Math.atan2(630 - p.x, Math.max(280, 530 - p.y)) * .72;
-      mesh.position.set(p.x, 2, p.y);
-      this.landmarks.add(mesh);
-      const water = p.id === 'aquarium' || p.id === 'duck-boat';
-      a.ball(p.x, 0, p.y, 238 * size, 8, 177 * size, cream);
-      a.ball(p.x, 2, p.y, 220 * size, 8, 158 * size, water ? 0x35d3ee : 0xffce88);
-    }
+    parkGround(a, this.landmarks, this.paint);
+    this.parade = parkParade(this.phaser, this.landmarks);
     if (!this.orbit) {
       this.wheel = wheelModel(this.paint);
       this.wheel.root.position.set(wheelSite.x, 0, wheelSite.y);
@@ -153,27 +137,8 @@ export class CoasterWorld extends ThreeSceneBase {
     } else {
       // In the cabin the window frame is drawn by WheelScene.
       a.ball(wheelSite.x, 0, wheelSite.y, 235, 8, 110, cream);
-      for (const color of coachColors) {
-        const car = part(`coach-${color}`, this.paint);
-        car.scale.setScalar(.62);
-        this.landmarks.add(car);
-        this.train.push(car);
-      }
+      this.train = parkTrain(this.landmarks, this.paint);
     }
-    // Follow the same promenade that the sticker parade uses on the home map.
-    paths.park.forEach(([x, z], i, path) => {
-      const [u, v] = path[(i + 1) % path.length];
-      a.flat((x + u) / 2, 0, (z + v) / 2, 60, 1, Math.hypot(x - u, z - v) + 8,
-        0xffdc9a, Math.atan2(x - u, z - v));
-    });
-    a.ball(640, 1, 486, 196, 2, 142, cream);
-    a.ball(640, 2, 486, 173, 2, 125, 0xffcb88);
-    a.ball(640, 8, 561, 121, 22, 121, cream);
-    a.ball(640, 16, 561, 110, 10, 110, 0x56d5ff);
-    a.ball(640, 33, 561, 22, 54, 22, 0x56d5ff);
-    a.ball(640, 50, 561, 68, 14, 68, 0x56d5ff);
-    a.ball(640, 69, 561, 21, 34, 21, 0x56d5ff);
-    a.ball(640, 88, 561, 23, 23, 23, gold);
     for (let i = 0; i < 52; i++) {
       const t = i * Math.PI / 26, s = Math.sin(t), c = Math.cos(t);
       a.ball(640 + 1140 * c, -32, 360 + 833 * s, 304, 310 + 175 * Math.sin(7 * t), 330,
@@ -186,7 +151,7 @@ export class CoasterWorld extends ThreeSceneBase {
     for (let i = 1; i <= 210; i++) {
       const x = (i * 483.12 % 1720) - 220, z = (i * 286.63 % 1060) - 170;
       if (sites.some(p => Math.hypot(p.x - x, p.y - z) < 114)) continue;
-      if (paths.park.some(([u, v]) => Math.hypot(u - x, v - z) < 41)) continue;
+      if (nearPromenade(x, z, 18)) continue;
       const h = 13 + (i * 29) % 27;
       if (!clearOfTrack(x, z, h * 1.7, h / 2)) continue;
       a.flat(x, h / 2, z, 6, h, 6, 0xa36a49);
@@ -205,13 +170,7 @@ export class CoasterWorld extends ThreeSceneBase {
 
   private rails() {
     const a = this.toys;
-    const count = railway.length;
-    for (const rail of ['left', 'right'] as const) {
-      const path = railway.map(section => section[rail]);
-      const tube = new T.TubeGeometry(new T.CatmullRomCurve3(path, true), count * 2, 2.35, 8, true);
-      this.meshes.push(tube);
-      this.scene.add(new T.Mesh(tube, this.rail));
-    }
+    this.rail = addRails(this.landmarks);
     railway.forEach(({ base: p, tieLeft: left, tieRight: right, goldTie, support, gate, side, normal, forward }, i) => {
       a.link(left.x, left.y, left.z, right.x, right.y, right.z, 3.6, goldTie ? gold : cream);
       if (support) {
@@ -248,19 +207,16 @@ export class CoasterWorld extends ThreeSceneBase {
   protected onUpdate(dt = 0) {
     this.elapsed += dt;
     this.wheel?.turn(this.elapsed * .25);
-    this.train.forEach((car, i) => {
-      const { center, normal, forward, side } = frame(this.ride.distance - i * coachSpacing);
-      car.position.copy(center).addScaledVector(normal, 7);
-      car.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(forward, normal, side));
-    });
+    this.train?.(this.ride.distance);
+    this.parade?.update(this.elapsed);
     aim(this.cameraManager.perspective, this.ride, this.orbit);
   }
 
   protected onDispose() {
     disposeShapes(this.landmarks);
     this.toys.dispose();
-    this.meshes.forEach(g => g.dispose());
-    this.rail.dispose();
+    this.parade?.dispose();
+    this.rail?.dispose();
     this.castlePaint?.dispose();
     this.paint.dispose();
   }
