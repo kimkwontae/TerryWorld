@@ -26,8 +26,8 @@ export class Toys {
     ball: batch(new T.SphereGeometry(.5, this.low ? 12 : 18, this.low ? 9 : 13), this.paint, 2304),
     box: batch(new RoundedBoxGeometry(1, 1, 1, 1, .145), this.paint, 1400),
     flat: batch(new T.BoxGeometry(), this.paint, 1024),
-    rod: batch(new T.CylinderGeometry(.5, .5, 1, 14), this.paint, 900),
-    light: batch(new T.SphereGeometry(.5, 10, 7), this.plain, 640),
+    rod: batch(new T.CylinderGeometry(.5, .5, 1, 14), this.paint, 1080),
+    light: batch(new T.SphereGeometry(.5, 10, 7), this.plain, 720),
   };
   private stack = [new T.Matrix4()];
   private depth = 0;

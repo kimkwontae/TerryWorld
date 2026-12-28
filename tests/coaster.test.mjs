@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PLACES, ROUTES, paradePoint } from '../src/data/parkMap.ts';
 import { lamps, nearPromenade } from '../src/data/promenade.ts';
-import { frame, length, drops, Ride, samples, clearOfTrack, needsSupport } from '../src/games/coaster/track.ts';
+import { aim } from '../src/games/coaster/view.ts';
+import { PerspectiveCamera, Vector3 } from 'three';
+import { frame, length, loop, drops, Ride, samples, clearOfTrack, needsSupport } from '../src/games/coaster/track.ts';
 import { railway } from '../src/games/coaster/railway.ts';
-import { project } from '../src/ui/mapTrack.ts';
+import { mapPoint, mapSection, mapCoach } from '../src/ui/mapTrack.ts';
 import { ARENA_RADIUS } from '../src/three/bumper/bumperPhysics.ts';
 import { parkPlacement } from '../src/three/bumper/parkPlacement.ts';
 import { onSeat } from '../src/games/coaster/boarding.ts';
@@ -25,14 +27,17 @@ test('the closed track returns to the station facing the right way and clears th
   assert.ok(clearOfTrack(castle.x, castle.y, 300, 104));
   const duck = PLACES.find(p => p.id === 'duck-boat');
   assert.ok(clearOfTrack(duck.x, duck.y, 125, 76));
-  assert.deepEqual(drops.map(peak => peak.cheer), [true, false, true]);
+  assert.deepEqual(drops.map(peak => peak.cheer), [true, false, true, false]);
   assert.ok(!clearOfTrack(station.x, station.y, 70, 18));
   assert.ok(samples.some(({ center }) => !needsSupport(center)), 'bridge over lower rails');
   assert.ok(samples.some(({ center }) => center.y > 230));
-  for (const { center, normal, side, forward } of samples) {
+  for (const [i, { center, normal, side, forward, inversion }] of samples.entries()) {
     assert.ok(center.y > 15);
-    // The vehicle stays upright, including during the banked first descent.
-    assert.ok(normal.y > Math.cos(55 * Math.PI / 180));
+    const d = length * i / samples.length;
+    const maxTilt = d >= loop.crest && d < loop.entry ? 60 : 55;
+    if (!inversion) assert.ok(normal.y > Math.cos(maxTilt * Math.PI / 180), 'upright outside the loop');
+    assert.ok(Math.abs(normal.length() - 1) < 1e-6);
+    assert.ok(Math.abs(side.length() - 1) < 1e-6);
     assert.ok(Math.abs(side.y) < .41);
     assert.ok(Math.abs(normal.dot(forward)) < .001);
     assert.ok(Math.abs(side.dot(forward)) < .001);
@@ -48,7 +53,7 @@ test('speed responds to drops and banks, brakes to a stop and stays there across
   for (const fps of [15, 30, 60, 120]) {
     const ride = new Ride();
     let seconds = 0, peak = 0, turn = 0;
-    for (; seconds < 42 && !ride.finished; seconds += 1 / fps) {
+    for (; seconds < 50 && !ride.finished; seconds += 1 / fps) {
       const before = ride.distance;
       ride.step(1 / fps);
       assert.ok(ride.distance > before);
@@ -69,8 +74,8 @@ test('speed responds to drops and banks, brakes to a stop and stays there across
 test('home rails stay distinct and the train follows their midpoint through every bank', () => {
   assert.equal(railway.length, samples.length);
   for (const [i, section] of railway.entries()) {
-    const left = project(section.left), right = project(section.right);
-    const center = project(frame(length * i / railway.length).center);
+    const { left, right } = mapSection(section, i);
+    const center = mapCoach(length * i / railway.length);
     assert.ok(Math.hypot(left.x - right.x, left.y - right.y) >= 12);
     assert.ok(Math.hypot((left.x + right.x) / 2 - center.x, (left.y + right.y) / 2 - center.y) < .1);
     for (const { x, y } of [left, right]) {
@@ -81,7 +86,7 @@ test('home rails stay distinct and the train follows their midpoint through ever
 });
 
 test('the parade shares short crossings with the coaster without running under it', () => {
-  const track = railway.map(s => project(s.center));
+  const track = railway.map(mapPoint);
   let close = 0, crossing = 0, longest = 0, span = 0;
   // Sample by walked distance, not by spline knot, on the 1280 x 720 map.
   // Allow 20 px around the walker centre and 16 for the track and ties.
@@ -124,5 +129,75 @@ test('bumper cars have an unobstructed arena with the whole coaster beyond the g
       const at = p.clone().multiplyScalar(size).applyAxisAngle({ x: 0, y: 1, z: 0 }, yaw);
       assert.ok(Math.hypot(at.x + x, at.z + z) > ARENA_RADIUS + 8);
     }
+  }
+});
+
+test('the lift leads to a steep accelerating drop and one full vertical loop', () => {
+  const crest = frame(loop.crest), entry = frame(loop.entry), top = frame(loop.top);
+  assert.ok(crest.center.y - entry.center.y > 260);
+  assert.ok(frame(loop.crest + 175).forward.y < -.8);
+  assert.ok(top.center.y - entry.center.y > 230);
+  assert.ok(top.normal.y < -.99 && top.forward.x < -.98);
+  assert.ok(frame(loop.exit).normal.y > .95);
+  let rotation = 0;
+  let previous = entry.forward;
+  for (let d = loop.entry + 1; d <= loop.exit; d++) {
+    const { forward, normal } = frame(d);
+    const angle = Math.atan2(previous.x * forward.y - previous.y * forward.x,
+      previous.x * forward.x + previous.y * forward.y);
+    assert.ok(Math.abs(angle) < .03);
+    rotation += angle;
+    previous = forward;
+    assert.ok(normal.y * forward.x - normal.x * forward.y > .85);
+  }
+  assert.ok(Math.abs(rotation - Math.PI * 2) < .3);
+  assert.ok(Math.cos(mapCoach(loop.top).rotation) < -.99);
+  assert.ok(mapCoach(loop.entry).y - mapCoach(loop.top).y > 110);
+  const music = PLACES.find(p => p.id === 'music');
+  assert.ok(clearOfTrack(music.x, music.y, 160, 76));
+  assert.ok(railway.every(section => !section.inversion || !section.gate));
+});
+
+test('the whole loop is visible beside the scoreboard from the bumper car starting seat', () => {
+  const camera = new PerspectiveCamera(52, 16 / 9, .1, 160);
+  camera.position.set(0, 3.5, 10.5);
+  camera.lookAt(0, .9, 2.4);
+  camera.updateMatrixWorld();
+  const { yaw, size, x, z } = parkPlacement();
+  const axis = new Vector3(0, 1, 0), offset = new Vector3(x, 0, z);
+  for (const { center, inversion } of railway) {
+    if (inversion !== 1) continue;
+    const p = center.clone().multiplyScalar(size).applyAxisAngle(axis, yaw).add(offset).project(camera);
+    assert.ok(p.x > -.8 && p.x < -.22 && p.y > .45 && p.y < .98);
+  }
+});
+
+test('seat camera inverts once, returns upright and stays smooth at different frame rates', () => {
+  for (const fps of [15, 30, 60]) {
+    const ride = new Ride(), camera = new PerspectiveCamera();
+    ride.distance = loop.lift;
+    ride.speed = 140;
+    aim(camera, ride);
+    let crossings = 0, up = 1, crestSpeed = 0, descentSpeed = 0, topSpeed = 0;
+    for (let n = 0; n < fps * 20 && ride.distance < loop.exit + 90; n++) {
+      const last = camera.quaternion.clone();
+      const d = ride.distance;
+      ride.step(1 / fps);
+      aim(camera, ride);
+      if (d <= loop.crest && ride.distance > loop.crest) crestSpeed = ride.speed;
+      if (d > loop.crest && d < loop.entry) descentSpeed = Math.max(descentSpeed, ride.speed);
+      const vertical = new Vector3(0, 1, 0).applyQuaternion(camera.quaternion).y;
+      if (d <= loop.top && ride.distance > loop.top) {
+        assert.ok(vertical < -.93);
+        topSpeed = ride.speed;
+      }
+      if (up * vertical < 0) crossings++;
+      up = vertical;
+      assert.ok(last.angleTo(camera.quaternion) * fps < 2.65);
+    }
+    assert.ok(ride.distance > loop.exit && up > .65);
+    assert.equal(crossings, 2);
+    assert.ok(crestSpeed > 0 && descentSpeed > crestSpeed * 2 && descentSpeed > 240);
+    assert.ok(topSpeed > 80 && topSpeed < descentSpeed * .6);
   }
 });

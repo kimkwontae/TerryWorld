@@ -21,7 +21,7 @@ import {
 import { paints } from '../../data/rides';
 import { Toys, gold, cream, mint } from '../play/Toys';
 import { parkPlacement } from './parkPlacement';
-import { Ride } from '../../games/coaster/track';
+import { loop, Ride } from '../../games/coaster/track';
 import { railway, supportBlue } from '../../games/coaster/railway';
 import { wheelSite, scale as wheelScale } from '../../games/wheel/orbit';
 import { addRails, parkGround, parkParade, parkTrain } from '../play/parkScenery';
@@ -291,10 +291,11 @@ export class BumperArena3D extends ThreeSceneBase {
     this.scene.add(park);
     a.push(park.position.x, 0, park.position.z, yaw, size);
     parkGround(a, park, this.paint, site.id);
-    for (const model of park.children) {
+    const faceArena = (model: THREE.Object3D) => {
       const position = model.position.clone().multiplyScalar(size).applyQuaternion(park.quaternion).add(park.position);
       model.rotation.y = Math.atan2(-position.x, -position.z) - yaw;
-    }
+    };
+    park.children.forEach(faceArena);
     addRails(park, true);
     railway.forEach(({ base, support, tieLeft: l, tieRight: r, goldTie }, i) => {
       if (support) a.rod(base.x, base.y / 2, base.z, 6, base.y, supportBlue);
@@ -304,8 +305,10 @@ export class BumperArena3D extends ThreeSceneBase {
     a.end();
     this.wheel.root.position.set(wheelSite.x, 0, wheelSite.y);
     this.wheel.root.scale.setScalar(wheelScale);
-    this.wheel.root.rotation.y = Math.atan2(site.x - wheelSite.x, site.y - wheelSite.y);
+    faceArena(this.wheel.root);
     park.add(this.wheel.root);
+    this.ride.distance = loop.lift;
+    this.ride.speed = 135;
     this.train = parkTrain(park, this.paint);
     this.parade = parkParade(this.phaser, park);
   }

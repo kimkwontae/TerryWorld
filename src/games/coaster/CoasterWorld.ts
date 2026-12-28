@@ -6,39 +6,9 @@ import { disposeShapes, toyPaint, wheelModel } from '../../three/play/landmarks'
 import { scale, wheelSite, type Orbit } from '../wheel/orbit';
 import { nearPromenade, lamps } from '../../data/promenade';
 import { Toys, gold, cream, mint } from '../../three/play/Toys';
-import { clearOfTrack, frame, type Ride } from './track';
+import { aim } from './view';
+import { clearOfTrack, type Ride } from './track';
 import { railway, railRed as red, supportBlue as blue } from './railway';
-
-export function aim(camera: T.PerspectiveCamera, ride: Ride, orbit?: Orbit) {
-  if (orbit) {
-    const { x, y, z } = orbit.eye;
-    const distance = Math.hypot(640 - x, z - 295);
-    const elevation = Math.atan2(86 - y, distance);
-    camera.position.set(x, y, z);
-    camera.rotation.set(
-      T.MathUtils.clamp(elevation + orbit.pitch, -1.48, .38),
-      -Math.atan2(640 - x, z - 295) - orbit.yaw, 0, 'YXZ');
-    camera.fov = 71 + 10 * T.MathUtils.smoothstep(y, 170, 480);
-    camera.near = 2;
-    camera.far = 3600;
-    camera.updateProjectionMatrix();
-    return;
-  }
-  const { center, normal, forward } = frame(ride.distance);
-  const ahead = frame(ride.distance + 38);
-  camera.position.copy(center).addScaledVector(normal, 23);
-  camera.up.copy(normal).lerp(ahead.normal, .25).normalize();
-  const look = forward.lerp(ahead.forward, .48).addScaledVector(normal, -.16);
-  // On the high straights look into the park, then ease back onto the rails.
-  const inward = new T.Vector3(640, 63, 325).sub(camera.position).normalize();
-  const vista = T.MathUtils.smoothstep(center.y, 100, 230) * (1 - T.MathUtils.smoothstep(Math.abs(forward.y), .22, .6));
-  look.lerp(inward, .37 * vista);
-  camera.lookAt(look.add(camera.position));
-  camera.fov = 65 + ride.speed * .04;
-  camera.near = 1;
-  camera.far = 3600;
-  camera.updateProjectionMatrix();
-}
 
 export class CoasterWorld extends ThreeSceneBase {
   private readonly toys: Toys;

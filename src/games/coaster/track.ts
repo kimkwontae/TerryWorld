@@ -3,13 +3,25 @@ import { CatmullRomCurve3, MathUtils, Vector3 } from 'three';
 // X and Z use the same units as the two axes of the park map. The two long
 // descents point toward the castle. The central flyover crosses the walking
 // route on the short axis. The side turns pass outside the two garden loops.
-const controls = [
+const approach = [
   [1069, 26, 582], [924, 27, 600], [728, 134, 777], [480, 245, 823],
   [244, 270, 794], [30, 248, 637], [140, 235, 477], [343, 172, 464],
-  [545, 163, 470], [747, 166, 454], [782, 170, 327], [766, 178, 154],
-  [621, 206, 71], [405, 204, 45], [191, 174, 54], [-52, 130, 138],
+  [545, 163, 470], [747, 166, 454], [782, 170, 327], [772, 178, 177],
+  [633, 206, 155], [572, 206, 1], [405, 204, 45], [191, 174, 54], [-52, 130, 138],
   [-69, 73, 399], [94, 86, 586], [151, 185, 369], [148, 191, 219],
-  [410, 201, 119], [735, 295, 201], [1089, 207, 140], [1172, 178, 329],
+  [240, 308, 157], [319, 332, 155], [384, 325, 155], [515, 111, 155], [592, 53, 155],
+];
+// A teardrop loop: wide transitions at the bottom, tighter at the crown.
+// Separate the entry and exit in depth so the train passes beside itself.
+const loopPoints = [
+  [706, 53, 155], [788, 53, 155], [847, 108, 150], [851, 189, 127],
+  [831, 262, 101], [802, 296, 88], [760, 305, 83],
+  [718, 296, 79], [689, 262, 75], [669, 189, 71], [673, 108, 68],
+  [732, 53, 67], [810, 53, 67],
+];
+const controls = [
+  ...approach, ...loopPoints,
+  [874, 86, -23], [1026, 170, 8], [1144, 179, 133], [1172, 166, 329],
   [1145, 142, 584], [1353, 82, 430], [1456, 60, 545], [1234, 29, 585],
 ].map(([x, y, z]) => new Vector3(x, y, z));
 
@@ -22,9 +34,22 @@ function round(points: Vector3[]) {
     return [p.clone().lerp(prev, .25), p.clone().lerp(next, .25)];
   });
 }
-const route = new CatmullRomCurve3(round(round(round(controls))), true);
-route.arcLengthDivisions = 2400;
+const smoothed = round(round(round(controls)));
+const route = new CatmullRomCurve3(smoothed, true);
+route.arcLengthDivisions = smoothed.length * 16;
 export const length = route.getLength();
+// Three rounds of subdivision give eight points per control except the
+// fixed station. Read section boundaries in travelled units on the spline.
+const distances = route.getLengths();
+const distanceAt = (index: number) => distances[(1 + (index - 1) * 8 + 3.5) * 16];
+const start = approach.length;
+export const loop = {
+  lift: distanceAt(start - 7),
+  crest: distanceAt(start - 4),
+  entry: distanceAt(start),
+  top: distanceAt(start + 6),
+  exit: distanceAt(start + loopPoints.length - 1),
+};
 const up = new Vector3(0, 1, 0);
 const point = (s: number) => route.getPointAt(MathUtils.euclideanModulo(s, length) / length);
 
@@ -32,12 +57,18 @@ const point = (s: number) => route.getPointAt(MathUtils.euclideanModulo(s, lengt
 export function frame(s: number) {
   const center = point(s);
   const forward = point(s + 12).sub(point(s - 12)).normalize();
+  // A world-up cross product reverses at vertical. Carry the lateral
+  // axis through the inversion, easing back to level on each straight.
+  const d = MathUtils.euclideanModulo(s, length);
+  const inversion = MathUtils.smoothstep(d, loop.entry - 95, loop.entry) *
+    (1 - MathUtils.smoothstep(d, loop.exit, loop.exit + 95));
   const side = forward.clone().cross(up).normalize();
+  if (inversion) side.lerp(new Vector3(0, 0, 1).projectOnPlane(forward).normalize(), inversion).normalize();
   const bend = point(s + 49).sub(center).normalize().add(point(s - 49).sub(center).normalize()).dot(side);
-  const bank = MathUtils.clamp(bend * .66, -.42, .42);
+  const bank = MathUtils.clamp(bend * .66, -.42, .42) * (1 - inversion);
   side.applyAxisAngle(forward, -bank);
   const normal = side.clone().cross(forward).normalize();
-  return { center, forward, side, normal, bend };
+  return { center, forward, side, normal, bend, inversion };
 }
 
 export class Ride {
@@ -48,13 +79,17 @@ export class Ride {
   step(seconds: number) {
     if (this.finished) return;
     const dt = Math.min(seconds, .08);
-    const { forward, bend } = frame(this.distance);
+    const { forward, bend, inversion } = frame(this.distance);
     const left = length - this.distance;
     // Lift chain on inclines, gravity after each crest, trim brakes on bends.
-    const cruise = 212 - 130 * forward.y - 88 * Math.abs(bend);
-    const target = Math.min(Math.max(102, cruise), Math.sqrt(120 * left));
-    const acceleration = (target - this.speed) * 2 - 85 * forward.y;
-    this.speed = MathUtils.clamp(this.speed + MathUtils.clamp(acceleration, -110, 94) * dt, 0, 296);
+    const cruise = 222 - 130 * forward.y - 88 * Math.abs(bend);
+    const climbing = this.distance >= loop.lift && this.distance < loop.crest;
+    const liftSpeed = climbing ? 101 : 296;
+    // Gravity trades height for speed on the two halves of the loop.
+    const loopSpeed = 113 + 90 * Math.min(1, Math.abs(this.distance - loop.top) / 380);
+    const target = Math.min(liftSpeed, MathUtils.lerp(Math.max(102, cruise), loopSpeed, inversion), Math.sqrt(120 * left));
+    const acceleration = (target - this.speed) * 2 - 85 * forward.y * (1 - inversion);
+    this.speed = MathUtils.clamp(this.speed + MathUtils.clamp(acceleration, -110, 123) * dt, 0, 296);
     const position = this.distance / length * count;
     const index = Math.floor(position);
     const limit = MathUtils.lerp(limits[index], limits[(index + 1) % count], position - index);
@@ -70,10 +105,10 @@ export class Ride {
 const count = Math.ceil(length / 12);
 export const samples = Array.from({ length: count }, (_, i) => frame(length * i / count));
 
-// Derive sound cues from the three high crests, independent of track length.
+// Derive sound cues from the high crests, independent of track length.
 export const drops = samples.flatMap(({ center }, i) => {
   if (center.y < 180 || center.y <= samples[i - 1].center.y || center.y < samples[i + 1].center.y) return [];
-  return [{ distance: length * i / count, cheer: center.y > 220 }];
+  return [{ distance: length * i / count, cheer: center.y > 220 && !samples[i].inversion }];
 });
 
 // Work backwards from bends to allow braking distance. Include the camera's

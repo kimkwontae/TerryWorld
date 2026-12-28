@@ -1,3 +1,4 @@
+import { frame } from '../games/coaster/track.ts';
 import { nearPromenade } from '../data/promenade.ts';
 import { railway, railRed, supportBlue } from '../games/coaster/railway.ts';
 
@@ -11,16 +12,51 @@ export function project({ x, y, z }: Position) {
   return { x: 632 + dx * (.94 - .14 * (dx / 780) ** 2), y: 94 + z * .817 - y * .31 };
 }
 
+// Tilt the map view towards the side of the loop. A plan view would
+// flatten its two vertical legs and draw the rails on top of one another.
+export function mapPoint({ center, inversion }: { center: Position; inversion: number }) {
+  const p = project(center);
+  const sideY = 182 - (center.y - 53) * .46 + (center.z - 67) * .12;
+  return { x: p.x + 23 * inversion, y: p.y + (sideY - p.y) * inversion };
+}
+
+export function mapSection(section: typeof railway[number], i: number) {
+  const { inversion, support, goldTie } = section;
+  const mid = mapPoint(section), base = project(section.center);
+  const a = mapPoint(railway[(i + railway.length - 1) % railway.length]);
+  const b = mapPoint(railway[(i + 1) % railway.length]);
+  const dx = b.x - a.x, dy = b.y - a.y, norm = Math.hypot(dx, dy);
+  const offset = (point: Position, width: number) => {
+    const p = project(point);
+    return {
+      x: mid.x + (p.x - base.x) * (1 - inversion) - dy / norm * width * inversion,
+      y: mid.y + (p.y - base.y) * (1 - inversion) + dx / norm * width * inversion,
+    };
+  };
+  return {
+    left: offset(section.left, -8), right: offset(section.right, 8),
+    tieLeft: offset(section.tieLeft, -10), tieRight: offset(section.tieRight, 10),
+    top: mid, foot: { x: mid.x, y: project({ ...section.base, y: 0 }).y },
+    height: section.center.y, support: support && !inversion, goldTie,
+  };
+}
+
+export function mapCoach(distance: number) {
+  const section = frame(distance);
+  const p = mapPoint(section);
+  const a = mapPoint(frame(distance - 6)), b = mapPoint(frame(distance + 6));
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const flip = !section.inversion && dx < 0;
+  const level = Math.atan2(dy, Math.abs(dx) + 5) * Math.max(-1, Math.min(1, dx / 3));
+  const rotation = level * (1 - section.inversion) + Math.atan2(dy, dx) * section.inversion;
+  return { ...p, flip, rotation, size: 57 - 17 * section.inversion };
+}
+
 const red = '#' + railRed.toString(16);
 const blue = '#' + supportBlue.toString(16);
 
 export function drawMapTrack(ctx: CanvasRenderingContext2D) {
-  const sections = railway.map(section => ({
-    left: project(section.left), right: project(section.right),
-    tieLeft: project(section.tieLeft), tieRight: project(section.tieRight),
-    top: project(section.base), foot: project({ ...section.base, y: 0 }),
-    height: section.center.y, support: section.support, goldTie: section.goldTie,
-  }));
+  const sections = railway.map(mapSection);
   ctx.lineJoin = ctx.lineCap = 'round';
 
   function line(a: Point, b: Point, width: number, color: string) {

@@ -2,7 +2,7 @@ import * as T from 'three';
 import type Phaser from 'phaser';
 import { paradeSheets, sites } from '../../three/play/parkScenery';
 import { MARCH_SPACING, MARCH_SPEED, paradePoint } from '../../data/parkMap';
-import { aim } from './CoasterWorld';
+import { aim } from './view';
 import { clearOfTrack, frame, samples, type Ride } from './track';
 import { railway, coachSpacing, railOffset, railRed } from './railway';
 import type { Orbit } from '../wheel/orbit';
@@ -60,10 +60,13 @@ export class ScenicRide {
     camera.aspect = VIEW.width / VIEW.height;
     aim(camera, ride, this.orbit);
     camera.updateMatrixWorld();
-    const horizon = this.screen(camera.position.clone().setY(0).addScaledVector(
-      camera.getWorldDirection(new T.Vector3()).setY(0), 2200));
-    const roll = Math.atan2(camera.matrixWorld.elements[1], camera.matrixWorld.elements[5]);
-    this.hills.clear().setPosition(horizon.x, horizon.y).setRotation(roll)
+    // The projected ground plane remains well-defined even looking straight
+    // up or down. Keep its horizon off screen while crossing the vertical.
+    const focal = VIEW.height * camera.projectionMatrix.elements[5] / 2;
+    const m = camera.matrixWorld.elements;
+    const roll = Math.atan2(m[1], m[5]);
+    const offset = T.MathUtils.clamp(-m[9] * focal / Math.max(.001, Math.hypot(m[1], m[5])), -2400, 2400);
+    this.hills.clear().setPosition(640 - offset * Math.sin(roll), 360 + offset * Math.cos(roll)).setRotation(roll)
       .fillStyle(this.orbit?.sky.hill ?? 0x97dc84).fillRect(-3000, 0, 6000, 3000);
     for (let i = -11; i <= 11; i++) this.hills.fillStyle(this.orbit?.light === 2 ? 0x375482 : i % 2 ? 0x78d59f : 0x5ac697)
       .fillEllipse(i * 171, 0, 270, 80 + 100 * Math.abs(Math.sin(i * 2)));
@@ -75,7 +78,6 @@ export class ScenicRide {
     }
     const g = this.rails.clear();
     const paving = this.paving.clear().fillStyle(0xffdb98);
-    const focal = VIEW.height * camera.projectionMatrix.elements[5] / 2;
     const path = promenade.map(([x, z]) => this.screen(new T.Vector3(x, 0, z)));
     path.forEach((p, i) => {
       const q = path[(i + 1) % path.length];
@@ -88,7 +90,7 @@ export class ScenicRide {
       const point = paradePoint('park', this.elapsed * MARCH_SPEED - i * MARCH_SPACING);
       const p = this.screen(new T.Vector3(point.x, 3, point.y));
       image.setVisible(p.depth > 65 && p.depth < 1530);
-      if (image.visible) image.setPosition(p.x, p.y).setDepth(-2 - p.depth / 1600)
+      if (image.visible) image.setPosition(p.x, p.y).setRotation(roll).setDepth(-2 - p.depth / 1600)
         .setScale(.225 * focal / p.depth).setFlipX(point.dir < 0)
         .setFrame(Math.floor(this.elapsed * 9 + i) % 8);
     });
@@ -114,21 +116,26 @@ export class ScenicRide {
       });
       this.train.forEach((car, i) => {
         const s = ride.distance - coachSpacing * i;
-        const p = this.screen(frame(s).center);
-        const next = this.screen(frame(s + 12).center);
-        car.setVisible(p.depth > 40).setFlipX(next.x < p.x).setPosition(p.x, p.y);
-        if (car.visible) car.setScale(143 / p.depth);
+        const { center, normal, forward } = frame(s);
+        const p = this.screen(center.clone());
+        const roof = this.screen(center.clone().addScaledVector(normal, 12));
+        const next = this.screen(center.addScaledVector(forward, 12));
+        car.setVisible(p.depth > 40);
+        if (!car.visible) return;
+        const tilt = Math.atan2(roof.x - p.x, p.y - roof.y);
+        const facing = (next.x - p.x) * Math.cos(tilt) + (next.y - p.y) * Math.sin(tilt);
+        car.setFlipX(facing < 0).setPosition(p.x, p.y).setRotation(tilt).setScale(143 / p.depth);
       });
       return;
     }
     let last;
     for (let d = 518; d >= 8; d -= 10) {
-      const { center, side } = frame(ride.distance + d);
+      const { center, side, inversion } = frame(ride.distance + d);
       const pair = [-1, 1].map(s => this.screen(center.clone().addScaledVector(side, railOffset * s)));
       const [a, b] = pair;
       if (a.depth < 8 || b.depth < 8) { last = undefined; continue; }
       const w = Math.max(1, 1370 / a.depth);
-      if (d % 50 === 8 && d < 300) {
+      if (!inversion && d % 50 === 8 && d < 300) {
         const foot = this.screen(center.clone().setY(0));
         if (foot.depth > 8) g.lineStyle(w, 0x2076ab).lineBetween((a.x + b.x) / 2, (a.y + b.y) / 2, foot.x, foot.y);
       }

@@ -8,17 +8,17 @@ export const supportBlue = 0x2386ba;
 export const railOffset = 13;
 export const coachSpacing = 51;
 
-export const railway = samples.map(({ center, side, normal, forward }, i) => {
+export const railway = samples.map(({ center, side, normal, forward, inversion }, i) => {
   const base = center.clone().addScaledVector(normal, -2.2);
   return {
-    center, side, normal, forward, base,
+    center, side, normal, forward, base, inversion,
     left: center.clone().addScaledVector(side, -railOffset),
     right: center.clone().addScaledVector(side, railOffset),
     tieLeft: base.clone().addScaledVector(side, -16),
     tieRight: base.clone().addScaledVector(side, 16),
     goldTie: i % 4 === 0,
     support: false,
-    gate: i % 37 === 0,
+    gate: i % 37 === 0 && !inversion,
   };
 });
 
@@ -26,7 +26,8 @@ export const railway = samples.map(({ center, side, normal, forward }, i) => {
 // the parade, in a ride, or on the lower track. Leave the castle entry open.
 const footprints = PLACES.filter(p => p.zone === 'park' && p.id !== 'coaster');
 function canSupport(index: number) {
-  const { base, center } = railway[index];
+  const { base, center, normal, inversion } = railway[index];
+  if (inversion && normal.y < .75) return false;
   if (!needsSupport(center) || nearPromenade(base.x, base.z, 8)) return false;
   if (Math.hypot((base.x - 640) / 105, (base.z - 500) / 66) < 1) return false;
   return !footprints.some(p => Math.hypot((base.x - p.x) / 110, (base.z - p.y) / 82) < p.size);

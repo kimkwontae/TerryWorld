@@ -1,3 +1,3 @@
 export { CoasterWorld } from './CoasterWorld';
 export { ScenicRide } from './ScenicRide';
-export { Ride, length, drops } from './track';
+export { Ride, length, drops, loop } from './track';

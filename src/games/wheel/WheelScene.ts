@@ -120,7 +120,8 @@ export class WheelScene extends AttractionScene {
     const orbit = this.orbit = new Orbit(this.rideNumber++);
     setBackdrop(this, orbit.sky.sky, orbit.sky.horizon);
     const train = this.train = new module.Ride();
-    train.distance = 640;
+    // The train turns upside down as the cabin reaches its highest view.
+    train.distance = module.loop.top - 2040;
     train.speed = 148;
     if (isThreeEnabled('wheel') && getPerformanceProfile().webgl) {
       const world = new module.CoasterWorld(this, train, orbit);

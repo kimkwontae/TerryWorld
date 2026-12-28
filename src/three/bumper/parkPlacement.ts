@@ -1,19 +1,21 @@
 import { PLACES } from '../../data/parkMap.ts';
+import { frame, loop } from '../../games/coaster/track.ts';
 import { railway } from '../../games/coaster/railway.ts';
 import { ARENA_RADIUS } from './bumperPhysics.ts';
 
-// Face the castle just to the side of the scoreboard. Keep every cross
-// section outside the fence and its ring of trees, even on the return loop.
+// View the loop from the north side of the park, clear of the scoreboard.
+// Keep the entire railway beyond the fence and its ring of trees.
 export function parkPlacement() {
   const site = PLACES.find(p => p.id === 'bumper-cars')!;
-  const gate = PLACES.find(p => p.zone === 'park' && p.id === 'gate')!;
-  const yaw = Math.atan2(gate.x - site.x, site.y - gate.y) + .68;
-  const size = .046;
+  const yaw = Math.PI - .38;
+  const size = .042;
   const c = Math.cos(yaw) * size, s = Math.sin(yaw) * size;
-  const x = -site.x * c - site.y * s;
-  const z = site.x * s - site.y * c;
+  // Anchor the crown above the left-hand flags in the starting view.
+  const crown = frame(loop.top).center;
+  const x = -29 - crown.x * c - crown.z * s;
+  const z = crown.x * s - crown.z * c;
   const clearance = ARENA_RADIUS + 9;
-  let setback = clearance;
+  let setback = 65;
   for (const { base, tieLeft, tieRight } of railway) {
     for (const point of [base, tieLeft, tieRight]) {
       const u = x + c * point.x + s * point.z;

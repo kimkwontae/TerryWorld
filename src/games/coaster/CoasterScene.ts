@@ -203,9 +203,13 @@ export class CoasterScene extends AttractionScene {
         if (cheer) Voice.speak('우와, 신난다!');
       }
     }
-    if (r.distance > 180 && r.distance < 635 && Math.floor(before / 48) < Math.floor(r.distance / 48)) {
+    const { lift, crest, entry, exit } = this.route!.loop;
+    const onLift = (r.distance > 180 && r.distance < 635) || (r.distance > lift && r.distance < crest);
+    if (onLift && Math.floor(before / 48) < Math.floor(r.distance / 48)) {
       AudioManager.sfx('click');
     }
+    if (before < entry && r.distance >= entry) AudioManager.sfx('whoosh');
+    if (before < exit && r.distance >= exit) AudioManager.sfx('happy');
     const top = 641 + 2 * Math.sin(r.distance * .23) * r.speed / 295;
     this.dash.clear().fillStyle(0xd63853).fillRoundedRect(183, top, 914, 530, 83)
       .fillStyle(0xff5260).fillRoundedRect(175, top + 12, 930, 530, 81)
