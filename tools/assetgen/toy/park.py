@@ -7,6 +7,7 @@ from props import icon
 from garden import plant
 from produce import fish
 from mart import cart
+import midway
 
 
 def shop(a, roof, wall=MILK):
@@ -68,7 +69,9 @@ def cars(a):
             for i in range(4):
                 for j in range(3):
                     a.box(-side*(6+i*10),-76+10*j,0,10,10,4,NAVY if (i+j)%2 else WHITE,1)
-    with a.at(0,-52,12,ry=-27,s=.62):vehicle(a,'car')
+    with a.at(0,-7,12,ry=-27,s=.66):
+        midway.auto(a,RED)
+        midway.driver(a,'terri')
 
 
 def claw(a):

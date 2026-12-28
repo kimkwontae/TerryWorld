@@ -31,7 +31,7 @@ export const PARK_GAMES: MiniGameDefinition[] = [
     sceneKey: 'BumperCars3DScene',
     description: '화면을 눌러 달려요',
     icon: '🚗',
-    iconTexture: 'car-red',
+    iconTexture: 'bumper-toy',
     marcher: 'racer',
     color: 0xd9ecff,
     accent: 0x2563eb,
@@ -131,6 +131,18 @@ export const PARK_GAMES: MiniGameDefinition[] = [
     marcher: 'teacher',
     color: 0xffe3d2,
     accent: 0xf45755,
+  },
+  {
+    id: 'wheel',
+    stickerLabel: '하늘 탐험가',
+    title: '관람차',
+    sceneKey: 'WheelScene',
+    description: '높이 올라가 태리월드를 둘러봐요',
+    icon: '🎡',
+    iconTexture: 'bg-ferris',
+    marcher: 'uncle',
+    color: 0xe3f9ff,
+    accent: 0x24a6bf,
   },
 ];
 

@@ -3,13 +3,13 @@ import { CatmullRomCurve3, MathUtils, Vector3 } from 'three';
 // X and Z use the same units as the two axes of the park map. The two long
 // descents point toward the castle. Keep the station straight for braking.
 const controls = [
-  [1069, 26, 582], [904, 27, 590], [705, 134, 632], [480, 245, 669],
-  [278, 266, 623], [209, 223, 506], [347, 91, 465], [542, 29, 483],
-  [727, 48, 476], [797, 94, 343], [766, 150, 165], [621, 205, 71],
+  [1069, 26, 582], [904, 27, 590], [705, 134, 733], [480, 245, 807],
+  [244, 270, 781], [40, 248, 634], [176, 192, 483], [347, 91, 465], [542, 29, 483],
+  [727, 48, 476], [824, 94, 343], [771, 150, 165], [621, 205, 71],
   [405, 204, 45], [191, 174, 54], [-40, 130, 138], [-70, 73, 366],
   [100, 51, 519], [229, 66, 357], [281, 116, 242], [479, 162, 187],
-  [735, 252, 201], [973, 207, 229], [1048, 86, 336], [1094, 44, 514],
-  [1315, 69, 408], [1456, 60, 545], [1234, 29, 585],
+  [735, 252, 201], [973, 207, 229], [1048, 86, 336], [1094, 44, 544],
+  [1315, 69, 437], [1456, 60, 545], [1234, 29, 585],
 ].map(([x, y, z]) => new Vector3(x, y, z));
 
 // Round the corners before interpolating. A single tight knot would whip
@@ -68,6 +68,12 @@ export class Ride {
 
 const count = Math.ceil(length / 12);
 export const samples = Array.from({ length: count }, (_, i) => frame(length * i / count));
+
+// Derive sound cues from the three high crests, independent of track length.
+export const drops = samples.flatMap(({ center }, i) => {
+  if (center.y < 180 || center.y <= samples[i - 1].center.y || center.y < samples[i + 1].center.y) return [];
+  return [{ distance: length * i / count, cheer: center.y > 220 }];
+});
 
 // Work backwards from bends to allow braking distance. Include the camera's
 // look-ahead so it cannot swing into a hairpin at full downhill speed.

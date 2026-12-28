@@ -1,3 +1,4 @@
+import { coachNames } from '../data/rides';
 import { gameText } from '../ui/gameText';
 import { loadSet, showSet } from '../game/toySets';
 import { Capacitor } from '@capacitor/core';
@@ -28,6 +29,7 @@ export class ParkScene extends Phaser.Scene {
   private district: District = 'park';
   private distance = 120;
   private world?: ParkWorld;
+  private moveTrain?: (dt: number) => void;
   private visit = 0;
   private moveParade?: (distance: number, dt: number) => void;
   private moveLife?: (dt: number) => void;
@@ -41,6 +43,7 @@ export class ParkScene extends Phaser.Scene {
 
   preload(): void {
     loadSet(this, 'scene-district-' + this.district);
+    if (this.district === 'park') loadToyImages(this, coachNames);
     for (const p of PLACES) if (p.zone === this.district) loadSet(this, 'scene-place-' + p.id);
     loadToyImages(this, MINI_GAMES.map((game) => game.iconTexture));
     loadMarchers(this, getEarnedStickers());
@@ -59,6 +62,7 @@ export class ParkScene extends Phaser.Scene {
       this.album = undefined;
       this.moveParade = undefined;
       this.moveLife = undefined;
+      this.moveTrain = undefined;
     });
     this.gesture = new ScenePointerGesture(this);
     this.input.on('pointerdown', this.beginGesture, this);
@@ -69,11 +73,19 @@ export class ParkScene extends Phaser.Scene {
     const places = PLACES.filter(p => p.zone === this.district);
     const models = places.map(p => landmark(this, p, owned.has(p.id)));
     const visit = ++this.visit;
+    const track = this.district === 'park'
+      ? import('../ui/mapTrain').then(({ mapTrain }) => {
+          if (visit !== this.visit) return;
+          const train = mapTrain(this, key);
+          this.moveTrain = train.update;
+          return train.surface;
+        }).catch(error => { console.warn('Could not load map train', error); })
+      : undefined;
     if (isThreeEnabled('hub') && getPerformanceProfile().webgl) {
-      void import('../three/play/ParkWorld').then(({ ParkWorld }) => {
+      void Promise.all([import('../three/play/ParkWorld'), track]).then(([{ ParkWorld }, surface]) => {
         if (visit !== this.visit) return;
         const world = this.world = new ParkWorld(this);
-        world.build(places, key);
+        world.build(places, surface?.texture.key ?? key);
         if (!world.start()) {
           world.dispose();
           this.world = undefined;
@@ -81,6 +93,7 @@ export class ParkScene extends Phaser.Scene {
         }
         this.scene.setVisible(false, 'BackdropScene');
         terrain(false);
+        surface?.setVisible(false);
         models.forEach(model => model.setVisible(false));
       }).catch(error => {
         if (visit !== this.visit) return;
@@ -113,6 +126,7 @@ export class ParkScene extends Phaser.Scene {
   update(_time: number, delta: number): void {
     this.world?.update(delta);
     const dt = Math.min(delta, 80) / 1000;
+    this.moveTrain?.(dt);
     this.distance = (this.distance + dt * 96) % ROUTES[this.district].length;
     this.moveParade?.(this.distance, dt);
     this.moveLife?.(dt);
@@ -231,9 +245,10 @@ export class ParkScene extends Phaser.Scene {
     games.forEach((place, i) => {
       const s = getStickerForGame(place.id)!;
       const got = owned.has(s.id);
-      const row = Math.floor(i / 6);
-      const columns = Math.min(6, games.length - row * 6);
-      const x = (i % 6 - (columns - 1) / 2) * 145;
+      const perRow = Math.ceil(games.length / 3);
+      const row = Math.floor(i / perRow);
+      const columns = Math.min(perRow, games.length - row * perRow);
+      const x = (i % perRow - (columns - 1) / 2) * 130;
       const y = (row - 1) * 145 - 22;
       const frame = this.add.graphics();
       frame.fillStyle(s.color, got ? .21 : .07).fillRoundedRect(x - 64, y - 66, 128, 132, 30);

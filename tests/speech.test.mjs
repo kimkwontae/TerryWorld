@@ -125,8 +125,8 @@ test('every built-in Korean prompt has a matching built-in English recording', (
     checked += 1;
     assert.ok(enFiles[speechPath('en', enText)], `${ko} -> ${enText}`);
   }
-  assert.equal(Object.keys(koFiles).length, 252);
-  assert.equal(Object.keys(enFiles).length, 251);
+  assert.equal(Object.keys(koFiles).length, 256);
+  assert.equal(Object.keys(enFiles).length, 255);
   assert.ok(checked >= 171, `checked ${checked}`);
 });
 

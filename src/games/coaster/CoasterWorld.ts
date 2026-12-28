@@ -2,8 +2,10 @@ import * as T from 'three';
 import type Phaser from 'phaser';
 import { PLACES } from '../../data/parkMap';
 import { ThreeSceneBase } from '../../three/ThreeSceneBase';
-import { landmarkMesh } from '../../three/play/ParkWorld';
-import models from '../../three/play/parkModels.json';
+import { attraction, disposeShapes, part, toyPaint, wheelModel } from '../../three/play/landmarks';
+import { coachColors } from '../../data/rides';
+import { scale, wheelSite, type Orbit } from '../wheel/orbit';
+import paths from '../../data/paradePaths.json';
 import { Toys, gold, cream, mint } from '../../three/play/Toys';
 import { clearOfTrack, frame, needsSupport, samples, type Ride } from './track';
 
@@ -11,12 +13,30 @@ const red = 0xf94e56;
 const blue = 0x2386ba;
 export const sites = PLACES.filter(p => p.zone === 'park' && p.id !== 'coaster');
 
-export function aim(camera: T.PerspectiveCamera, ride: Ride) {
+export function aim(camera: T.PerspectiveCamera, ride: Ride, orbit?: Orbit) {
+  if (orbit) {
+    const { x, y, z } = orbit.eye;
+    const distance = Math.hypot(640 - x, z - 295);
+    const elevation = Math.atan2(86 - y, distance);
+    camera.position.set(x, y, z);
+    camera.rotation.set(
+      T.MathUtils.clamp(elevation + orbit.pitch, -1.48, .38),
+      -Math.atan2(640 - x, z - 295) - orbit.yaw, 0, 'YXZ');
+    camera.fov = 71 + 10 * T.MathUtils.smoothstep(y, 170, 480);
+    camera.near = 2;
+    camera.far = 3600;
+    camera.updateProjectionMatrix();
+    return;
+  }
   const { center, normal, forward } = frame(ride.distance);
   const ahead = frame(ride.distance + 38);
   camera.position.copy(center).addScaledVector(normal, 23);
   camera.up.copy(normal).lerp(ahead.normal, .25).normalize();
   const look = forward.lerp(ahead.forward, .48).addScaledVector(normal, -.16);
+  // On the high straights look into the park, then ease back onto the rails.
+  const inward = new T.Vector3(640, 63, 325).sub(camera.position).normalize();
+  const vista = T.MathUtils.smoothstep(center.y, 100, 230) * (1 - T.MathUtils.smoothstep(Math.abs(forward.y), .22, .6));
+  look.lerp(inward, .37 * vista);
   camera.lookAt(look.add(camera.position));
   camera.fov = 65 + ride.speed * .04;
   camera.near = 1;
@@ -26,20 +46,26 @@ export function aim(camera: T.PerspectiveCamera, ride: Ride) {
 
 export class CoasterWorld extends ThreeSceneBase {
   private readonly toys: Toys;
-  private readonly paint = new T.MeshPhongMaterial({ vertexColors: true, shininess: 15 });
+  private readonly paint = toyPaint();
+  private readonly landmarks = new T.Group();
+  private wheel?: ReturnType<typeof wheelModel>;
+  private readonly train: T.Mesh[] = [];
+  private readonly orbit?: Orbit;
+  private elapsed = 0;
   private readonly rail = new T.MeshPhongMaterial({ color: red, shininess: 40 });
   private readonly meshes: T.BufferGeometry[] = [];
   private ride: Ride;
 
-  constructor(scene: Phaser.Scene, ride: Ride) {
+  constructor(scene: Phaser.Scene, ride: Ride, orbit?: Orbit) {
     super(scene, { cameraMode: 'perspective' });
     this.ride = ride;
+    this.orbit = orbit;
     this.toys = new Toys(this.scene);
   }
 
   build() {
     this.scene.background = new T.Color(0x83dbff);
-    this.scene.fog = new T.Fog(0xbfefff, 390, 1550);
+    this.scene.fog = new T.Fog(0xbfefff, 770, 1920);
     this.toys.begin();
     this.land();
     this.rails();
@@ -50,19 +76,50 @@ export class CoasterWorld extends ThreeSceneBase {
   private land() {
     const a = this.toys;
     a.flat(640, -6, 360, 4800, 10, 4800, 0x8ddc80);
+    this.scene.add(this.landmarks);
     for (const p of sites) {
-      const geo = landmarkMesh(models[p.id as keyof typeof models]);
-      this.meshes.push(geo);
-      const mesh = new T.Mesh(geo, this.paint);
-      const size = p.id === 'gate' ? p.size : p.size * .82;
+      if (p.id === 'wheel') continue;
+      const mesh = attraction(p.id, this.paint);
+      const size = p.id === 'gate' ? p.size : p.size * .91;
       mesh.scale.setScalar(size);
-      // Remove the baked bird's-eye tilt of the map before placing on level ground.
+      mesh.rotation.order = 'YXZ';
       mesh.rotation.x = -Math.PI / 10;
+      mesh.rotation.y = Math.atan2(630 - p.x, Math.max(280, 530 - p.y)) * .72;
       mesh.position.set(p.x, 2, p.y);
-      this.scene.add(mesh);
-      a.ball(p.x, 0, p.y, 243 * size, 7, 165 * size, p.id === 'aquarium' || p.id === 'duck-boat' ? 0x36cbe5 : cream);
-      a.link(p.x, -16, p.y, 640, -16, 390, 38, 0xffdf96);
+      this.landmarks.add(mesh);
+      const water = p.id === 'aquarium' || p.id === 'duck-boat';
+      a.ball(p.x, 0, p.y, 238 * size, 8, 177 * size, cream);
+      a.ball(p.x, 2, p.y, 220 * size, 8, 158 * size, water ? 0x35d3ee : 0xffce88);
     }
+    if (!this.orbit) {
+      this.wheel = wheelModel(this.paint);
+      this.wheel.root.position.set(wheelSite.x, 0, wheelSite.y);
+      this.wheel.root.scale.setScalar(scale);
+      this.landmarks.add(this.wheel.root);
+    } else {
+      // In the cabin the window frame is drawn by WheelScene.
+      a.ball(wheelSite.x, 0, wheelSite.y, 235, 8, 110, cream);
+      for (const color of coachColors) {
+        const car = part(`coach-${color}`, this.paint);
+        car.scale.setScalar(.62);
+        this.landmarks.add(car);
+        this.train.push(car);
+      }
+    }
+    // Follow the same promenade that the sticker parade uses on the home map.
+    paths.park.forEach(([x, z], i, path) => {
+      const [u, v] = path[(i + 1) % path.length];
+      a.flat((x + u) / 2, 0, (z + v) / 2, 60, 1, Math.hypot(x - u, z - v) + 8,
+        0xffdc9a, Math.atan2(x - u, z - v));
+    });
+    a.ball(640, 1, 486, 196, 2, 142, cream);
+    a.ball(640, 2, 486, 173, 2, 125, 0xffcb88);
+    a.ball(640, 8, 561, 121, 22, 121, cream);
+    a.ball(640, 16, 561, 110, 10, 110, 0x56d5ff);
+    a.ball(640, 33, 561, 22, 54, 22, 0x56d5ff);
+    a.ball(640, 50, 561, 68, 14, 68, 0x56d5ff);
+    a.ball(640, 69, 561, 21, 34, 21, 0x56d5ff);
+    a.ball(640, 88, 561, 23, 23, 23, gold);
     for (let i = 0; i < 52; i++) {
       const t = i * Math.PI / 26, s = Math.sin(t), c = Math.cos(t);
       a.ball(640 + 1140 * c, -32, 360 + 833 * s, 304, 310 + 175 * Math.sin(7 * t), 330,
@@ -72,9 +129,10 @@ export class CoasterWorld extends ThreeSceneBase {
         for (let j = -1; j <= 1; j++) a.light(x + j * 53, y - Math.abs(j) * 16, z + 27 * j, 116, 88, 120, 0xfffdf6);
       }
     }
-    for (let i = 1; i <= 290; i++) {
+    for (let i = 1; i <= 210; i++) {
       const x = (i * 483.12 % 1720) - 220, z = (i * 286.63 % 1060) - 170;
       if (sites.some(p => Math.hypot(p.x - x, p.y - z) < 114)) continue;
+      if (paths.park.some(([u, v]) => Math.hypot(u - x, v - z) < 41)) continue;
       const h = 13 + (i * 29) % 27;
       if (!clearOfTrack(x, z, h * 1.7, h / 2)) continue;
       a.flat(x, h / 2, z, 6, h, 6, 0xa36a49);
@@ -105,7 +163,7 @@ export class CoasterWorld extends ThreeSceneBase {
       const left = p.clone().addScaledVector(side, -16);
       const right = p.clone().addScaledVector(side, 16);
       a.link(left.x, left.y, left.z, right.x, right.y, right.z, 3.6, i % 4 ? cream : gold);
-      if (i % 5 === 0 && needsSupport(center)) {
+      if (i % 6 === 0 && needsSupport(center)) {
         a.rod(p.x, p.y / 2 - 2, p.z, 6, p.y - 2, blue);
         a.rod(p.x, 3, p.z, 14, 8, mint);
         for (const end of [left, right]) {
@@ -136,9 +194,19 @@ export class CoasterWorld extends ThreeSceneBase {
     });
   }
 
-  protected onUpdate() { aim(this.cameraManager.perspective, this.ride); }
+  protected onUpdate(dt = 0) {
+    this.elapsed += dt;
+    this.wheel?.turn(this.elapsed * .25);
+    this.train.forEach((car, i) => {
+      const { center, normal, forward, side } = frame(this.ride.distance - i * 51);
+      car.position.copy(center).addScaledVector(normal, 7);
+      car.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(forward, normal, side));
+    });
+    aim(this.cameraManager.perspective, this.ride, this.orbit);
+  }
 
   protected onDispose() {
+    disposeShapes(this.landmarks);
     this.toys.dispose();
     this.meshes.forEach(g => g.dispose());
     this.rail.dispose();

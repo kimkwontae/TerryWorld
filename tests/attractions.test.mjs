@@ -135,11 +135,11 @@ test('art and English cues are available and new stickers append to an old album
     assert.ok(en[f.hint] && en[f.name]);
     assert.ok(images.includes('scoop-' + f.key) && images.includes('tub-' + f.key));
   }
-  const fresh = ['ice-cream', 'duck-boat', 'carousel', 'police', 'coaster'];
+  const fresh = ['ice-cream', 'duck-boat', 'carousel', 'police', 'coaster', 'wheel'];
   const legacy = MINI_GAMES.map(g => g.id).filter(id => !fresh.includes(id)).reverse();
   assert.equal(legacy.length, 13);
   const earned = inCollectionOrder(MINI_GAMES, [...legacy, ...fresh, ...fresh]);
-  assert.equal(earned.length, 18);
+  assert.equal(earned.length, 19);
   assert.deepEqual(earned.map(g => g.id), [...legacy, ...fresh]);
   for (const g of earned.slice(13)) {
     assert.ok(en[g.title] && en[g.stickerLabel] && images.includes(g.iconTexture));

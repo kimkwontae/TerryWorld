@@ -32,6 +32,7 @@
   "bg-pine",
   "bg-snowman",
   "bg-tree",
+  "bumper-toy",
   "car-red",
   "character-dad",
   "character-mom",
@@ -42,6 +43,9 @@
   "charm-2",
   "claw-arm",
   "claw-head",
+  "coach-blue",
+  "coach-gold",
+  "coach-red",
   "coaster-car",
   "coaster-front",
   "coaster-seat",
@@ -217,5 +221,10 @@
   "vehicle-taxi",
   "vehicle-train",
   "vehicle-truck",
-  "waffle"
+  "waffle",
+  "wheel-blue",
+  "wheel-gold",
+  "wheel-mint",
+  "wheel-pink",
+  "wheel-red"
 ]

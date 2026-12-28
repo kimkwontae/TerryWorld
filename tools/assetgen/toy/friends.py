@@ -103,13 +103,14 @@ CAST={
  'racer':(RED,NAVY,'583422','ffd7ad'),'thief':(NAVY,BLACK,'56352e','ffcf99')
 }
 
-def person(a,k,step=0,wave=0,riding=False,cap=PURPLE,cuffed=False):
+def person(a,k,step=0,wave=0,riding=False,cap=PURPLE,cuffed=False,driving=False):
     shirt,pants,hair,skin=CAST[k]
     b=a.ball
     female=k in ('mom','mom-chef','aunt','teacher','doctor','terri')
     long=k in ('mom','mom-chef','teacher','doctor')
     if long:a.box(0,110,-27,153,151,70,hair,46)
     for i in (-1,1):
+        if driving:continue
         if riding:
             if i==1:
                 a.rod((-8,179,5),(23,193,45),41,pants)
@@ -124,6 +125,11 @@ def person(a,k,step=0,wave=0,riding=False,cap=PURPLE,cuffed=False):
         b(dx,foot+19,i*step*11+7,47,13,66,WHITE)
     a.box(0,164,0,98,80,76,shirt,27,t=.06)
     for i in (-1,1):
+        if driving:
+            a.rod((i*45,148,0),(i*48,164,42),29,shirt)
+            a.rod((i*48,164,42),(i*41,148,83),26,shirt)
+            b(i*41,148,83,33,32,30,skin)
+            continue
         if cuffed:
             a.rod((i*45,148,0),(i*58,180,24),31,shirt)
             a.rod((i*58,180,24),(i*31,173,62),29,shirt)

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PLACES } from '../src/data/parkMap.ts';
-import { frame, length, Ride, samples, clearOfTrack, needsSupport } from '../src/games/coaster/track.ts';
+import { frame, length, drops, Ride, samples, clearOfTrack, needsSupport } from '../src/games/coaster/track.ts';
 import { onSeat } from '../src/games/coaster/boarding.ts';
 
 test('the drag target covers the seat and gives room for small fingers', () => {
@@ -17,7 +17,10 @@ test('the closed track returns to the station facing the right way and clears th
   assert.ok(start.center.distanceTo(end.center) < .001);
   assert.ok(start.forward.distanceTo(end.forward) < .001);
   const castle = PLACES.find(p => p.zone === 'park' && p.id === 'gate');
-  assert.ok(clearOfTrack(castle.x, castle.y, 300, 95));
+  assert.ok(clearOfTrack(castle.x, castle.y, 300, 104));
+  const duck = PLACES.find(p => p.id === 'duck-boat');
+  assert.ok(clearOfTrack(duck.x, duck.y, 125, 76));
+  assert.deepEqual(drops.map(peak => peak.cheer), [true, false, true]);
   assert.ok(!clearOfTrack(station.x, station.y, 70, 18));
   assert.ok(samples.some(({ center }) => !needsSupport(center)), 'bridge over lower rails');
   assert.ok(samples.some(({ center }) => center.y > 230));

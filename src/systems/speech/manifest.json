@@ -1,6 +1,26 @@
 {
   "version": 1,
   "lines": {
+    "start-wheel": {
+      "ko": "관람차를 타 볼까? 마음에 드는 칸을 톡 눌러 봐!",
+      "en": "Pick a cabin to ride the Ferris wheel!",
+      "file": "start-wheel.mp3"
+    },
+    "wheel-look": {
+      "ko": "손가락으로 쓱 밀어서 둘러봐!",
+      "en": "Swipe to look around!",
+      "file": "wheel-look.mp3"
+    },
+    "wheel-sky": {
+      "ko": "우와, 저기 성이 보여!",
+      "en": "Wow, I can see the castle!",
+      "file": "wheel-sky.mp3"
+    },
+    "wheel-done": {
+      "ko": "한 바퀴 다 돌았다!",
+      "en": "We went all the way around!",
+      "file": "wheel-done.mp3"
+    },
     "police-pair": {
       "ko": "어? 이번엔 두 명이네!",
       "en": "Oh! There are two this time!",

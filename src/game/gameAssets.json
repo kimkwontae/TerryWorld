@@ -26,6 +26,8 @@
     "star"
   ],
   "games": {
+    "wheel": ["bg-ferris", "bg-tree", "wheel-red", "wheel-blue", "wheel-gold", "wheel-mint", "wheel-pink",
+      "coach-red", "coach-blue", "coach-gold"],
     "coaster": [
       "coaster-car", "coaster-front", "coaster-seat", "person-kid", "rider-kid", "bg-tree"
     ],
@@ -61,7 +63,7 @@
       "food-shrimp"
     ],
     "bumper-cars": [
-      "car-red"
+      "bumper-toy"
     ],
     "train-travel": [
       "bg-cactus",

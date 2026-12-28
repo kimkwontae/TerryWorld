@@ -197,10 +197,10 @@ export class CoasterScene extends AttractionScene {
     }
     this.world?.update(delta);
     this.fallback?.update();
-    for (const drop of [901, 2470, 4090]) {
-      if (before < drop && r.distance >= drop) {
+    for (const { distance, cheer } of this.route!.drops) {
+      if (before < distance && r.distance >= distance) {
         AudioManager.sfx('whoosh');
-        if (drop !== 2470) Voice.speak('우와, 신난다!');
+        if (cheer) Voice.speak('우와, 신난다!');
       }
     }
     if (r.distance > 180 && r.distance < 635 && Math.floor(before / 48) < Math.floor(r.distance / 48)) {

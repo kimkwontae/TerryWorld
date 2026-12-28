@@ -18,18 +18,16 @@ import {
   type DriveInput,
 } from './bumperPhysics';
 
-import { makeCone, makeToyCar, PAINT, WHEEL_RADIUS } from './toyCar';
+import { paints } from '../../data/rides';
+import { Toys, gold, cream, mint } from '../play/Toys';
+import { attraction, toyPaint, wheelModel } from '../play/landmarks';
+import { makeCone, makeToyCar, WHEEL_RADIUS } from './toyCar';
 import {
   makeFloorTexture,
   makeMatteMaterial,
   makeSkyTexture,
   makeStarShape,
 } from './bumperTextures';
-import {
-  addSeatedDriver,
-  createDriverResources,
-  type DriverResources,
-} from './bumperDriver';
 
 const WALL_RADIUS = ARENA_RADIUS + 0.58;
 const WALL_HEIGHT = 0.95;
@@ -55,6 +53,7 @@ interface WheelSet {
 interface CarEntity {
   group: THREE.Group;
   body: THREE.Group;
+  driver: THREE.Object3D;
   wheels: WheelSet;
   motion: CarMotion;
   isPlayer: boolean;
@@ -103,17 +102,13 @@ export class BumperArena3D extends ThreeSceneBase {
   private starGlowMaterial: THREE.MeshBasicMaterial | null = null;
   private starRingGeometry: THREE.RingGeometry | null = null;
   private readonly allCars: CarEntity[] = [];
-  private driverResources: DriverResources | null = null;
+  private readonly paint = toyPaint();
+  private readonly toys: Toys;
+  private readonly wheel = wheelModel(this.paint);
   private readonly desiredCameraPosition = new THREE.Vector3();
   private readonly desiredCameraLook = new THREE.Vector3();
   private starsCollected = 0;
   private completed = false;
-  private cloudGroup: THREE.Group | null = null;
-  private readonly decorBalloons: Array<{
-    group: THREE.Group;
-    baseY: number;
-    phase: number;
-  }> = [];
   private cameraInitialized = false;
   private shakeTime = 0;
   private clock = 0;
@@ -135,7 +130,7 @@ export class BumperArena3D extends ThreeSceneBase {
     camera.far = 160;
     camera.updateProjectionMatrix();
 
-    this.buildLights();
+    this.toys = new Toys(this.scene);
     this.buildScenery();
     this.buildArena();
   }
@@ -211,495 +206,81 @@ export class BumperArena3D extends ThreeSceneBase {
     this.updateCarVisuals(dt);
     this.updateCamera(dt);
     this.updateEffects(dt);
-    this.updateSceneryMotion();
+    this.wheel.turn(this.clock * .29);
   }
 
   protected onDispose(): void {
     if (this.scene.background instanceof THREE.Texture) {
       this.scene.background.dispose();
     }
-    this.cloudGroup = null;
-    this.decorBalloons.length = 0;
-    this.stars.length = 0;
-    this.allCars.length = 0;
-    this.driverResources = null;
-    this.starPickupGeometry?.dispose();
-    this.starPickupGeometry = null;
-    this.starPickupMaterial?.dispose();
-    this.starPickupMaterial = null;
-    this.starGlowMaterial?.dispose();
-    this.starGlowMaterial = null;
-    this.starRingGeometry?.dispose();
-    this.starRingGeometry = null;
-    for (const effect of this.effects) {
-      this.scene.remove(effect.mesh);
-      effect.mesh.material.dispose();
+    // The arena instances and cars share geometry, paint and texture maps.
+    const resources = new Set<{ dispose(): void }>([this.starGeometry]);
+    for (const resource of [this.starPickupGeometry, this.starPickupMaterial,
+      this.starGlowMaterial, this.starRingGeometry]) {
+      if (resource) resources.add(resource);
     }
-    this.effects.length = 0;
-    this.scene.traverse((object) => {
-      const mesh = object as THREE.Mesh;
-      if (mesh.geometry) {
-        mesh.geometry.dispose();
-      }
-      const materials = Array.isArray(mesh.material)
-        ? mesh.material
-        : mesh.material
-          ? [mesh.material]
-          : [];
-      materials.forEach((material) => {
-        Object.values(material as unknown as Record<string, unknown>).forEach((value) => {
-          if (value instanceof THREE.Texture) {
-            value.dispose();
-          }
-        });
-        material.dispose();
-      });
-    });
-    this.starGeometry.dispose();
-  }
-
-  private buildLights(): void {
-    const hemisphere = new THREE.HemisphereLight(0xffffff, 0xa9d3b4, 2.2);
-    this.scene.add(hemisphere);
-
-    const sun = new THREE.DirectionalLight(0xffffff, 2.4);
-    sun.position.set(-8, 16, 9);
-    this.scene.add(sun);
-
-    if (!isLowPerformance()) {
-      const fill = new THREE.DirectionalLight(0xfff2d8, 0.7);
-      fill.position.set(-10, 8, -8);
-      this.scene.add(fill);
-    }
-  }
-
-  private buildScenery(): void {
-    // Soft layered lawn with a cream walking path around the arena.
-    const park = new THREE.Mesh(
-      new THREE.CircleGeometry(42, 72),
-      makeMatteMaterial({ color: 0x9fdfb2, roughness: 1 }),
-    );
-    park.rotation.x = -Math.PI / 2;
-    park.position.y = -0.08;
-    this.scene.add(park);
-
-    const lawn = new THREE.Mesh(
-      new THREE.CircleGeometry(32, 64),
-      makeMatteMaterial({ color: 0xb8ebc6, roughness: 1 }),
-    );
-    lawn.rotation.x = -Math.PI / 2;
-    lawn.position.y = -0.075;
-    this.scene.add(lawn);
-
-    const path = new THREE.Mesh(
-      new THREE.RingGeometry(WALL_RADIUS + 0.62, WALL_RADIUS + 2.0, 64),
-      makeMatteMaterial({ color: 0xfff0da, roughness: 1 }),
-    );
-    path.rotation.x = -Math.PI / 2;
-    path.position.y = -0.062;
-    this.scene.add(path);
-
-    const pathTrim = new THREE.Mesh(
-      new THREE.RingGeometry(WALL_RADIUS + 0.5, WALL_RADIUS + 0.66, 64),
-      makeMatteMaterial({ color: 0xffd39f, roughness: 0.95 }),
-    );
-    pathTrim.rotation.x = -Math.PI / 2;
-    pathTrim.position.y = -0.058;
-    this.scene.add(pathTrim);
-
-    this.buildTreesAndBushes();
-    this.buildFlowers();
-    this.buildBunting();
-    this.buildClouds();
-    this.buildBalloons();
-  }
-
-  private buildTreesAndBushes(): void {
-    const dummy = new THREE.Object3D();
-    const makeMatrix = (
-      x: number,
-      y: number,
-      z: number,
-      sx: number,
-      sy: number,
-      sz: number,
-      ry = 0,
-    ): THREE.Matrix4 => {
-      dummy.position.set(x, y, z);
-      dummy.rotation.set(0, ry, 0);
-      dummy.scale.set(sx, sy, sz);
-      dummy.updateMatrix();
-      return dummy.matrix.clone();
-    };
-    const matrix = new THREE.Matrix4();
-    const multiply = (tree: THREE.Matrix4, local: THREE.Matrix4): THREE.Matrix4 =>
-      new THREE.Matrix4().multiplyMatrices(tree, local);
-
-    const leafColors = [0x5fbf86, 0x71cc91, 0x4fae78, 0x86d89c, 0x6ec98d];
-    const leafColor = new THREE.Color();
-
-    const trunkGeometry = new THREE.CylinderGeometry(0.16, 0.22, 1, 6);
-    const pineGeometry = new THREE.ConeGeometry(1, 2.3, 7);
-    const topPineGeometry = new THREE.ConeGeometry(0.72, 1.7, 7);
-    const roundGeometry = new THREE.SphereGeometry(1, 10, 8);
-
-    const treeCount = 20;
-    const trunks = new THREE.InstancedMesh(
-      trunkGeometry,
-      makeMatteMaterial({ color: 0xb9855b, roughness: 1 }),
-      treeCount,
-    );
-    const pineLower = new THREE.InstancedMesh(
-      pineGeometry,
-      makeMatteMaterial({ color: 0xffffff, roughness: 0.9 }),
-      treeCount,
-    );
-    const pineUpper = new THREE.InstancedMesh(
-      topPineGeometry,
-      makeMatteMaterial({ color: 0xffffff, roughness: 0.9 }),
-      treeCount,
-    );
-    const roundCrowns = new THREE.InstancedMesh(
-      roundGeometry,
-      makeMatteMaterial({ color: 0xffffff, roughness: 0.9 }),
-      treeCount,
-    );
-    const roundSides = new THREE.InstancedMesh(
-      roundGeometry,
-      makeMatteMaterial({ color: 0xffffff, roughness: 0.9 }),
-      treeCount * 2,
-    );
-    let pineLowerCount = 0;
-    let pineUpperCount = 0;
-    let roundCrownCount = 0;
-    let roundSideCount = 0;
-    let trunkCount = 0;
-    const leafMeshes = [pineLower, pineUpper, roundCrowns, roundSides];
-    const leafCounts = new Map<THREE.InstancedMesh, number>([
-      [pineLower, 0],
-      [pineUpper, 0],
-      [roundCrowns, 0],
-      [roundSides, 0],
-    ]);
-    const setLeaf = (mesh: THREE.InstancedMesh, index: number, mat: THREE.Matrix4, color: number): void => {
-      mesh.setMatrixAt(index, mat);
-      leafColor.setHex(color);
-      mesh.setColorAt(index, leafColor);
-      leafCounts.set(mesh, index + 1);
-    };
-
-    for (let index = 0; index < treeCount; index += 1) {
-      const angle = (index / treeCount) * Math.PI * 2 + 0.14;
-      const radius = WALL_RADIUS + 5.6 + ((index * 7) % 5) * 1.45;
-      const scale = 0.82 + ((index * 3) % 4) * 0.1;
-      const treeMatrix = makeMatrix(
-        Math.cos(angle) * radius,
-        -0.06,
-        Math.sin(angle) * radius,
-        scale,
-        scale,
-        scale,
-        index * 0.7,
-      );
-      trunks.setMatrixAt(
-        trunkCount,
-        multiply(treeMatrix, makeMatrix(0, 0.5, 0, 1, 1, 1)),
-      );
-      trunkCount += 1;
-
-      const color = leafColors[index % leafColors.length];
-      if (index % 3 === 0) {
-        matrix.multiplyMatrices(treeMatrix, makeMatrix(0, 1.85, 0, 1, 1, 1));
-        setLeaf(pineLower, pineLowerCount, matrix, color);
-        pineLowerCount += 1;
-        matrix.multiplyMatrices(treeMatrix, makeMatrix(0, 3.0, 0, 1, 1, 1));
-        setLeaf(pineUpper, pineUpperCount, matrix, color);
-        pineUpperCount += 1;
-      } else {
-        matrix.multiplyMatrices(treeMatrix, makeMatrix(0, 2.25, 0, 1.05, 1.1, 1.05));
-        setLeaf(roundCrowns, roundCrownCount, matrix, color);
-        roundCrownCount += 1;
-        matrix.multiplyMatrices(treeMatrix, makeMatrix(0.6, 1.95, 0.15, 0.72, 0.72, 0.72));
-        setLeaf(roundSides, roundSideCount, matrix, color);
-        roundSideCount += 1;
-        matrix.multiplyMatrices(treeMatrix, makeMatrix(-0.55, 2.0, -0.1, 0.68, 0.68, 0.68));
-        setLeaf(roundSides, roundSideCount, matrix, color);
-        roundSideCount += 1;
-      }
-    }
-    trunks.count = trunkCount;
-    trunks.instanceMatrix.needsUpdate = true;
-    pineLower.count = pineLowerCount;
-    pineUpper.count = pineUpperCount;
-    roundCrowns.count = roundCrownCount;
-    roundSides.count = roundSideCount;
-    leafMeshes.forEach((mesh) => {
-      const count = leafCounts.get(mesh) ?? 0;
-      mesh.count = count;
-      mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) {
-        mesh.instanceColor.needsUpdate = true;
+    this.scene.traverse(object => {
+      if (!(object instanceof THREE.Mesh)) return;
+      if (object instanceof THREE.InstancedMesh) resources.add(object);
+      resources.add(object.geometry);
+      for (const m of Array.isArray(object.material) ? object.material : [object.material]) {
+        if (resources.has(m)) continue;
+        resources.add(m);
+        for (const value of Object.values(m)) {
+          if (value instanceof THREE.Texture) resources.add(value);
+        }
       }
     });
-    this.scene.add(trunks, pineLower, pineUpper, roundCrowns, roundSides);
-
-    // Rounded bushes hugging the outside of the path.
-    const bushCount = 24;
-    const bushes = new THREE.InstancedMesh(
-      new THREE.SphereGeometry(1, 10, 8),
-      makeMatteMaterial({ color: 0xffffff, roughness: 0.9 }),
-      bushCount,
-    );
-    let bushIndex = 0;
-    const addBushSphere = (x: number, y: number, z: number, sx: number, sy: number, sz: number, color: number): void => {
-      bushes.setMatrixAt(bushIndex, makeMatrix(x, y, z, sx, sy, sz));
-      leafColor.setHex(color);
-      bushes.setColorAt(bushIndex, leafColor);
-      bushIndex += 1;
-    };
-    for (let index = 0; index < 8; index += 1) {
-      const angle = (index / 8) * Math.PI * 2 + 0.4;
-      const radius = WALL_RADIUS + 4.2 + (index % 2) * 0.6;
-      const x = Math.cos(angle) * radius;
-      const z = Math.sin(angle) * radius;
-      const color = leafColors[(index + 2) % leafColors.length];
-      addBushSphere(x, 0.28, z, 0.69, 0.47, 0.63, color);
-      addBushSphere(x - 0.45, 0.23, z + 0.12, 0.47, 0.385, 0.44, color);
-      addBushSphere(x + 0.45, 0.26, z - 0.08, 0.44, 0.374, 0.43, color);
-    }
-    bushes.count = bushIndex;
-    bushes.instanceMatrix.needsUpdate = true;
-    if (bushes.instanceColor) {
-      bushes.instanceColor.needsUpdate = true;
-    }
-    this.scene.add(bushes);
+    for (const resource of resources) resource.dispose();
+    this.stars.length = this.allCars.length = this.effects.length = 0;
+    this.starPickupGeometry = this.starRingGeometry = null;
+    this.starPickupMaterial = this.starGlowMaterial = null;
   }
 
-  private buildFlowers(): void {
-    const count = 54;
-    const geometry = new THREE.SphereGeometry(0.105, 8, 6);
-    const material = makeMatteMaterial({ color: 0xffffff, roughness: 0.8 });
-    const flowers = new THREE.InstancedMesh(geometry, material, count);
-    const colors = [0xff8fb3, 0xffd166, 0xffffff, 0xc4b5fd, 0x7dd3fc, 0xffa07a];
-    const dummy = new THREE.Object3D();
-    const color = new THREE.Color();
-    for (let index = 0; index < count; index += 1) {
-      const angle = index * 2.399 + 0.3;
-      const radius = WALL_RADIUS + 2.35 + ((index * 11) % 7) * 0.58;
-      dummy.position.set(
-        Math.cos(angle) * radius,
-        0.1 + (index % 3) * 0.015,
-        Math.sin(angle) * radius,
-      );
-      dummy.scale.set(1, 0.7, 1);
-      dummy.rotation.set(0, angle, 0);
-      dummy.updateMatrix();
-      flowers.setMatrixAt(index, dummy.matrix);
-      color.setHex(colors[index % colors.length]);
-      flowers.setColorAt(index, color);
-    }
-    flowers.instanceMatrix.needsUpdate = true;
-    if (flowers.instanceColor) {
-      flowers.instanceColor.needsUpdate = true;
-    }
-    this.scene.add(flowers);
-  }
-
-  private buildBunting(): void {
-    const poleCount = 8;
-    const poleRadius = WALL_RADIUS + 3.1;
-    const poleHeight = 4.35;
-    const poleGeometry = new THREE.CylinderGeometry(0.07, 0.095, poleHeight, 8);
-    const poleMaterial = makeMatteMaterial({ color: 0xffffff, roughness: 0.7 });
-    const lampGeometry = new THREE.SphereGeometry(0.23, 10, 8);
-    const lampMaterial = makeMatteMaterial({
-      color: 0xfff2b8,
-      emissive: 0xffcc66,
-      emissiveIntensity: 0.45,
-      roughness: 0.6,
-    });
-    const poles = new THREE.InstancedMesh(poleGeometry, poleMaterial, poleCount);
-    const lamps = new THREE.InstancedMesh(lampGeometry, lampMaterial, poleCount);
-    const dummy = new THREE.Object3D();
-    const tops: Array<{ x: number; z: number }> = [];
-    for (let index = 0; index < poleCount; index += 1) {
-      const angle = (index / poleCount) * Math.PI * 2;
-      const x = Math.cos(angle) * poleRadius;
-      const z = Math.sin(angle) * poleRadius;
-      tops.push({ x, z });
-      dummy.position.set(x, poleHeight / 2, z);
-      dummy.rotation.set(0, 0, 0);
-      dummy.scale.set(1, 1, 1);
-      dummy.updateMatrix();
-      poles.setMatrixAt(index, dummy.matrix);
-      dummy.position.set(x, poleHeight + 0.1, z);
-      dummy.updateMatrix();
-      lamps.setMatrixAt(index, dummy.matrix);
-    }
-    poles.instanceMatrix.needsUpdate = true;
-    lamps.instanceMatrix.needsUpdate = true;
-    this.scene.add(poles, lamps);
-
-    const flagGeometry = new THREE.BufferGeometry();
-    flagGeometry.setAttribute(
-      'position',
-      new THREE.Float32BufferAttribute([-0.17, 0, 0, 0.17, 0, 0, 0, -0.42, 0], 3),
-    );
-    flagGeometry.computeVertexNormals();
-    const flagMaterial = makeMatteMaterial({
-      color: 0xffffff,
-      roughness: 0.85,
-      side: THREE.DoubleSide,
-    });
-    const flagsPerSpan = 5;
-    const flagMesh = new THREE.InstancedMesh(
-      flagGeometry,
-      flagMaterial,
-      poleCount * flagsPerSpan,
-    );
-    const flagColors = [0xff9f6b, 0xffd166, 0x7ed6a5, 0x78c6f5, 0xb49cf2, 0xff8fb3];
-    const linePositions: number[] = [];
-    const flagColor = new THREE.Color();
-    let flagIndex = 0;
-
-    for (let span = 0; span < poleCount; span += 1) {
-      const start = tops[span];
-      const end = tops[(span + 1) % poleCount];
-      const dx = end.x - start.x;
-      const dz = end.z - start.z;
-      const tangentLength = Math.hypot(dx, dz) || 1;
-      const tx = dx / tangentLength;
-      const tz = dz / tangentLength;
-
-      const pointAt = (t: number): { x: number; y: number; z: number } => ({
-        x: start.x + dx * t,
-        y: poleHeight + 0.02 - Math.sin(Math.PI * t) * 0.62,
-        z: start.z + dz * t,
-      });
-      for (let step = 0; step < 12; step += 1) {
-        const a = pointAt(step / 12);
-        const b = pointAt((step + 1) / 12);
-        linePositions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+  private buildScenery() {
+    const a = this.toys;
+    a.begin();
+    a.flat(0, -.18, 0, 160, .2, 160, 0x8ddc80);
+    a.rod(0, -.12, 0, 32, .14, 0xffdc9a);
+    for (let i = 0; i < 38; i++) {
+      const t = i * Math.PI / 19;
+      const s = Math.sin(t), c = Math.cos(t);
+      a.ball(48 * s, -1, 48 * c, 16, 13 + 5 * s, 17, i % 2 ? mint : 0x74d77c);
+      if (i % 4 === 0) {
+        for (let j = -1; j <= 1; j++) a.light(34 * s + j * 2, 10 + 2 * c - Math.abs(j),
+          34 * c + j, 5, 4, 5, 0xfffdf6);
       }
-
-      for (let flag = 1; flag <= flagsPerSpan; flag += 1) {
-        const t = flag / (flagsPerSpan + 1);
-        const point = pointAt(t);
-        dummy.position.set(point.x, point.y - 0.04, point.z);
-        dummy.rotation.set(0, Math.atan2(-tz, tx), 0);
-        dummy.scale.setScalar(1);
-        dummy.updateMatrix();
-        flagMesh.setMatrixAt(flagIndex, dummy.matrix);
-        flagColor.setHex(flagColors[flagIndex % flagColors.length]);
-        flagMesh.setColorAt(flagIndex, flagColor);
-        flagIndex += 1;
+      const x = 19 * s, z = 19 * c;
+      const h = 1.7 + .64 * Math.sin(i * 7);
+      a.rod(x, h / 2, z, .35, h, 0xb97447);
+      a.ball(x, h, z, 2.1, h * 1.24, 2.3, i % 2 ? 0x49bf89 : 0x83d468);
+      a.ball(17 * s, .34, 17 * c, 3.5, 1.3, 2.8, 0x34ae7a);
+      a.flower(15.9 * s, .67, 15.9 * c, .88, i % 2 ? gold : 0xff7790);
+    }
+    for (let i = 0; i < 12; i++) {
+      const t = (i + .5) * Math.PI / 6, x = Math.sin(t) * 14.1, z = Math.cos(t) * 14.1;
+      a.push(x, 0, z, t);
+      a.rod(0, 1.83, 0, .15, 3.66, mint);
+      a.ball(0, 3.69, 0, .5, .5, .5, gold);
+      for (let j = 0; j < 4; j++) {
+        for (let k = 0; k < 3; k++) {
+          a.box(.24 + j * .35, 3.32 - k * .31, 0, .36, .32, .09, (k + j) % 2 ? cream : 0x304774);
+        }
       }
+      a.pop();
     }
-    flagMesh.instanceMatrix.needsUpdate = true;
-    if (flagMesh.instanceColor) {
-      flagMesh.instanceColor.needsUpdate = true;
-    }
-    this.scene.add(flagMesh);
-
-    const lineGeometry = new THREE.BufferGeometry();
-    lineGeometry.setAttribute(
-      'position',
-      new THREE.Float32BufferAttribute(linePositions, 3),
-    );
-    const lineMaterial = new THREE.LineBasicMaterial({ color: 0x8b6b55 });
-    this.scene.add(new THREE.LineSegments(lineGeometry, lineMaterial));
-  }
-
-  private buildClouds(): void {
-    const puffCount = 24;
-    const geometry = new THREE.SphereGeometry(1, 9, 7);
-    const material = makeMatteMaterial({
-      color: 0xffffff,
-      roughness: 1,
-      transparent: true,
-      opacity: 0.92,
+    a.end();
+    const skyline = ['gate', 'carousel', 'music', 'aquarium', 'train-travel', 'duck-boat', 'wheel', 'coaster'];
+    skyline.forEach((id, i) => {
+      const t = (i + .42) * Math.PI / 4;
+      const landmark = id === 'wheel' ? this.wheel.root : attraction(id, this.paint);
+      landmark.scale.setScalar(id === 'wheel' ? .069 : .061);
+      landmark.rotation.order = 'YXZ';
+      landmark.rotation.x = id === 'wheel' ? 0 : -Math.PI / 10;
+      landmark.rotation.y = -t;
+      landmark.position.set(Math.sin(t) * 27, 0, -Math.cos(t) * 27);
+      this.scene.add(landmark);
     });
-    const clouds = new THREE.Group();
-    const puffs = new THREE.InstancedMesh(geometry, material, puffCount);
-    const dummy = new THREE.Object3D();
-    for (let index = 0; index < puffCount; index += 1) {
-      const cloud = Math.floor(index / 4);
-      const puff = index % 4;
-      const angle = (cloud / 6) * Math.PI * 2 + 0.5;
-      const radius = 34 + (cloud % 3) * 4;
-      const baseX = Math.cos(angle) * radius;
-      const baseZ = Math.sin(angle) * radius;
-      const baseY = 7.4 + (cloud % 3) * 1.0;
-      const offsets =
-        puff === 0
-          ? [0, 0, 0, 1.0]
-          : puff === 1
-            ? [1.1, -0.08, 0.05, 0.78]
-            : puff === 2
-              ? [-1.05, -0.1, -0.05, 0.74]
-              : [0.25, 0.35, 0.1, 0.7];
-      dummy.position.set(baseX + Number(offsets[0]), baseY + Number(offsets[1]), baseZ + Number(offsets[2]));
-      dummy.scale.set(Number(offsets[3]) * 1.55, Number(offsets[3]) * 0.85, Number(offsets[3]) * 1.0);
-      dummy.rotation.set(0, angle, 0);
-      dummy.updateMatrix();
-      puffs.setMatrixAt(index, dummy.matrix);
-    }
-    puffs.instanceMatrix.needsUpdate = true;
-    clouds.add(puffs);
-    this.cloudGroup = clouds;
-    this.scene.add(clouds);
-  }
-
-  private buildBalloons(): void {
-    const balloonColors = [0xff8fb3, 0x7dd3fc, 0xffd166, 0xa78bfa, 0x7ed6a5];
-    const balloonGeometry = new THREE.SphereGeometry(0.62, 14, 10);
-    const basketGeometry = new THREE.ConeGeometry(0.16, 0.22, 6);
-    const stringGeometry = new THREE.CylinderGeometry(0.015, 0.015, 0.7, 5);
-    const basketMaterial = makeMatteMaterial({ color: 0xb9855b, roughness: 1 });
-    const stringMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 });
-
-    for (let index = 0; index < 5; index += 1) {
-      const group = new THREE.Group();
-      const balloonMaterial = makeMatteMaterial({
-        color: balloonColors[index % balloonColors.length],
-        roughness: 0.65,
-      });
-      const balloon = new THREE.Mesh(balloonGeometry, balloonMaterial);
-      balloon.scale.set(1, 1.25, 1);
-      const knot = new THREE.Mesh(
-        new THREE.ConeGeometry(0.09, 0.16, 6),
-        basketMaterial,
-      );
-      knot.position.y = -0.86;
-      knot.rotation.x = Math.PI;
-      const string = new THREE.Mesh(stringGeometry, stringMaterial);
-      string.position.y = -1.25;
-      const basket = new THREE.Mesh(basketGeometry, basketMaterial);
-      basket.position.y = -1.68;
-      basket.rotation.x = Math.PI;
-      group.add(balloon, knot, string, basket);
-      const angle = index * 1.35 + 0.5;
-      const radius = WALL_RADIUS + 14.5 + (index % 3) * 2.5;
-      const baseY = 5.6 + (index % 3) * 0.7;
-      group.position.set(Math.cos(angle) * radius, baseY, Math.sin(angle) * radius);
-      group.scale.setScalar(0.9 + (index % 2) * 0.15);
-      this.decorBalloons.push({
-        group,
-        baseY,
-        phase: index * 1.4,
-      });
-      this.scene.add(group);
-    }
-  }
-
-  private updateSceneryMotion(): void {
-    if (this.cloudGroup) {
-      this.cloudGroup.rotation.y = this.clock * 0.006;
-    }
-    for (const balloon of this.decorBalloons) {
-      balloon.group.position.y =
-        balloon.baseY + Math.sin(this.clock * 0.85 + balloon.phase) * 0.35;
-    }
   }
 
   private buildArena(): void {
@@ -708,6 +289,7 @@ export class BumperArena3D extends ThreeSceneBase {
       new THREE.CircleGeometry(WALL_RADIUS, isLowPerformance() ? 40 : 72),
       makeMatteMaterial({
         map: floorTexture,
+        color: 0xd9dfea,
         roughness: 0.92,
         metalness: 0,
       }),
@@ -778,7 +360,7 @@ export class BumperArena3D extends ThreeSceneBase {
       panelDummy.scale.set(1, 1, 1);
       panelDummy.updateMatrix();
       panels.setMatrixAt(index, panelDummy.matrix);
-      panelColor.setHex(PAINT[index % PAINT.length]);
+      panelColor.setHex(paints[index % paints.length]);
       panels.setColorAt(index, panelColor);
     }
     panels.instanceMatrix.needsUpdate = true;
@@ -981,9 +563,7 @@ export class BumperArena3D extends ThreeSceneBase {
     maxSpeed: number,
   ): CarEntity {
     const group = new THREE.Group();
-    const { body, wheels } = makeToyCar(colorIndex, isLowPerformance());
-    if (!this.driverResources) this.driverResources = createDriverResources();
-    addSeatedDriver(body, colorIndex, this.driverResources);
+    const { body, wheels, driver } = makeToyCar(colorIndex, this.paint);
     group.add(body);
 
     // Soft blob shadow keeps the car grounded without a shadow-map cost.
@@ -1008,6 +588,7 @@ export class BumperArena3D extends ThreeSceneBase {
       group,
       body,
       wheels,
+      driver,
       motion: { x, z, yaw, speed: 0, knockX: 0, knockZ: 0 },
       isPlayer,
       maxSpeed,
@@ -1234,6 +815,8 @@ export class BumperArena3D extends ThreeSceneBase {
         car.body.rotation.y = 0;
       }
 
+      car.driver.position.y = .023 * Math.sin(this.clock * (3 + speedRatio * 9));
+      car.driver.rotation.y = Math.PI - car.steer * .18;
       car.wheelSpin += (car.motion.speed * dt) / WHEEL_RADIUS;
       for (const wheel of car.wheels.all) {
         wheel.rotation.x = car.wheelSpin;

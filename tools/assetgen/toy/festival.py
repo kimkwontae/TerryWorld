@@ -5,6 +5,7 @@ from friends import animal, person, CAST
 from scenery import tree, pine, house, flower
 from outdoors import canvas
 import park, attractions
+import midway
 from promenade import paths, avenue, fountain, lake
 
 def castle(a):
@@ -45,10 +46,11 @@ def castle(a):
         a.ball(x,-80,56,13,13,13,SUN)
 
 def models():
+    midway.parts()
     result={}
     for key,draw,angle in [('animal-farm',park.farm,4),('train-travel',park.rail,-4),('aquarium',park.aquarium,-8),
         ('bumper-cars',park.cars,-4),('claw-machine',park.claw,15),('cooking',park.kitchen,0),
-        ('music',park.music,-5),('coaster',park.coaster,5),('drawing',park.art,-12),('blocks',park.blocks,-14),
+        ('music',park.music,-5),('coaster',park.coaster,5),('wheel',midway.wheel,0),('drawing',park.art,-12),('blocks',park.blocks,-14),
         ('animal-hospital',park.clinic,7),('mart',park.mart,-5),('garden',park.greenhouse,10),('fire',park.fire,-8),
         ('police',park.police,-8),('gate',castle,-5),('carousel',None,7),('duck-boat',None,-7),('ice-cream',None,4)]:
         top=80 if key=='gate' else 0
@@ -65,7 +67,7 @@ def models():
 
 def march(names=None):
     for name in names or ['terri','mom','dad','tiger','lion','rabbit','cow','police','racer','grandpa','penguin','bear',
-                 'chef','elephant','monkey','panda','horse','duck','doctor','grandma','sheep','firefighter','kid','teacher']:
+                 'chef','elephant','monkey','panda','horse','duck','doctor','grandma','sheep','firefighter','kid','teacher','uncle']:
         sheet=Image.new('RGBA',(8*120,2*144))
         for n in range(16):
             t=2*pi*(n%8)/8
@@ -284,7 +286,7 @@ def grounds(zone,path):
         with a.at(x,732,-194,rx=-44,s=.63):flower(a,rand.choice([PINK,WHITE,SUN]))
     # Festival pennants frame the entry without blocking the path.
     for side in [-1,1]:
-        for x,y in [(351,660),(12,562)] if not town else [(277,657),(49,482)]:
+        for x,y in [(326,683),(12,562)] if not town else [(277,657),(49,482)]:
             with a.at(640+side*(x-640),y,-435):
                 a.drum(0,-50,0,7,100,7,TEAL)
                 a.drum(0,0,0,21,12,21,TEAL)

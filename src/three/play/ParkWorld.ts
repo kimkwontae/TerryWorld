@@ -3,60 +3,11 @@ import type Phaser from 'phaser';
 import { ThreeSceneBase } from '../ThreeSceneBase';
 import { VIEW } from '../../game/viewport';
 import type { Place } from '../../data/parkMap';
-import models from './parkModels.json';
-
-// Build a single indexed mesh per attraction from the toy studio's oriented,
-// tapered and rounded primitives. Preserve separate normals at flat edges.
-export function landmarkMesh(parts: number[][]) {
-  const pos: number[] = [], normals: number[] = [], colors: number[] = [], index: number[] = [];
-  const c = new T.Color(), n = new T.Vector3();
-  for (const part of parts) {
-    const [x, y, z, w, h, d, rx, ry, rz, red, green, blue,
-      ax, ay, az, bx, by, bz, cx, cy, cz, taper] = part;
-    c.setRGB(red / 255, green / 255, blue / 255, T.SRGBColorSpace);
-    const segments = Math.max(w, h, d) > 30 ? 4 : 2;
-    const stride = segments + 1;
-    const width = 4 * stride;
-    for (let j = 0; j < 2 * stride; j++) {
-      const first = pos.length / 3;
-      const lat = (Math.floor(j / stride) + (j % stride) / segments - 1) * Math.PI / 2;
-      for (let i = 0; i < width; i++) {
-        const q = Math.floor(i / stride);
-        const lon = (q + (i % stride) / segments) * Math.PI / 2;
-        const u = Math.cos(lon) * Math.cos(lat), v = Math.sin(lat), t = Math.sin(lon) * Math.cos(lat);
-        const px = u * rx + (q === 0 || q === 3 ? 1 : -1) * (w - rx);
-        const py = v * ry + (j < stride ? -1 : 1) * (h - ry);
-        const pz = t * rz + (q < 2 ? 1 : -1) * (d - rz);
-        const f = 1 + taper * py / h;
-        const nx = u / rx, nz = t / rz, ny = v * f / ry - taper * (px * nx + pz * nz) / h;
-        pos.push((x - 256 + ax * px * f + bx * py + cx * pz * f) / 2,
-          (435 - y - ay * px * f - by * py - cy * pz * f) / 2,
-          (z + az * px * f + bz * py + cz * pz * f) / 2);
-        n.set(ax * nx + bx * ny + cx * nz, -ay * nx - by * ny - cy * nz, az * nx + bz * ny + cz * nz).normalize();
-        normals.push(n.x, n.y, n.z);
-        colors.push(c.r, c.g, c.b);
-        if (j) {
-          const a = first + i, b = first + (i + 1) % width;
-          index.push(a - width, b - width, a, a, b - width, b);
-        }
-      }
-      if (j === 0 || j === 2 * stride - 1) {
-        const a = first, b = a + stride, e = b + stride, f = e + stride;
-        if (!j) index.push(a, f, e, a, e, b);
-        else index.push(a, b, e, a, e, f);
-      }
-    }
-  }
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3));
-  g.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
-  g.setIndex(index);
-  return g;
-}
+import { attraction, disposeShapes, toyPaint, wheelModel } from './landmarks';
 
 export class ParkWorld extends ThreeSceneBase {
-  private readonly paint = new T.MeshPhongMaterial({ vertexColors: true, shininess: 22, specular: 0x282129 });
+  private readonly paint = toyPaint();
+  private wheel?: ReturnType<typeof wheelModel>;
   private readonly park = new T.Group();
   private readonly ground = new T.Mesh(new T.PlaneGeometry(1792, 960), new T.MeshBasicMaterial());
   private elapsed = 0;
@@ -75,7 +26,9 @@ export class ParkWorld extends ThreeSceneBase {
     rim.position.set(3, 4, -5);
     this.scene.add(new T.HemisphereLight(0xffffff, 0xffd8cc, 1.9), sun, rim, this.park, this.ground);
     for (const p of places) {
-      const mesh = new T.Mesh(landmarkMesh(models[p.id as keyof typeof models]), this.paint);
+      if (p.id === 'wheel') this.wheel = wheelModel(this.paint);
+      const mesh = p.id === 'wheel' ? this.wheel!.root : attraction(p.id, this.paint);
+      if (p.id === 'wheel') mesh.rotation.x = Math.PI / 10;
       mesh.name = p.id;
       mesh.position.set(p.x, -p.y - 42 * p.size, 0);
       mesh.scale.setScalar(p.size);
@@ -97,6 +50,7 @@ export class ParkWorld extends ThreeSceneBase {
 
   protected onUpdate(dt: number) {
     this.elapsed += dt;
+    this.wheel?.turn(this.elapsed * .29);
     const pointer = this.phaser.input.activePointer;
     const look = pointer.isDown ? (pointer.worldX - 640) / 1800 : 0;
     this.park.children.forEach((building, i) => {
@@ -106,7 +60,7 @@ export class ParkWorld extends ThreeSceneBase {
   }
 
   protected onDispose() {
-    this.park.children.forEach(mesh => (mesh as T.Mesh).geometry.dispose());
+    disposeShapes(this.park);
     this.paint.dispose();
     this.ground.geometry.dispose();
     this.ground.material.map?.dispose();
