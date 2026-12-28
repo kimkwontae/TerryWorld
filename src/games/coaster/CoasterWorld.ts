@@ -7,10 +7,9 @@ import { coachColors } from '../../data/rides';
 import { scale, wheelSite, type Orbit } from '../wheel/orbit';
 import paths from '../../data/paradePaths.json';
 import { Toys, gold, cream, mint } from '../../three/play/Toys';
-import { clearOfTrack, frame, needsSupport, samples, type Ride } from './track';
+import { clearOfTrack, frame, type Ride } from './track';
+import { railway, railRed as red, supportBlue as blue, coachSpacing } from './railway';
 
-const red = 0xf94e56;
-const blue = 0x2386ba;
 export const sites = PLACES.filter(p => p.zone === 'park' && p.id !== 'coaster');
 
 export function aim(camera: T.PerspectiveCamera, ride: Ride, orbit?: Orbit) {
@@ -151,26 +150,23 @@ export class CoasterWorld extends ThreeSceneBase {
 
   private rails() {
     const a = this.toys;
-    const count = samples.length;
-    for (const sign of [-1, 1]) {
-      const path = samples.map(p => p.center.clone().addScaledVector(p.side, 13 * sign));
+    const count = railway.length;
+    for (const rail of ['left', 'right'] as const) {
+      const path = railway.map(section => section[rail]);
       const tube = new T.TubeGeometry(new T.CatmullRomCurve3(path, true), count * 2, 2.35, 8, true);
       this.meshes.push(tube);
       this.scene.add(new T.Mesh(tube, this.rail));
     }
-    samples.forEach(({ center, side, normal, forward }, i) => {
-      const p = center.clone().addScaledVector(normal, -2.2);
-      const left = p.clone().addScaledVector(side, -16);
-      const right = p.clone().addScaledVector(side, 16);
-      a.link(left.x, left.y, left.z, right.x, right.y, right.z, 3.6, i % 4 ? cream : gold);
-      if (i % 6 === 0 && needsSupport(center)) {
+    railway.forEach(({ base: p, tieLeft: left, tieRight: right, goldTie, support, gate, side, normal, forward }, i) => {
+      a.link(left.x, left.y, left.z, right.x, right.y, right.z, 3.6, goldTie ? gold : cream);
+      if (support) {
         a.rod(p.x, p.y / 2 - 2, p.z, 6, p.y - 2, blue);
         a.rod(p.x, 3, p.z, 14, 8, mint);
         for (const end of [left, right]) {
           a.link(p.x, p.y - 17, p.z, end.x, end.y, end.z, 3.5, blue);
         }
       }
-      if (i % 37 !== 0) return;
+      if (!gate) return;
       // Open gates, aligned with the banked rail plane.
       a.link(p.x - 33 * side.x, p.y - 33 * side.y, p.z - 33 * side.z,
         p.x + 33 * side.x, p.y + 33 * side.y, p.z + 33 * side.z, 4, blue);
@@ -198,7 +194,7 @@ export class CoasterWorld extends ThreeSceneBase {
     this.elapsed += dt;
     this.wheel?.turn(this.elapsed * .25);
     this.train.forEach((car, i) => {
-      const { center, normal, forward, side } = frame(this.ride.distance - i * 51);
+      const { center, normal, forward, side } = frame(this.ride.distance - i * coachSpacing);
       car.position.copy(center).addScaledVector(normal, 7);
       car.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(forward, normal, side));
     });

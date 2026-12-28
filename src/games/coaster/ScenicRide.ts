@@ -2,6 +2,7 @@ import * as T from 'three';
 import type Phaser from 'phaser';
 import { aim, sites } from './CoasterWorld';
 import { clearOfTrack, frame, samples, type Ride } from './track';
+import { coachSpacing, railOffset, railRed } from './railway';
 import type { Orbit } from '../wheel/orbit';
 import { coachNames } from '../../data/rides';
 import paths from '../../data/paradePaths.json';
@@ -90,7 +91,7 @@ export class ScenicRide {
         g.lineStyle(3, 0xf04a52).lineBetween(p.x, p.y, q.x, q.y);
       });
       this.train.forEach((car, i) => {
-        const s = ride.distance - 51 * i;
+        const s = ride.distance - coachSpacing * i;
         const p = this.screen(frame(s).center);
         const next = this.screen(frame(s + 12).center);
         car.setVisible(p.depth > 40).setFlipX(next.x < p.x).setPosition(p.x, p.y);
@@ -101,7 +102,7 @@ export class ScenicRide {
     let last;
     for (let d = 518; d >= 8; d -= 10) {
       const { center, side } = frame(ride.distance + d);
-      const pair = [-1, 1].map(s => this.screen(center.clone().addScaledVector(side, 13 * s)));
+      const pair = [-1, 1].map(s => this.screen(center.clone().addScaledVector(side, railOffset * s)));
       const [a, b] = pair;
       if (a.depth < 8 || b.depth < 8) { last = undefined; continue; }
       const w = Math.max(1, 1370 / a.depth);
@@ -116,7 +117,7 @@ export class ScenicRide {
           const half = Math.max(.8, 1190 / p.depth), far = Math.max(.8, 1190 / q.depth);
           const angle = Math.atan2(q.y - p.y, q.x - p.x);
           const x = Math.sin(angle), y = -Math.cos(angle);
-          g.fillStyle(0xef4457).beginPath()
+          g.fillStyle(railRed).beginPath()
             .moveTo(p.x - x * half, p.y - y * half).lineTo(p.x + x * half, p.y + y * half)
             .lineTo(q.x + x * far, q.y + y * far).lineTo(q.x - x * far, q.y - y * far)
             .closePath().fillPath().fillCircle(p.x, p.y, half);

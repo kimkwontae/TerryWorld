@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PLACES } from '../src/data/parkMap.ts';
 import { frame, length, drops, Ride, samples, clearOfTrack, needsSupport } from '../src/games/coaster/track.ts';
+import { railway } from '../src/games/coaster/railway.ts';
+import { project } from '../src/ui/mapTrack.ts';
 import { onSeat } from '../src/games/coaster/boarding.ts';
 
 test('the drag target covers the seat and gives room for small fingers', () => {
@@ -59,4 +61,18 @@ test('speed responds to drops and banks, brakes to a stop and stays there across
     assert.equal(ride.distance, length);
   }
   assert.ok(Math.max(...durations) - Math.min(...durations) < .6);
+});
+
+test('home rails stay distinct and the train follows their midpoint through every bank', () => {
+  assert.equal(railway.length, samples.length);
+  for (const [i, section] of railway.entries()) {
+    const left = project(section.left), right = project(section.right);
+    const center = project(frame(length * i / railway.length).center);
+    assert.ok(Math.hypot(left.x - right.x, left.y - right.y) >= 12);
+    assert.ok(Math.hypot((left.x + right.x) / 2 - center.x, (left.y + right.y) / 2 - center.y) < .1);
+    for (const { x, y } of [left, right]) {
+      assert.ok(x > 8 && x < 1272 && y > 8 && y < 712);
+    }
+    if (section.support) assert.ok(needsSupport(section.center));
+  }
 });
