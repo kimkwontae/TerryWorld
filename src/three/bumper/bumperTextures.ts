@@ -57,16 +57,15 @@ export function makeFloorTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-export function makeSkyTexture(): THREE.CanvasTexture {
+export function makeSkyTexture(sky: { sky: number; horizon: number }): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 16;
   canvas.height = 256;
   const context = canvas.getContext('2d');
   if (context) {
     const gradient = context.createLinearGradient(0, 0, 0, 256);
-    gradient.addColorStop(0, '#8fd4ff');
-    gradient.addColorStop(0.55, '#cfeeff');
-    gradient.addColorStop(1, '#fff3df');
+    gradient.addColorStop(0, '#' + sky.sky.toString(16).padStart(6, '0'));
+    gradient.addColorStop(.45, '#' + sky.horizon.toString(16).padStart(6, '0'));
     context.fillStyle = gradient;
     context.fillRect(0, 0, 16, 256);
   }

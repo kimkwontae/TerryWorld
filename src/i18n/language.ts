@@ -26,7 +26,9 @@ function translateLine(line: string): string {
 }
 
 export function translate(source: string): string {
-  return language() === 'en' ? source.split('\n').map(translateLine).join('\n') : source;
+  if (language() !== 'en') return source;
+  if (Object.prototype.hasOwnProperty.call(words, source)) return words[source];
+  return source.split('\n').map(translateLine).join('\n');
 }
 
 export function updateDocumentLanguage(): void {

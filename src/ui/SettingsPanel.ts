@@ -1,6 +1,6 @@
 import { LANGUAGE_CHANGED, language, updateDocumentLanguage } from '../i18n/language';
 import { gameText } from './gameText';
-import { FONT } from './theme';
+import { FONT, UI } from './theme';
 import Phaser from 'phaser';
 import { AudioManager } from '../systems/AudioManager';
 import { KioskMode } from '../systems/KioskMode';
@@ -23,70 +23,70 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
     super(scene, 640, 360);
 
     const panel = scene.add.graphics();
-    drawToyPanel(panel, -363, -301, 726, 596, 34);
+    drawToyPanel(panel, -380, -315, 760, 630, 34);
 
-    const title = gameText(scene, 0, -246, '설정', {
+    const title = gameText(scene, 0, -260, '설정', {
         fontFamily: FONT,
-        fontSize: '40px',
+        fontSize: UI.title,
         color: '#14507a',
       })
       .setOrigin(0.5);
 
-    const musicLabel = gameText(scene, -260, -178, '배경음악', {
+    const musicLabel = gameText(scene, -304, -178, '배경음악', {
         fontFamily: FONT,
-        fontSize: '28px',
+        fontSize: UI.body,
         color: '#334155',
       })
       .setOrigin(0, 0.5);
 
-    const sfxLabel = gameText(scene, -260, -98, '효과음', {
+    const sfxLabel = gameText(scene, -304, -98, '효과음', {
         fontFamily: FONT,
-        fontSize: '28px',
+        fontSize: UI.body,
         color: '#334155',
       })
       .setOrigin(0, 0.5);
 
-    const voiceLabel = gameText(scene, -260, -18, '안내 목소리', {
+    const voiceLabel = gameText(scene, -304, -18, '안내 목소리', {
         fontFamily: FONT,
-        fontSize: '28px',
+        fontSize: UI.body,
         color: '#334155',
       })
       .setOrigin(0, 0.5);
 
-    this.musicButton = new Button(scene, 210, -178, 190, 64, '', () => {
+    this.musicButton = new Button(scene, 210, -178, 200, UI.toolHeight, '', () => {
       this.toggleMusic();
     }, {
       fill: 0xa9e3bd,
       hoverFill: 0xcdf2d8,
-      fontSize: 26,
+      fontSize: UI.tool,
       strokeColor: 0x6fae86,
       strokeWidth: 3,
     });
 
-    this.sfxButton = new Button(scene, 210, -98, 190, 64, '', () => {
+    this.sfxButton = new Button(scene, 210, -98, 200, UI.toolHeight, '', () => {
       this.toggleSfx();
     }, {
       fill: 0xa9e3bd,
       hoverFill: 0xcdf2d8,
-      fontSize: 26,
+      fontSize: UI.tool,
       strokeColor: 0x6fae86,
       strokeWidth: 3,
     });
 
-    this.voiceButton = new Button(scene, 210, -18, 190, 64, '', () => {
+    this.voiceButton = new Button(scene, 210, -18, 200, UI.toolHeight, '', () => {
       this.toggleVoice();
     }, {
       fill: 0xa9e3bd,
       hoverFill: 0xcdf2d8,
-      fontSize: 26,
+      fontSize: UI.tool,
       strokeColor: 0x6fae86,
       strokeWidth: 3,
     });
 
-    const languageLabel = gameText(scene, -260, 62, '언어', {
-      fontSize: '28px', color: '#334155',
+    const languageLabel = gameText(scene, -304, 62, '언어', {
+      fontSize: UI.body, color: '#334155',
     }).setOrigin(0, 0.5);
-    const languageButton = new Button(scene, 210, 62, 190, 64,
+    const languageButton = new Button(scene, 210, 62, 200, UI.toolHeight,
       language() === 'ko' ? 'English' : '한국어', () => {
         AudioManager.sfx('click');
         SaveManager.setSettings({ language: language() === 'ko' ? 'en' : 'ko' });
@@ -94,58 +94,58 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
         languageButton.setLabel(language() === 'ko' ? 'English' : '한국어');
         scene.game.events.emit(LANGUAGE_CHANGED);
       }, {
-        fill: 0xbde5ff, hoverFill: 0xdcf4ff, fontSize: 26,
+        fill: 0xbde5ff, hoverFill: 0xdcf4ff, fontSize: UI.tool,
         strokeColor: 0x74b2db, strokeWidth: 3,
       });
 
     const pinSupported = KioskMode.isSupported();
-    const licenseX = pinSupported ? -230 : -105;
-    const closeX = pinSupported ? 230 : 105;
-    const bottomWidth = pinSupported ? 190 : 180;
+    const licenseX = pinSupported ? -230 : -154;
+    const closeX = pinSupported ? 230 : 154;
+    const bottomWidth = pinSupported ? 206 : UI.actionWidth;
 
-    const licenseButton = new Button(scene, licenseX, 215, bottomWidth, 68, '라이선스', onLicenses, {
+    const licenseButton = new Button(scene, licenseX, 225, bottomWidth, UI.actionHeight, '라이선스', onLicenses, {
       fill: 0xffe5a6,
       hoverFill: 0xfff2ce,
       textColor: '#78350f',
-      fontSize: 24,
+      fontSize: UI.action,
       strokeColor: 0xd9ae5e,
       strokeWidth: 3,
     });
 
-    const closeButton = new Button(scene, closeX, 215, bottomWidth, 68, '닫기', onClose, {
+    const closeButton = new Button(scene, closeX, 225, bottomWidth, UI.actionHeight, '닫기', onClose, {
       fill: 0x96c6f2,
       hoverFill: 0xbcdcf8,
       textColor: '#1e3a8a',
-      fontSize: 26,
+      fontSize: UI.action,
       strokeColor: 0x6d9fce,
       strokeWidth: 3,
     });
 
     if (pinSupported) {
-      this.pinButton = new Button(scene, 0, 215, 190, 68, '화면 고정', () => {
+      this.pinButton = new Button(scene, 0, 225, bottomWidth, UI.actionHeight, '화면 고정', () => {
         void this.togglePin();
       }, {
         fill: 0xd9f0ff,
         hoverFill: 0xeaf8ff,
         textColor: '#1e3a8a',
-        fontSize: 23,
+        fontSize: UI.action,
         strokeColor: 0x7da8cf,
         strokeWidth: 3,
       });
     }
 
     const note = gameText(scene, 0,
-        131,
+        143,
         pinSupported
           ? '화면 고정은 부모님이 설정해 주세요'
           : '화면을 처음 누르면 소리가 나요',
         {
           fontFamily: FONT,
-          fontSize: '18px',
+          fontSize: UI.note,
           color: '#64748b',
         },
       )
-      .setOrigin(0.5);
+      .setOrigin(0.5).fitTo(654);
 
     const children: Phaser.GameObjects.GameObject[] = [
       panel,

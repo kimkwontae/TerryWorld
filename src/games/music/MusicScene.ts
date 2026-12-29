@@ -1,7 +1,7 @@
 import { Voice } from '../../systems/Voice';
 import { stageGameReward } from '../../systems/RewardManager';
 import { gameText } from '../../ui/gameText';
-import { FONT } from '../../ui/theme';
+import { UI, FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
 import { SCENE_KEYS } from '../../game/events';
@@ -111,7 +111,7 @@ export class MusicScene extends BaseGameScene {
 
     this.prompt = gameText(this, 640, 266, '', {
         fontFamily: FONT,
-        fontSize: '19px',
+        fontSize: UI.note,
         color: '#14507a',
         stroke: '#ffffff',
         strokeThickness: 6,
@@ -215,7 +215,7 @@ export class MusicScene extends BaseGameScene {
     this.add.image(1090, 512, 'music-bells').setDisplaySize(190, 190).setDepth(22);
     gameText(this, 1090, 618, '탬버린', {
         fontFamily: FONT,
-        fontSize: '18px',
+        fontSize: UI.note,
         color: '#7c2d12',
         stroke: '#ffffff',
         strokeThickness: 5,
@@ -262,25 +262,25 @@ export class MusicScene extends BaseGameScene {
   }
 
   private createHudButtons(): void {
-    new Button(this, 1100, 144, 210, 58, '다른 노래', () => {
+    new Button(this, 1100, 148, 210, UI.toolHeight, '다른 노래', () => {
       this.openSongbookPanel();
     }, {
       fill: 0xffffff,
       hoverFill: 0xe0f2fe,
       textColor: '#14507a',
-      fontSize: 21,
+      fontSize: UI.tool,
       strokeColor: 0xbfe3f7,
       strokeWidth: 3,
       radius: 20,
     }).setDepth(100);
 
-    this.freeButton = new Button(this, 1100, 214, 210, 58, '자유 연주', () => {
+    this.freeButton = new Button(this, 1100, 228, 210, UI.toolHeight, '자유 연주', () => {
       this.toggleFreeMode();
     }, {
       fill: 0xffffff,
       hoverFill: 0xe0f2fe,
       textColor: '#14507a',
-      fontSize: 21,
+      fontSize: UI.tool,
       strokeColor: 0xbfe3f7,
       strokeWidth: 3,
       radius: 20,
@@ -588,12 +588,12 @@ export class MusicScene extends BaseGameScene {
     overlay.on('pointerdown', () => this.closeSongbookPanel());
     const card = this.add.container(640, 360);
     const bg = this.add.graphics();
-    drawToyPanel(bg, -430, -240, 860, 480, 34, PASTEL.cream);
+    drawToyPanel(bg, -430, -274, 860, 548, 36, PASTEL.cream);
     bg.lineStyle(5, 0xbfe3f7, 0.9);
-    bg.strokeRoundedRect(-418, -228, 836, 456, 26);
-    const title = gameText(this, 0, -188, '노래를 골라요!', {
+    bg.strokeRoundedRect(-418, -262, 836, 524, 26);
+    const title = gameText(this, 0, -211, '노래를 골라요!', {
         fontFamily: FONT,
-        fontSize: '34px',
+        fontSize: UI.title,
         color: '#14507a',
       })
       .setOrigin(0.5);
@@ -643,16 +643,16 @@ export class MusicScene extends BaseGameScene {
     const closeButton = new Button(
       this,
       640,
-      550,
-      190,
-      56,
+      556,
+      UI.actionWidth,
+      UI.actionHeight,
       '닫기',
       () => this.closeSongbookPanel(),
       {
         fill: 0xb9daf8,
         hoverFill: 0xd9ecfc,
         textColor: '#1e3a8a',
-        fontSize: 24,
+        fontSize: UI.action,
         strokeColor: 0x93c5fd,
         strokeWidth: 2,
         radius: 20,
@@ -810,16 +810,16 @@ export class MusicScene extends BaseGameScene {
     const song = SONGS[this.songIndex];
     const panel = this.add.container(640, 370).setDepth(1500);
     const bg = this.add.graphics();
-    drawToyPanel(bg, -290, -105, 580, 210, 30, PASTEL.cream);
+    drawToyPanel(bg, -340, -154, 680, 308, 36, PASTEL.cream);
     bg.lineStyle(5, allDone ? 0xfacc15 : 0x86efac, 0.65);
-    bg.strokeRoundedRect(-278, -93, 556, 186, 24);
-    const title = gameText(this, 0, -52, allDone ? '연주회 완성!' : '곡 완성!', {
+    bg.strokeRoundedRect(-328, -142, 656, 284, 24);
+    const title = gameText(this, 0, -93, allDone ? '연주회 완성!' : '곡 완성!', {
         fontFamily: FONT,
-        fontSize: '34px',
+        fontSize: UI.title,
         color: '#14507a',
       })
       .setOrigin(0.5);
-    const subtitle = gameText(this, 0, -6, song.title, {
+    const subtitle = gameText(this, 0, -29, song.title, {
         fontFamily: FONT,
         fontSize: '22px',
         color: '#2f6f95',
@@ -828,16 +828,16 @@ export class MusicScene extends BaseGameScene {
     const nextButton = new Button(
       this,
       0,
-      52,
-      290,
-      62,
+      61,
+      UI.actionWidth,
+      UI.actionHeight,
       allDone ? '연주회 마치기' : '다음 곡',
       () => this.handleCompletionNext(),
       {
         fill: allDone ? 0xffe2a0 : 0xa9e3bd,
         hoverFill: allDone ? 0xfff0c8 : 0xcdf2d8,
         textColor: allDone ? '#78350f' : '#14532d',
-        fontSize: 22,
+        fontSize: UI.action,
         strokeColor: allDone ? 0xd9a94f : 0x6fae86,
         strokeWidth: 3,
         radius: 20,
@@ -927,7 +927,7 @@ export class MusicScene extends BaseGameScene {
     if (SaveManager.getSettings().sfx) {
       return;
     }
-    const hint = new Button(this, 1100, 284, 210, 56, '소리 켜기', () => {
+    const hint = new Button(this, 1100, 308, 210, UI.toolHeight, '소리 켜기', () => {
       SaveManager.setSettings({ sfx: true });
       AudioManager.setSfxMuted(false);
       WebAudioBus.unlock();
@@ -937,7 +937,7 @@ export class MusicScene extends BaseGameScene {
       fill: 0xfff0c8,
       hoverFill: 0xfff8de,
       textColor: '#7c4a03',
-      fontSize: 20,
+      fontSize: UI.tool,
       strokeColor: 0xf0c56a,
       strokeWidth: 2,
       radius: 18,

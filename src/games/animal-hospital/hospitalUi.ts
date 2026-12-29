@@ -1,5 +1,5 @@
 import { gameText } from '../../ui/gameText';
-import { FONT } from '../../ui/theme';
+import { UI, FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { drawToyPanel } from '../../ui/toyPanel';
 import {
@@ -125,7 +125,7 @@ export class HospitalTray {
 
       const label = gameText(scene, 0, 39, tool.label, {
           fontFamily: FONT,
-          fontSize: '17px',
+          fontSize: UI.note,
           color: '#1e3a5f',
         })
         .setOrigin(0.5);
@@ -137,6 +137,7 @@ export class HospitalTray {
         onToolPointerDown(pointer, tool.id);
       });
 
+      label.fitTo(152, 26);
       root.add([background, hintHalo, selectHalo, arrow, icon, label, hit]);
       this.layer.add(root);
       this.slots.set(tool.id, {
@@ -155,10 +156,10 @@ export class HospitalTray {
     this.promptBackground = scene.add.graphics();
     this.promptText = gameText(scene, 0, 0, '', {
         fontFamily: FONT,
-        fontSize: '21px',
+        fontSize: UI.tool,
         color: '#14507a',
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5).fitTo(492, 34);
     const promptRoot = scene.add.container(640, 526, [
       this.promptBackground,
       this.promptText,

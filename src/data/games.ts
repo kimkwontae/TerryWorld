@@ -150,7 +150,7 @@ export const TERRIZANIA_GAMES: MiniGameDefinition[] = [
   {
     id: 'police',
     stickerLabel: '마을 지킴이',
-    title: '경찰출동',
+    title: '경찰차 출동',
     sceneKey: 'PoliceScene',
     description: '도둑을 잡고 별을 되찾아요',
     icon: '🚓',

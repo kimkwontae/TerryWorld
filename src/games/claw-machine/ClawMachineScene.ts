@@ -1,7 +1,7 @@
 import { Voice } from '../../systems/Voice';
 import { stageGameReward } from '../../systems/RewardManager';
 import { gameText } from '../../ui/gameText';
-import { FONT } from '../../ui/theme';
+import { UI, FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
@@ -94,7 +94,7 @@ export class ClawMachineScene extends BaseGameScene {
     this.drawTargetPanel();
     this.drawClaw();
 
-    this.categoryText = gameText(this, 640, 105, '', {
+    this.categoryText = gameText(this, 640, 119, '', {
         fontFamily: FONT,
         fontSize: '26px',
         color: '#14507a',
@@ -104,9 +104,9 @@ export class ClawMachineScene extends BaseGameScene {
       .setOrigin(0.5)
       .setDepth(1000);
 
-    gameText(this, 640, 570, '그림에 맞는 낱말을 골라요!', {
+    gameText(this, 640, 559, '그림에 맞는 낱말을 골라요!', {
         fontFamily: FONT,
-        fontSize: '21px',
+        fontSize: UI.tool,
         color: '#7c2d12',
         stroke: '#ffffff',
         strokeThickness: 5,
@@ -125,9 +125,9 @@ export class ClawMachineScene extends BaseGameScene {
     const panel = this.add.graphics().setDepth(3);
     drawToyPanel(panel, -105, -58, 210, 116, 24, 0xfffdf5);
 
-    const container = this.add.container(640, 172).setDepth(4);
+    const container = this.add.container(640, 182).setDepth(4);
     const image = this.add
-      .image(0, -4, 'food-apple')
+      .image(0, 4, 'food-apple')
       .setDisplaySize(90, 90)
       .setOrigin(0.5);
     container.add([panel, image]);
@@ -235,15 +235,15 @@ export class ClawMachineScene extends BaseGameScene {
       category.items.filter((item) => item.id !== target.id),
     ).slice(0, 2);
     const choices = Phaser.Utils.Array.Shuffle([target, ...distractors]);
-    const xs = [400, 640, 880];
+    const xs = [340, 640, 940];
 
     choices.forEach((item, index) => {
       const button = new Button(
         this,
         xs[index],
         628,
-        206,
-        96,
+        UI.actionWidth,
+        UI.actionHeight,
         item.label,
         () => this.handleChoice(item.id),
         {
@@ -251,7 +251,7 @@ export class ClawMachineScene extends BaseGameScene {
           fill: 0xfef3c7,
           hoverFill: 0xffffff,
           textColor: '#7c2d12',
-          fontSize: 22,
+          fontSize: UI.action,
           strokeColor: 0xf59e0b,
           strokeWidth: 3,
           radius: 26,

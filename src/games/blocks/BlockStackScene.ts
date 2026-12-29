@@ -1,7 +1,7 @@
 import { Voice } from '../../systems/Voice';
 import { stageGameReward } from '../../systems/RewardManager';
 import { gameText } from '../../ui/gameText';
-import { FONT } from '../../ui/theme';
+import { UI, FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
 import { SCENE_KEYS } from '../../game/events';
@@ -105,9 +105,9 @@ export class BlockStackScene extends BaseGameScene {
     this.setupCommonUi('블록 쌓기');
     Voice.speakId('start-blocks');
 
-    gameText(this, 640, 112, '아래 블록을 끌어 별까지 쌓아요!', {
+    gameText(this, 640, 124, '아래 블록을 끌어 별까지 쌓아요!', {
         fontFamily: FONT,
-        fontSize: '22px',
+        fontSize: UI.tool,
         color: '#14507a',
         stroke: '#ffffff',
         strokeThickness: 6,
@@ -151,13 +151,13 @@ export class BlockStackScene extends BaseGameScene {
     const world = this.matter.world;
     world.on('collisionstart', this.onCollision, this);
 
-    new Button(this, 1130, TRAY_Y, 140, 60, '다시', () => {
+    new Button(this, 1130, TRAY_Y, 140, UI.toolHeight, '다시', () => {
       this.resetTower();
     }, {
       fill: 0xffffff,
       hoverFill: 0xe0f2fe,
       textColor: '#14507a',
-      fontSize: 21,
+      fontSize: UI.tool,
       strokeColor: 0xbfe3f7,
       strokeWidth: 3,
       radius: 22,
@@ -312,9 +312,10 @@ export class BlockStackScene extends BaseGameScene {
         .setDisplaySize(width * fit, height * fit);
       const name = gameText(this, 0, 24, label, {
         fontFamily: FONT,
-        fontSize: '14px',
+        fontSize: UI.note,
         color: '#475569',
       }).setOrigin(0.5);
+      name.fitTo(108, 22);
       container.add([halo, block, name]);
       container.setSize(114, 76).setInteractive(
         new Phaser.Geom.Rectangle(0, 0, 114, 76),

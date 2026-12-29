@@ -2,7 +2,7 @@ import { Voice } from '../systems/Voice';
 import { gameText } from '../ui/gameText';
 import { bakeSceneGraphics } from '../ui/bakeGraphics';
 import { showSet } from '../game/toySets';
-import { FONT } from '../ui/theme';
+import { UI, FONT } from '../ui/theme';
 import Phaser from 'phaser';
 import { findGameById } from '../game/GameRegistry';
 import { SCENE_KEYS } from '../game/events';
@@ -58,26 +58,26 @@ export class ResultScene extends Phaser.Scene {
     this.drawBackground(accent);
     this.spawnConfetti();
 
-    this.add.image(640, 150, game?.iconTexture ?? 'star').setDisplaySize(152, 152);
+    this.add.image(640, 153, game?.iconTexture ?? 'star').setDisplaySize(134, 134);
 
-    gameText(this, 640, 278, this.result.title, {
+    gameText(this, 640, 252, this.result.title, {
         fontFamily: FONT,
-        fontSize: '52px',
+        fontSize: UI.title,
         color: '#14507a',
         stroke: '#ffffff',
         strokeThickness: 10,
       })
       .setOrigin(0.5)
-      .setShadow(0, 4, 'rgba(15, 23, 42, 0.18)', 6, true, true);
+      .fitTo(604, 60).setShadow(0, 4, 'rgba(15, 23, 42, 0.18)', 6, true, true);
 
-    gameText(this, 640, 342, this.result.message, {
+    gameText(this, 640, 316, this.result.message, {
         fontFamily: FONT,
-        fontSize: '27px',
+        fontSize: UI.body,
         color: '#2f6f95',
         align: 'center',
         wordWrap: { width: 624 },
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5).fitTo(612, 70);
 
     if (this.result.awardSticker !== false) {
       const reward = claimGameReward(this.result.gameId);
@@ -92,10 +92,10 @@ export class ResultScene extends Phaser.Scene {
 
     const replayButton = new Button(
       this,
-      500,
-      608,
-      260,
-      82,
+      486,
+      588,
+      UI.actionWidth,
+      UI.actionHeight,
       '한 번 더',
       () => this.replay(),
       {
@@ -103,7 +103,6 @@ export class ResultScene extends Phaser.Scene {
         fill: 0x96e6b3,
         hoverFill: 0x86efac,
         textColor: '#14532d',
-        fontSize: 32,
         strokeColor: 0x166534,
         strokeWidth: 4,
       },
@@ -111,10 +110,10 @@ export class ResultScene extends Phaser.Scene {
 
     const homeButton = new Button(
       this,
-      780,
-      608,
-      260,
-      82,
+      794,
+      588,
+      UI.actionWidth,
+      UI.actionHeight,
       '지도',
       () => this.goHome(),
       {
@@ -122,7 +121,6 @@ export class ResultScene extends Phaser.Scene {
         fill: 0xbfdbfe,
         hoverFill: 0xdbeafe,
         textColor: '#1e3a8a',
-        fontSize: 30,
         strokeColor: 0x1e40af,
         strokeWidth: 4,
       },
@@ -134,17 +132,21 @@ export class ResultScene extends Phaser.Scene {
 
   private drawBackground(accent: number): void {
     const graphics = this.add.graphics();
-    graphics.fillStyle(0x244869, 0.17).fillRect(VIEW.left, VIEW.top, VIEW.width, VIEW.height);
-    drawToyPanel(graphics, 300, 100, 680, 520, 46, 0xffffff);
+    this.add.rectangle(640, 360, 4096, 4096, 0x244869, .17).setDepth(-1);
+    drawToyPanel(graphics, 280, 48, 720, 624, 36, 0xffffff);
     graphics.lineStyle(5, accent, 0.22);
-    graphics.strokeRoundedRect(312, 112, 656, 496, 38);
+    graphics.strokeRoundedRect(292, 60, 696, 600, 28);
     bakeSceneGraphics(this, graphics, 'background');
+  }
+
+  private confettiX() {
+    return Math.random() < .5 ? Phaser.Math.Between(VIEW.left, 256) : Phaser.Math.Between(1024, 1280 + VIEW.padX);
   }
 
   private spawnConfetti(): void {
     const count = isLowPerformance() ? 20 : 42;
     for (let index = 0; index < count; index += 1) {
-      const x = Phaser.Math.Between(VIEW.left, VIEW.left + VIEW.width);
+      const x = this.confettiX();
       const size = Phaser.Math.Between(8, 16);
       const rectangle = this.add
         .rectangle(x, Phaser.Math.Between(-140, -20), size, size * 1.8)
@@ -160,7 +162,7 @@ export class ResultScene extends Phaser.Scene {
         delay: Phaser.Math.Between(0, 2200),
         repeat: -1,
         onRepeat: () => {
-          rectangle.setPosition(Phaser.Math.Between(0, 1280), -30);
+          rectangle.setPosition(this.confettiX(), -30);
         },
       });
     }

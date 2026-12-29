@@ -1,7 +1,7 @@
 import { Voice } from '../../systems/Voice';
 import { stageGameReward } from '../../systems/RewardManager';
 import { gameText } from '../../ui/gameText';
-import { FONT } from '../../ui/theme';
+import { UI, FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
 import { SCENE_KEYS } from '../../game/events';
@@ -80,9 +80,9 @@ export class CookingScene extends BaseGameScene {
     this.setupCommonUi('요리교실');
     Voice.speakId('start-cooking');
 
-    gameText(this, 640, 110, '재료를 톡 누르거나 냄비로 끌어다 놓아요\n냄비 속 재료를 톡 누르면 뺄 수 있어요', {
+    gameText(this, 640, 134, '재료를 톡 누르거나 냄비로 끌어다 놓아요\n냄비 속 재료를 톡 누르면 뺄 수 있어요', {
         fontFamily: FONT,
-        fontSize: '20px',
+        fontSize: UI.note,
         color: '#7c2d12',
         stroke: '#ffffff',
         strokeThickness: 6,
@@ -100,7 +100,7 @@ export class CookingScene extends BaseGameScene {
       fill: 0xffb36b,
       hoverFill: 0xffd0a0,
       textColor: '#7c2d12',
-      fontSize: 24,
+      fontSize: UI.tool,
       strokeColor: 0xf59e0b,
       strokeWidth: 3,
       radius: 22,
@@ -172,7 +172,7 @@ export class CookingScene extends BaseGameScene {
     this.recipeLayer?.destroy(true);
     this.recipeChecks = [];
     const recipe = this.recipeOrder[this.recipeIndex];
-    const card = this.add.container(640, 202).setDepth(60);
+    const card = this.add.container(640, 236).setDepth(60);
     const g = this.add.graphics();
     drawToyPanel(g, -380, -66, 760, 132, 26, PASTEL.cream);
     g.lineStyle(4, recipe.accent, 0.5);
@@ -180,18 +180,19 @@ export class CookingScene extends BaseGameScene {
 
     const progress = gameText(this, -346, -42, `레시피 ${this.recipeIndex + 1}/${this.goalCount}`, {
         fontFamily: FONT,
-        fontSize: '18px',
+        fontSize: UI.note,
         color: '#14507a',
       })
       .setOrigin(0, 0.5);
     const name = gameText(this, -346, 8, recipe.label, {
         fontFamily: FONT,
-        fontSize: '20px',
+        fontSize: UI.note,
         color: '#7c2d12',
         wordWrap: { width: 170 },
       })
       .setOrigin(0, 0.5);
 
+    name.fitTo(180, 60);
     card.add([g, progress, name]);
 
     recipe.ingredients.forEach((key, index) => {
@@ -252,10 +253,10 @@ export class CookingScene extends BaseGameScene {
       const image = this.add.image(x, -10, key).setDisplaySize(72, 72);
       const label = gameText(this, x, 36, FOOD_LABELS[key], {
           fontFamily: FONT,
-          fontSize: '18px',
+          fontSize: UI.note,
           color: '#475569',
         })
-        .setOrigin(0.5);
+        .setOrigin(0.5).fitTo(134, 28);
       tray.add([card, tile, image, label]);
       this.trayTiles.set(key, { tile, image, label });
       tile.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
@@ -488,34 +489,35 @@ export class CookingScene extends BaseGameScene {
       this.chef.slump();
     }
 
-    const layer = this.add.container(0, 0).setDepth(900);
+    const layer = this.add.container(0, 0).setDepth(1500);
     const overlay = this.add
       .rectangle(640, 360, VIEW.width, VIEW.height, 0x3f4c63, 0.2)
       .setInteractive();
     layer.add(overlay);
 
-    const panel = this.add.container(640, 330);
+    const panel = this.add.container(640, 348);
     const g = this.add.graphics();
-    drawToyPanel(g, -300, -200, 600, 400, 34, PASTEL.cream);
+    drawToyPanel(g, -340, -248, 680, 496, 36, PASTEL.cream);
     g.lineStyle(5, success ? 0x86efac : 0xfdba74, 0.55);
-    g.strokeRoundedRect(-288, -188, 576, 376, 28);
+    g.strokeRoundedRect(-328, -236, 656, 472, 28);
     panel.add(g);
 
-    const title = gameText(this, 0, -150, success ? '맛있겠다!' : '맛이 조금 이상해요.', {
+    const title = gameText(this, 0, -188, success ? '맛있겠다!' : '맛이 조금 이상해요.', {
         fontFamily: FONT,
-        fontSize: '34px',
+        fontSize: UI.title,
         color: success ? '#14532d' : '#9a3412',
       })
       .setOrigin(0.5);
+    title.fitTo(600);
     panel.add(title);
 
     if (success) {
       const recipe = this.recipeOrder[this.recipeIndex];
-      const dish = this.add.image(0, -20, `dish-${recipe.id}`).setDisplaySize(224, 224);
+      const dish = this.add.image(0, -36, `dish-${recipe.id}`).setDisplaySize(224, 224);
       panel.add(dish);
-      const name = gameText(this, 0, 100, recipe.label, {
+      const name = gameText(this, 0, 91, recipe.label, {
           fontFamily: FONT,
-          fontSize: '20px',
+          fontSize: UI.body,
           color: '#7c2d12',
         })
         .setOrigin(0.5);
@@ -560,7 +562,7 @@ export class CookingScene extends BaseGameScene {
     }
 
     const successLabel = this.recipeIndex === this.goalCount - 1 ? '완성!' : '다음 요리';
-    const button = new Button(this, 640, 482, 220, 62, success ? successLabel : '다시 해 볼까?', () => {
+    const button = new Button(this, 640, 521, UI.actionWidth, UI.actionHeight, success ? successLabel : '다시 해 볼까?', () => {
       if (success) {
         this.nextRecipe();
       } else {
@@ -570,7 +572,7 @@ export class CookingScene extends BaseGameScene {
       fill: success ? 0xa9e3bd : 0xffd6a5,
       hoverFill: success ? 0xcdf2d8 : 0xffe8c7,
       textColor: success ? '#14532d' : '#7c2d12',
-      fontSize: 24,
+      fontSize: UI.action,
       strokeColor: success ? 0x6fae86 : 0xd9a15e,
       strokeWidth: 3,
       radius: 22,

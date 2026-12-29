@@ -20,7 +20,7 @@ import { drawToyPanel } from '../ui/toyPanel';
 import { parkLogo } from '../ui/parkArt';
 import { landmark, loadMarchers, parade, parkLife } from '../ui/parkMap';
 import { band, MARCH_SPEED, ROUTES, PLACES, MARCH_SPACING, type District, type Place } from '../data/parkMap';
-import { CREAM, FONT, INK, TEAL } from '../ui/theme';
+import { UI, CREAM, FONT, INK, TEAL } from '../ui/theme';
 import { withinTouchSlop } from '../systems/touch';
 import type { StickerDefinition } from '../types';
 import { loadToyImages } from '../game/assets';
@@ -174,7 +174,7 @@ export class ParkScene extends Phaser.Scene {
     badge.setDepth(70);
     badge.add(this.add.image(-26, 0, 'star').setDisplaySize(50, 50));
     if (!Capacitor.isNativePlatform() && FullscreenManager.isSupported()) {
-      const full = new Button(this, 1103, 36, 76, 60, '', () => {
+      const full = new Button(this, 1103, 41, 84, 64, '', () => {
         AudioManager.sfx('click');
         void FullscreenManager.toggle();
       }, options);
@@ -243,7 +243,7 @@ export class ParkScene extends Phaser.Scene {
     const bg = this.add.graphics();
     drawToyPanel(bg, -470, -320, 940, 640, 45, CREAM);
     album.add([overlay, bg, this.add.rectangle(0, 0, 940, 640, 0, 0).setInteractive(),
-      gameText(this, 0, -267, '스티커 퍼레이드', { fontSize: '38px', color: INK }).setOrigin(.5)]);
+      gameText(this, 0, -267, '스티커 퍼레이드', { fontSize: UI.title, color: INK }).setOrigin(.5)]);
     const owned = new Set(getEarnedStickers().map(s => s.id));
     const games = PLACES.filter(p => p.id !== 'gate');
     games.forEach((place, i) => {
@@ -259,6 +259,6 @@ export class ParkScene extends Phaser.Scene {
       album.add([frame, this.add.image(x, y - 14, s.texture).setDisplaySize(94, 94).setAlpha(got ? 1 : .2),
         gameText(this, x, y + 43, s.label, { fontFamily: FONT, fontSize: '22px', color: INK }).setOrigin(.5).fitTo(122)]);
     });
-    album.add(new Button(this, 0, 248, 210, 74, '닫기', close, { fill: 0xa4ead7 }));
+    album.add(new Button(this, 0, 249, UI.actionWidth, UI.actionHeight, '닫기', close, { fill: 0xa4ead7 }));
   }
 }

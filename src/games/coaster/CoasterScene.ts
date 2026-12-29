@@ -1,3 +1,6 @@
+import { SkyStars } from './SkyStars';
+import { skies } from '../wheel/orbit';
+import { setBackdrop } from '../../game/backdrop';
 import Phaser from 'phaser';
 import { AttractionScene } from '../attractions/AttractionScene';
 import { AudioManager } from '../../systems/AudioManager';
@@ -31,6 +34,9 @@ export class CoasterScene extends AttractionScene {
   private wheels?: HTMLAudioElement;
   private elapsed = 0;
   private visit = 0;
+  private stars!: SkyStars;
+  private rideNumber?: number;
+  private light = 0;
   private phase: 'boarding' | 'seated' | 'riding' | 'done' = 'boarding';
   private route?: typeof import('./ride');
 
@@ -48,6 +54,10 @@ export class CoasterScene extends AttractionScene {
     this.elapsed = 0;
     this.phase = 'boarding';
     this.gesture = new ScenePointerGesture(this);
+    this.rideNumber ??= SaveManager.get().playedGames.coaster ?? 0;
+    this.light = this.rideNumber % skies.length;
+    const sky = skies[this.light];
+    setBackdrop(this, sky.sky, sky.horizon);
     this.station();
     const silence = () => this.wheels?.pause();
     this.events.on(Phaser.Scenes.Events.PAUSE, silence);
@@ -80,7 +90,7 @@ export class CoasterScene extends AttractionScene {
     for (let i = -5; i < 14; i++) {
       const x = i * 160;
       bg.fillStyle(i % 2 ? 0x5fcda4 : 0x82db89).fillEllipse(x, 472, 372, 265 + 90 * Math.cos(i * 4));
-      bg.fillStyle(0xfffdf5, .86).fillEllipse(x * 2, 183, 168, 55).fillCircle(x * 2 + 15, 157, 41);
+      bg.fillStyle(skies[this.light].cloud, .86).fillEllipse(x * 2, 183, 168, 55).fillCircle(x * 2 + 15, 157, 41);
     }
     bg.fillStyle(0xa2df83).fillRect(-900, 415, 3200, 950);
     bg.fillStyle(0x91d872).fillEllipse(527, 430, 467, 169);
@@ -96,6 +106,16 @@ export class CoasterScene extends AttractionScene {
       floor.fillStyle(0xff5563).fillRoundedRect(563, y, 1850, 13, 6);
     }
     floor.fillStyle(0x9b6738, .26).fillEllipse(242, 568, 246, 44);
+    const shade = this.add.rectangle(640, 360, 4096, 4096, this.light === 2 ? 0x151747 : 0xff753d,
+      this.light === 2 ? .54 : this.light ? .18 : 0);
+    const lights = this.add.graphics();
+    if (this.light) {
+      for (let i = 0; i < 30; i++) lights.fillStyle(i % 2 ? 0xffdd6c : 0xfffcdb).fillCircle(i * 66 - 150, 504, 8);
+      lights.fillStyle(0xffef9e).fillCircle(956, 165, 48);
+      if (this.light === 2) {
+        for (let i = 0; i < 65; i++) lights.fillCircle((i * 233) % 1580 - 155, 8 + (i * 97) % 287, 2 + i % 3);
+      }
+    }
     const ring = this.add.circle(852, 370, 199, 0xffedab, .58).setStrokeStyle(9, 0xfffcdf);
     this.tweens.add({ targets: ring, scale: 1.08, yoyo: true, repeat: -1, duration: 680 });
     const arrow = this.add.graphics().fillStyle(0xffffff)
@@ -107,7 +127,7 @@ export class CoasterScene extends AttractionScene {
     this.guest = this.add.image(244, 427, 'person-kid').setDisplaySize(305, 305).setFlipX(true);
     const hint = this.label(640, 663, boarding, 905);
     this.hand = this.add.image(0, 0, 'help-hand').setDisplaySize(88, 97);
-    this.platform = this.add.container(0, 0, [bg, castle, floor, ring, arrow, this.car, this.guest, hint, this.hand]);
+    this.platform = this.add.container(0, 0, [bg, castle, floor, shade, lights, ring, arrow, this.car, this.guest, hint, this.hand]);
     this.add.zone(244, 427, 327, 360).setInteractive()
       .on('pointerdown', (p: Phaser.Input.Pointer) => {
         if (this.phase !== 'boarding' || this.gesture.active) return;
@@ -151,9 +171,10 @@ export class CoasterScene extends AttractionScene {
   private launch() {
     if (!this.route || this.elapsed < 1.28 || this.phase !== 'seated') return;
     const { Ride, CoasterWorld, ScenicRide } = this.route;
+    this.rideNumber = (this.rideNumber ?? 0) + 1;
     this.ride = new Ride();
     if (isThreeEnabled('coaster') && getPerformanceProfile().webgl) {
-      const world = new CoasterWorld(this, this.ride);
+      const world = new CoasterWorld(this, this.ride, undefined, this.light);
       try {
         if (world.start()) {
           world.build();
@@ -165,7 +186,12 @@ export class CoasterScene extends AttractionScene {
       }
       if (!this.world) world.dispose();
     }
-    if (!this.world) this.fallback = new ScenicRide(this, this.ride);
+    if (!this.world) {
+      this.fallback = new ScenicRide(this, this.ride, undefined, this.light);
+      if (this.light) this.add.rectangle(640, 360, 4096, 4096, this.light === 2 ? 0x241353 : 0xff6329,
+        this.light === 2 ? .35 : .16).setDepth(.5);
+    }
+    this.stars = new SkyStars(this);
     this.phase = 'riding';
     this.wheels = new Audio('assets/audio/sfx/coaster.ogg');
     this.wheels.loop = true;
@@ -195,6 +221,7 @@ export class CoasterScene extends AttractionScene {
       const rate = .65 + r.speed / 330;
       if (Math.abs(this.wheels.playbackRate - rate) > .04) this.wheels.playbackRate = rate;
     }
+    this.stars.update(r.distance / this.route!.length, this.elapsed);
     this.world?.update(delta);
     this.fallback?.update(delta);
     for (const { distance, cheer } of this.route!.drops) {

@@ -1,3 +1,4 @@
+import { UI } from '../../ui/theme';
 import Phaser from 'phaser';
 import { AudioManager } from '../../systems/AudioManager';
 import { completeGame, getStickerForGame } from '../../systems/RewardManager';
@@ -36,7 +37,7 @@ export class MartScene extends MartStage {
     this.zone(640, 145, 880, 62).on('pointerdown', () => Voice.speak(mission.request));
     this.panel(640, 375, 618, 323);
     this.picture(640, 216, 'heart', 57);
-    this.label(640, 271, mission.title, 34, 420, '#136459');
+    this.label(640, 271, mission.title, UI.title, 420, '#136459');
     for (const dir of [-1, 1]) {
       this.put(arrow(this, 640 + dir * 251, 270, dir, () => {
         this.selected = Phaser.Math.Wrap(this.selected + dir, 0, missions.length);
@@ -68,8 +69,8 @@ export class MartScene extends MartStage {
       if (free) Voice.speakId('mart-free-play');
       else Voice.feedback(products[mission.list[0]][0]);
     };
-    this.button(484, 626, 248, '자유 놀이', () => start(true), 0xbde7ff);
-    const go = this.button(776, 626, 296, '장보러 가기', () => start(false), gold);
+    this.button(486, 624, UI.actionWidth, '자유 놀이', () => start(true), 0xbde7ff);
+    const go = this.button(794, 624, UI.actionWidth, '장보러 가기', () => start(false), gold);
     this.hint(() => this.pulse(go));
     Voice.speak(mission.request);
   }
@@ -515,12 +516,12 @@ export class MartScene extends MartStage {
     Voice.speak('태리야, 장 봐 줘서 고마워!');
     const recipe = RECIPES.findIndex(r => r.ingredients.every(key =>
       this.trip.cart.some(id => products[id][2] === key)));
-    this.button(recipe < 0 ? 482 : 342, 627, 262, '지도', () => this.goHome(), 0xbde7ff);
-    this.button(recipe < 0 ? 798 : 640, 627, 268, '다시 장보기', () => {
+    this.button(recipe < 0 ? 486 : 332, 624, UI.actionWidth, '지도', () => this.goHome(), 0xbde7ff);
+    this.button(recipe < 0 ? 794 : 640, 624, UI.actionWidth, '다시 장보기', () => {
       this.intro();
     }, gold);
     if (recipe >= 0) {
-      this.button(945, 627, 294, '엄마랑 요리하기', () => {
+      this.button(948, 624, UI.actionWidth, '엄마랑 요리하기', () => {
         this.scene.start('CookingScene', { shoppingRecipe: recipe });
       });
     }

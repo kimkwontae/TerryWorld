@@ -2,6 +2,7 @@ import { getPerformanceProfile } from '../systems/PerformanceProfile';
 
 export type ThreeFeature =
   | 'garden'
+  | 'police'
   | 'coaster'
   | 'wheel'
   | 'fire'
@@ -19,6 +20,7 @@ export type ThreeFeature =
  */
 const FLAGS: Record<ThreeFeature, boolean> = {
   garden: true,
+  police: true,
   coaster: true,
   wheel: true,
   fire: true,

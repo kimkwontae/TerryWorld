@@ -1,7 +1,7 @@
 import { Voice } from '../../systems/Voice';
 import { stageGameReward } from '../../systems/RewardManager';
 import { gameText } from '../../ui/gameText';
-import { FONT } from '../../ui/theme';
+import { UI, FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
@@ -68,7 +68,7 @@ export class AquariumScene extends BaseGameScene {
 
     gameText(this, 640, 126, '먹이를 물고기에게 끌어다 주세요', {
         fontFamily: FONT,
-        fontSize: '25px',
+        fontSize: UI.body,
         color: '#0c4a6e',
         stroke: '#ffffff',
         strokeThickness: 7,
@@ -251,7 +251,7 @@ export class AquariumScene extends BaseGameScene {
 
     const label = gameText(this, 0, 48, '먹이', {
         fontFamily: FONT,
-        fontSize: '17px',
+        fontSize: UI.note,
         color: '#0c4a6e',
       })
       .setOrigin(0.5);
@@ -466,7 +466,7 @@ export class AquariumScene extends BaseGameScene {
 
     const banner = gameText(this, 640, 210, '물고기가 아주 커졌어요!', {
         fontFamily: FONT,
-        fontSize: '48px',
+        fontSize: UI.title,
         color: '#ffffff',
         stroke: '#0c4a6e',
         strokeThickness: 12,

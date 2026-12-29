@@ -1,3 +1,4 @@
+import { UI } from '../../ui/theme';
 import Phaser from 'phaser';
 import { PlayScene } from '../PlayScene';
 import { AudioManager } from '../../systems/AudioManager';
@@ -68,12 +69,12 @@ export class FireScene extends PlayScene<FireWorld> {
         g.fillStyle(0x385371).fillCircle(-20, -19, 14).fillRoundedRect(15, -40, 10, 43, 4);
       }
       button.add([g, gameText(this, 0, 25, siren ? '사이렌' : '경적', {
-        fontSize: '23px', color: '#22465f',
+        fontSize: UI.tool, color: '#22465f',
       }).setOrigin(.5)]);
       this.controls.add(button);
     }
     this.destination = gameText(this, 640, 637, '', {
-      fontSize: '26px', color: '#14345a', stroke: '#fff7ee', strokeThickness: 7,
+      fontSize: UI.body, color: '#14345a', stroke: '#fff7ee', strokeThickness: 7,
     }).setOrigin(.5).fitTo(450);
     this.change('alarm');
   }

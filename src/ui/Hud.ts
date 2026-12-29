@@ -19,7 +19,7 @@ export class Hud {
   ) {
     new HomeButton(scene, onHome);
 
-    const voiceButton = new Button(scene, 1096, 64, 84, 78, '', () => {
+    const voiceButton = new Button(scene, 1096, 60, 88, 80, '', () => {
       AudioManager.sfx('click');
       Voice.replay();
     }, {
@@ -33,7 +33,7 @@ export class Hud {
     voiceButton.add(actionIcon(scene, 'sound').setScale(1.15));
     voiceButton.setDepth(1000);
 
-    const pauseButton = new Button(scene, 1200, 64, 96, 78, '', onPause, {
+    const pauseButton = new Button(scene, 1204, 60, 88, 80, '', onPause, {
       fill: 0xffffff,
       hoverFill: 0xe0f2fe,
       fontSize: 34,
@@ -49,15 +49,15 @@ export class Hud {
     pauseButton.setDepth(1000);
 
     const game = findGameByScene(scene.scene.key);
-    const label = gameText(scene, 668, 54, title, {
-      fontFamily: FONT, fontSize: '36px', color: INK,
-    }).setOrigin(0.5).setDepth(1000);
+    const label = gameText(scene, 668, 55, title, {
+      fontFamily: FONT, fontSize: '34px', color: INK,
+    }).setOrigin(0.5).fitTo(308, 50).setDepth(1000);
     const panel = scene.add.graphics().setDepth(999);
     const icon = game && scene.add.image(0, 53, game.iconTexture)
       .setDisplaySize(52, 52).setDepth(1000);
     const layout = () => {
-      const width = label.width + 114;
-      drawToyPanel(panel.clear(), 640 - width / 2, 23, width, 62, 31, game?.color);
+      const width = label.displayWidth + 114;
+      drawToyPanel(panel.clear(), 640 - width / 2, 23, width, 64, 32, game?.color);
       icon?.setX(680 - width / 2);
     };
     layout();

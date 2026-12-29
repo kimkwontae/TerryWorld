@@ -8,7 +8,7 @@ import { Button } from '../../ui/Button';
 import { arrow } from '../../ui/parkArt';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { gameText } from '../../ui/gameText';
-import { INK } from '../../ui/theme';
+import { UI, INK } from '../../ui/theme';
 import { THREE_PERFORMANCE } from '../../three/config';
 import type { GardenWorld } from '../../three/play/GardenWorld';
 import { grow, growthWords, harvest, plant, plants, restoreGarden, ripe, stage, starter, starterLine,
@@ -62,7 +62,7 @@ export class GardenScene extends PlayScene<GardenWorld> {
         fontSize: '19px', color: INK, stroke: '#fff7d5', strokeThickness: 5,
       }).setOrigin(.5).fitTo(165);
     });
-    new Button(this, 279, 57, 194, 72, '식물 도감', () => this.album(), { fill: 0xffe68f, fontSize: 25 });
+    new Button(this, 279, 57, 212, UI.toolHeight, '식물 도감', () => this.album(), { fill: 0xffe68f, fontSize: UI.tool });
     const cloud = this.add.image(1005, 56, 'garden-rain').setDisplaySize(129, 119).setInteractive();
     cloud.on('pointerdown', () => {
       if (this.book) return;
@@ -343,7 +343,7 @@ export class GardenScene extends PlayScene<GardenWorld> {
     panel.fillStyle(0x193549, .55).fillRect(-2000, -2000, 5000, 5000);
     drawToyPanel(panel, 112, 106, 1056, 552, 41);
     book.add([panel, this.add.zone(640, 360, 4000, 4000).setInteractive()]);
-    const heading = gameText(this, 640, 156, '식물 도감', { fontSize: '33px', color: INK }).setOrigin(.5);
+    const heading = gameText(this, 640, 156, '식물 도감', { fontSize: UI.title, color: INK }).setOrigin(.5);
     const detail = this.add.container(0, 563);
     detail.add(gameText(this, 444, 0, '그림을 눌러 이름을 들어요', {
       fontSize: '24px', color: INK,
@@ -381,7 +381,7 @@ export class GardenScene extends PlayScene<GardenWorld> {
         });
       });
     });
-    book.add(new Button(this, 957, 564, 215, 72, '닫기', () => {
+    book.add(new Button(this, 962, 564, UI.actionWidth, UI.actionHeight, '닫기', () => {
       book.destroy();
       this.book = undefined;
       this.world!.reading = false;

@@ -1,5 +1,5 @@
 import { gameText } from '../../ui/gameText';
-import { FONT } from '../../ui/theme';
+import { UI, FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
@@ -140,7 +140,7 @@ export class TrainTravelScene extends BaseGameScene {
 
     gameText(this, 640, 198, '승객을 기차에 태워요. 내릴 때는 창문을 눌러요!', {
         fontFamily: FONT,
-        fontSize: '23px',
+        fontSize: UI.tool,
         color: '#14507a',
         stroke: '#ffffff',
         strokeThickness: 6,
@@ -230,6 +230,7 @@ export class TrainTravelScene extends BaseGameScene {
       }
 
       person.x -= WALK_SPEED * step;
+      person.showName();
 
       if (person.x < -110) {
         person.destroy();
@@ -249,7 +250,7 @@ export class TrainTravelScene extends BaseGameScene {
   private drawProgress(): void {
     const stage = this.stageSystem.current;
 
-    this.stageText = gameText(this, 640, 112, this.stageLabel(), {
+    this.stageText = gameText(this, 640, 119, this.stageLabel(), {
         fontFamily: FONT,
         fontSize: '26px',
         color: '#14507a',
@@ -917,7 +918,7 @@ export class TrainTravelScene extends BaseGameScene {
       this.rewardGoal === TRAVELERS.length ? '모두 기차에 탔어요!' : '첫 승객들이 탔어요!',
       {
         fontFamily: FONT,
-        fontSize: '38px',
+        fontSize: UI.title,
         color: '#14507a',
       })
       .setOrigin(0.5);

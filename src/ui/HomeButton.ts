@@ -4,7 +4,7 @@ import { Button } from './Button';
 
 export class HomeButton extends Button {
   constructor(scene: Phaser.Scene, onClick: () => void) {
-    super(scene, 78, 64, 96, 78, '', onClick, {
+    super(scene, 76, 60, 88, 80, '', onClick, {
       fill: 0xffffff,
       hoverFill: 0xe0f2fe,
       fontSize: 38,

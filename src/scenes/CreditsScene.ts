@@ -1,5 +1,5 @@
 import { gameText } from '../ui/gameText';
-import { FONT } from '../ui/theme';
+import { UI, FONT } from '../ui/theme';
 import Phaser from 'phaser';
 import { GAME_EVENTS, SCENE_KEYS } from '../game/events';
 import { AudioManager } from '../systems/AudioManager';
@@ -43,17 +43,17 @@ export class CreditsScene extends Phaser.Scene {
     });
 
     const panel = this.add.graphics();
-    drawToyPanel(panel, 150, 70, 980, 580, 34);
+    drawToyPanel(panel, 150, 42, 980, 636, 36);
 
-    gameText(this, 640, 120, '라이선스', {
+    gameText(this, 640, 98, '라이선스', {
         fontFamily: FONT,
-        fontSize: '40px',
+        fontSize: UI.title,
         color: '#14507a',
       })
       .setOrigin(0.5);
 
     gameText(this, 640,
-        160,
+        145,
         '그래픽\n' +
           '• 태리월드 장난감 모형과 배경 · 자체 제작\n' +
           '• 네이버 나눔스퀘어라운드 Bold (SIL OFL 1.1)\n\n' +
@@ -70,20 +70,20 @@ export class CreditsScene extends Phaser.Scene {
           '전체 라이선스 원문은 앱 패키지의 public/licenses 폴더에 포함되어 있습니다.',
         {
           fontFamily: FONT,
-          fontSize: '18px',
+          fontSize: UI.note,
           color: '#334155',
           align: 'left',
           lineSpacing: 1,
           wordWrap: { width: 820 },
         },
       )
-      .setOrigin(0.5, 0);
+      .setOrigin(0.5, 0).fitTo(888, 390);
 
-    new Button(this, 640, 612, 220, 58, '닫기', () => this.close(), {
-      fill: 0x60a5fa,
+    new Button(this, 640, 599, UI.actionWidth, UI.actionHeight, '닫기', () => this.close(), {
+      fill: 0xb9daf8,
       hoverFill: 0x93c5fd,
-      textColor: '#ffffff',
-      fontSize: 28,
+      textColor: '#173559',
+      fontSize: UI.action,
       strokeColor: 0x1e3a8a,
       strokeWidth: 3,
     });

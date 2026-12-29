@@ -3,7 +3,7 @@ import { AudioManager } from '../../systems/AudioManager';
 import { getStickerForGame } from '../../systems/RewardManager';
 import { Button } from '../../ui/Button';
 import { gameText } from '../../ui/gameText';
-import { FONT } from '../../ui/theme';
+import { UI, FONT } from '../../ui/theme';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { createStickerBadge, createStickerMarcher } from '../../ui/StickerCelebration';
 import { VIEW } from '../../game/viewport';
@@ -35,19 +35,19 @@ export function createHospitalRewardOverlay(
     const card = scene.add.container(640, 360);
 
     const graphics = scene.add.graphics();
-    drawToyPanel(graphics, -330, -228, 660, 456, 40, 0xfffaf0);
+    drawToyPanel(graphics, -360, -266, 720, 532, 36, 0xfffaf0);
     graphics.lineStyle(6, 0x14b8a6, 0.7);
-    graphics.strokeRoundedRect(-314, -212, 628, 424, 30);
+    graphics.strokeRoundedRect(-344, -250, 688, 500, 30);
 
-    const title = gameText(scene, 0, -168, '동물 의사 선생님!', {
+    const title = gameText(scene, 0, -203, '동물 의사 선생님!', {
         fontFamily: FONT,
-        fontSize: '38px',
+        fontSize: UI.title,
         color: '#14507a',
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5).fitTo(624);
 
     const sticker = getStickerForGame('animal-hospital')!;
-    const badge = createStickerBadge(scene, sticker, 0, -82, 132);
+    const badge = createStickerBadge(scene, sticker, -76, -76, 142);
     badge.setScale(0.2);
     scene.tweens.add({
       targets: badge,
@@ -65,38 +65,37 @@ export function createHospitalRewardOverlay(
       repeat: -1,
       ease: 'Sine.inOut',
     });
-    const marcher = createStickerMarcher(scene, sticker, 196, -24, 0.9);
+    const marcher = createStickerMarcher(scene, sticker, 110, -8, 1.17);
     if (marcher) {
       marcher.setFlipX(true).setAlpha(0).setX(250);
-      scene.tweens.add({ targets: marcher, x: 196, alpha: 1, duration: 420, delay: 260, ease: 'Back.easeOut' });
+      scene.tweens.add({ targets: marcher, x: 110, alpha: 1, duration: 420, delay: 260, ease: 'Back.easeOut' });
       scene.tweens.add({ targets: marcher, y: marcher.y - 7, duration: 300, delay: 720, yoyo: true, repeat: 4, ease: 'Sine.inOut' });
     }
-    const label = gameText(scene, 0, -4, '동물 의사 스티커를 받았어요!', {
+    const label = gameText(scene, 0, 33, '동물 의사 스티커를 받았어요!', {
         fontFamily: FONT,
-        fontSize: '22px',
+        fontSize: UI.body,
         color: '#0f766e',
       })
-      .setOrigin(0.5);
-    const message = gameText(scene, 0, 30, '동물 친구를 돌봐 줘서 고마워요!', {
+      .setOrigin(0.5).fitTo(624);
+    const message = gameText(scene, 0, 83, '동물 친구를 돌봐 줘서 고마워요!', {
         fontFamily: FONT,
-        fontSize: '21px',
+        fontSize: UI.body,
         color: '#475569',
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5).fitTo(624);
 
     const continueButton = new Button(
       scene,
-      -118,
-      128,
-      280,
-      68,
+      -154,
+      174,
+      UI.actionWidth,
+      UI.actionHeight,
       '계속 놀기',
       onContinue,
       {
         fill: 0xa9e3bd,
         hoverFill: 0xcdf2d8,
         textColor: '#14532d',
-        fontSize: 25,
         strokeColor: 0x6fae86,
         strokeWidth: 3,
         radius: 22,
@@ -104,17 +103,16 @@ export function createHospitalRewardOverlay(
     );
     const homeButton = new Button(
       scene,
-      152,
-      128,
-      200,
-      68,
+      154,
+      174,
+      UI.actionWidth,
+      UI.actionHeight,
       '지도',
       onHome,
       {
         fill: 0xbfdbfe,
         hoverFill: 0xdbeafe,
         textColor: '#1e3a8a',
-        fontSize: 23,
         strokeColor: 0x93c5fd,
         strokeWidth: 3,
         radius: 22,

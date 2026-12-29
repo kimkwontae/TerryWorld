@@ -1,3 +1,4 @@
+import { parkLight, railLights } from '../play/parkLight';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import * as THREE from 'three';
 import type Phaser from 'phaser';
@@ -23,7 +24,7 @@ import { Toys, gold, cream, mint } from '../play/Toys';
 import { parkPlacement } from './parkPlacement';
 import { loop, Ride } from '../../games/coaster/track';
 import { railway, supportBlue } from '../../games/coaster/railway';
-import { wheelSite, scale as wheelScale } from '../../games/wheel/orbit';
+import { skies, wheelSite, scale as wheelScale } from '../../games/wheel/orbit';
 import { addRails, parkGround, parkParade, parkTrain } from '../play/parkScenery';
 import { toyPaint, wheelModel } from '../play/landmarks';
 import { makeCone, makeToyCar, WHEEL_RADIUS } from './toyCar';
@@ -126,11 +127,14 @@ export class BumperArena3D extends ThreeSceneBase {
   constructor(
     phaser: Phaser.Scene,
     private readonly callbacks: BumperArenaCallbacks = {},
+    private readonly light = 0,
   ) {
     super(phaser, { cameraMode: 'perspective' });
 
-    this.scene.background = makeSkyTexture();
-    this.scene.fog = new THREE.Fog(0xe3f4ff, 46, 110);
+    this.toys = new Toys(this.scene);
+    const sky = parkLight(this.scene, light);
+    this.scene.background = makeSkyTexture(sky);
+    this.scene.fog = new THREE.Fog(sky.horizon, 52, 124);
 
     const camera = this.cameraManager.perspective;
     camera.fov = 52;
@@ -138,7 +142,6 @@ export class BumperArena3D extends ThreeSceneBase {
     camera.far = 160;
     camera.updateProjectionMatrix();
 
-    this.toys = new Toys(this.scene);
     this.buildScenery();
     this.buildArena();
   }
@@ -262,7 +265,7 @@ export class BumperArena3D extends ThreeSceneBase {
       a.ball(distance * s, -1, distance * c, 16, 13 + 5 * s, 17, i % 2 ? mint : 0x74d77c);
       if (i % 4 === 0) {
         for (let j = -1; j <= 1; j++) a.light(34 * s + j * 2, 10 + 2 * c - Math.abs(j),
-          34 * c + j, 5, 4, 5, 0xfffdf6);
+          34 * c + j, 5, 4, 5, skies[this.light].cloud);
       }
       const x = 19 * s, z = 19 * c;
       const h = (c < -.48 ? 1.05 : 1.7) + .48 * Math.sin(i * 7);
@@ -283,6 +286,14 @@ export class BumperArena3D extends ThreeSceneBase {
       }
       a.pop();
     }
+    if (this.light) {
+      for (let i = 0; i < 96; i++) {
+        const t = Math.PI * i / 48;
+        const color = [gold, 0x78ffff, 0xff8abe][i % 3];
+        a.light(13 * Math.sin(t), 1.02, 13 * Math.cos(t), .25, .23, .25, color);
+        if (this.light === 2) a.light(36 * Math.sin(t), 5 + i * 13 % 11, 36 * Math.cos(t), .17, .17, .17, cream);
+      }
+    }
     const { site, yaw, size, x, z } = parkPlacement();
     const park = new THREE.Group();
     park.rotation.y = yaw;
@@ -297,6 +308,7 @@ export class BumperArena3D extends ThreeSceneBase {
     };
     park.children.forEach(faceArena);
     addRails(park, true);
+    if (this.light) railLights(a);
     railway.forEach(({ base, support, tieLeft: l, tieRight: r, goldTie }, i) => {
       if (support) a.rod(base.x, base.y / 2, base.z, 6, base.y, supportBlue);
       if (i % 2 === 0) a.link(l.x, l.y, l.z, r.x, r.y, r.z, 3.6, goldTie ? gold : cream);
@@ -477,7 +489,7 @@ export class BumperArena3D extends ThreeSceneBase {
     this.starPickupMaterial = makeMatteMaterial({
       color: 0xffd84f,
       emissive: 0xffa000,
-      emissiveIntensity: 0.35,
+      emissiveIntensity: this.light === 2 ? .85 : .35,
       roughness: 0.3,
       metalness: 0.2,
     });

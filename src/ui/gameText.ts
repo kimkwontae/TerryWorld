@@ -9,6 +9,7 @@ type Style = Phaser.Types.GameObjects.Text.TextStyle;
 class GameText extends Phaser.GameObjects.Text {
   private source = '';
   private maxLabelWidth?: number;
+  private maxLabelHeight = Infinity;
 
   constructor(scene: Phaser.Scene, x: number, y: number, text: string, style: Style) {
     super(scene, x, y, '', { fontFamily: FONT, ...style, resolution: 2 });
@@ -23,13 +24,14 @@ class GameText extends Phaser.GameObjects.Text {
   override setText(value: string | string[]): this {
     this.source = Array.isArray(value) ? value.join('\n') : value;
     super.setText(translate(this.source));
-    if (this.maxLabelWidth) this.fitTo(this.maxLabelWidth);
+    if (this.maxLabelWidth) this.fitTo(this.maxLabelWidth, this.maxLabelHeight);
     return this;
   }
 
-  fitTo(width: number): this {
+  fitTo(width: number, height = Infinity): this {
+    this.maxLabelHeight = height;
     this.maxLabelWidth = width;
-    return this.setScale(Math.min(1, width / Math.max(1, this.width)));
+    return this.setScale(Math.min(1, width / Math.max(1, this.width), height / Math.max(1, this.height)));
   }
 }
 

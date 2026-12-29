@@ -1,6 +1,6 @@
 import { Voice } from '../../systems/Voice';
 import { gameText } from '../../ui/gameText';
-import { FONT } from '../../ui/theme';
+import { UI, FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
 import { applyViewportCamera } from '../../game/viewport';
@@ -62,7 +62,7 @@ export class AnimalFarmScene extends BaseGameScene {
 
     gameText(this, 640, 124, '먹이를 동물에게 끌어다 주세요', {
         fontFamily: FONT,
-        fontSize: '26px',
+        fontSize: UI.body,
         color: '#3f6212',
         stroke: '#ffffff',
         strokeThickness: 7,
@@ -175,7 +175,7 @@ export class AnimalFarmScene extends BaseGameScene {
   private createFoodTray(): void {
     gameText(this, 640, 525, '먹이', {
         fontFamily: FONT,
-        fontSize: '18px',
+        fontSize: UI.note,
         color: '#3f6212',
         stroke: '#ffffff',
         strokeThickness: 4,

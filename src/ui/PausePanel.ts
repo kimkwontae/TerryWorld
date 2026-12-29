@@ -1,5 +1,5 @@
 import { gameText } from './gameText';
-import { FONT } from './theme';
+import { FONT, UI } from './theme';
 import Phaser from 'phaser';
 import { Button } from './Button';
 import { drawToyPanel } from './toyPanel';
@@ -16,56 +16,53 @@ export class PausePanel extends Phaser.GameObjects.Container {
     super(scene, 640, 360);
 
     const panel = scene.add.graphics();
-    drawToyPanel(panel, -270, -262, 540, 500, 34);
+    drawToyPanel(panel, -320, -272, 640, 544, 34);
 
-    const title = gameText(scene, 0, -190, '잠깐 쉬는 중', {
+    const title = gameText(scene, 0, -211, '잠깐 쉬는 중', {
         fontFamily: FONT,
-        fontSize: '42px',
+        fontSize: UI.title,
         color: '#14507a',
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5).fitTo(560, 82);
 
     const subtitle = gameText(scene, 0,
-        -128,
+        -132,
         options.autoPaused
           ? '앱이 잠시 멈췄어요.\n준비되면 계속 놀아요!'
           : '숨을 고르고 다시 놀아요!',
         {
           fontFamily: FONT,
-          fontSize: '22px',
+          fontSize: UI.body,
           color: '#475569',
           align: 'center',
           lineSpacing: 6,
         },
       )
-      .setOrigin(0.5);
+      .setOrigin(0.5).fitTo(560, 82);
 
-    const resumeButton = new Button(scene, 0, -30, 300, 82, '계속 놀기', options.onResume, {
+    const resumeButton = new Button(scene, 0, -25, 340, UI.actionHeight, '계속 놀기', options.onResume, {
       icon: 'play',
       fill: 0xa9e3bd,
       hoverFill: 0xcdf2d8,
       textColor: '#14532d',
-      fontSize: 32,
       strokeColor: 0x6fae86,
       strokeWidth: 4,
     });
 
-    const settingsButton = new Button(scene, 0, 68, 300, 76, '설정', options.onSettings, {
+    const settingsButton = new Button(scene, 0, 78, 340, UI.actionHeight, '설정', options.onSettings, {
       icon: 'sound',
       fill: 0xffe5a6,
       hoverFill: 0xfff2ce,
       textColor: '#78350f',
-      fontSize: 28,
       strokeColor: 0xd9ae5e,
       strokeWidth: 3,
     });
 
-    const homeButton = new Button(scene, 0, 164, 300, 76, '지도', options.onHome, {
+    const homeButton = new Button(scene, 0, 181, 340, UI.actionHeight, '지도', options.onHome, {
       icon: 'home',
       fill: 0xb9daf8,
       hoverFill: 0xd9ecfc,
       textColor: '#1e3a8a',
-      fontSize: 28,
       strokeColor: 0x7da8cf,
       strokeWidth: 3,
     });

@@ -1,11 +1,12 @@
 import { gameText } from '../../../ui/gameText';
-import { FONT } from '../../../ui/theme';
+import { FONT, UI } from '../../../ui/theme';
 import Phaser from 'phaser';
 import { IDLE_FRAME, passengerKey, type PersonDefinition } from '../data/travelers';
 
 export class Person extends Phaser.GameObjects.Container {
   readonly definition: PersonDefinition;
   private readonly sprite: Phaser.GameObjects.Sprite;
+  private readonly caption: Phaser.GameObjects.Text;
   private dragging = false;
 
   constructor(
@@ -31,14 +32,15 @@ export class Person extends Phaser.GameObjects.Container {
       .setOrigin(0.5);
     sprite.play(`${passengerKey(definition)}-walk`);
 
-    const name = gameText(scene, 0, 72, definition.name, {
+    const name = this.caption = gameText(scene, 0, 74, definition.name, {
         fontFamily: FONT,
-        fontSize: '19px',
+        fontSize: UI.note,
         color: '#334155',
         stroke: '#ffffff',
         strokeThickness: 4,
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5).fitTo(112).setVisible(false);
+    this.showName();
 
     this.add([shadow, shadowCore, sprite, name]);
     this.sprite = sprite;
@@ -49,8 +51,14 @@ export class Person extends Phaser.GameObjects.Container {
     );
   }
 
+  showName() {
+    const half = this.caption.displayWidth * this.scaleX / 2 + 4;
+    this.caption.setVisible(!this.dragging && this.x >= half && this.x <= 1280 - half);
+  }
+
   setDragging(dragging: boolean): void {
     this.dragging = dragging;
+    this.showName();
     this.setDepth(dragging ? 3000 : this.y);
 
     if (dragging) {

@@ -9,7 +9,7 @@ import { Voice } from '../../systems/Voice';
 import { Button } from '../../ui/Button';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { gameText } from '../../ui/gameText';
-import { CREAM, INK, TEAL } from '../../ui/theme';
+import { UI, CREAM, INK, TEAL } from '../../ui/theme';
 import { won } from './shopping';
 import { TOUCH_SLOP } from '../../systems/touch';
 import { IdleAssistant, playFingerDemo } from '../../systems/IdleAssistant';
@@ -94,11 +94,11 @@ export abstract class MartStage extends BaseGameScene {
   }
 
   protected button(x: number, y: number, w: number, text: string, fn: () => void, fill = mint) {
-    return this.put(new Button(this, x, y, w, 76, text, () => {
+    return this.put(new Button(this, x, y, w, UI.actionHeight, text, () => {
       if (this.gesture.active) return;
       AudioManager.sfx('click');
       fn();
-    }, { fill, hoverFill: 0xffe99b, radius: 33, fontSize: 30 }));
+    }, { fill, hoverFill: 0xffe99b, radius: UI.radius, fontSize: UI.action }));
   }
 
   protected heading(text: string, y = 139, w = 720) {

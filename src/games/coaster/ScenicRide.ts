@@ -1,3 +1,4 @@
+import { skies } from '../wheel/orbit';
 import * as T from 'three';
 import type Phaser from 'phaser';
 import { paradeSheets, sites } from '../../three/play/parkScenery';
@@ -23,7 +24,7 @@ export class ScenicRide {
   private elapsed = 0;
   private readonly train: Phaser.GameObjects.Image[] = [];
 
-  constructor(scene: Phaser.Scene, ride: Ride, orbit?: Orbit) {
+  constructor(scene: Phaser.Scene, ride: Ride, orbit?: Orbit, private readonly light = orbit?.light ?? 0) {
     this.ride = ride;
     this.orbit = orbit;
     this.paving = scene.add.graphics().setDepth(-3.5);
@@ -67,8 +68,8 @@ export class ScenicRide {
     const roll = Math.atan2(m[1], m[5]);
     const offset = T.MathUtils.clamp(-m[9] * focal / Math.max(.001, Math.hypot(m[1], m[5])), -2400, 2400);
     this.hills.clear().setPosition(640 - offset * Math.sin(roll), 360 + offset * Math.cos(roll)).setRotation(roll)
-      .fillStyle(this.orbit?.sky.hill ?? 0x97dc84).fillRect(-3000, 0, 6000, 3000);
-    for (let i = -11; i <= 11; i++) this.hills.fillStyle(this.orbit?.light === 2 ? 0x375482 : i % 2 ? 0x78d59f : 0x5ac697)
+      .fillStyle(skies[this.light].hill).fillRect(-3000, 0, 6000, 3000);
+    for (let i = -11; i <= 11; i++) this.hills.fillStyle(this.light === 2 ? 0x375482 : i % 2 ? 0x78d59f : 0x5ac697)
       .fillEllipse(i * 171, 0, 270, 80 + 100 * Math.abs(Math.sin(i * 2)));
     for (const { image, point, size } of this.scenery) {
       const { x, y, depth } = this.screen(point.clone());
@@ -112,7 +113,7 @@ export class ScenicRide {
         if (p.depth < 40 || q.depth < 40) return;
         g.lineStyle(6, 0xffdf94).lineBetween(p.x, p.y, q.x, q.y);
         g.lineStyle(3, 0xf04a52).lineBetween(p.x, p.y, q.x, q.y);
-        if (this.orbit?.light && i % 4 === 0) g.fillStyle(0xffea89).fillCircle(p.x, p.y, 3.5);
+        if (this.light && i % 4 === 0) g.fillStyle(0xffea89).fillCircle(p.x, p.y, 3.5);
       });
       this.train.forEach((car, i) => {
         const s = ride.distance - coachSpacing * i;
@@ -151,6 +152,9 @@ export class ScenicRide {
             .lineTo(q.x + x * far, q.y + y * far).lineTo(q.x - x * far, q.y - y * far)
             .closePath().fillPath().fillCircle(p.x, p.y, half);
         }
+      }
+      if (this.light && d % 30 === 8) {
+        for (const p of pair) g.fillStyle(0xffed96).fillCircle(p.x, p.y, Math.max(2, w * .65));
       }
       last = pair;
     }

@@ -1,6 +1,6 @@
 import { gameText } from './gameText';
 import { actionIcon, type ActionIcon } from './actionIcon';
-import { FONT, INK } from './theme';
+import { FONT, INK, UI } from './theme';
 import Phaser from 'phaser';
 
 export interface ButtonOptions {
@@ -41,10 +41,10 @@ export class Button extends Phaser.GameObjects.Container {
       fill: options.fill ?? 0xffffff,
       hoverFill: options.hoverFill ?? 0xf1f5f9,
       textColor: options.textColor ?? INK,
-      fontSize: options.fontSize ?? 28,
+      fontSize: options.fontSize ?? (height >= 76 ? UI.action : UI.tool),
       strokeColor: options.strokeColor ?? 0x0f172a,
       strokeWidth: options.strokeWidth ?? 0,
-      radius: options.radius ?? 22,
+      radius: Math.min(height / 2, options.radius ?? UI.radius),
     };
     this.currentFill = this.options.fill;
 
@@ -56,16 +56,16 @@ export class Button extends Phaser.GameObjects.Container {
         align: 'center',
       })
       .setOrigin(0.5)
-      .fitTo(width - (options.icon || options.image ? 100 : 22));
+      .fitTo(width - (options.icon ? 84 : options.image ? 104 : 24), height - 16);
 
     this.add([this.background, this.labelText]);
     if (options.icon) {
-      this.labelText.setX(20);
+      this.labelText.setX(27);
       this.add(actionIcon(scene, options.icon).setX(-width / 2 + 39));
     } else if (options.image) {
-      this.labelText.setX(24);
+      this.labelText.setX(35);
       this.add(
-        scene.add.image(-width / 2 + 50, 0, options.image).setDisplaySize(64, 64),
+        scene.add.image(-width / 2 + 44, 0, options.image).setDisplaySize(64, 64),
       );
     }
     this.draw(this.currentFill);

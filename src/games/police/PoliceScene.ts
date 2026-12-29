@@ -1,3 +1,7 @@
+import { UI } from '../../ui/theme';
+import type { PoliceWorld } from './PoliceWorld';
+import { getPerformanceProfile } from '../../systems/PerformanceProfile';
+import { isThreeEnabled } from '../../three/config';
 import Phaser from 'phaser';
 import { AttractionScene } from '../attractions/AttractionScene';
 import { AudioManager } from '../../systems/AudioManager';
@@ -15,6 +19,10 @@ const progress = (n: number) => Phaser.Math.Easing.Sine.InOut(clamp(n, 0, 1));
 
 export class PoliceScene extends AttractionScene {
   private chase!: Chase;
+  private world?: PoliceWorld;
+  private visit = 0;
+  private loading = false;
+  private patrol!: Phaser.GameObjects.Image;
   private town!: Phaser.GameObjects.Container;
   private officer!: Phaser.GameObjects.Image;
   private views!: ReturnType<PoliceScene['createRunner']>[];
@@ -68,21 +76,36 @@ export class PoliceScene extends AttractionScene {
     this.elapsed = this.idle = 0;
     this.zoom = 1;
     this.town = this.add.container().setDepth(-2);
-    this.drawTown();
+    const visit = ++this.visit;
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.visit++;
+      this.world = undefined;
+      this.scene.setVisible(true, 'BackdropScene');
+    });
+    this.loading = isThreeEnabled('police') && getPerformanceProfile().webgl;
+    if (this.loading) void this.loadWorld(visit);
+    else this.drawTown();
     this.effects = this.add.graphics().setDepth(-1);
     this.flashes = this.add.graphics().setDepth(4);
+    this.patrol = this.add.image(0, 0, 'vehicle-police').setDisplaySize(154, 154).setOrigin(.5, .74);
     this.officer = this.add.image(0, 0, 'march-police', 0).setOrigin(.5, .92);
     this.views = CAPS.map((name, i) => this.createRunner(name, i));
-    this.stage = this.label(944, 57, '', 132).setDepth(12);
+    this.stage = this.label(944, 60, '', 132).setDepth(12);
     this.hand = this.add.image(0, 0, 'help-hand').setDisplaySize(79, 91).setDepth(9);
     this.hint = this.label(640, 671, '도둑을 톡 눌러 봐!', 640).setDepth(10);
     this.stationName = this.label(0, 0, '경찰서', 230).setDepth(7);
     this.gesture = new ScenePointerGesture(this);
-    this.startSearch();
-    this.paint(0);
+    if (this.loading) {
+      this.hint.setText('준비하고 있어요!');
+      this.patrol.setPosition(640, 376);
+      this.officer.setVisible(false);
+      this.hand.setVisible(false);
+      this.stationName.setVisible(false);
+      for (const v of this.views) for (const item of Object.values(v)) item.setVisible(false);
+    } else this.beginPatrol();
     this.add.zone(640, 360, 4096, 4096).setInteractive().setDepth(-3)
       .on('pointerdown', (p: Phaser.Input.Pointer) => {
-        if (this.chase.phase !== 'chase' || this.gesture.active) return;
+        if (this.loading || this.chase.phase !== 'chase' || this.gesture.active) return;
         const origin = { x: p.worldX, y: p.worldY };
         this.steer(origin);
         AudioManager.sfx('pop');
@@ -92,6 +115,34 @@ export class PoliceScene extends AttractionScene {
           cancel: () => {},
         });
       });
+  }
+
+  private async loadWorld(visit: number) {
+    let world: PoliceWorld | undefined;
+    try {
+      const { PoliceWorld } = await import('./PoliceWorld');
+      if (visit !== this.visit) return;
+      world = new PoliceWorld(this, this.chase);
+      if (world.start()) {
+        world.update(0);
+        this.world = world;
+        this.scene.setVisible(false, 'BackdropScene');
+        this.patrol.setVisible(false);
+        this.officer.setVisible(false);
+      }
+    } catch (error) { console.warn('Using flat patrol map', error); }
+    if (visit !== this.visit) return;
+    if (!this.world) {
+      world?.dispose();
+      this.drawTown();
+    }
+    this.beginPatrol();
+  }
+
+  private beginPatrol() {
+    this.loading = false;
+    this.startSearch();
+    this.paint(0);
   }
 
   private drawTown() {
@@ -146,7 +197,7 @@ export class PoliceScene extends AttractionScene {
     });
     const prompt = fresh ? ['start-police', 'police-pair', 'police-trio'][wave - 1]
       : thieves.length === 1 ? 'police-last' : 'police-more';
-    Voice.speakId(prompt);
+    if (!this.scene.isPaused()) Voice.speakId(prompt);
   }
 
   private steer(p: Point) {
@@ -156,12 +207,13 @@ export class PoliceScene extends AttractionScene {
       const v = this.views[thief.id];
       const d = Math.min(distance(p, v.badge) / 48,
         v.marker.visible ? distance(p, v.marker) / 88 : Infinity,
-        v.body.visible ? distance(p, { x: v.body.x, y: v.body.y - 66 }) / 104 : Infinity,
+        this.world && !v.marker.visible ? distance(p, this.world.project(thief, 40)) / 90 :
+          v.body.visible ? distance(p, { x: v.body.x, y: v.body.y - 66 }) / 104 : Infinity,
         v.star.visible ? distance(p, v.star) / 64 : Infinity);
       if (d < best) { best = d; chosen = thief; }
     }
     const previous = this.chase.following;
-    this.chase.steer({ x: (p.x - this.town.x) / this.zoom, y: (p.y - this.town.y) / this.zoom }, chosen);
+    this.chase.steer(this.world?.ground(p) ?? { x: (p.x - this.town.x) / this.zoom, y: (p.y - this.town.y) / this.zoom }, chosen);
     if (previous !== this.chase.following) {
       this.hint.setText(this.chase.following ? '잘하고 있어!' : '도둑을 톡 눌러 봐!');
       if (this.chase.following) AudioManager.sfx('whoosh');
@@ -171,7 +223,7 @@ export class PoliceScene extends AttractionScene {
 
   update(_time: number, delta: number) {
     const c = this.chase;
-    if (c.phase === 'complete') return;
+    if (this.loading || c.phase === 'complete') return;
     const dt = Math.min(delta, 80) / 1000;
     this.elapsed += dt;
     this.idle += dt;
@@ -181,8 +233,9 @@ export class PoliceScene extends AttractionScene {
     if (c.phase === 'cuff' && c.age >= .38 && c.age - dt < .38) AudioManager.sfx('click');
     if (c.phase === 'arrival' && c.age >= .95 && c.age - dt < .95) {
       AudioManager.sfx('happy');
-      this.burst(this.officer.x, this.officer.y - 126, 'heart');
+      this.burst(640, 300, 'heart');
     }
+    this.world?.update(delta);
     this.paint(c.officer.x - x);
   }
 
@@ -192,20 +245,31 @@ export class PoliceScene extends AttractionScene {
       case 'chase':
         this.startSearch();
         break;
-      case 'cuff': {
+      case 'exit':
         this.gesture.cancel();
+        this.hint.setText('경찰차에서 내릴게!');
         // Keep the first sticker even if Home interrupts the automatic escort.
         if (c.wave === 1) this.reward = completeGame('police');
+        AudioManager.sfx('click');
+        break;
+      case 'cuff': {
         const v = this.views[c.captive!.id];
         this.hint.setText('수갑을 찰칵!');
         Voice.speakId(c.wave === 1 || c.thieves.length === 1 ? 'success-police' : 'police-escort');
         AudioManager.sfx('pop');
-        this.burst(v.body.x, v.body.y - 56);
+        const at = this.world?.project({ x: c.officer.x + 64, y: c.officer.y + 41 }, 32);
+        this.burst(at?.x ?? v.body.x, at?.y ?? v.body.y - 56);
+        if (at) v.star.setPosition(at.x, at.y);
         this.tweens.add({ targets: v.star, x: v.badge.x, y: v.badge.y, angle: 360,
           duration: 820, ease: 'Sine.inOut' });
         break;
       }
+      case 'board':
+        this.hint.setText('경찰차에 타자!');
+        AudioManager.sfx('click');
+        break;
       case 'escort':
+        AudioManager.sfx('whoosh');
         this.hint.setText('경찰서로 가는 중이야!');
         break;
       case 'arrival':
@@ -226,9 +290,9 @@ export class PoliceScene extends AttractionScene {
       }
       case 'complete':
         this.hint.setY(512);
-        new Button(this, 478, 624, 268, 92, '지도', () => this.goHome(),
+        new Button(this, 486, 624, UI.actionWidth, UI.actionHeight, '지도', () => this.goHome(),
           { icon: 'home', fill: 0xfff4cd }).setDepth(90);
-        new Button(this, 802, 624, 306, 92, '다시 하기', () => this.scene.restart(),
+        new Button(this, 794, 624, UI.actionWidth, UI.actionHeight, '다시 하기', () => this.scene.restart(),
           { icon: 'replay', fill: 0x99f5ce }).setDepth(90);
     }
   }
@@ -247,9 +311,34 @@ export class PoliceScene extends AttractionScene {
     const c = this.chase, t = this.elapsed;
     const { officer, age, phase } = c;
     const cuff = phase === 'cuff';
+    const exit = phase === 'exit', board = phase === 'board';
+    if (this.world) {
+      this.hand.setVisible(false);
+      const markers: Point[] = [];
+      for (const [id, v] of this.views.entries()) {
+        v.body.setVisible(false);
+        v.marker.setVisible(false);
+        v.arrow.setVisible(false);
+        v.surprise.setVisible(false);
+        v.star.setVisible(false);
+        const free = phase === 'chase' && c.thieves.find(r => r.id === id);
+        if (free) this.drawRunner(free, 0, markers);
+        if (c.captive?.id === id && cuff) {
+          v.star.setVisible(age < .82);
+          if (age >= .82) {
+            v.badge.setVisible(false);
+            v.collected.setVisible(true);
+          }
+        }
+      }
+      const at = this.world.project(c.station, 122);
+      this.stationName.setVisible(phase === 'arrival' || phase === 'celebrate')
+        .setPosition(at.x, clamp(at.y, 156, 340));
+      return;
+    }
     const arriving = phase === 'arrival';
     const celebrating = phase === 'celebrate' || phase === 'complete';
-    const close = cuff ? progress(age / .33) * (1 - progress((age - .82) / .36)) : 0;
+    const close = exit ? progress(age / .5) : cuff ? 1 : board ? 1 - progress(age / 1.6) : 0;
     const home = phase === 'escort' ? progress(age / .38) * progress(1 - distance(officer, c.station) / 260)
       : arriving || celebrating ? 1 : phase === 'chase' && c.wave > 1 ? 1 - progress(age / .48) : 0;
     const focus = Math.max(close, home);
@@ -266,7 +355,10 @@ export class PoliceScene extends AttractionScene {
     if (home) this.drawStation(home);
 
     const enter = arriving ? progress((age - .16) / .84) : 0;
-    const apart = cuff ? progress(age / .34) : c.captive ? 1 - enter : 0;
+    const apart = exit ? progress(age / .7) : cuff ? 1 : board ? 1 - progress(age / 1.45) : arriving ? 1 - enter : 0;
+    this.patrol.setVisible(true).setPosition(x, y - 54 * z * apart).setDisplaySize(154 * z, 154 * z);
+    if (dx) this.patrol.setFlipX(dx < 0);
+    this.officer.setVisible(apart > .04 || celebrating);
     const ox = x - 55 * z * apart;
     const moving = !!c.target || phase === 'escort';
     const stride = Math.floor(t * (phase === 'escort' ? 10 : 14)) % 8;
@@ -280,7 +372,7 @@ export class PoliceScene extends AttractionScene {
     for (const [id, view] of this.views.entries()) {
       const free = phase === 'chase' && c.thieves.find(r => r.id === id);
       const held = c.captive?.id === id;
-      view.body.setVisible(held);
+      view.body.setVisible(held && (exit || apart > .04));
       view.marker.setVisible(false);
       view.arrow.setVisible(false);
       view.surprise.setVisible(false);
@@ -294,18 +386,20 @@ export class PoliceScene extends AttractionScene {
     const { id } = free;
     const { body, marker, arrow, star, surprise } = this.views[id];
     const c = this.chase, t = this.elapsed, z = this.zoom;
-    const tx = this.town.x + free.x * z, ty = this.town.y + free.y * z;
+    const feet = this.world?.project(free);
+    const tx = feet?.x ?? this.town.x + free.x * z, ty = feet?.y ?? this.town.y + free.y * z;
     const selected = c.following === free;
     const bounce = Math.sin(t * 6 + id * 2);
-    const onScreen = tx >= 55 && tx <= 1225 && ty >= 210 && ty <= 645;
-    if (onScreen) {
+    const top = this.world?.project(free, 120);
+    const onScreen = tx >= 62 && tx <= 1218 && ty >= 247 && ty <= 630 && (!top || top.y > 145);
+    if (onScreen && !this.world) {
       this.shadow(tx, ty, z, true);
       this.effects.lineStyle(selected ? 7 : 4, colors[id], .92)
         .strokeEllipse(tx, ty, 110 + bounce * 8, 33);
     }
-    body.setVisible(onScreen).setPosition(tx, ty).setScale(.75 * z).setAlpha(1).setFlipX(free.left)
+    body.setVisible(onScreen && !this.world).setPosition(tx, ty).setScale(.75 * z).setAlpha(1).setFlipX(free.left)
       .setFrame((stride + id * 3) % 8);
-    star.setVisible(onScreen && ty > 241).setPosition(tx, ty - 150 * z + 8 * bounce).setAngle(12 * bounce);
+    star.setVisible(onScreen).setPosition(top?.x ?? tx, (top?.y ?? ty - 150 * z) + 8 * bounce).setAngle(12 * bounce);
     surprise.setVisible(onScreen && selected).setPosition(tx + (free.left ? 55 : -55), ty - 124 + 9 * bounce);
     if (!onScreen) {
       const mx = clamp(tx, 94, 1186);
@@ -331,11 +425,15 @@ export class PoliceScene extends AttractionScene {
     const tx = x + (start.x - officer.x) * z * (cuff ? 1 - apart : 0) + 55 * z * apart;
     const ty = y + (start.y - officer.y) * z * (cuff ? 1 - apart : 0) - 116 * z * enter;
     const scale = z * (1 - .65 * enter);
-    const walking = phase === 'escort' || arriving;
+    const walking = phase === 'board' || phase === 'exit' || arriving;
     this.shadow(tx, ty, scale, walking && enter < .85);
     body.setPosition(tx, ty).setScale(.75 * scale).setAlpha(1 - progress((enter - .72) / .28))
       .setFlipX(phase === 'escort' && this.officer.flipX)
       .setFrame(cuff && age < .34 ? 0 : walking ? 8 + (stride + 4) % 8 : 8);
+    if (phase === 'board' || (cuff && age > .38)) {
+      this.flashes.lineStyle(5, 0x466585);
+      for (const s of [-1, 1]) this.flashes.strokeCircle(tx + 13 * s * z, ty - 44 * z, 12 * z);
+    }
     if (cuff) {
       surprise.setVisible(true).setPosition(tx, ty - (140 + 10 * Math.sin(age * 10)) * z);
       if (age >= .82) {

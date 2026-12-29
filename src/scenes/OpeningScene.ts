@@ -1,7 +1,7 @@
 import { gameText } from '../ui/gameText';
 import { loadSet, showSet } from '../game/toySets';
 import { parkLogo } from '../ui/parkArt';
-import { FONT } from '../ui/theme';
+import { UI, FONT } from '../ui/theme';
 import Phaser from 'phaser';
 import { SCENE_KEYS } from '../game/events';
 import { applyViewportCamera } from '../game/viewport';
@@ -118,7 +118,7 @@ export class OpeningScene extends Phaser.Scene {
   }
 
   private createSkipButton(): void {
-    new Button(this, 1165, 64, 156, 58, '건너뛰기', () => {
+    new Button(this, 1158, 60, 180, UI.toolHeight, '건너뛰기', () => {
       if (this.transitioning) {
         return;
       }
@@ -128,7 +128,7 @@ export class OpeningScene extends Phaser.Scene {
       fill: 0xffffff,
       hoverFill: 0xe0f2fe,
       textColor: '#14507a',
-      fontSize: 18,
+      fontSize: UI.tool,
       strokeColor: 0xbfe3f7,
       strokeWidth: 3,
       radius: 22,

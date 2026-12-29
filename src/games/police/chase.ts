@@ -45,7 +45,8 @@ export const CAPS = ['thief', 'thief-mint', 'thief-orange'];
 export const stations = [[1, 0], [4, 0], [2, 2], [1, 4], [4, 4]].map(([u, v]) =>
   ({ x: (u + .5) * BLOCK.x, y: (v + 1) * BLOCK.y }));
 
-type Phase = 'chase' | 'cuff' | 'escort' | 'arrival' | 'celebrate' | 'complete';
+export const arrestTime = { exit: 1.36, cuff: 1.14, board: 1.85, arrival: 1.8 };
+type Phase = 'chase' | 'exit' | 'cuff' | 'board' | 'escort' | 'arrival' | 'celebrate' | 'complete';
 export interface Runner extends Point {
   id: number;
   escape: Point;
@@ -135,7 +136,7 @@ export class Chase {
         return distance(this.officer, turn) + Math.abs(p.x - turn.x) + Math.abs(p.y - turn.y);
       };
       this.station = stations.reduce((a, b) => cost(a) < cost(b) ? a : b);
-      this.enter('cuff');
+      this.enter('exit');
     } else if (!this.following && !distance(this.officer, this.target)) this.target = undefined;
   }
 
@@ -146,15 +147,21 @@ export class Chase {
       case 'chase':
         this.chase(dt);
         break;
+      case 'exit':
+        if (this.age >= arrestTime.exit) this.enter('cuff');
+        break;
       case 'cuff':
-        if (this.age >= 1.18) this.enter('escort');
+        if (this.age >= arrestTime.cuff) this.enter('board');
+        break;
+      case 'board':
+        if (this.age >= arrestTime.board) this.enter('escort');
         break;
       case 'escort':
         run(this.officer, waypoint(this.officer, this.station), dt * 376);
         if (!distance(this.officer, this.station) && this.age >= .52) this.enter('arrival');
         break;
       case 'arrival':
-        if (this.age < 1.34) break;
+        if (this.age < arrestTime.arrival) break;
         this.captive = undefined;
         if (this.thieves.length) this.enter('chase');
         else this.enter('celebrate');

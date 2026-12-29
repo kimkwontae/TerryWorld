@@ -1,3 +1,4 @@
+import { UI } from '../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from './BaseGameScene';
 import { GAME_EVENTS } from '../game/events';
@@ -22,8 +23,8 @@ export abstract class PlayScene<T extends ThreeSceneBase> extends BaseGameScene 
     applyViewportCamera(this);
     this.setupCommonUi(title);
     this.gesture = new ScenePointerGesture(this);
-    this.line = gameText(this, 640, 118, '준비하고 있어요!', {
-      fontSize: '25px', color: '#234465', stroke: '#fffdf4', strokeThickness: 7,
+    this.line = gameText(this, 640, 124, '준비하고 있어요!', {
+      fontSize: UI.body, color: '#234465', stroke: '#fffdf4', strokeThickness: 7,
     }).setOrigin(.5).fitTo(637).setDepth(900);
     this.events.once('shutdown', () => {
       this.generation++;

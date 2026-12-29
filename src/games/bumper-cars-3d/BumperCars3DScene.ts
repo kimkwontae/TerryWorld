@@ -1,7 +1,9 @@
+import { SaveManager } from '../../systems/SaveManager';
+import { skies } from '../wheel/orbit';
 import { Voice } from '../../systems/Voice';
 import { stageGameReward } from '../../systems/RewardManager';
 import { gameText } from '../../ui/gameText';
-import { FONT } from '../../ui/theme';
+import { UI, FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
 import { VIEW, applyViewportCamera } from '../../game/viewport';
@@ -25,6 +27,7 @@ interface PointerTrack {
 export class BumperCars3DScene extends BaseGameScene {
   private world: BumperArena3D | null = null;
   private ready = false;
+  private rideNumber?: number;
   private fallbackStarted = false;
   private completed = false;
   private loadingText: Phaser.GameObjects.Text | null = null;
@@ -93,10 +96,11 @@ export class BumperCars3DScene extends BaseGameScene {
       if (generation !== this.loadGeneration) {
         return;
       }
+      this.rideNumber ??= SaveManager.get().playedGames['bumper-cars'] ?? 0;
       const world = new BumperArena3D(this, {
         onStarCollected: (collected, total) => this.handleStarCollected(collected, total),
         onComplete: () => this.handleComplete(),
-      });
+      }, this.rideNumber % skies.length);
       if (!world.start()) {
         world.dispose();
         this.startFallback();
@@ -111,6 +115,7 @@ export class BumperCars3DScene extends BaseGameScene {
       if (generation !== this.loadGeneration || this.world !== world) {
         return;
       }
+      this.rideNumber++;
       this.ready = true;
       if (!this.scene.isPaused()) Voice.speakId('start-bumper-cars');
       this.starsTotal = world.starsTotal;
@@ -146,7 +151,7 @@ export class BumperCars3DScene extends BaseGameScene {
   }
 
   private createHud(): void {
-    const counter = this.add.container(640, 128).setDepth(950);
+    const counter = this.add.container(640, 139).setDepth(950);
     const counterBackground = this.add.graphics();
     counterBackground.fillStyle(0xffffff, 0.9);
     counterBackground.fillRoundedRect(-120, -31, 240, 62, 31);
@@ -155,15 +160,15 @@ export class BumperCars3DScene extends BaseGameScene {
     const starIcon = this.add.image(-80, 0, 'star').setDisplaySize(42, 42);
     this.starText = gameText(this, 16, 0, `0 / ${this.starsTotal}`, {
         fontFamily: FONT,
-        fontSize: '31px',
+        fontSize: UI.action,
         color: '#14507a',
       })
       .setOrigin(0.5);
     counter.add([counterBackground, starIcon, this.starText]);
 
-    this.hintText = gameText(this, 640, 190, '화면을 누른 채 좌우로 움직여요!', {
+    this.hintText = gameText(this, 640, 205, '화면을 누른 채 좌우로 움직여요!', {
         fontFamily: FONT,
-        fontSize: '22px',
+        fontSize: UI.body,
         color: '#ffffff',
         stroke: '#14507a',
         strokeThickness: 6,
@@ -184,9 +189,9 @@ export class BumperCars3DScene extends BaseGameScene {
       .circle(640, steerY, 12, 0xffd166, 1)
       .setStrokeStyle(3, 0xffffff, 0.95)
       .setDepth(902);
-    gameText(this, 640, steerY - 24, '핸들', {
+    gameText(this, 640, steerY - 27, '핸들', {
         fontFamily: FONT,
-        fontSize: '16px',
+        fontSize: UI.note,
         color: '#ffffff',
         stroke: '#14507a',
         strokeThickness: 4,
@@ -210,9 +215,9 @@ export class BumperCars3DScene extends BaseGameScene {
       )
       .setOrigin(0, 0.5)
       .setDepth(901);
-    gameText(this, 640, bottomY - 22, '속도', {
+    gameText(this, 640, bottomY - 25, '속도', {
         fontFamily: FONT,
-        fontSize: '16px',
+        fontSize: UI.note,
         color: '#ffffff',
         stroke: '#14507a',
         strokeThickness: 4,
@@ -224,7 +229,7 @@ export class BumperCars3DScene extends BaseGameScene {
   private createLoadingText(): void {
     this.loadingText = gameText(this, 640, 360, '범퍼카를 불러오는 중…', {
         fontFamily: FONT,
-        fontSize: '28px',
+        fontSize: UI.body,
         color: '#14507a',
         stroke: '#ffffff',
         strokeThickness: 7,
@@ -392,13 +397,13 @@ export class BumperCars3DScene extends BaseGameScene {
     panel.strokeRoundedRect(-258, -64, 516, 128, 24);
     const title = gameText(this, 0, -16, '별을 모두 모았어요!', {
         fontFamily: FONT,
-        fontSize: '40px',
+        fontSize: UI.title,
         color: '#14507a',
       })
       .setOrigin(0.5);
     const subtitle = gameText(this, 0, 38, '멋진 범퍼카 운전자!', {
         fontFamily: FONT,
-        fontSize: '22px',
+        fontSize: UI.body,
         color: '#2f6f95',
       })
       .setOrigin(0.5);

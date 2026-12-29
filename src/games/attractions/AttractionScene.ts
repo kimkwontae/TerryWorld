@@ -8,7 +8,7 @@ import { AudioManager } from '../../systems/AudioManager';
 import { completeGame } from '../../systems/RewardManager';
 import { Button } from '../../ui/Button';
 import { gameText } from '../../ui/gameText';
-import { INK } from '../../ui/theme';
+import { UI, INK } from '../../ui/theme';
 import { findGameByScene } from '../../game/GameRegistry';
 import { createStickerCard } from '../../ui/StickerCelebration';
 
@@ -47,9 +47,9 @@ export abstract class AttractionScene extends BaseGameScene {
       if (sticker && isNew) {
         createStickerCard(this, sticker, true, { x: 640, y: 420, depth: 80 });
       }
-      new Button(this, 478, 629, 268, 92, '지도', () => this.goHome(),
+      new Button(this, 486, 624, UI.actionWidth, UI.actionHeight, '지도', () => this.goHome(),
         { icon: 'home', fill: 0xfff4cd }).setDepth(90);
-      const again = new Button(this, 802, 629, 306, 92, next ? '다음 손님' : '다시 하기', () => {
+      const again = new Button(this, 794, 624, UI.actionWidth, UI.actionHeight, next ? '다음 손님' : '다시 하기', () => {
         again.disableInteractive();
         AudioManager.sfx('click');
         if (next) next();

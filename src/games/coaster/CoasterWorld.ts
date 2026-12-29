@@ -1,9 +1,10 @@
+import { parkLight, railLights } from '../../three/play/parkLight';
 import * as T from 'three';
 import type Phaser from 'phaser';
 import { addRails, parkGround, parkParade, parkTrain, sites } from '../../three/play/parkScenery';
 import { ThreeSceneBase } from '../../three/ThreeSceneBase';
 import { disposeShapes, toyPaint, wheelModel } from '../../three/play/landmarks';
-import { scale, wheelSite, type Orbit } from '../wheel/orbit';
+import { skies, scale, wheelSite, type Orbit } from '../wheel/orbit';
 import { nearPromenade, lamps } from '../../data/promenade';
 import { Toys, gold, cream, mint } from '../../three/play/Toys';
 import { aim } from './view';
@@ -22,7 +23,7 @@ export class CoasterWorld extends ThreeSceneBase {
   private rail?: T.Material;
   private ride: Ride;
 
-  constructor(scene: Phaser.Scene, ride: Ride, orbit?: Orbit) {
+  constructor(scene: Phaser.Scene, ride: Ride, orbit?: Orbit, private readonly light = orbit?.light ?? 0) {
     super(scene, { cameraMode: 'perspective' });
     this.ride = ride;
     this.orbit = orbit;
@@ -30,41 +31,22 @@ export class CoasterWorld extends ThreeSceneBase {
   }
 
   build() {
-    const sky = this.orbit?.sky;
-    this.scene.background = new T.Color(sky?.sky ?? 0x83dbff);
-    this.scene.fog = new T.Fog(sky?.horizon ?? 0xbfefff, 770, 1920);
-    if (this.orbit?.light) {
-      const night = this.orbit.light === 2;
-      for (const node of this.scene.children) {
-        if (node instanceof T.HemisphereLight) {
-          node.color.setHex(night ? 0xadb5ff : 0xffdfbb);
-          node.groundColor.setHex(night ? 0xb884c8 : 0xffabaa);
-          node.intensity = night ? .75 : 1.45;
-        }
-        if (node instanceof T.DirectionalLight) {
-          node.color.setHex(night ? 0x9bb7ff : 0xffaf64);
-          node.intensity *= night ? .44 : .94;
-          node.position.y *= .4;
-        }
-      }
-    }
+    const sky = parkLight(this.scene, this.light);
+    this.scene.background = new T.Color(sky.sky);
+    this.scene.fog = new T.Fog(sky.horizon, 770, 1920);
     this.toys.begin();
     this.land();
     this.rails();
-    if (this.orbit?.light) this.illuminate();
+    if (this.light) this.illuminate();
     this.toys.end();
     this.onUpdate();
   }
 
   private illuminate() {
     const a = this.toys;
-    const night = this.orbit?.light === 2;
+    const night = this.light === 2;
     // Strings of bulbs on the actual rails and the promenade.
-    railway.forEach(({ left, right }, i) => {
-      if (i % 3) return;
-      for (const p of [left, right]) a.light(p.x, p.y + 3, p.z, 7, 7, 7,
-        [0xffea86, 0xff86b0, 0x69fff6][i / 3 % 3]);
-    });
+    railLights(a);
     lamps.forEach(({ x, z }) => {
       a.flat(x, 11, z, 3, 22, 3, 0x264080);
       a.light(x, 24, z, 12, 14, 12, 0xffeb90);
@@ -115,7 +97,7 @@ export class CoasterWorld extends ThreeSceneBase {
         [0x56c69d, 0x89d6a3, 0x58c7bb][i % 3]);
       if (i % 3 === 0) {
         const x = 640 + 831 * c, z = 360 + 640 * s, y = 282 + 110 * Math.sin(i * 3);
-        for (let j = -1; j <= 1; j++) a.light(x + j * 53, y - Math.abs(j) * 16, z + 27 * j, 116, 88, 120, this.orbit?.sky.cloud ?? 0xfffdf6);
+        for (let j = -1; j <= 1; j++) a.light(x + j * 53, y - Math.abs(j) * 16, z + 27 * j, 116, 88, 120, skies[this.light].cloud);
       }
     }
     for (let i = 1; i <= 210; i++) {

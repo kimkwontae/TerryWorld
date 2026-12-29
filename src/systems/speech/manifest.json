@@ -60,8 +60,8 @@
       "file": "police-done.mp3"
     },
     "start-police": {
-      "ko": "도둑을 톡 눌러 봐! 경찰이 달려갈 거야.",
-      "en": "Tap the thief and watch the officer run!",
+      "ko": "도둑을 톡 눌러 봐!",
+      "en": "Tap the thief!",
       "file": "start-police.mp3"
     },
     "success-police": {

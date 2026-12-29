@@ -1,3 +1,4 @@
+import { StarHunt, starCount } from '../src/games/coaster/stars.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PLACES, ROUTES, paradePoint } from '../src/data/parkMap.ts';
@@ -199,5 +200,32 @@ test('seat camera inverts once, returns upright and stays smooth at different fr
     assert.equal(crossings, 2);
     assert.ok(crestSpeed > 0 && descentSpeed > crestSpeed * 2 && descentSpeed > 240);
     assert.ok(topSpeed > 80 && topSpeed < descentSpeed * .6);
+  }
+});
+
+test('ride stars are reachable, cannot be collected twice, and leave the loop clear', () => {
+  for (const fps of [15, 60]) {
+    const ride = new Ride(), hunt = new StarHunt(), spectator = new StarHunt();
+    const durations = Array(starCount).fill(0);
+    while (!ride.finished) {
+      ride.step(1 / fps);
+      const progress = ride.distance / length;
+      const visible = spectator.target(progress);
+      if (visible) {
+        const { x, y, size } = visible;
+        assert.ok(x - size > 0 && x + size < 1280 && y > 178 && y < 500);
+        assert.ok(ride.distance < loop.crest || ride.distance > loop.exit);
+        durations[spectator.index] += 1 / fps;
+      }
+      if (hunt.target(progress)) {
+        assert.ok(hunt.collect());
+        assert.equal(hunt.target(progress), undefined);
+      }
+      assert.equal(hunt.collect(), false);
+    }
+    assert.equal(hunt.count, 10);
+    assert.equal(spectator.count, 0);
+    assert.equal(spectator.collect(), false);
+    assert.ok(durations.every(t => t > 1.5), durations.join(', '));
   }
 });

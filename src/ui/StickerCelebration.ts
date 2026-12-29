@@ -5,7 +5,7 @@ import { AudioManager } from '../systems/AudioManager';
 import { canNavigate, lockNavigation } from '../systems/NavigationGuard';
 import { Button } from './Button';
 import { gameText } from './gameText';
-import { FONT } from './theme';
+import { UI, FONT } from './theme';
 import { drawToyPanel } from './toyPanel';
 
 export interface StickerCardOptions {
@@ -113,12 +113,12 @@ export function createStickerCard(
     .setDepth(options.depth ?? 5);
 
   const background = scene.add.graphics();
-  drawToyPanel(background, -270, -70, 540, 140, 34, 0xffffff);
+  drawToyPanel(background, -302, -70, 604, 140, 34, 0xffffff);
   background.lineStyle(5, sticker.color, 0.48);
-  background.strokeRoundedRect(-260, -60, 520, 120, 28);
+  background.strokeRoundedRect(-292, -60, 584, 120, 28);
 
-  const badge = createStickerBadge(scene, sticker, -182, 0, 88);
-  const marcher = createStickerMarcher(scene, sticker, 182, 38, 0.94);
+  const badge = createStickerBadge(scene, sticker, -233, 0, 88);
+  const marcher = createStickerMarcher(scene, sticker, 235, 43, 0.94);
   if (marcher) marcher.setFlipX(true);
 
   const title = gameText(scene, 4, -18, sticker.label, {
@@ -127,7 +127,7 @@ export function createStickerCard(
       color: '#1e293b',
     })
     .setOrigin(0.5)
-    .fitTo(218);
+    .fitTo(346);
   const subtitle = gameText(
     scene,
     4,
@@ -135,12 +135,12 @@ export function createStickerCard(
     isNew ? '새 친구가 퍼레이드에 합류해요!' : '스티커를 또 만났어요!',
     {
       fontFamily: FONT,
-      fontSize: '18px',
+      fontSize: UI.note,
       color: isNew ? '#0f766e' : '#64748b',
     },
   )
     .setOrigin(0.5)
-    .fitTo(236);
+    .fitTo(358);
 
   card.add([background, badge]);
   if (marcher) card.add(marcher);
@@ -160,7 +160,7 @@ export function createStickerCard(
       marcher.setAlpha(0).setX(240);
       scene.tweens.add({
         targets: marcher,
-        x: 182,
+        x: 235,
         alpha: 1,
         duration: 440,
         delay: 280,
@@ -176,7 +176,7 @@ export function createStickerCard(
         ease: 'Quad.easeOut',
       });
     }
-    addSparkles(scene, card, -182, 0, sticker.color);
+    addSparkles(scene, card, -233, 0, sticker.color);
   } else {
     card.setScale(0.96);
     scene.tweens.add({
@@ -214,34 +214,34 @@ export function showStickerCelebrationOverlay(
   const card = scene.add.container(640, 360);
 
   const panel = scene.add.graphics();
-  drawToyPanel(panel, -340, -232, 680, 464, 40, 0xfffaf0);
+  drawToyPanel(panel, -360, -292, 720, 584, 36, 0xfffaf0);
   panel.lineStyle(6, options.sticker.color, 0.7);
-  panel.strokeRoundedRect(-324, -216, 648, 432, 30);
+  panel.strokeRoundedRect(-344, -276, 688, 552, 30);
 
   const title = gameText(
     scene,
     0,
-    -186,
+    -224,
     options.title ?? (options.isNew ? '새 스티커를 받았어요!' : '스티커를 만났어요!'),
-    { fontFamily: FONT, fontSize: '36px', color: '#14507a' },
+    { fontFamily: FONT, fontSize: UI.title, color: '#14507a' },
   )
     .setOrigin(0.5)
     .fitTo(608);
 
-  const badge = createStickerBadge(scene, options.sticker, -112, -48, 174);
-  const marcher = createStickerMarcher(scene, options.sticker, 128, 58, 1.45);
+  const badge = createStickerBadge(scene, options.sticker, -112, -68, 174);
+  const marcher = createStickerMarcher(scene, options.sticker, 128, 22, 1.45);
   if (marcher) marcher.setFlipX(true);
 
   const join = options.isNew
-    ? gameText(scene, 0, 74, '새 친구가 퍼레이드에 합류해요!', {
+    ? gameText(scene, 0, 49, '새 친구가 퍼레이드에 합류해요!', {
         fontFamily: FONT,
-        fontSize: '21px',
+        fontSize: UI.body,
         color: '#0f766e',
       })
         .setOrigin(0.5)
         .fitTo(560)
     : null;
-  const label = gameText(scene, 0, join ? 108 : 92, options.sticker.label, {
+  const label = gameText(scene, 0, join ? 91 : 65, options.sticker.label, {
       fontFamily: FONT,
       fontSize: '32px',
       color: '#1e293b',
@@ -249,9 +249,9 @@ export function showStickerCelebrationOverlay(
     .setOrigin(0.5)
     .fitTo(570);
   const message = options.message
-    ? gameText(scene, 0, join ? 142 : 130, options.message, {
+    ? gameText(scene, 0, join ? 133 : 112, options.message, {
         fontFamily: FONT,
-        fontSize: '19px',
+        fontSize: UI.note,
         color: '#475569',
       })
         .setOrigin(0.5)
@@ -274,10 +274,10 @@ export function showStickerCelebrationOverlay(
   if (options.onContinue) {
     const again = new Button(
       scene,
-      -142,
-      options.message ? 196 : 188,
-      262,
-      62,
+      -154,
+      209,
+      UI.actionWidth,
+      UI.actionHeight,
       options.continueLabel ?? '다시 놀기',
       run(options.onContinue),
       {
@@ -285,7 +285,6 @@ export function showStickerCelebrationOverlay(
         fill: 0xa9e3bd,
         hoverFill: 0xcdf2d8,
         textColor: '#14532d',
-        fontSize: 24,
         strokeColor: 0x6fae86,
         strokeWidth: 3,
         radius: 22,
@@ -293,10 +292,10 @@ export function showStickerCelebrationOverlay(
     );
     const home = new Button(
       scene,
-      142,
-      options.message ? 196 : 188,
-      262,
-      62,
+      154,
+      209,
+      UI.actionWidth,
+      UI.actionHeight,
       '지도',
       run(options.onHome),
       {
@@ -304,7 +303,6 @@ export function showStickerCelebrationOverlay(
         fill: 0xbfdbfe,
         hoverFill: 0xdbeafe,
         textColor: '#1e3a8a',
-        fontSize: 23,
         strokeColor: 0x93c5fd,
         strokeWidth: 3,
         radius: 22,
@@ -315,9 +313,9 @@ export function showStickerCelebrationOverlay(
     const home = new Button(
       scene,
       0,
-      options.message ? 196 : 188,
-      280,
-      62,
+      209,
+      UI.actionWidth,
+      UI.actionHeight,
       '지도',
       run(options.onHome),
       {
@@ -325,7 +323,6 @@ export function showStickerCelebrationOverlay(
         fill: 0xbfdbfe,
         hoverFill: 0xdbeafe,
         textColor: '#1e3a8a',
-        fontSize: 25,
         strokeColor: 0x93c5fd,
         strokeWidth: 3,
         radius: 22,

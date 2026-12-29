@@ -1,7 +1,7 @@
 import { Voice } from '../../systems/Voice';
 import { stageGameReward } from '../../systems/RewardManager';
 import { gameText } from '../../ui/gameText';
-import { FONT } from '../../ui/theme';
+import { UI, FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
 import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
@@ -72,19 +72,19 @@ export class DrawingScene extends BaseGameScene {
 
     this.setupCommonUi('그림 그리기');
     Voice.speakId('start-drawing');
-    gameText(this, 640, 109, '좋아하는 색으로 그려요!', {
+    gameText(this, 640, 114, '좋아하는 색으로 그려요!', {
       fontFamily: FONT,
-      fontSize: '22px',
+      fontSize: UI.note,
       color: '#9d174d', stroke: '#ffffff', strokeThickness: 5,
     }).setOrigin(0.5);
 
     this.createPaper();
     this.createToolbar();
-    new Button(this, 285, 64, 150, 44, '내 그림', () => this.openGallery(), {
-      fill: 0xfff6f8, hoverFill: 0xffffff, textColor: '#8b2457', fontSize: 18,
+    new Button(this, 278, 57, 206, UI.toolHeight, '내 그림', () => this.openGallery(), {
+      fill: 0xfff6f8, hoverFill: 0xffffff, textColor: '#8b2457', fontSize: UI.tool,
     }).setDepth(30);
-    new Button(this, 904, 64, 152, 44, '모두 지우기', () => this.askClear(), {
-      fill: 0xfff6f8, hoverFill: 0xffffff, textColor: '#8b2457', fontSize: 17,
+    new Button(this, 908, 57, 206, UI.toolHeight, '모두 지우기', () => this.askClear(), {
+      fill: 0xfff6f8, hoverFill: 0xffffff, textColor: '#8b2457', fontSize: UI.tool,
     }).setDepth(30);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.cleanupGallery();
@@ -148,13 +148,13 @@ export class DrawingScene extends BaseGameScene {
       button.add(this.add.image(0, 0, stamp.key).setDisplaySize(42, 42));
     });
 
-    this.eraserButton = new Button(this, 850, TOOLBAR_Y, 86, 60, '지우개', () => this.selectTool('erase'), {
-      hoverFill: 0xfff0f6, textColor: '#8b2457', fontSize: 19,
+    this.eraserButton = new Button(this, 850, TOOLBAR_Y, 92, UI.toolHeight, '지우개', () => this.selectTool('erase'), {
+      hoverFill: 0xfff0f6, textColor: '#8b2457', fontSize: UI.note,
     });
-    new Button(this, 949, TOOLBAR_Y, 94, 60, '↶', () => this.undo(), {
+    new Button(this, 949, TOOLBAR_Y, 88, UI.toolHeight, '↶', () => this.undo(), {
       fill: 0xe4effb, hoverFill: 0xf0f7ff, textColor: '#24496d', fontSize: 30,
     });
-    new Button(this, 1091, TOOLBAR_Y, 162, 62, '완성!', () => this.finish(), {
+    new Button(this, 1091, TOOLBAR_Y, 162, UI.toolHeight, '완성!', () => this.finish(), {
       fill: 0xb9e8c9, hoverFill: 0xd0f2da, textColor: '#14532d', fontSize: 26,
     });
     this.updateSelection();
@@ -197,23 +197,24 @@ export class DrawingScene extends BaseGameScene {
     });
     const card = this.add.container(640, 360);
     const frame = this.add.graphics();
-    drawToyPanel(frame, -260, -115, 520, 230, 34, PASTEL.cream);
+    drawToyPanel(frame, -340, -142, 680, 284, 36, PASTEL.cream);
     const heading = gameText(this, 0, -65, '그림을 모두 지울까요?', {
-      fontFamily: FONT, fontSize: '31px', color: '#14507a',
+      fontFamily: FONT, fontSize: UI.title, color: '#14507a',
     }).setOrigin(0.5);
+    heading.fitTo(604);
     card.add([frame, heading]);
     layer.add([overlay, card]);
     this.modal = layer;
-    const keep = new Button(this, -105, 37, 170, 62, '계속 그리기', () => this.closeModal(), {
-      fill: 0xdbeafe, fontSize: 22,
+    const keep = new Button(this, -154, 43, UI.actionWidth, UI.actionHeight, '계속 그리기', () => this.closeModal(), {
+      fill: 0xdbeafe, fontSize: UI.action,
     });
-    const clear = new Button(this, 105, 37, 170, 62, '지우기', () => {
+    const clear = new Button(this, 154, 43, UI.actionWidth, UI.actionHeight, '지우기', () => {
       this.pushUndo();
       this.ctx.clearRect(0, 0, PAPER.width, PAPER.height);
       this.needsRefresh = true;
       this.closeModal();
       AudioManager.sfx('whoosh');
-    }, { fill: 0xffe4e6, textColor: '#9f1239', fontSize: 22 });
+    }, { fill: 0xffe4e6, textColor: '#9f1239', fontSize: UI.action });
     card.add([keep, clear]);
   }
 
@@ -315,14 +316,14 @@ export class DrawingScene extends BaseGameScene {
     drawToyPanel(frame, 80, 54, 1120, 612, 38, PASTEL.cream);
     const title = gameText(this, 640, 106, '내 그림', {
       fontFamily: FONT,
-      fontSize: '34px',
+      fontSize: UI.title,
       color: '#14507a',
     }).setOrigin(0.5);
-    const close = new Button(this, 640, 610, 180, 58, '닫기', () => this.closeGallery(), {
+    const close = new Button(this, 640, 590, UI.actionWidth, UI.actionHeight, '닫기', () => this.closeGallery(), {
       fill: 0x96c6f2,
       hoverFill: 0xbcdcf8,
       textColor: '#1e3a8a',
-      fontSize: 24,
+      fontSize: UI.action,
     });
     layer.add([overlay, frame, title, close]);
 

@@ -1,3 +1,4 @@
+import { UI } from '../../ui/theme';
 import Phaser from 'phaser';
 import { Voice } from '../../systems/Voice';
 import { BaseGameScene } from '../BaseGameScene';
@@ -154,15 +155,15 @@ export class AnimalHospitalScene extends BaseGameScene {
       this,
       640,
       634,
-      380,
-      88,
+      UI.actionWidth,
+      UI.actionHeight,
       '다음 친구',
       () => this.handleNextFriend(),
       {
         fill: 0x99f6e4,
         hoverFill: 0xc7fff4,
         textColor: '#115e59',
-        fontSize: 28,
+        fontSize: UI.action,
         strokeColor: 0x2dd4bf,
         strokeWidth: 4,
         radius: 26,
