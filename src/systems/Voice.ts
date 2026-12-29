@@ -2,7 +2,7 @@ import { language, speechLocale, translate } from '../i18n/language';
 import { SaveManager } from './SaveManager';
 import { Capacitor } from '@capacitor/core';
 import { AudioManager } from './AudioManager';
-import { rideHints, speechSequence, voicePrompt } from './speechPath';
+import { speechSequence, voicePrompt } from './speechPath';
 import { TerriNative } from './TerriNative';
 
 function speakWithWeb(text: string): void {
@@ -66,7 +66,6 @@ export const Voice = {
   /** Replay the most recent instruction so a child can listen again. */
   replay(): void {
     const prompt = nextPrompt ?? lastPrompt;
-    if (prompt && language() === 'en' && Object.values(rideHints).includes(prompt)) return;
     if (prompt) Voice.speak(prompt);
   },
   // Names, prices and animal noises should not displace the current instruction.

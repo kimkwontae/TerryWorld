@@ -1,3 +1,4 @@
+import en from '../i18n/en.json' with { type: 'json' };
 import manifest from './speech/manifest.json' with { type: 'json' };
 
 interface VoiceLine {
@@ -19,7 +20,10 @@ export function voicePrompt(id: string): string | undefined {
   return VOICE_LINES[id]?.ko;
 }
 
-for (const [id, text] of Object.entries(rideHints)) STABLE_PATHS.set(`ko:${text}`, `./speech/ko/${id}.mp3`);
+for (const [id, text] of Object.entries(rideHints)) {
+  STABLE_PATHS.set(`ko:${text}`, `./speech/ko/${id}.mp3`);
+  STABLE_PATHS.set(`en:${en[text as keyof typeof en]}`, `./speech/en/${id}.mp3`);
+}
 
 // Curated lines use stable id filenames; other lines keep the sentence slug
 // for backwards compatibility while they are migrated incrementally.

@@ -52,17 +52,48 @@ html[lang=ko] #welcome [lang=en], html[lang=en] #welcome [lang=ko] { display: no
   border-radius: inherit;
   transition: width .16s ease-out;
 }
-.welcome-clouds, .welcome-clouds::after {
+.welcome-clouds {
   position: absolute;
-  left: -4vw;
-  top: 26vh;
-  width: 23vw;
-  height: 6vw;
-  border-radius: 6vw;
-  background: #fff;
-  box-shadow: 3vw -3.2vw 0 -1.1vw #fff, -1vw -1.8vw 0 -.6vw #fff;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
 }
-.welcome-clouds { opacity: .66 }
-.welcome-clouds::after { content: ''; top: 26vh; left: 87vw; transform: scale(-1.2, 1.2) }
+.welcome-clouds i {
+  position: absolute;
+  top: var(--at);
+  width: var(--size);
+  aspect-ratio: 2.8;
+  left: 0;
+  opacity: var(--alpha, .87);
+  animation: cloud-pass var(--time) linear var(--delay) infinite;
+  background:
+    radial-gradient(ellipse 24% 59% at 44% 60%, #fff 70%, #effaff 97%, transparent 100%),
+    radial-gradient(ellipse 19% 44% at 67% 66%, #fff 65%, #e4f6ff 97%, transparent 100%),
+    radial-gradient(ellipse 16% 33% at 22% 73%, #fff 73%, #e8f8ff 97%, transparent 100%),
+    radial-gradient(ellipse 13% 24% at 84% 81%, #fff 44%, #e4f6ff 97%, transparent 100%);
+  border-radius: 0 0 20% 24%;
+}
+.welcome-clouds i::after {
+  content: '';
+  position: absolute;
+  inset: 64% 5% 0 7%;
+  background: linear-gradient(#fff0, #f4fbff 55%, #e0f3ff);
+  border-radius: 50% 40% 38% 42%;
+}
+.welcome-clouds i:nth-child(1) { --at: 6%; --size: 15vw; --time: 51s; --delay: -16s; --alpha: .59 }
+.welcome-clouds i:nth-child(2) { --at: 16%; --size: 21vw; --time: 36s; --delay: -29s }
+.welcome-clouds i:nth-child(3) { --at: 31%; --size: 28vw; --time: 25s; --delay: -6s }
+.welcome-clouds i:nth-child(4) { --at: 42%; --size: 13vw; --time: 47s; --delay: -34s; --alpha: .52 }
+.welcome-clouds i:nth-child(5) { --at: 57%; --size: 29vw; --time: 24s; --delay: -21s }
+.welcome-clouds i:nth-child(6) { --at: 65%; --size: 18vw; --time: 40s; --delay: -14s; --alpha: .65 }
+.welcome-clouds i:nth-child(7) { --at: 78%; --size: 31vw; --time: 21s; --delay: -3s; --alpha: .71 }
+@keyframes cloud-pass {
+  from { transform: translate3d(-100%, 0, 0) }
+  to { transform: translate3d(100vw, 0, 0) }
+}
 @keyframes drift { from { transform: translateY(.6vh) } to { transform: translateY(-1.1vh) } }
-@media (prefers-reduced-motion: reduce) { #welcome img { animation: none } }
+@media (prefers-reduced-motion: reduce) {
+  #welcome img { animation: none }
+  .welcome-clouds i { animation-play-state: paused }
+}

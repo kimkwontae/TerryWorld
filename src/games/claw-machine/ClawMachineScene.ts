@@ -30,7 +30,10 @@ export class ClawMachineScene extends BaseGameScene {
   private button!: Phaser.GameObjects.Image;
   private hand!: Phaser.GameObjects.Image;
   private count!: Phaser.GameObjects.Text;
-  private nameTag!: Phaser.GameObjects.Text;
+  private word!: Phaser.GameObjects.Text;
+  private picture!: Phaser.GameObjects.Image;
+  private card!: Phaser.GameObjects.Container;
+  private misses = 0;
   private hint!: Phaser.GameObjects.Text;
   private gesture!: ScenePointerGesture;
   private readonly tilt = new Phaser.Math.Vector2();
@@ -61,9 +64,8 @@ export class ClawMachineScene extends BaseGameScene {
     this.stick = this.add.image(0, 0, 'crane-stick').setDisplaySize(78, 78).setDepth(9);
     this.button = this.add.image(red.x, red.y, 'crane-button').setDepth(8);
     this.hand = this.add.image(0, 0, 'help-hand').setDisplaySize(68, 80).setDepth(15);
-    this.add.graphics().fillStyle(0xfffef2, .94).fillRoundedRect(156, 26, 242, 58, 29)
-      .fillRoundedRect(855, 26, 152, 58, 29);
-    this.nameTag = this.caption(277, 56, '', 215);
+    this.createCard();
+    this.add.graphics().fillStyle(0xfffef2, .94).fillRoundedRect(855, 26, 152, 58, 29);
     this.count = this.caption(931, 56, '', 130);
     this.hint = this.caption(640, 550, '', 602);
     this.tabs = CATEGORIES.map((category, index) => {
@@ -77,9 +79,11 @@ export class ClawMachineScene extends BaseGameScene {
             category.items.every(item => this.crane.won.has(item))) return;
         AudioManager.sfx('click');
         this.showShelf(index);
+        this.readTarget();
       });
       return tab;
     });
+    this.misses = 0;
     this.showShelf(0);
     this.add.zone(710, 331, 905, 372).setInteractive().on('pointerdown', this.touchGlass, this);
     this.add.zone(lever.x, 603, 210, 168).setInteractive().on('pointerdown', this.moveLever, this);
@@ -92,7 +96,38 @@ export class ClawMachineScene extends BaseGameScene {
       AudioManager.sfx('click');
     });
     Voice.speakId('start-claw-machine');
+    this.readTarget(true);
     this.update(0, 0);
+  }
+
+  private createCard() {
+    const panel = this.add.graphics()
+      .fillStyle(0xc7554c).fillRoundedRect(-169, -39, 338, 88, 30)
+      .fillStyle(0xffc44e).fillRoundedRect(-169, -44, 338, 88, 30)
+      .fillStyle(0xfffef4).fillRoundedRect(-164, -39, 328, 78, 26)
+      .fillStyle(0xffebbc).fillCircle(-122, 0, 36);
+    this.picture = this.add.image(-122, 0, this.crane.items[0].texture);
+    this.word = gameText(this, 35, 0, '', { fontSize: 43, color: INK }).setOrigin(.5).fitTo(222, 58);
+    this.card = this.add.container(314, 54, [panel, this.picture, this.word])
+      .setSize(338, 88).setDepth(12).setInteractive();
+    this.card.on('pointerdown', () => {
+      if (this.crane.phase !== 'aim') return;
+      this.readTarget();
+      this.pulseCard();
+    });
+  }
+
+  private pulseCard() {
+    this.tweens.killTweensOf(this.card);
+    this.card.setScale(1);
+    this.tweens.add({ targets: this.card, scale: 1.06, yoyo: true, duration: 190, ease: 'Sine.easeOut' });
+  }
+
+  private readTarget(afterGuide = false) {
+    const label = this.crane.target?.label;
+    if (!label) return;
+    if (afterGuide) Voice.follow(label);
+    else Voice.speak(label);
   }
 
   private caption(x: number, y: number, text: string, width: number) {
@@ -103,6 +138,13 @@ export class ClawMachineScene extends BaseGameScene {
   private showShelf(index: number) {
     const c = this.crane;
     c.select(index);
+    if (!c.target) return;
+    if (this.picture.texture.key !== c.target.texture || !this.word.text) {
+      this.misses = 0;
+      this.word.setText(c.target.label);
+      this.picture.setTexture(c.target.texture).setDisplaySize(78, 78);
+      this.pulseCard();
+    }
     this.idle = 0;
     this.focus = -2;
     this.tabs.forEach((tab, i) => {
@@ -163,24 +205,35 @@ export class ClawMachineScene extends BaseGameScene {
   private transition() {
     const c = this.crane;
     switch (c.phase) {
-      case 'grip': AudioManager.sfx('clunk'); break;
+      case 'grip':
+        AudioManager.sfx('clunk');
+        if (c.prize) {
+          this.misses = 0;
+          this.readTarget();
+          this.pulseCard();
+        } else {
+          this.misses++;
+          const missed = this.prizes[c.chosen];
+          if (missed) this.tweens.add({
+            targets: missed, angle: 6, duration: 90, yoyo: true, repeat: 1,
+          });
+          this.hint.setText('그림을 다시 볼까?');
+          this.pulseCard();
+          Voice.speakId('claw-machine-retry');
+          this.readTarget(true);
+        }
+        break;
       case 'carry':
         AudioManager.sfx('whoosh');
         this.hint.setText('인형을 옮겨요!');
         break;
       case 'release':
-        if (!c.prize) {
-          this.hint.setText('앗, 놓쳤어요! 다시 해 볼까요?');
-          Voice.speakId('claw-machine-retry');
-          AudioManager.sfx('neutral');
-        }
+        if (!c.prize) AudioManager.sfx('neutral');
         break;
       case 'reset':
         if (c.prize) {
           this.count.setText(c.won.size + ' / ' + this.goal);
           this.hint.setText('뽑기 성공!');
-          if (c.prize.texture.startsWith('prize-')) Voice.speakId(c.prize.texture.replace('prize-', 'job-'));
-          else Voice.feedback(c.prize.label);
           AudioManager.sfx('happy');
           for (let j = 0; j < 7; j++) {
             const star = this.add.image(chute.x, chute.y, 'star').setDepth(10);
@@ -203,6 +256,7 @@ export class ClawMachineScene extends BaseGameScene {
         const next = c.items.every(item => c.won.has(item))
           ? CATEGORIES.findIndex(cat => cat.items.some(i => !c.won.has(i))) : c.category;
         this.showShelf(next);
+        if (!this.misses) this.readTarget();
         break;
       }
     }
@@ -211,27 +265,28 @@ export class ClawMachineScene extends BaseGameScene {
   private showAim(dt: number) {
     const c = this.crane, i = c.nearest;
     const slot = slots[i];
+    const answer = c.target ? c.items.indexOf(c.target) : -1;
+    const match = !!slot && i === answer;
     this.idle += dt;
     if (i !== this.focus) {
       this.focus = i;
-      this.nameTag.setText(c.items[i]?.label ?? '조준 중');
-      this.hint.setText(slot ? '빨간 버튼을 눌러 봐!' : '인형을 골라 봐!');
+      this.hint.setText(match
+        ? '빨간 버튼을 눌러 봐!' : '그림과 같은 인형을 찾아 봐!');
     }
     const g = this.guide, x = slot?.x ?? c.x, y = slot?.y ?? c.y;
+    const outline = match ? 0x00a97d : slot ? 0xffad13 : 0x4489b1;
     g.lineStyle(7, 0xffffff, .92).strokeEllipse(x, y + 43, 144, 37);
-    g.lineStyle(5, slot ? 0xffad13 : 0x4489b1).strokeEllipse(x, y + 43, 144, 37);
+    g.lineStyle(5, outline).strokeEllipse(x, y + 43, 144, 37);
     if (slot) {
-      g.fillStyle(0xffda56, .4).fillRoundedRect(x - 68, y - 62, 136, 115, 40);
-      g.lineStyle(4, 0xffbc28).strokeRoundedRect(x - 68, y - 62, 136, 115, 40);
+      g.fillStyle(match ? 0x68ffb9 : 0xffda56, .4).fillRoundedRect(x - 68, y - 62, 136, 115, 40);
+      g.lineStyle(match ? 6 : 4, outline).strokeRoundedRect(x - 68, y - 62, 136, 115, 40);
     }
     for (let j = c.headY + 26; j < y - 38; j += 15)
       g.fillStyle(0x137897, .74).fillCircle(c.x, j, 3);
-    this.hand.setVisible(this.idle > 4);
-    if (this.idle > 4) {
-      const target = slot ? red : slots[c.items.findIndex(item => !c.won.has(item))];
-      if (target) this.hand.setPosition(target.x + 28, target.y + 35 + 10 * Math.sin(this.elapsed * 5));
-      else this.hand.setVisible(false);
-    }
+    const target = match ? red : slots[answer];
+    const delay = match ? .65 : this.misses >= 2 ? 1.3 : 5;
+    this.hand.setVisible(!!target && this.idle > delay);
+    if (target) this.hand.setPosition(target.x + 28, target.y + 35 + 10 * Math.sin(this.elapsed * 5));
   }
 
   private drawRig() {

@@ -1,6 +1,5 @@
 import { Voice } from '../../systems/Voice';
 import { rideHints } from '../../systems/speechPath';
-import { language } from '../../i18n/language';
 import { BaseGameScene } from '../BaseGameScene';
 import { applyViewportCamera } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
@@ -28,7 +27,7 @@ export abstract class AttractionScene extends BaseGameScene {
 
   protected rideHint(label: Phaser.GameObjects.Text, id: keyof typeof rideHints) {
     label.setText(rideHints[id]).setVisible(true);
-    if (language() === 'ko') Voice.follow(rideHints[id]);
+    Voice.follow(rideHints[id]);
   }
 
   protected burst(x: number, y: number, texture = 'star') {

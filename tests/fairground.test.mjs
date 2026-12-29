@@ -7,10 +7,11 @@ import { ANIMALS, FOODS, getReaction, nearestAnimal } from '../src/games/animal-
 import { happyPose, row } from '../src/games/animal-farm/reactions.ts';
 import manifest from '../src/game/gameAssets.json' with { type: 'json' };
 import images from '../src/game/toyImages.json' with { type: 'json' };
+import { speechPath } from '../src/systems/speechPath.ts';
 import speech from '../src/systems/speech/manifest.json' with { type: 'json' };
 import en from '../src/i18n/en.json' with { type: 'json' };
 
-test('all four shelves load their ten toys and job figures have matching offline voice lines', () => {
+test('all four shelves load their ten toys and every card has both offline readings', () => {
   const loaded = new Set([...manifest.shared, ...manifest.games['claw-machine']]);
   const items = CATEGORIES.flatMap(category => category.items);
   assert.equal(new Set(items.map(i => i.id)).size, 40);
@@ -21,10 +22,15 @@ test('all four shelves load their ten toys and job figures have matching offline
       assert.ok(loaded.has(item.texture) && images.includes(item.texture), item.texture);
       assert.ok(existsSync(new URL('../public/assets/toy/' + item.texture + '.webp', import.meta.url)));
       assert.ok(en[item.label], item.label);
+      for (const [lang, word] of [['ko', item.label], ['en', en[item.label]]]) {
+        const path = speechPath(lang, word);
+        assert.ok(existsSync(new URL('../src/systems/' + path, import.meta.url)), path);
+      }
       if (category.id === 'person') {
         assert.ok(item.texture.startsWith('prize-'));
         const line = speech.lines[item.texture.replace('prize-', 'job-')];
-        assert.ok(line.ko.replaceAll(' ', '').startsWith(item.label), item.label);
+        assert.equal(line.ko, item.label);
+        assert.equal(line.en, en[item.label]);
       }
     }
   }
@@ -53,19 +59,43 @@ function grab(c, step) {
   return phases;
 }
 
-test('crane delivers each toy exactly once, even with repeated presses or shelf switches', () => {
+test('wrong toys stay on the shelf and the card survives misses and shelf changes', () => {
+  const c = new Crane(() => .4);
+  const target = c.target;
+  assert.ok(target);
+  for (const [i, item] of c.items.entries()) {
+    if (item === target) continue;
+    c.aim(slots[i].x, slots[i].y);
+    assert.equal(c.nearest, i);
+    assert.deepEqual(grab(c, 1 / 60), ['align', 'lower', 'grip', 'lift', 'release', 'reset']);
+    assert.equal(c.won.size, 0);
+    c.select(1);
+    assert.notEqual(c.target, target);
+    c.select(0);
+    assert.equal(c.target, target);
+  }
+});
+
+test('crane delivers each requested toy once, even with repeated presses or shelf switches', () => {
   for (const dt of [.12, 1 / 60, 1 / 120]) {
-    const c = new Crane();
-    for (let i = 0; i < 10; i++) {
+    const c = new Crane(() => .3);
+    for (let round = 0; round < 10; round++) {
       for (const [category, shelf] of CATEGORIES.entries()) {
         c.select(category);
+        const target = c.target;
+        const i = shelf.items.indexOf(target);
+        assert.ok(i >= 0 && !c.won.has(target));
         const { x, y } = slots[i];
         c.aim(x + 32, y - 15);
         assert.equal(c.nearest, i);
         assert.deepEqual(grab(c, dt), ['align', 'lower', 'grip', 'lift', 'carry', 'release', 'drop', 'reset']);
-        assert.ok(c.won.has(shelf.items[i]));
+        assert.ok(c.won.has(target));
         assert.equal(c.nearest, -1);
-        assert.deepEqual(grab(c, dt), ['align', 'lower', 'grip', 'lift', 'release', 'reset']);
+        const next = c.target;
+        assert.notEqual(next, target);
+        assert.equal(!!next, round < 9);
+        assert.deepEqual(grab(c, dt), next ? ['align', 'lower', 'grip', 'lift', 'release', 'reset'] : []);
+        assert.equal(c.target, next);
       }
     }
     assert.equal(c.won.size, 40);

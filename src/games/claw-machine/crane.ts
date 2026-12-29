@@ -13,6 +13,19 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 // of that distance in screen space as it rolls toward the front glass.
 export class Crane {
   readonly won = new Set<ClawItem>();
+  // Each shelf keeps its next word when the child switches away or misses.
+  private readonly decks: ClawItem[][];
+  constructor(random = Math.random) {
+    this.decks = CATEGORIES.map(({ items }) => {
+      const deck = items.slice();
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    });
+  }
+
   category = 0;
   phase: Phase = 'aim';
   age = 0;
@@ -28,7 +41,8 @@ export class Crane {
   private height = this.headY;
   private get rail() { return 165 + (this.y - 317) * .16; }
   get items() { return CATEGORIES[this.category].items; }
-  get prize() { return this.items[this.chosen]; }
+  get target() { return this.decks[this.category].at(-1); }
+  get prize() { return this.items[this.chosen] === this.target ? this.target : undefined; }
   get progress() { return this.phase === 'aim' ? 0 : Math.min(1, this.age / duration[this.phase]); }
   get nearest() {
     let index = -1, best = 1;
@@ -40,10 +54,7 @@ export class Crane {
   }
 
   select(category: number) {
-    if (this.phase !== 'aim') return;
-    this.category = category;
-    const next = this.items.findIndex(i => !this.won.has(i));
-    if (next >= 0 && this.nearest < 0) this.aim(slots[next].x, slots[next].y);
+    if (this.phase === 'aim' && this.decks[category]?.length) this.category = category;
   }
 
   aim(x: number, y: number) {
@@ -53,7 +64,7 @@ export class Crane {
   }
 
   grab() {
-    if (this.phase !== 'aim') return;
+    if (this.phase !== 'aim' || !this.target) return;
     this.chosen = this.nearest;
     const slot = slots[this.chosen];
     if (slot) this.aim(slot.x, slot.y);
@@ -94,10 +105,11 @@ export class Crane {
       case 'carry': this.enter('release'); break;
       case 'release': this.enter(this.prize ? 'drop' : 'reset'); break;
       case 'drop':
-        this.won.add(this.prize);
+        if (this.prize) this.won.add(this.prize);
         this.enter('reset', this.x, this.rail);
         break;
       case 'reset':
+        if (this.prize) this.decks[this.category].pop();
         this.chosen = -1;
         this.enter('aim');
         break;

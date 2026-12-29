@@ -90,58 +90,58 @@
       "file": "start-train-travel.mp3"
     },
     "job-police": {
-      "ko": "경찰관이야!",
-      "en": "Police officer!",
+      "ko": "경찰관",
+      "en": "Police Officer",
       "file": "job-police.mp3"
     },
     "job-firefighter": {
-      "ko": "소방관이야!",
-      "en": "Firefighter!",
+      "ko": "소방관",
+      "en": "Firefighter",
       "file": "job-firefighter.mp3"
     },
     "job-doctor": {
-      "ko": "의사야!",
-      "en": "Doctor!",
+      "ko": "의사",
+      "en": "Doctor",
       "file": "job-doctor.mp3"
     },
     "job-nurse": {
-      "ko": "간호사야!",
-      "en": "Nurse!",
+      "ko": "간호사",
+      "en": "Nurse",
       "file": "job-nurse.mp3"
     },
     "job-teacher": {
-      "ko": "선생님이야!",
-      "en": "Teacher!",
+      "ko": "선생님",
+      "en": "Teacher",
       "file": "job-teacher.mp3"
     },
     "job-chef": {
-      "ko": "요리사야!",
-      "en": "Chef!",
+      "ko": "요리사",
+      "en": "Chef",
       "file": "job-chef.mp3"
     },
     "job-farmer": {
-      "ko": "농부야!",
-      "en": "Farmer!",
+      "ko": "농부",
+      "en": "Farmer",
       "file": "job-farmer.mp3"
     },
     "job-astronaut": {
-      "ko": "우주 비행사야!",
-      "en": "Astronaut!",
+      "ko": "우주비행사",
+      "en": "Astronaut",
       "file": "job-astronaut.mp3"
     },
     "job-painter": {
-      "ko": "화가야!",
-      "en": "Painter!",
+      "ko": "화가",
+      "en": "Painter",
       "file": "job-painter.mp3"
     },
     "job-pilot": {
-      "ko": "조종사야!",
-      "en": "Pilot!",
+      "ko": "조종사",
+      "en": "Pilot",
       "file": "job-pilot.mp3"
     },
     "start-claw-machine": {
-      "ko": "인형을 골라 봐. 이제 빨간 버튼을 꾹 눌러 봐!",
-      "en": "Pick a toy, then press the red button!",
+      "ko": "그림과 글자를 보고 같은 인형을 찾아볼까?",
+      "en": "Look at the picture and the word. Can you find the matching toy?",
       "file": "start-claw-machine.mp3"
     },
     "start-cooking": {
@@ -215,8 +215,8 @@
       "file": "train-travel-full-car.mp3"
     },
     "claw-machine-retry": {
-      "ko": "아깝다! 한 번 더 해 볼까?",
-      "en": "So close! Let's try again.",
+      "ko": "그림을 다시 볼까?",
+      "en": "Let’s look at the picture again.",
       "file": "claw-machine-retry.mp3"
     },
     "success-blocks": {

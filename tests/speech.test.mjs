@@ -56,7 +56,7 @@ test('the additional game instructions have Korean recordings and English transl
     '화면을 꾹 누르고, 옆으로 움직여서 별을 모아 봐!', '우와, 별을 다 모았어!',
     '사람들을 기차에 태워 볼까? 내릴 땐 창문을 톡 눌러 봐.', '어, 여기는 꽉 찼네. 옆 칸에 태워 볼까?',
     '먹이를 물고기 위로 옮겨 볼까?', '우와, 물고기가 이만큼 컸어!',
-    '인형을 골라 봐. 이제 빨간 버튼을 꾹 눌러 봐!', '아깝다! 한 번 더 해 볼까?',
+    '그림과 글자를 보고 같은 인형을 찾아볼까?', '그림을 다시 볼까?',
     '그림에 있는 재료를 냄비에 넣어 보자.', '이제 불 켜기 버튼을 눌러 봐.', '어떤 재료가 필요한지 다시 볼까?',
     '아래에 있는 블록을 끌어서 별까지 쌓아 봐.', '와, 별에 닿았어!',
     '좋아하는 색을 고르고 손가락으로 그려 봐.', '그림을 다 지울까?', '우와, 멋진 그림이다!',
@@ -120,14 +120,14 @@ test('every bilingual prompt has a matching built-in English recording', () => {
   const enFiles = recordings('en');
   let checked = 0;
   for (const [ko, enText] of Object.entries(en)) {
-    if (ko.includes('\n') || Object.values(rideHints).includes(ko)) continue;
+    if (ko.includes('\n')) continue;
     if (!koFiles[speechPath('ko', ko)]) continue;
     checked += 1;
     assert.ok(enFiles[speechPath('en', enText)], `${ko} -> ${enText}`);
   }
-  assert.equal(Object.keys(koFiles).length, 266 + Object.keys(rideHints).length);
-  assert.equal(Object.keys(enFiles).length, 265);
-  assert.ok(checked >= 181, `checked ${checked}`);
+  assert.equal(Object.keys(koFiles).length, 294);
+  assert.equal(Object.keys(enFiles).length, 295);
+  assert.ok(checked >= 209, `checked ${checked}`);
 });
 
 test('curated voice lines have stable id filenames for both languages', () => {
@@ -152,11 +152,14 @@ test('curated voice lines have stable id filenames for both languages', () => {
   }
 });
 
-test('extra ride hints have offline Korean audio and English captions', () => {
-  const files = recordings('ko');
+test('extra ride hints have offline audio in both languages', () => {
+  const files = { ...recordings('ko'), ...recordings('en') };
   for (const [id, text] of Object.entries(rideHints)) {
     assert.ok(en[text]);
-    assert.ok(files['./speech/ko/' + id + '.mp3']);
-    assert.equal(speechPath('ko', text), './speech/ko/' + id + '.mp3');
+    for (const [lang, line] of [['ko', text], ['en', en[text]]]) {
+      const path = './speech/' + lang + '/' + id + '.mp3';
+      assert.ok(files[path], path);
+      assert.equal(speechPath(lang, line), path);
+    }
   }
 });
