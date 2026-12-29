@@ -1,6 +1,6 @@
 export type Point = { x: number; y: number };
 export const BLOCK = { x: 384, y: 288 };
-export const TOWN = { x: 6 * BLOCK.x, y: 5 * BLOCK.y };
+export const TOWN = { x: 7 * BLOCK.x, y: 5 * BLOCK.y };
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const clamp = (n: number, max: number) => Math.max(0, Math.min(max, n));
 
@@ -42,11 +42,13 @@ function run(a: Point, b: Point, amount: number) {
 }
 
 export const CAPS = ['thief', 'thief-mint', 'thief-orange'];
-export const stations = [[1, 0], [4, 0], [2, 2], [1, 4], [4, 4]].map(([u, v]) =>
-  ({ x: (u + .5) * BLOCK.x, y: (v + 1) * BLOCK.y }));
-
-export const arrestTime = { exit: 1.36, cuff: 1.14, board: 1.85, arrival: 1.8 };
-type Phase = 'chase' | 'exit' | 'cuff' | 'board' | 'escort' | 'arrival' | 'celebrate' | 'complete';
+// The station occupies the middle block. The car stops on its south street.
+export const station = { x: TOWN.x / 2, y: (TOWN.y + BLOCK.y) / 2 };
+export const arrestTime = {
+  exit: 1.36, cuff: 1.14, board: 1.85,
+  arrival: 1.65, unload: 1.75, handoff: 1.26, depart: 1.28,
+};
+type Phase = 'chase' | 'escort' | keyof typeof arrestTime | 'celebrate' | 'complete';
 export interface Runner extends Point {
   id: number;
   escape: Point;
@@ -56,14 +58,15 @@ export interface Runner extends Point {
 
 export class Chase {
   private readonly random: () => number;
-  readonly officer = { x: BLOCK.x * 2, y: BLOCK.y * 2 };
+  readonly officer = { ...station };
+  readonly station = station;
+  readonly passengers: Runner[] = [];
   readonly thieves: Runner[] = [];
   wave = 1;
   phase: Phase = 'chase';
   age = 0;
   following?: Runner;
   captive?: Runner;
-  station = stations[0];
   target?: Point;
 
   constructor(random = Math.random) {
@@ -74,7 +77,6 @@ export class Chase {
   private spawn() {
     const { x, y } = this.officer;
     const u = Math.round(x / BLOCK.x) * BLOCK.x;
-    // After the first round the officer is halfway along a block at the station.
     // Start on screen, then head for an intersection before choosing a turn.
     const starts = [
       { x: x + BLOCK.x, y, escape: { x: u + BLOCK.x, y } },
@@ -131,11 +133,6 @@ export class Chase {
       this.captive = caught;
       this.thieves.splice(this.thieves.indexOf(caught), 1);
       this.target = this.following = undefined;
-      const cost = (p: Point) => {
-        const turn = waypoint(this.officer, p);
-        return distance(this.officer, turn) + Math.abs(p.x - turn.x) + Math.abs(p.y - turn.y);
-      };
-      this.station = stations.reduce((a, b) => cost(a) < cost(b) ? a : b);
       this.enter('exit');
     } else if (!this.following && !distance(this.officer, this.target)) this.target = undefined;
   }
@@ -154,17 +151,29 @@ export class Chase {
         if (this.age >= arrestTime.cuff) this.enter('board');
         break;
       case 'board':
-        if (this.age >= arrestTime.board) this.enter('escort');
+        if (this.age < arrestTime.board) break;
+        this.passengers.push(this.captive!);
+        this.captive = undefined;
+        this.enter(this.thieves.length ? 'chase' : 'escort');
         break;
       case 'escort':
         run(this.officer, waypoint(this.officer, this.station), dt * 376);
         if (!distance(this.officer, this.station) && this.age >= .52) this.enter('arrival');
         break;
       case 'arrival':
-        if (this.age < arrestTime.arrival) break;
-        this.captive = undefined;
-        if (this.thieves.length) this.enter('chase');
-        else this.enter('celebrate');
+        if (this.age >= arrestTime.arrival) this.enter('unload');
+        break;
+      case 'unload':
+        if (this.age >= arrestTime.unload) this.enter('handoff');
+        break;
+      case 'handoff':
+        if (this.age < arrestTime.handoff) break;
+        // The passenger nearest the door gets out first.
+        this.passengers.pop();
+        this.enter(this.passengers.length ? 'unload' : 'depart');
+        break;
+      case 'depart':
+        if (this.age >= arrestTime.depart) this.enter('celebrate');
         break;
       case 'celebrate':
         if (this.age < 1.4) break;

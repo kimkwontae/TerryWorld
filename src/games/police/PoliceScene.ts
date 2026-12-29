@@ -11,7 +11,8 @@ import { TOUCH_SLOP } from '../../systems/touch';
 import { completeGame, type GameReward } from '../../systems/RewardManager';
 import { createStickerCard } from '../../ui/StickerCelebration';
 import { Button } from '../../ui/Button';
-import { BLOCK, CAPS, Chase, distance, stations, TOWN, type Point, type Runner } from './chase';
+import { BLOCK, CAPS, Chase, distance, station, TOWN, type Point, type Runner } from './chase';
+import { stationPose } from './station';
 
 const clamp = Phaser.Math.Clamp;
 const colors = [0xae78ff, 0x1fbea9, 0xff823e];
@@ -23,6 +24,10 @@ export class PoliceScene extends AttractionScene {
   private visit = 0;
   private loading = false;
   private patrol!: Phaser.GameObjects.Image;
+  private receiver!: Phaser.GameObjects.Image;
+  private seatPanel!: Phaser.GameObjects.Graphics;
+  private seatFaces!: Phaser.GameObjects.Image[];
+  private seats!: Phaser.GameObjects.Container;
   private town!: Phaser.GameObjects.Container;
   private officer!: Phaser.GameObjects.Image;
   private views!: ReturnType<PoliceScene['createRunner']>[];
@@ -89,6 +94,12 @@ export class PoliceScene extends AttractionScene {
     this.flashes = this.add.graphics().setDepth(4);
     this.patrol = this.add.image(0, 0, 'vehicle-police').setDisplaySize(154, 154).setOrigin(.5, .74);
     this.officer = this.add.image(0, 0, 'march-police', 0).setOrigin(.5, .92);
+    this.receiver = this.add.image(0, 0, 'march-police', 0).setOrigin(.5, .92).setFlipX(true).setVisible(false);
+    this.seatPanel = this.add.graphics();
+    this.seatFaces = CAPS.map((cap, i) => this.add.image(101 + i * 65, 0, 'march-' + cap, 0).setScale(.36));
+    this.seats = this.add.container(28, 654, [
+      this.seatPanel, this.add.image(40, 0, 'vehicle-police').setDisplaySize(71, 71), ...this.seatFaces,
+    ]).setDepth(10).setVisible(false);
     this.views = CAPS.map((name, i) => this.createRunner(name, i));
     this.stage = this.label(944, 60, '', 132).setDepth(12);
     this.hand = this.add.image(0, 0, 'help-hand').setDisplaySize(79, 91).setDepth(9);
@@ -157,7 +168,7 @@ export class PoliceScene extends AttractionScene {
     for (let u = 0; u <= x; u += w) {
       for (let v = 0; v <= y; v += h) {
         if (u < x && v < y) {
-          const isStation = stations.some(p => p.x === u + w / 2 && p.y === v + h);
+          const isStation = station.x === u + w / 2 && station.y === v + h;
           const type = (u / w * 3 + v / h * 5 + (u / w % 2) * 2) % 8;
           const tile = isStation ? 5 : type === 5 ? 0 : type;
           this.town.add(this.add.image(u + w / 2, v + h / 2, 'patrol-' + tile));
@@ -231,16 +242,20 @@ export class PoliceScene extends AttractionScene {
     c.step(dt);
     if (before !== c.phase) this.transition();
     if (c.phase === 'cuff' && c.age >= .38 && c.age - dt < .38) AudioManager.sfx('click');
-    if (c.phase === 'arrival' && c.age >= .95 && c.age - dt < .95) {
-      AudioManager.sfx('happy');
-      this.burst(640, 300, 'heart');
-    }
     this.world?.update(delta);
     this.paint(c.officer.x - x);
   }
 
   private transition() {
     const c = this.chase;
+    this.seats.setVisible(c.passengers.length > 0);
+    this.seatPanel.clear().fillStyle(0xfffdf1, .96)
+      .fillRoundedRect(0, -36, 81 + 65 * c.passengers.length, 72, 36);
+    this.seatFaces.forEach((face, i) => {
+      const passenger = c.passengers[i];
+      face.setVisible(!!passenger);
+      if (passenger) face.setTexture('march-' + CAPS[passenger.id], 0);
+    });
     switch (c.phase) {
       case 'chase':
         this.startSearch();
@@ -255,7 +270,7 @@ export class PoliceScene extends AttractionScene {
       case 'cuff': {
         const v = this.views[c.captive!.id];
         this.hint.setText('수갑을 찰칵!');
-        Voice.speakId(c.wave === 1 || c.thieves.length === 1 ? 'success-police' : 'police-escort');
+        Voice.speakId('success-police');
         AudioManager.sfx('pop');
         const at = this.world?.project({ x: c.officer.x + 64, y: c.officer.y + 41 }, 32);
         this.burst(at?.x ?? v.body.x, at?.y ?? v.body.y - 56);
@@ -271,9 +286,22 @@ export class PoliceScene extends AttractionScene {
       case 'escort':
         AudioManager.sfx('whoosh');
         this.hint.setText('경찰서로 가는 중이야!');
+        Voice.speakId('police-escort');
         break;
       case 'arrival':
         this.hint.setText('경찰서에 도착했어!');
+        break;
+      case 'unload':
+        this.hint.setText('한 명씩 내려요!');
+        AudioManager.sfx('click');
+        break;
+      case 'handoff':
+        this.hint.setText('경찰관에게 인계해요!');
+        AudioManager.sfx('happy');
+        this.burst(782, 197, 'heart');
+        break;
+      case 'depart':
+        this.hint.setText('모두 경찰서에 도착했어!');
         break;
       case 'celebrate': {
         AudioManager.sfx('success');
@@ -310,6 +338,7 @@ export class PoliceScene extends AttractionScene {
   private paint(dx: number) {
     const c = this.chase, t = this.elapsed;
     const { officer, age, phase } = c;
+    const dock = stationPose(c);
     const cuff = phase === 'cuff';
     const exit = phase === 'exit', board = phase === 'board';
     if (this.world) {
@@ -331,16 +360,15 @@ export class PoliceScene extends AttractionScene {
           }
         }
       }
-      const at = this.world.project(c.station, 122);
-      this.stationName.setVisible(phase === 'arrival' || phase === 'celebrate')
-        .setPosition(at.x, clamp(at.y, 156, 340));
+      const at = this.world.project({ x: c.station.x, y: c.station.y - 92 }, 91);
+      this.stationName.setVisible(!!dock || phase === 'celebrate')
+        .setPosition(at.x, clamp(at.y, 146, 300));
       return;
     }
-    const arriving = phase === 'arrival';
     const celebrating = phase === 'celebrate' || phase === 'complete';
     const close = exit ? progress(age / .5) : cuff ? 1 : board ? 1 - progress(age / 1.6) : 0;
     const home = phase === 'escort' ? progress(age / .38) * progress(1 - distance(officer, c.station) / 260)
-      : arriving || celebrating ? 1 : phase === 'chase' && c.wave > 1 ? 1 - progress(age / .48) : 0;
+      : dock || celebrating ? 1 : phase === 'chase' && !c.passengers.length ? 1 - progress(age / .48) : 0;
     const focus = Math.max(close, home);
     const z = this.zoom = 1 + .52 * close + .28 * home;
     const cx = clamp(officer.x, 437, TOWN.x - 437);
@@ -352,21 +380,25 @@ export class PoliceScene extends AttractionScene {
     this.flashes.clear();
     this.hand.setVisible(false);
     this.stationName.setVisible(home > 0);
-    if (home) this.drawStation(home);
+    if (home) this.drawStation(home, dock?.door ?? 0);
 
-    const enter = arriving ? progress((age - .16) / .84) : 0;
-    const apart = exit ? progress(age / .7) : cuff ? 1 : board ? 1 - progress(age / 1.45) : arriving ? 1 - enter : 0;
+    this.receiver.setVisible(!!dock);
+    if (dock) {
+      this.drawHandoff(dock, x, y);
+      return;
+    }
+    const apart = exit ? progress(age / .7) : cuff ? 1 : board ? 1 - progress(age / 1.45) : 0;
     this.patrol.setVisible(true).setPosition(x, y - 54 * z * apart).setDisplaySize(154 * z, 154 * z);
     if (dx) this.patrol.setFlipX(dx < 0);
-    this.officer.setVisible(apart > .04 || celebrating);
+    this.officer.setVisible(apart > .04);
     const ox = x - 55 * z * apart;
     const moving = !!c.target || phase === 'escort';
     const stride = Math.floor(t * (phase === 'escort' ? 10 : 14)) % 8;
-    const jump = phase === 'celebrate' ? Math.abs(Math.sin(age * Math.PI / .7)) * 51 : 0;
-    const frame = phase === 'celebrate' ? 8 + Math.floor(age * 8) % 8 : moving ? stride : phase === 'chase' ? 0 : 8;
-    if (dx !== 0 || !moving) this.officer.setFlipX(dx < 0);
-    this.shadow(ox, y, z, moving);
-    this.officer.setPosition(ox, y - jump).setFrame(frame).setScale(z);
+    this.shadow(x, y - 54 * z * apart, z, moving);
+    if (apart > .04) {
+      this.shadow(ox, y, z, exit || board);
+      this.officer.setPosition(ox, y).setFrame(cuff ? 8 : stride).setScale(z).setFlipX(false);
+    }
 
     const markers: Point[] = [];
     for (const [id, view] of this.views.entries()) {
@@ -378,7 +410,7 @@ export class PoliceScene extends AttractionScene {
       view.surprise.setVisible(false);
       view.star.setVisible(held && cuff && age < .82);
       if (free) this.drawRunner(free, stride, markers);
-      if (held && c.captive) this.drawEscort(c.captive, x, y, stride, apart, enter);
+      if (held && c.captive) this.drawBoarding(c.captive, x, y, stride, apart);
     }
   }
 
@@ -418,17 +450,39 @@ export class PoliceScene extends AttractionScene {
     }
   }
 
-  private drawEscort(start: Runner, x: number, y: number, stride: number, apart: number, enter: number) {
+  private drawHandoff(dock: NonNullable<ReturnType<typeof stationPose>>, x: number, y: number) {
+    const { passengers } = this.chase;
+    const z = this.zoom;
+    const stride = Math.floor(this.elapsed * 11) % 8;
+    const carX = x + dock.car * 2.25 * z;
+    this.patrol.setPosition(carX, y).setFlipX(false).setDisplaySize(154 * z, 154 * z);
+    this.receiver.setPosition(x + 93 * z, y - 66 * z).setScale(.68 * z * dock.dock)
+      .setFrame(dock.inside ? 8 : 0);
+    const ox = x + dock.driverX * 2.75 * z, oy = y + dock.driverZ * 1.16 * z;
+    this.officer.setVisible(dock.exit > 0).setPosition(ox, oy).setScale(.76 * z * dock.exit)
+      .setFrame(dock.walking ? stride : 0).setFlipX(dock.driverYaw < -1 && dock.driverZ > 0);
+    const next = passengers.at(-1);
+    for (const [id, v] of this.views.entries()) {
+      const visible = next?.id === id && dock.stepOut > 0 && dock.inside < 1;
+      v.body.setVisible(visible);
+      if (!visible) continue;
+      const tx = x + dock.passengerX * 2.25 * z;
+      const ty = y + (dock.passengerZ * 1.24 * dock.stepOut) * z;
+      v.body.setPosition(tx, ty).setScale(.68 * z * dock.stepOut * (1 - dock.inside * .65))
+        .setAlpha(1 - dock.inside).setFrame(8 + stride).setFlipX(dock.passengerZ > 0);
+    }
+  }
+
+  private drawBoarding(start: Runner, x: number, y: number, stride: number, apart: number) {
     const { body, surprise, badge, collected } = this.views[start.id];
     const { officer, phase, age } = this.chase;
-    const cuff = phase === 'cuff', arriving = phase === 'arrival', z = this.zoom;
-    const tx = x + (start.x - officer.x) * z * (cuff ? 1 - apart : 0) + 55 * z * apart;
-    const ty = y + (start.y - officer.y) * z * (cuff ? 1 - apart : 0) - 116 * z * enter;
-    const scale = z * (1 - .65 * enter);
-    const walking = phase === 'board' || phase === 'exit' || arriving;
-    this.shadow(tx, ty, scale, walking && enter < .85);
-    body.setPosition(tx, ty).setScale(.75 * scale).setAlpha(1 - progress((enter - .72) / .28))
-      .setFlipX(phase === 'escort' && this.officer.flipX)
+    const cuff = phase === 'cuff', z = this.zoom;
+    const tx = x + (start.x - officer.x) * z * (phase === 'exit' ? 1 - apart : 0) + 55 * z * apart;
+    const ty = y + (start.y - officer.y) * z * (phase === 'exit' ? 1 - apart : 0);
+    const walking = phase === 'board' || phase === 'exit';
+    this.shadow(tx, ty, z, walking);
+    body.setPosition(tx, ty).setScale(.75 * z).setAlpha(1)
+      .setFlipX(false)
       .setFrame(cuff && age < .34 ? 0 : walking ? 8 + (stride + 4) % 8 : 8);
     if (phase === 'board' || (cuff && age > .38)) {
       this.flashes.lineStyle(5, 0x466585);
@@ -462,7 +516,7 @@ export class PoliceScene extends AttractionScene {
     }
   }
 
-  private drawStation(alpha: number) {
+  private drawStation(alpha: number, open: number) {
     const z = this.zoom;
     const x = this.town.x + this.chase.station.x * z;
     const y = this.town.y + this.chase.station.y * z;
@@ -472,8 +526,7 @@ export class PoliceScene extends AttractionScene {
       this.flashes.fillStyle(side < 0 ? 0xff4955 : 0x47caff, light * .46 * alpha)
         .fillCircle(x + side * 45 * z, y - 230 * z, (22 + light * 10) * z);
     }
-    if (this.chase.phase === 'arrival') {
-      const open = progress(this.chase.age / .3) * (1 - progress((this.chase.age - .96) / .33));
+    if (open) {
       this.effects.fillStyle(0xfff6b0, .92).fillRoundedRect(x - 33 * z * open,
         y - 176 * z, 66 * z * open, 62 * z, 6 * open);
     }
