@@ -20,21 +20,6 @@ export function landmark(scene: Phaser.Scene, p: Place, earned: boolean) {
     sign.fillStyle(0xfff6bf).fillRoundedRect(-95, -22, 190, 43, 19);
     sign.fillStyle(0xe95548).fillTriangle(68, -13, 87, 0, 68, 13);
     label.add(sign);
-    const pennants = [-74, 74].map((x, i) => {
-      const pennant = scene.add.graphics();
-      pennant.fillStyle(0x8a5c3a).fillRect(x - 2, -44, 4, 48);
-      pennant.fillStyle(i ? 0xffc84b : 0xff6b7a).fillTriangle(x + 2, -44, x + 32, -35, x + 2, -26);
-      label.add(pennant);
-      return pennant;
-    });
-    scene.tweens.add({
-      targets: pennants,
-      scaleX: { from: 0.82, to: 1.08 },
-      duration: 720,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.inOut',
-    });
     scene.tweens.add({ targets: label, y: label.y - 6, duration: 820, yoyo: true, repeat: -1 });
   }
   label.add(gameText(scene, gate ? -13 : 0, 0, title, {
