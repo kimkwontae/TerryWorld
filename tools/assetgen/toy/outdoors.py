@@ -7,7 +7,7 @@ def canvas():
     a.origin=np.array([256.,120.,0.])
     return a
 
-def sky(a,train=False):
+def sky(a,train=False,sun=(955,95)):
     if not train:
         a.ball(640,850,-4900,8600,2120,2880,'89dfff')
     for x,y,s in [(-125,83,1.2),(227,83,.9),(810,64,.55),(1340,94,1.25),(364,95,.46)]:
@@ -15,7 +15,7 @@ def sky(a,train=False):
             for dx,dy,r in [(-42,4,54),(0,-12,86),(49,4,53)]:
                 a.ball(dx,dy,0,r,r,r,WHITE)
             a.box(0,9,0,154,46,56,WHITE,23)
-    with a.at(1055 if train else 955,95,-2700):
+    with a.at(*((1055,95) if train else sun),-2700):
         a.ball(0,0,0,108,108,108,SUN)
         face(a,0,0,53,32,9)
         for i in range(10):
@@ -34,18 +34,17 @@ def tiles(a,colors,size=157,angle=45):
                 if abs(x)<1150 and abs(y)<640:
                     a.box(i*size,21,j*size,size,42,size,colors[(i+j)%len(colors)],4)
 
-def garden(a,park):
+def garden(a):
     sky(a)
     rand=random.Random(29)
-    horizon=260 if park else 210
-    with a.at(640,horizon,0,rx=-30):
+    with a.at(640,260,0,rx=-30):
         a.box(0,56,660,2450,90,1380,'97d863',30)
         for i in range(-9,10):
             for j in range(-9,10):
                 x,z=(i-j)*112,(i+j)*112
                 if abs(x)>1020 or z<0 or z>1350:continue
-                c=['99d96c','a0dd70'][(i+j)%2] if park else ['ace57e','a7e17a'][(i+j)%2]
-                if park and (i in [2,3] or j in [2,3]):c='ffd991'
+                c=['99d96c','a0dd70'][(i+j)%2]
+                if i in [2,3] or j in [2,3]:c='ffd991'
                 with a.at(x,0,z,ry=45):
                     a.box(0,20,0,158.9,40,158.9,c,3)
                     if (abs(x)>480 or z>920) and c!='ffd991':
@@ -56,34 +55,23 @@ def garden(a,park):
             a.ball(x,-20,-43,148,80+(x%39),114,'60c786')
         for side in (-1,1):
             for x,z,s in [(732,85,1.35),(630,540,1.1),(525,950,1.4),(872,677,1.7),(418,1100,1.2)]:
-                if not park and z>600:continue
-                with a.at(side*x,0,z,ry=-side*32,s=s if park else s*.64):
+                with a.at(side*x,0,z,ry=-side*32,s=s):
                     pine(a) if x%2 else tree(a,rand.choice([GREEN,'73c654','45c989']))
             for n in range(21):
                 x=rand.randint(614,880) if n<12 else rand.randint(295,657)
                 z=rand.randint(130,920) if n<12 else rand.randint(1080,1250)
                 a.ball(x*side,-6,z,112,109,98,rand.choice([GREEN,'86cc54','3aca91']))
-        if park:
-            with a.at(-552,0,218,ry=21,s=1.52):ferris(a)
-            with a.at(540,0,186,ry=-31,s=1.42):circus(a)
-            for side in (-1,1):
-                with a.at(388*side,0,640,ry=-side*36,s=1.02):
-                    house(a,[ROSE,BLUE][int(side>0)])
-                for k,c in enumerate((RED,SUN,TEAL)):
-                    x=533*side+(k-1)*39
-                    y=-176-(k%2)*41
-                    a.rod((537*side,-28,810),(x,y,810),3,WHITE)
-                    a.ball(x,y,810,49,61,51,c)
-        else:
-            with a.at(-518,0,27,ry=33,s=1.03):house(a)
-            for x in [419,590,-674]:
-                with a.at(x,0,6,s=.84):tree(a)
-            for i in range(-7,8):
-                a.box(i*72,-24,0,88,17,12,MILK)
-                a.box(i*72,-22,8,17,51,15,WHITE)
-            a.box(0,-5,808,1150,45,307,TAN,22)
-            a.box(0,-28,808,1149,32,303,MILK,16)
-    a.save('scene-park' if park else 'scene-farm',radius=47)
+        with a.at(-552,0,218,ry=21,s=1.52):ferris(a)
+        with a.at(540,0,186,ry=-31,s=1.42):circus(a)
+        for side in (-1,1):
+            with a.at(388*side,0,640,ry=-side*36,s=1.02):
+                house(a,[ROSE,BLUE][int(side>0)])
+            for k,c in enumerate((RED,SUN,TEAL)):
+                x=533*side+(k-1)*39
+                y=-176-(k%2)*41
+                a.rod((537*side,-28,810),(x,y,810),3,WHITE)
+                a.ball(x,y,810,49,61,51,c)
+    a.save('scene-park',radius=47)
 
 def terrizania(a):
     sky(a)
@@ -156,7 +144,9 @@ def station(a):
     a.save('scene-train',radius=44)
 
 def render():
-    for park in [True,False]:garden(canvas(),park)
+    from fairground import pasture
+    garden(canvas())
+    pasture()
     terrizania(canvas())
     station(canvas())
     hills()

@@ -12,6 +12,22 @@ export interface ClawCategory {
 
 export const CATEGORIES: ClawCategory[] = [
   {
+    id: 'person',
+    title: '직업',
+    items: [
+      { id: 'police-doll', label: '경찰관', texture: 'prize-police' },
+      { id: 'firefighter-doll', label: '소방관', texture: 'prize-firefighter' },
+      { id: 'doctor-doll', label: '의사', texture: 'prize-doctor' },
+      { id: 'nurse-doll', label: '간호사', texture: 'prize-nurse' },
+      { id: 'teacher-doll', label: '선생님', texture: 'prize-teacher' },
+      { id: 'chef-doll', label: '요리사', texture: 'prize-chef' },
+      { id: 'farmer-doll', label: '농부', texture: 'prize-farmer' },
+      { id: 'astronaut-doll', label: '우주비행사', texture: 'prize-astronaut' },
+      { id: 'painter-doll', label: '화가', texture: 'prize-painter' },
+      { id: 'pilot-doll', label: '조종사', texture: 'prize-pilot' },
+    ],
+  },
+  {
     id: 'fruit',
     title: '과일',
     items: [
@@ -59,39 +75,4 @@ export const CATEGORIES: ClawCategory[] = [
       { id: 'train', label: '기차', texture: 'vehicle-train' },
     ],
   },
-  {
-    id: 'person',
-    title: '사람',
-    items: [
-      { id: 'mom', label: '엄마', texture: 'person-mom' },
-      { id: 'dad', label: '아빠', texture: 'person-dad' },
-      { id: 'grandma', label: '할머니', texture: 'person-grandma' },
-      { id: 'grandpa', label: '할아버지', texture: 'person-grandpa' },
-      { id: 'doctor', label: '의사', texture: 'person-doctor' },
-      { id: 'teacher', label: '선생님', texture: 'person-teacher' },
-      { id: 'firefighter', label: '소방관', texture: 'person-firefighter' },
-      { id: 'police-officer', label: '경찰관', texture: 'person-police' },
-      { id: 'baby', label: '아기', texture: 'person-baby' },
-      { id: 'chef', label: '요리사', texture: 'person-chef' },
-    ],
-  },
 ];
-
-// 10개 인형이 기계 안에 두 줄로 자연스럽게 쌓여 보이도록 배치한다.
-export const PILE_POSITIONS = [
-  { x: 320, y: 352 },
-  { x: 480, y: 358 },
-  { x: 640, y: 350 },
-  { x: 800, y: 356 },
-  { x: 960, y: 352 },
-  { x: 320, y: 468 },
-  { x: 480, y: 462 },
-  { x: 640, y: 470 },
-  { x: 800, y: 464 },
-  { x: 960, y: 460 },
-];
-
-export const CLAW_TOP_Y = 248;
-export const CLAW_HOME_X = 640;
-export const CLAW_HOME_Y = 270;
-export const CLAW_ARM_LENGTH = 30;

@@ -1,629 +1,271 @@
+import Phaser from 'phaser';
 import { Voice } from '../../systems/Voice';
 import { stageGameReward } from '../../systems/RewardManager';
 import { gameText } from '../../ui/gameText';
-import { UI, FONT } from '../../ui/theme';
-import Phaser from 'phaser';
-import { GAME_EVENTS, SCENE_KEYS } from '../../game/events';
+import { INK, UI } from '../../ui/theme';
+import { SCENE_KEYS } from '../../game/events';
 import { AudioManager } from '../../systems/AudioManager';
 import { BaseGameScene } from '../BaseGameScene';
-import { drawToyPanel } from '../../ui/toyPanel';
-import { Button } from '../../ui/Button';
 import { applyViewportCamera } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
 import { SaveManager } from '../../systems/SaveManager';
 import { firstStickerCount } from '../../game/firstSticker';
-import { IdleAssistant, playFingerDemo } from '../../systems/IdleAssistant';
+import { ScenePointerGesture } from '../../systems/ScenePointerGesture';
+import { CATEGORIES } from './clawData';
+import { Crane, slots, chute } from './crane';
 
-import type { ClawCategory, ClawItem } from './clawData';
-import {
-  CATEGORIES,
-  CLAW_ARM_LENGTH,
-  CLAW_HOME_X,
-  CLAW_HOME_Y,
-  CLAW_TOP_Y,
-  PILE_POSITIONS,
-} from './clawData';
+const total = CATEGORIES.reduce((n, category) => n + category.items.length, 0);
+const lever = { x: 216, y: 613 };
+const red = { x: 1064, y: 597 };
 
 export class ClawMachineScene extends BaseGameScene {
   protected readonly toySet = 'scene-claw';
-
-  private categoryIndex = 0;
-  private remaining: ClawItem[] = [];
-  private itemViews = new Map<string, Phaser.GameObjects.Container>();
-  private targetItem: ClawItem | null = null;
-  private targetImage!: Phaser.GameObjects.Image;
-  private categoryText!: Phaser.GameObjects.Text;
-  private choiceButtons: Button[] = [];
-  private claw!: Phaser.GameObjects.Container;
-  private cable!: Phaser.GameObjects.Graphics;
-  private leftArm!: Phaser.GameObjects.Image;
-  private rightArm!: Phaser.GameObjects.Image;
-  private heldItem: Phaser.GameObjects.Container | null = null;
-  private banner: Phaser.GameObjects.Text | null = null;
-  private busy = false;
-  private completed = false;
-  private pulled = 0;
+  private crane!: Crane;
+  private prizes: Phaser.GameObjects.Image[] = [];
+  private tabs: Phaser.GameObjects.Graphics[] = [];
+  private head!: Phaser.GameObjects.Image;
+  private arm!: Phaser.GameObjects.Graphics;
+  private guide!: Phaser.GameObjects.Graphics;
+  private stick!: Phaser.GameObjects.Image;
+  private button!: Phaser.GameObjects.Image;
+  private hand!: Phaser.GameObjects.Image;
+  private count!: Phaser.GameObjects.Text;
+  private nameTag!: Phaser.GameObjects.Text;
+  private hint!: Phaser.GameObjects.Text;
+  private gesture!: ScenePointerGesture;
+  private readonly tilt = new Phaser.Math.Vector2();
   private goal = 3;
-  private misses = 0;
-  private firstRound = true;
-  private choiceForItem = new Map<string, Button>();
-  private assistant?: IdleAssistant;
+  private elapsed = 0;
+  private idle = 0;
+  private focus = -2;
 
-  constructor() {
-    super('ClawMachineScene');
-  }
+  constructor() { super('ClawMachineScene'); }
 
-  create(): void {
+  create() {
     AudioManager.playMusic('claw');
     applyViewportCamera(this);
     setBackdrop(this, 0xffe4ec, 0xfff5d8);
-
-    this.categoryIndex = 0;
-    this.remaining = [];
-    this.itemViews.clear();
-    this.choiceButtons = [];
-    this.targetItem = null;
-    this.heldItem = null;
-    this.banner = null;
-    this.busy = false;
-    this.completed = false;
-    this.pulled = 0;
-    this.misses = 0;
-    this.firstRound = !SaveManager.hasSticker('sticker-claw-machine');
-    this.goal = firstStickerCount(
-      'claw-machine',
-      Number.POSITIVE_INFINITY,
-      !this.firstRound,
-    );
-    this.choiceForItem.clear();
-    this.assistant?.destroy();
-    this.assistant = undefined;
-
-    // Recover after the common auto-pause has appeared and the child resumes.
-    this.game.events.on(GAME_EVENTS.APP_VISIBLE, this.handleAppVisible, this);
-    this.events.on(Phaser.Scenes.Events.RESUME, this.handleSceneResume, this);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.game.events.off(GAME_EVENTS.APP_VISIBLE, this.handleAppVisible, this);
-      this.events.off(Phaser.Scenes.Events.RESUME, this.handleSceneResume, this);
-      this.assistant?.destroy();
-      this.assistant = undefined;
-    });
-
     this.setupCommonUi('인형뽑기');
+    this.crane = new Crane();
+    this.goal = firstStickerCount('claw-machine', total, SaveManager.hasSticker('sticker-claw-machine'));
+    this.idle = this.elapsed = 0;
+    this.tilt.set(0);
+    this.gesture = new ScenePointerGesture(this);
+    this.guide = this.add.graphics();
+    this.prizes = slots.map(({ x, y }, i) => {
+      this.add.ellipse(x, y + 48, 98, 19, 0x356d93, .21).setDepth(1);
+      return this.add.image(x, y, this.crane.items[i].texture).setDepth(2);
+    });
+    this.arm = this.add.graphics().setDepth(8);
+    this.head = this.add.image(0, 0, 'crane-head').setDisplaySize(94, 66).setDepth(9);
+    this.stick = this.add.image(0, 0, 'crane-stick').setDisplaySize(78, 78).setDepth(9);
+    this.button = this.add.image(red.x, red.y, 'crane-button').setDepth(8);
+    this.hand = this.add.image(0, 0, 'help-hand').setDisplaySize(68, 80).setDepth(15);
+    this.add.graphics().fillStyle(0xfffef2, .94).fillRoundedRect(156, 26, 242, 58, 29)
+      .fillRoundedRect(855, 26, 152, 58, 29);
+    this.nameTag = this.caption(277, 56, '', 215);
+    this.count = this.caption(931, 56, '', 130);
+    this.hint = this.caption(640, 550, '', 602);
+    this.tabs = CATEGORIES.map((category, index) => {
+      const x = 418 + 148 * index;
+      const tab = this.add.graphics().setPosition(x, 617);
+      this.add.image(x - 38, 616, category.items[0].texture).setDisplaySize(55, 55);
+      gameText(this, x + 24, 617, category.title, { color: INK, fontSize: UI.tool })
+        .setOrigin(.5).fitTo(80);
+      this.add.zone(x, 617, 142, 86).setInteractive().on('pointerdown', () => {
+        if (this.crane.phase !== 'aim' || this.gesture.active ||
+            category.items.every(item => this.crane.won.has(item))) return;
+        AudioManager.sfx('click');
+        this.showShelf(index);
+      });
+      return tab;
+    });
+    this.showShelf(0);
+    this.add.zone(710, 331, 905, 372).setInteractive().on('pointerdown', this.touchGlass, this);
+    this.add.zone(lever.x, 603, 210, 168).setInteractive().on('pointerdown', this.moveLever, this);
+    this.add.zone(red.x, red.y, 211, 149).setInteractive().on('pointerdown', () => {
+      if (this.crane.phase !== 'aim') return;
+      this.gesture.cancel();
+      this.crane.grab();
+      this.idle = 0;
+      this.hint.setText('');
+      AudioManager.sfx('click');
+    });
     Voice.speakId('start-claw-machine');
-    this.drawTargetPanel();
-    this.drawClaw();
+    this.update(0, 0);
+  }
 
-    this.categoryText = gameText(this, 640, 119, '', {
-        fontFamily: FONT,
-        fontSize: '26px',
-        color: '#14507a',
-        stroke: '#ffffff',
-        strokeThickness: 7,
-      })
-      .setOrigin(0.5)
-      .setDepth(1000);
+  private caption(x: number, y: number, text: string, width: number) {
+    return gameText(this, x, y, text, { fontSize: UI.body, color: INK,
+      stroke: '#fffdf2', strokeThickness: 8 }).setOrigin(.5).fitTo(width).setDepth(12);
+  }
 
-    gameText(this, 640, 559, '그림에 맞는 낱말을 골라요!', {
-        fontFamily: FONT,
-        fontSize: UI.tool,
-        color: '#7c2d12',
-        stroke: '#ffffff',
-        strokeThickness: 5,
-      })
-      .setOrigin(0.5)
-      .setDepth(1000);
-
-    this.startCategory(0);
-    this.assistant = new IdleAssistant(this, {
-      nudge: () => this.gentleNudge(),
-      demo: () => this.fingerDemo(),
+  private showShelf(index: number) {
+    const c = this.crane;
+    c.select(index);
+    this.idle = 0;
+    this.focus = -2;
+    this.tabs.forEach((tab, i) => {
+      const done = CATEGORIES[i].items.every(item => c.won.has(item));
+      tab.clear().fillStyle(0xd18e53).fillRoundedRect(-69, -32, 138, 72, 23)
+        .fillStyle(done ? 0xc7efc8 : i === index ? 0x9df2e7 : 0xfffefa)
+        .fillRoundedRect(-69, -36, 138, 70, 23)
+        .lineStyle(4, i === index ? 0x109d99 : 0xffd77c).strokeRoundedRect(-69, -36, 138, 70, 23);
     });
-  }
-
-  private drawTargetPanel(): void {
-    const panel = this.add.graphics().setDepth(3);
-    drawToyPanel(panel, -105, -58, 210, 116, 24, 0xfffdf5);
-
-    const container = this.add.container(640, 182).setDepth(4);
-    const image = this.add
-      .image(0, 4, 'food-apple')
-      .setDisplaySize(90, 90)
-      .setOrigin(0.5);
-    container.add([panel, image]);
-    this.targetImage = image;
-  }
-
-  private drawClaw(): void {
-    this.cable = this.add.graphics().setDepth(10);
-
-    this.claw = this.add.container(CLAW_HOME_X, CLAW_HOME_Y).setDepth(30);
-    const body = this.add.image(0, 0, 'claw-head').setDisplaySize(64, 42);
-
-    this.leftArm = this.add
-      .image(-14, 10, 'claw-arm').setDisplaySize(12, CLAW_ARM_LENGTH)
-      .setOrigin(0.5, 0)
-      .setAngle(-22);
-    this.rightArm = this.add
-      .image(14, 10, 'claw-arm').setDisplaySize(12, CLAW_ARM_LENGTH)
-      .setOrigin(0.5, 0)
-      .setAngle(22);
-
-    this.claw.add([body, this.leftArm, this.rightArm]);
-    this.updateCable();
-  }
-
-  private startCategory(index: number): void {
-    if (this.completed) {
-      return;
-    }
-
-    if (index >= CATEGORIES.length) {
-      this.finishGame();
-      return;
-    }
-
-    this.categoryIndex = index;
-    const category = CATEGORIES[index];
-    this.remaining = [...category.items];
-    this.choiceButtons.forEach((button) => button.destroy());
-    this.choiceButtons = [];
-    this.itemViews.forEach((container) => container.destroy());
-    this.itemViews.clear();
-    this.heldItem = null;
-    this.resetClaw();
-    this.busy = false;
-    this.misses = 0;
-    this.choiceForItem.clear();
-
-    this.createPile(category);
-    this.categoryText.setText(category.title);
-    this.nextMission();
-  }
-
-  private createPile(category: ClawCategory): void {
-    category.items.forEach((item, index) => {
-      const position = PILE_POSITIONS[index];
-      const container = this.add.container(position.x, position.y).setDepth(20);
-      const shadow = this.add.ellipse(0, 38, 86, 22, 0x0f172a, 0.14);
-      const image = this.add
-        .image(0, 0, item.texture)
-        .setDisplaySize(92, 92)
-        .setOrigin(0.5);
-
-      const angle = Phaser.Math.Between(-12, 12);
-      image.setAngle(angle);
-      container.add([shadow, image]);
-      container.setData('baseX', position.x);
-      container.setData('baseY', position.y);
-      container.setData('baseAngle', angle);
-      this.itemViews.set(item.id, container);
+    this.prizes.forEach((image, i) => {
+      image.setTexture(c.items[i].texture).setDisplaySize(123, 123).setDepth(2)
+        .setPosition(slots[i].x, slots[i].y).setAngle(0).setVisible(!c.won.has(c.items[i]));
     });
+    this.count.setText(c.won.size + ' / ' + this.goal);
   }
 
-  private nextMission(): void {
-    if (this.completed) {
-      return;
+  private touchGlass(pointer: Phaser.Input.Pointer) {
+    if (this.crane.phase !== 'aim') return;
+    const aim = ({ x, y }: Phaser.Math.Vector2) => {
+      this.idle = 0;
+      this.crane.aim(x, y);
+    };
+    const settle = (p: Phaser.Math.Vector2) => {
+      aim(p);
+      const s = slots[this.crane.nearest];
+      if (s) this.crane.aim(s.x, s.y);
+    };
+    if (this.gesture.begin(pointer, { move: aim, release: settle, cancel: () => {} }))
+      aim(this.cameras.main.getWorldPoint(pointer.x, pointer.y));
+  }
+
+  private moveLever(pointer: Phaser.Input.Pointer) {
+    if (this.crane.phase !== 'aim') return;
+    const stop = () => { this.tilt.set(0); };
+    const deadZone = (d: number) => Math.sign(d) * Math.max(0, Math.abs(d) - 14);
+    const move = (p: Phaser.Math.Vector2) => {
+      this.tilt.set(deadZone(p.x - lever.x) / 52, deadZone(p.y - 591) / 38).limit(1);
+    };
+    if (this.gesture.begin(pointer, { move, release: stop, cancel: stop }))
+      move(this.cameras.main.getWorldPoint(pointer.x, pointer.y));
+  }
+
+  update(_time: number, delta: number) {
+    const c = this.crane, dt = Math.min(delta, 80) / 1000;
+    this.elapsed += dt;
+    if (this.gesture.active) {
+      this.idle = 0;
+      c.aim(c.x + this.tilt.x * 393 * dt, c.y + this.tilt.y * 165 * dt);
     }
-
-    if (this.remaining.length === 0) {
-      const category = CATEGORIES[this.categoryIndex];
-      this.showBanner(`${category.title} 완성!`);
-      this.busy = true;
-      this.time.delayedCall(1200, () => {
-        this.busy = false;
-        this.startCategory(this.categoryIndex + 1);
-      });
-      return;
-    }
-
-    this.targetItem = Phaser.Utils.Array.GetRandom(this.remaining);
-    const category = CATEGORIES[this.categoryIndex];
-    const target = this.targetItem;
-    this.targetImage.setTexture(target.texture).setDisplaySize(104, 104);
-    this.categoryText.setText(
-      this.firstRound
-        ? `${category.title} · ${Math.min(this.pulled, this.goal)}/${this.goal}`
-        : `${category.title} · ${this.remaining.length}/${category.items.length}`,
-    );
-
-    this.choiceButtons.forEach((button) => button.destroy());
-    this.choiceButtons = [];
-    this.choiceForItem.clear();
-
-    const distractors = Phaser.Utils.Array.Shuffle(
-      category.items.filter((item) => item.id !== target.id),
-    ).slice(0, 2);
-    const choices = Phaser.Utils.Array.Shuffle([target, ...distractors]);
-    const xs = [340, 640, 940];
-
-    choices.forEach((item, index) => {
-      const button = new Button(
-        this,
-        xs[index],
-        628,
-        UI.actionWidth,
-        UI.actionHeight,
-        item.label,
-        () => this.handleChoice(item.id),
-        {
-          image: item.texture,
-          fill: 0xfef3c7,
-          hoverFill: 0xffffff,
-          textColor: '#7c2d12',
-          fontSize: UI.action,
-          strokeColor: 0xf59e0b,
-          strokeWidth: 3,
-          radius: 26,
-        },
-      );
-      button.setDepth(1000);
-      this.choiceButtons.push(button);
-      this.choiceForItem.set(item.id, button);
-    });
-
-    this.busy = false;
-    this.setButtonsEnabled(true);
-    this.assistant?.reset();
+    const phase = c.phase;
+    c.step(dt);
+    if (phase !== c.phase) this.transition();
+    this.drawRig();
+    if (c.phase === 'aim') this.showAim(dt);
+    else this.hand.setVisible(false);
   }
 
-  private handleChoice(choiceId: string): void {
-    if (this.busy || this.completed || !this.targetItem) {
-      return;
-    }
-
-    this.busy = true;
-    this.setButtonsEnabled(false);
-    const item = this.targetItem;
-    const view = this.itemViews.get(item.id);
-    if (!view) {
-      this.busy = false;
-      return;
-    }
-    const chosen = CATEGORIES[this.categoryIndex].items.find(
-      (candidate) => candidate.id === choiceId,
-    );
-    if (chosen) Voice.feedback(chosen.label);
-
-    if (choiceId === item.id) {
-      void this.animateSuccess(item, view);
-    } else {
-      this.misses += 1;
-      void this.animateMiss(item, view);
-    }
-  }
-
-  private async animateSuccess(
-    item: ClawItem,
-    view: Phaser.GameObjects.Container,
-  ): Promise<void> {
-    AudioManager.sfx('pop');
-
-    // 실제 인형뽑기처럼 상단 레일을 따라 좌우로 이동한 뒤 아래로 내려간다.
-    const approachY = Math.max(CLAW_HOME_Y, view.y - 70);
-    await this.moveClaw(view.x, CLAW_HOME_Y, 420);
-    if (approachY > CLAW_HOME_Y) {
-      await this.moveClaw(view.x, approachY, 420);
-    }
-
-    // The word was correct, so the claw closes and actually grabs the prize.
-    await this.closeClaw();
-    await this.moveClaw(view.x, view.y, 160);
-    this.heldItem = view;
-    view.setAngle(0).setDepth(40);
-
-    await this.moveClaw(view.x, CLAW_HOME_Y, 360);
-    await this.moveClaw(CLAW_HOME_X, CLAW_HOME_Y, 380);
-    await this.moveClaw(CLAW_HOME_X, 500, 300);
-    this.heldItem = null;
-    view.destroy();
-    this.itemViews.delete(item.id);
-    this.remaining = this.remaining.filter((remaining) => remaining.id !== item.id);
-    this.pulled += 1;
-    this.misses = 0;
-    this.showBanner('뽑기 성공!');
-    if ((this.firstRound && this.pulled >= this.goal) ||
-        (!this.remaining.length && this.categoryIndex === CATEGORIES.length - 1)) {
-      this.resetClaw();
-      this.finishGame();
-      return;
-    }
-    AudioManager.sfx('success');
-    await this.wait(620);
-    this.resetClaw();
-    this.nextMission();
-  }
-
-  private async animateMiss(
-    _item: ClawItem,
-    view: Phaser.GameObjects.Container,
-  ): Promise<void> {
-    const approachY = Math.max(CLAW_HOME_Y, view.y - 70);
-    await this.moveClaw(view.x, CLAW_HOME_Y, 420);
-    if (approachY > CLAW_HOME_Y) {
-      await this.moveClaw(view.x, approachY, 420);
-    }
-    await this.closeClaw();
-    await this.moveClaw(view.x, view.y, 160);
-    this.heldItem = view;
-    view.setAngle(0).setDepth(40);
-    await this.moveClaw(view.x, approachY, 300);
-    await this.openClaw();
-    this.heldItem = null;
-    view.setDepth(20);
-    this.showBanner('앗, 놓쳤어요! 다시 해 볼까요?');
-    Voice.followId('claw-machine-retry');
-    AudioManager.sfx('reject');
-
-    this.tweens.add({
-      targets: view,
-      x: view.getData('baseX') as number,
-      y: view.getData('baseY') as number,
-      angle: view.getData('baseAngle') as number,
-      duration: 360,
-      ease: 'Bounce.easeOut',
-    });
-
-    await this.wait(520);
-    this.resetClaw();
-    this.busy = false;
-    this.setButtonsEnabled(true);
-    if (this.misses >= 2) this.highlightTarget();
-  }
-
-  private highlightTarget(): void {
-    if (this.completed || !this.targetItem) {
-      return;
-    }
-    const view = this.itemViews.get(this.targetItem.id);
-    if (view) {
-      this.tweens.killTweensOf(view);
-      this.tweens.add({
-        targets: view,
-        angle: 16,
-        duration: 150,
-        yoyo: true,
-        repeat: 2,
-        ease: 'Sine.inOut',
-        onComplete: () => view.setAngle(view.getData('baseAngle') as number),
-      });
-    }
-    const button = this.choiceForItem.get(this.targetItem.id);
-    if (button) {
-      this.tweens.killTweensOf(button);
-      this.tweens.add({
-        targets: button,
-        scaleX: 1.1,
-        scaleY: 1.1,
-        duration: 230,
-        yoyo: true,
-        repeat: 2,
-      });
-    }
-  }
-
-  private gentleNudge(): void {
-    if (this.completed || this.busy) return;
-    this.highlightTarget();
-  }
-
-  private fingerDemo(): void {
-    if (this.completed || this.busy || !this.targetItem) return;
-    const button = this.choiceForItem.get(this.targetItem.id);
-    const view = this.itemViews.get(this.targetItem.id);
-    if (!button || !view) return;
-    playFingerDemo(
-      this,
-      { x: button.x, y: button.y - 40 },
-      { x: view.x, y: view.y - 8 },
-    );
-  }
-
-  private moveClaw(x: number, y: number, duration: number): Promise<void> {
-    return new Promise((resolve) => {
-      this.tweens.add({
-        targets: this.claw,
-        x,
-        y,
-        duration,
-        ease: 'Sine.easeInOut',
-        onUpdate: () => {
-          this.updateCable();
-          if (this.heldItem) {
-            this.heldItem.setPosition(this.claw.x, this.claw.y + 34);
-          }
-        },
-        onComplete: () => resolve(),
-      });
-    });
-  }
-
-  private closeClaw(): Promise<void> {
-    return new Promise((resolve) => {
-      this.tweens.add({
-        targets: this.leftArm,
-        angle: -5,
-        duration: 160,
-        ease: 'Quad.easeOut',
-      });
-      this.tweens.add({
-        targets: this.rightArm,
-        angle: 5,
-        duration: 160,
-        ease: 'Quad.easeOut',
-        onComplete: () => resolve(),
-      });
-    });
-  }
-
-  private openClaw(): Promise<void> {
-    return new Promise((resolve) => {
-      this.tweens.add({
-        targets: this.leftArm,
-        angle: -30,
-        duration: 160,
-        ease: 'Quad.easeOut',
-      });
-      this.tweens.add({
-        targets: this.rightArm,
-        angle: 30,
-        duration: 160,
-        ease: 'Quad.easeOut',
-        onComplete: () => resolve(),
-      });
-    });
-  }
-
-  private resetClaw(): void {
-    this.claw.setPosition(CLAW_HOME_X, CLAW_HOME_Y);
-    this.leftArm.setAngle(-22);
-    this.rightArm.setAngle(22);
-    this.updateCable();
-  }
-
-  private updateCable(): void {
-    this.cable.clear();
-    this.cable.lineStyle(6, 0x64748b, 0.9);
-    this.cable.lineBetween(CLAW_HOME_X, CLAW_TOP_Y, this.claw.x, this.claw.y);
-    this.cable.lineStyle(2, 0xffffff, 0.4);
-    this.cable.lineBetween(CLAW_HOME_X, CLAW_TOP_Y, this.claw.x, this.claw.y);
-  }
-
-  private setButtonsEnabled(enabled: boolean): void {
-    this.choiceButtons.forEach((button) => button.setEnabled(enabled));
-  }
-
-  private handleAppVisible(): void {
-    if (this.completed || this.scene.isPaused()) {
-      return;
-    }
-    this.safeResetAfterBackground();
-  }
-
-  private handleSceneResume(): void {
-    if (this.completed) {
-      return;
-    }
-    this.safeResetAfterBackground();
-  }
-
-  private safeResetAfterBackground(): void {
-    if (!this.busy && !this.heldItem) {
-      return;
-    }
-
-    try {
-      this.resetAfterBackground();
-    } catch (error) {
-      console.warn('[ClawMachine] background recovery failed.', error);
-      this.busy = false;
-      this.heldItem = null;
-      this.tweens.killAll();
-      this.time.removeAllEvents();
-      this.resetClaw();
-      this.setButtonsEnabled(true);
-    }
-  }
-
-  /**
-   * A background pause can interrupt a multi-step crane animation. Cancel the
-   * animation, put every prize back in its pile slot, and show a fresh word
-   * choice so the child is never left with disabled buttons.
-   */
-  private resetAfterBackground(): void {
-    if (this.completed || (!this.busy && !this.heldItem)) {
-      return;
-    }
-
-    this.tweens.killAll();
-    this.time.removeAllEvents();
-
-    if (this.banner) {
-      this.banner.destroy();
-      this.banner = null;
-    }
-
-    this.itemViews.forEach((view) => {
-      view.setPosition(
-        view.getData('baseX') as number,
-        view.getData('baseY') as number,
-      );
-      view.setAngle(view.getData('baseAngle') as number);
-      view.setScale(1).setAlpha(1).setDepth(20);
-    });
-
-    this.heldItem = null;
-    this.busy = false;
-    this.resetClaw();
-    this.nextMission();
-  }
-
-  private showBanner(text: string): void {
-    this.banner?.destroy();
-
-    const banner = gameText(this, 640, 360, text, {
-        fontFamily: FONT,
-        fontSize: '30px',
-        color: '#ffffff',
-        stroke: '#7c2d12',
-        strokeThickness: 9,
-      })
-      .setOrigin(0.5)
-      .setDepth(2500)
-      .setScale(0.8)
-      .setAlpha(0);
-    this.banner = banner;
-
-    this.tweens.add({
-      targets: banner,
-      scaleX: 1,
-      scaleY: 1,
-      alpha: 1,
-      duration: 180,
-      ease: 'Back.easeOut',
-    });
-
-    this.tweens.add({
-      targets: banner,
-      y: 320,
-      alpha: 0,
-      delay: 900,
-      duration: 400,
-      onComplete: () => {
-        banner.destroy();
-        if (this.banner === banner) {
-          this.banner = null;
+  private transition() {
+    const c = this.crane;
+    switch (c.phase) {
+      case 'grip': AudioManager.sfx('clunk'); break;
+      case 'carry':
+        AudioManager.sfx('whoosh');
+        this.hint.setText('인형을 옮겨요!');
+        break;
+      case 'release':
+        if (!c.prize) {
+          this.hint.setText('앗, 놓쳤어요! 다시 해 볼까요?');
+          Voice.speakId('claw-machine-retry');
+          AudioManager.sfx('neutral');
         }
-      },
-    });
-  }
-
-  private wait(ms: number): Promise<void> {
-    return new Promise((resolve) => {
-      this.time.delayedCall(ms, () => resolve());
-    });
-  }
-
-  private finishGame(): void {
-    if (this.completed) {
-      return;
+        break;
+      case 'reset':
+        if (c.prize) {
+          this.count.setText(c.won.size + ' / ' + this.goal);
+          this.hint.setText('뽑기 성공!');
+          if (c.prize.texture.startsWith('prize-')) Voice.speakId(c.prize.texture.replace('prize-', 'job-'));
+          else Voice.feedback(c.prize.label);
+          AudioManager.sfx('happy');
+          for (let j = 0; j < 7; j++) {
+            const star = this.add.image(chute.x, chute.y, 'star').setDepth(10);
+            this.tweens.add({ targets: star, x: chute.x + 90 * Math.cos(j * .9),
+              y: chute.y - 42 + 86 * Math.sin(j * .9), angle: 90, alpha: 0,
+              duration: 650, ease: 'Quad.easeOut', onComplete: () => star.destroy() });
+          }
+          if (c.won.size === this.goal) stageGameReward('claw-machine');
+        }
+        break;
+      case 'aim': {
+        if (c.won.size === this.goal) {
+          Voice.keepForSceneChange();
+          this.scene.start(SCENE_KEYS.RESULT, {
+            gameId: 'claw-machine', title: '인형뽑기', emoji: '🧸', accent: 0xf59e0b,
+            message: this.goal < total ? '인형을 뽑았어요!' : '인형을 모두 뽑았어요!',
+          });
+          return;
+        }
+        const next = c.items.every(item => c.won.has(item))
+          ? CATEGORIES.findIndex(cat => cat.items.some(i => !c.won.has(i))) : c.category;
+        this.showShelf(next);
+        break;
+      }
     }
+  }
 
-    this.completed = true;
-    stageGameReward('claw-machine');
-    this.busy = true;
-    this.categoryText.setText(this.firstRound ? '인형을 뽑았어요!' : '모두 뽑았어요!');
-    AudioManager.sfx('success');
+  private showAim(dt: number) {
+    const c = this.crane, i = c.nearest;
+    const slot = slots[i];
+    this.idle += dt;
+    if (i !== this.focus) {
+      this.focus = i;
+      this.nameTag.setText(c.items[i]?.label ?? '조준 중');
+      this.hint.setText(slot ? '빨간 버튼을 눌러 봐!' : '인형을 골라 봐!');
+    }
+    const g = this.guide, x = slot?.x ?? c.x, y = slot?.y ?? c.y;
+    g.lineStyle(7, 0xffffff, .92).strokeEllipse(x, y + 43, 144, 37);
+    g.lineStyle(5, slot ? 0xffad13 : 0x4489b1).strokeEllipse(x, y + 43, 144, 37);
+    if (slot) {
+      g.fillStyle(0xffda56, .4).fillRoundedRect(x - 68, y - 62, 136, 115, 40);
+      g.lineStyle(4, 0xffbc28).strokeRoundedRect(x - 68, y - 62, 136, 115, 40);
+    }
+    for (let j = c.headY + 26; j < y - 38; j += 15)
+      g.fillStyle(0x137897, .74).fillCircle(c.x, j, 3);
+    this.hand.setVisible(this.idle > 4);
+    if (this.idle > 4) {
+      const target = slot ? red : slots[c.items.findIndex(item => !c.won.has(item))];
+      if (target) this.hand.setPosition(target.x + 28, target.y + 35 + 10 * Math.sin(this.elapsed * 5));
+      else this.hand.setVisible(false);
+    }
+  }
 
-    this.time.delayedCall(900, () => {
-      Voice.keepForSceneChange();
-      this.scene.start(SCENE_KEYS.RESULT, {
-        gameId: 'claw-machine',
-        title: '인형뽑기',
-        message: this.firstRound ? '인형을 뽑았어요!' : '인형을 모두 뽑았어요!',
-        emoji: '🧸',
-        accent: 0xf59e0b,
-      });
-    });
+  private drawRig() {
+    const c = this.crane, p = c.progress;
+    const g = this.arm.clear();
+    this.guide.clear();
+    this.button.setY(red.y + (c.phase === 'align' ? 9 : 0));
+    this.stick.setPosition(lever.x + this.tilt.x * 53, 579 + this.tilt.y * 34);
+    const x = c.headX, y = c.headY;
+    g.lineStyle(23, 0x284d69).lineBetween(lever.x, 622, this.stick.x, this.stick.y);
+    g.lineStyle(12, 0xc4e4f5).lineBetween(lever.x, 620, this.stick.x, this.stick.y);
+    g.fillStyle(0x25486b).fillRoundedRect(x - 34, 128, 68, 24, 9);
+    for (const side of [-1, 1]) {
+      g.fillStyle(0x90bad4).fillCircle(x + side * 22, 140, 8);
+      g.lineStyle(5, 0x395270).lineBetween(x + side * 6, 144, x + side * 6, y);
+      const elbow = x + side * (69 - 17 * c.grip);
+      const tip = x + side * (62 - 42 * c.grip);
+      for (const [width, color] of [[16, 0x315070], [10, 0x98bdd3], [4, 0xe8ffff]]) {
+        g.lineStyle(width, color).beginPath().moveTo(x + side * 19, y + 8)
+          .lineTo(elbow, y + 46).lineTo(elbow, y + 74)
+          .lineTo(tip, y + 90 + 15 * c.grip).strokePath();
+      }
+      g.fillStyle(0xffb52f).fillCircle(elbow, y + 46, 8);
+      g.fillStyle(0x234b67).fillCircle(tip, y + 90 + 15 * c.grip, 7);
+    }
+    this.head.setPosition(x, y);
+    if (!c.prize) return;
+    const image = this.prizes[c.chosen];
+    if (c.phase === 'grip') image.setDisplaySize(123 - 14 * p, 123 - 14 * p);
+    if (c.phase === 'lift' || c.phase === 'carry' || c.phase === 'release') {
+      const swing = c.phase === 'carry' ? Math.sin(p * Math.PI * 2) : 0;
+      image.setPosition(x + 8 * swing, y + 65).setDepth(6).setAngle(-10 * swing);
+    }
+    if (c.phase === 'drop') image.setPosition(chute.x, 245 + (chute.y - 245) * p * p);
+    if (c.phase === 'reset') image.setY(chute.y - Math.abs(Math.sin(p * Math.PI * 2)) * (1 - p) * 34);
   }
 }

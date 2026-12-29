@@ -1,743 +1,287 @@
+import Phaser from 'phaser';
 import { Voice } from '../../systems/Voice';
 import { gameText } from '../../ui/gameText';
-import { UI, FONT } from '../../ui/theme';
-import Phaser from 'phaser';
+import { UI, INK } from '../../ui/theme';
 import { BaseGameScene } from '../BaseGameScene';
 import { applyViewportCamera } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
 import { AudioManager } from '../../systems/AudioManager';
 import { completeGame } from '../../systems/RewardManager';
+import { ScenePointerGesture } from '../../systems/ScenePointerGesture';
 import { showStickerCelebrationOverlay } from '../../ui/StickerCelebration';
-import { drawSoftShadow } from '../../ui/isometric';
-import {
-  ANIMALS,
-  FOODS,
-  getReaction,
-  type AnimalDefinition,
-  type AnimalReaction,
-  type FoodDefinition,
-} from './data/animals';
+import { ANIMALS, FOODS, getReaction, nearestAnimal,
+  type AnimalDefinition, type AnimalReaction, type FoodDefinition } from './data/animals';
+import { happyPose, row } from './reactions';
 
-type AnimalState = 'idle' | 'walking' | 'reacting';
-
-interface AnimalView {
+type AnimalView = {
   definition: AnimalDefinition;
-  container: Phaser.GameObjects.Container;
-  sprite: Phaser.GameObjects.Sprite;
-  name: Phaser.GameObjects.Text;
-  homeX: number;
-  homeY: number;
-  targetX: number;
-  targetY: number;
-  state: AnimalState;
-  nextMoveAt: number;
-  phase: number;
-}
+  x: number; y: number;
+  targetX: number; targetY: number; rest: number;
+  group: Phaser.GameObjects.Container;
+  body: Phaser.GameObjects.Image;
+  wish: Phaser.GameObjects.Container;
+  badge: Phaser.GameObjects.Image;
+  speech: Phaser.GameObjects.Text;
+  reaction?: AnimalReaction | 'hello';
+  age: number;
+  visits: number;
+};
 
-const FOOD_ORIGIN_Y = 589;
-const WALK_SPEED = 42;
+const sheet = 'scene-farm-poses';
+const trayY = 628;
+const foodX = (index: number) => 150 + index * 140;
 
 export class AnimalFarmScene extends BaseGameScene {
   protected readonly toySet = 'scene-farm';
-
   private animalViews: AnimalView[] = [];
-  private foodItems: Phaser.GameObjects.Container[] = [];
   private fedAnimals = new Set<string>();
+  private selected?: FoodDefinition;
+  private gesture!: ScenePointerGesture;
+  private focus!: Phaser.GameObjects.Graphics;
+  private count!: Phaser.GameObjects.Text;
+  private hint!: Phaser.GameObjects.Text;
+  private mill!: Phaser.GameObjects.Image;
+  private elapsed = 0;
   private completed = false;
 
-  constructor() {
-    super('AnimalFarmScene');
+  constructor() { super('AnimalFarmScene'); }
+
+  preload() {
+    super.preload();
+    if (!this.textures.exists(sheet)) this.load.spritesheet(sheet, 'assets/toy/' + sheet + '.webp',
+      { frameWidth: 160, frameHeight: 160 });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.textures.remove(sheet));
   }
 
-  create(): void {
+  create() {
     AudioManager.playMusic('farm');
     applyViewportCamera(this);
     setBackdrop(this, 0xa7f3d0, 0xfef9c3);
-    this.animalViews = [];
-    this.foodItems = [];
-    this.fedAnimals = new Set<string>();
+    this.selected = undefined;
+    this.elapsed = 0;
+    this.fedAnimals.clear();
     this.completed = false;
     this.setupCommonUi('동물농장');
+    this.gesture = new ScenePointerGesture(this);
+    this.mill = this.add.image(993, 132, 'farm-sails').setDisplaySize(155, 155);
+    this.hint = gameText(this, 640, 130, '먹이를 동물에게 끌어다 주세요', {
+      fontSize: UI.body, color: '#345626', stroke: '#fffcee', strokeThickness: 8,
+    }).setOrigin(.5).fitTo(482);
+    this.add.graphics().fillStyle(0xfffef2, .94).fillRoundedRect(800, 24, 165, 60, 30);
+    this.add.image(840, 55, 'heart').setDisplaySize(46, 41);
+    this.count = gameText(this, 912, 55, '0 / ' + ANIMALS.length, { fontSize: UI.body, color: INK,
+      stroke: '#fffcee', strokeThickness: 7 }).setOrigin(.5);
+    this.animalViews = ANIMALS.map((a, i) => this.makeAnimal(a, i));
+    this.focus = this.add.graphics().setDepth(600);
+    FOODS.forEach((food, i) => this.makePlate(food, i));
+    this.add.zone(640, 355, 1240, 390).setInteractive().on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (this.completed || this.gesture.active) return;
+      const point = this.cameras.main.getWorldPoint(p.x, p.y);
+      const view = nearestAnimal(this.animalViews, point.x, point.y);
+      if (!view) return;
+      if (this.selected) this.feed(view, this.selected);
+      else if (!view.reaction) {
+        this.react(view, 'hello');
+      }
+    });
     Voice.speakId('start-animal-farm');
+  }
 
-    gameText(this, 640, 124, '먹이를 동물에게 끌어다 주세요', {
-        fontFamily: FONT,
-        fontSize: UI.body,
-        color: '#3f6212',
-        stroke: '#ffffff',
-        strokeThickness: 7,
-      })
-      .setOrigin(0.5);
+  private makeAnimal(a: AnimalDefinition, i: number): AnimalView {
+    const group = this.add.container(a.x, a.y).setDepth(a.y);
+    const shadow = this.add.ellipse(0, 47, 111, 23, 0x345721, .2);
+    const body = this.add.image(0, -9, sheet, 8 * row[a.reaction]).setDisplaySize(147, 147);
+    const label = gameText(this, 0, 66, a.name, {
+      fontSize: UI.tool, color: '#365314', stroke: '#fffdf2', strokeThickness: 6,
+    }).setOrigin(.5).fitTo(140);
+    const wish = this.add.container(87, -45);
+    const bubble = this.add.graphics().fillStyle(0x61874f, .33).fillCircle(0, 4, 32)
+      .fillStyle(0xfffef2).fillCircle(0, 0, 32).fillTriangle(0, 23, -31, 34, -22, 5);
+    const favorite = FOODS.find(food => food.id === a.liked[0])!;
+    const badge = this.add.image(0, 0, favorite.texture).setDisplaySize(49, 49);
+    wish.add([bubble, badge]);
+    const speech = gameText(this, 0, -88, '', { fontSize: UI.tool, color: '#7d3822',
+      stroke: '#fffdfa', strokeThickness: 7 }).setOrigin(.5).fitTo(118).setVisible(false);
+    group.add([shadow, body, label, wish, speech]);
+    return { definition: a, group, body, wish, badge, speech, x: a.x, y: a.y,
+      targetX: a.x, targetY: a.y, rest: .32 * i, age: 0, visits: 0 };
+  }
 
-    this.createAnimals();
-    this.createFoodTray();
-
-    this.input.on('dragstart', this.handleDragStart, this);
-    this.input.on('drag', this.handleDrag, this);
-    this.input.on('dragend', this.handleDragEnd, this);
-    this.events.on(Phaser.Scenes.Events.PAUSE, this.resetDragState, this);
-
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.input.off('dragstart', this.handleDragStart, this);
-      this.input.off('drag', this.handleDrag, this);
-      this.input.off('dragend', this.handleDragEnd, this);
-      this.events.off(Phaser.Scenes.Events.PAUSE, this.resetDragState, this);
+  private makePlate(food: FoodDefinition, index: number) {
+    const x = foodX(index);
+    const plate = this.add.container(x, trayY).setDepth(570);
+    const rim = this.add.graphics().fillStyle(0x8e4f32, .36).fillCircle(0, 5, 59)
+      .fillStyle(food.color).fillCircle(0, 0, 59).fillStyle(0xfffef6).fillCircle(0, 0, 54);
+    const label = gameText(this, 0, 32, food.label, { fontSize: UI.note, color: INK })
+      .setOrigin(.5).fitTo(87);
+    const icon = this.add.image(0, -13, food.texture).setDisplaySize(68, 68);
+    plate.add([rim, icon, label]);
+    this.add.zone(x, trayY, 134, 136).setInteractive().setDepth(610).on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (this.completed || this.gesture.active) return;
+      const prev = this.selected;
+      this.choose(food);
+      AudioManager.sfx('pop');
+      const carried = this.add.image(x, trayY - 13, food.texture).setDepth(700).setDisplaySize(85, 85);
+      const move = (point: Phaser.Math.Vector2) => carried.setPosition(point.x, point.y - 19);
+      this.gesture.begin(p, {
+        move,
+        release: point => {
+          carried.destroy();
+          const view = nearestAnimal(this.animalViews, point.x, point.y);
+          if (point.y < 557 && view) this.feed(view, food);
+          else if (point.y < 557 || prev === food) this.choose();
+        },
+        cancel: () => { carried.destroy(); this.choose(); },
+      });
     });
   }
 
-  update(time: number, delta: number): void {
-    const step = Math.min(delta, 50) / 1000;
-    this.animalViews.forEach((view) => this.updateAnimal(view, time, step));
+  private choose(food?: FoodDefinition) {
+    this.selected = food;
+    this.focus.clear();
+    if (food) this.focus.lineStyle(7, 0xfffc80).strokeCircle(foodX(FOODS.indexOf(food)), trayY, 63);
+    this.hint.setText(food ? '누구에게 줄까?' : '먹이를 동물에게 끌어다 주세요');
   }
 
-  private updateAnimal(view: AnimalView, time: number, step: number): void {
-    if (view.state === 'reacting') {
-      return;
-    }
+  update(_time: number, delta: number) {
+    const dt = Math.min(delta, 80) / 1000;
+    this.elapsed += dt;
+    this.mill.angle += 23 * dt;
+    this.animalViews.forEach((view, index) => this.animateAnimal(view, index, dt));
+  }
 
-    if (view.state === 'idle') {
-      if (time >= view.nextMoveAt) {
-        view.state = 'walking';
-        view.targetX = Phaser.Math.Clamp(
-          view.homeX + Phaser.Math.Between(-view.definition.roamX, view.definition.roamX),
-          100,
-          1180,
-        );
-        view.targetY = Phaser.Math.Clamp(
-          view.homeY + Phaser.Math.Between(-view.definition.roamY, view.definition.roamY),
-          235,
-          450,
-        );
+  private animateAnimal(v: AnimalView, index: number, dt: number) {
+    const a = v.definition, t = this.elapsed + index;
+    let frame = 0, dx = 0, dy = 2 * Math.sin(3 * t), angle = 0;
+    v.age += dt;
+    if (v.reaction) {
+      const like = v.reaction === 'like', hello = v.reaction === 'hello';
+      const duration = like ? 1.85 : 1.15;
+      if (v.age >= duration) {
+        v.reaction = undefined;
+        v.speech.setVisible(false);
+        v.rest = .8;
+      } else if (like && v.age < .4) {
+        frame = Math.floor(v.age * 10) % 2 ? 3 : 0;
+        dy = frame ? 6 : 0;
+      } else if (like || hello) {
+        const progress = hello ? v.age / duration : (v.age - .4) / (duration - .4);
+        const pose = happyPose(a.reaction, progress, v.visits % 2 === 1);
+        frame = pose.frame;
+        dx = pose.x; dy = pose.y; angle = pose.angle;
+        if (hello && progress < .25) frame = 7;
+        if (like && v.age - dt < .4) this.rewardEffect(v);
+      } else {
+        const no = v.reaction === 'dislike';
+        frame = no && Math.sin(v.age * 19) < 0 ? 6 : 5;
+        dx = no ? 10 * Math.sin(v.age * 19) : 0;
       }
+    } else if (!this.selected && !this.completed) {
+      v.rest -= dt;
+      if (v.rest <= 0) {
+        const dist = Math.hypot(v.targetX - v.x, v.targetY - v.y);
+        if (dist < 1) {
+          v.targetX = a.x + Phaser.Math.Between(-a.roamX, a.roamX);
+          v.targetY = a.y + Phaser.Math.Between(-a.roamY, a.roamY);
+          v.rest = Phaser.Math.FloatBetween(.55, 2.3);
+        } else {
+          const step = Math.min(1, 37 * dt / dist);
+          v.body.setFlipX(v.targetX > v.x);
+          v.x += (v.targetX - v.x) * step;
+          v.y += (v.targetY - v.y) * step;
+          frame = [0, 1, 0, 2][Math.floor(t * 8) % 4];
+          dy = -Math.abs(Math.sin(12 * t)) * (a.reaction === 'hop' ? 13 : 4);
+        }
+      } else if (v.rest < .22) frame = 3;
+    }
+    v.group.setPosition(v.x, v.y).setDepth(v.y);
+    v.body.setPosition(dx, dy - 9).setAngle(angle).setFrame(8 * row[a.reaction] + frame);
+    const matches = this.selected && a.liked.includes(this.selected.id);
+    v.wish.setScale(matches ? 1.09 + .1 * Math.sin(t * 8) : 1);
+    v.wish.setY(-44 + Math.sin(t * 3) * 4);
+    v.speech.setPosition(87, -58);
+    v.wish.setVisible(!v.reaction || v.reaction === 'neutral' || v.reaction === 'dislike');
+    if (v.wish.visible) v.speech.setPosition(0, -89);
+  }
+
+  private feed(v: AnimalView, food: FoodDefinition) {
+    this.choose();
+    if (this.completed || v.reaction === 'like') return;
+    const reaction = getReaction(v.definition, food.id);
+    this.react(v, reaction);
+    if (reaction !== 'like') {
+      Voice.speak('어라? 다른 먹이를 줘 보자.');
       return;
     }
+    const bite = this.add.image(v.x, v.y + 32, food.texture).setDisplaySize(75, 75).setDepth(660);
+    this.tweens.add({ targets: bite, y: v.y, scale: .02, duration: 380,
+      ease: 'Sine.easeIn', onComplete: () => bite.destroy() });
+    this.fedAnimals.add(v.definition.id);
+    this.count.setText(this.fedAnimals.size + ' / ' + ANIMALS.length);
+    v.badge.setTexture('heart').setDisplaySize(44, 39);
+    if (this.fedAnimals.size === ANIMALS.length) this.finish();
+  }
 
-    const dx = view.targetX - view.container.x;
-    const dy = view.targetY - view.container.y;
-    const distance = Math.hypot(dx, dy);
-
-    if (distance < 5) {
-      view.state = 'idle';
-      view.nextMoveAt = time + Phaser.Math.Between(650, 1800);
+  private react(v: AnimalView, kind: AnimalReaction | 'hello') {
+    v.visits++;
+    v.reaction = kind;
+    v.age = 0;
+    const liked = kind === 'like' || kind === 'hello';
+    v.speech.setVisible(true).setText(liked ? v.definition.voice : '어라?');
+    if (!liked) {
+      AudioManager.sfx(kind === 'neutral' ? 'neutral' : 'reject');
       return;
     }
-
-    const move = Math.min(WALK_SPEED * step, distance);
-    view.container.x += (dx / distance) * move;
-    view.container.y += (dy / distance) * move;
-
-    if (Math.abs(dx) > 1) {
-      view.sprite.setFlipX(dx < 0);
-    }
+    const sound = v.definition.reaction;
+    if (sound === 'hop' || sound === 'neigh') {
+      const taps = sound === 'hop' ? [0, 310, 620] : [0, 135, 390, 525];
+      for (const delay of taps) this.time.delayedCall(delay, () => AudioManager.sfx(sound === 'hop' ? 'pop' : 'clunk'));
+    } else AudioManager.sfx(sound);
   }
 
-  private createAnimals(): void {
-    this.animalViews = ANIMALS.map((definition) => {
-      const container = this.add.container(definition.x, definition.y);
-
-      const shadow = this.add.graphics();
-      drawSoftShadow(shadow, 0, 33, 100, 19, 0.18, 0x2f6b4a);
-
-      const sprite = this.add
-        .sprite(0, -18, `${definition.texture}-sheet`, 0)
-        .setDisplaySize(128, 128)
-        .setOrigin(0.5);
-      sprite.play(`${definition.texture}-walk`);
-
-      const name = gameText(this, 0, 55, definition.name, {
-          fontFamily: FONT,
-          fontSize: '24px',
-          color: '#365314',
-          stroke: '#ffffff',
-          strokeThickness: 5,
-        })
-        .setOrigin(0.5);
-
-      container.add([shadow, sprite, name]);
-      container.setDepth(definition.y);
-
-      return {
-        definition,
-        container,
-        sprite,
-        name,
-        homeX: definition.x,
-        homeY: definition.y,
-        targetX: definition.x,
-        targetY: definition.y,
-        state: 'idle' as AnimalState,
-        nextMoveAt: this.time.now + Phaser.Math.Between(300, 1600),
-        phase: Phaser.Math.FloatBetween(0, Math.PI * 2),
-      };
-    });
-  }
-
-  private createFoodTray(): void {
-    gameText(this, 640, 525, '먹이', {
-        fontFamily: FONT,
-        fontSize: UI.note,
-        color: '#3f6212',
-        stroke: '#ffffff',
-        strokeThickness: 4,
-      })
-      .setOrigin(0.5);
-
-    const spacing = 125;
-    const startX = 640 - ((FOODS.length - 1) * spacing) / 2;
-
-    FOODS.forEach((definition, index) => {
-      this.createFood(definition, startX + index * spacing, FOOD_ORIGIN_Y);
-    });
-  }
-
-  private createFood(definition: FoodDefinition, x: number, y: number): void {
-    const food = this.add.container(x, y);
-
-    const shadow = this.add.graphics();
-    drawSoftShadow(shadow, 0, 12, 84, 24, 0.15);
-
-    const background = this.add.graphics();
-    background.fillStyle(0xffffff, 0.95);
-    background.fillCircle(0, 0, 48);
-    background.fillStyle(0xffffff, 0.4);
-    background.fillEllipse(-4, -24, 54, 20);
-    background.lineStyle(4, definition.color, 0.6);
-    background.strokeCircle(0, 0, 48);
-
-    const image = this.add
-      .image(0, -12, definition.texture)
-      .setDisplaySize(58, 58)
-      .setOrigin(0.5);
-
-    const label = gameText(this, 0, 30, definition.label, {
-        fontFamily: FONT,
-        fontSize: '18px',
-        color: '#334155',
-      })
-      .setOrigin(0.5);
-
-    food.add([shadow, background, image, label]);
-    food.setSize(100, 100);
-    food.setInteractive(
-      new Phaser.Geom.Rectangle(0, 0, 100, 100),
-      Phaser.Geom.Rectangle.Contains,
-    );
-    this.input.setDraggable(food);
-
-    food.setData('foodId', definition.id);
-    food.setData('originX', x);
-    food.setData('originY', y);
-    food.setData('busy', false);
-    food.setDepth(10);
-    this.foodItems.push(food);
-  }
-
-  private resetDragState(): void {
-    this.foodItems.forEach((food) => {
-      this.tweens.killTweensOf(food);
-      food.setPosition(
-        food.getData('originX') as number,
-        food.getData('originY') as number,
-      );
-      food.setScale(1).setAlpha(1).setDepth(10);
-      food.setData('busy', false);
-      this.input.setDraggable(food, true);
-    });
-  }
-
-  private handleDragStart(
-    _pointer: Phaser.Input.Pointer,
-    gameObject: Phaser.GameObjects.GameObject,
-  ): void {
-    const food = gameObject as Phaser.GameObjects.Container;
-    if (food.getData('busy')) {
-      return;
-    }
-
-    AudioManager.sfx('pop');
-    food.setDepth(2000);
-    food.setScale(1.12);
-    this.children.bringToTop(food);
-  }
-
-  private handleDrag(
-    _pointer: Phaser.Input.Pointer,
-    gameObject: Phaser.GameObjects.GameObject,
-    dragX: number,
-    dragY: number,
-  ): void {
-    const food = gameObject as Phaser.GameObjects.Container;
-    if (food.getData('busy')) {
-      return;
-    }
-
-    food.setPosition(dragX, dragY);
-  }
-
-  private handleDragEnd(
-    _pointer: Phaser.Input.Pointer,
-    gameObject: Phaser.GameObjects.GameObject,
-  ): void {
-    const food = gameObject as Phaser.GameObjects.Container;
-    if (food.getData('busy')) {
-      return;
-    }
-
-    food.setScale(1);
-    const target = this.findAnimalAt(food.x, food.y);
-
-    if (target) {
-      this.feedAnimal(target, food);
-    } else {
-      this.returnFood(food);
-    }
-  }
-
-  private findAnimalAt(x: number, y: number): AnimalView | undefined {
-    return this.animalViews.find((view) => {
-      return Phaser.Math.Distance.Between(x, y, view.container.x, view.container.y) <= 125;
-    });
-  }
-
-  private feedAnimal(view: AnimalView, food: Phaser.GameObjects.Container): void {
-    const foodId = food.getData('foodId') as string;
-    const reaction = getReaction(view.definition, foodId);
-
-    view.state = 'reacting';
-    view.sprite.setAngle(0);
-    view.sprite.y = -18;
-
-    food.setData('busy', true);
-    this.input.setDraggable(food, false);
-
-    this.tweens.add({
-      targets: food,
-      x: view.container.x,
-      y: view.container.y - 24,
-      scaleX: 0.45,
-      scaleY: 0.45,
-      duration: 240,
-      ease: 'Quad.easeIn',
-      onComplete: () => {
-        food.setAlpha(0);
-        this.showReaction(view, reaction);
-        this.time.delayedCall(420, () => this.resetFood(food));
-      },
-    });
-  }
-
-  private showReaction(view: AnimalView, reaction: AnimalReaction): void {
-    view.state = 'reacting';
-    view.container.setAngle(0);
-    view.sprite.setAngle(0);
-
-    if (reaction === 'like') {
-      this.playHappyReaction(view);
-      this.fedAnimals.add(view.definition.id);
-      this.checkAllAnimalsMet();
-    } else if (reaction === 'dislike') {
-      this.playDislikeReaction(view);
-    } else {
-      this.playNeutralReaction(view);
-    }
-
-    const hold = reaction === 'like' ? 1400 : 1000;
-    this.time.delayedCall(hold, () => {
-      if (!view.container.active) {
-        return;
+  private rewardEffect(v: AnimalView) {
+    const { x, y } = v;
+    const kind = v.definition.reaction;
+    if (kind === 'quack') AudioManager.sfx('splash');
+    if (kind === 'quack' || kind === 'oink') {
+      const water = kind === 'quack';
+      for (let i = 0; i < 2; i++) {
+        const ring = this.add.ellipse(x, y + 33, 64, 22)
+          .setStrokeStyle(4, water ? 0xbfffff : 0x925236).setDepth(110);
+        this.tweens.add({ targets: ring, scale: 3.5, alpha: 0, delay: i * 245,
+          duration: 700, onComplete: () => ring.destroy() });
       }
-      view.state = 'idle';
-      view.nextMoveAt = this.time.now + 650;
-      view.container.setAngle(0);
-      view.sprite.setAngle(0);
-    });
-  }
-
-  private playHappyReaction(view: AnimalView): void {
-    AudioManager.sfx('happy');
-
-    switch (view.definition.reaction) {
-      case 'moo':
-        this.tweens.add({
-          targets: view.container,
-          y: view.container.y - 26,
-          duration: 140,
-          yoyo: true,
-          repeat: 2,
-          ease: 'Quad.easeOut',
-        });
-        this.spawnHearts(view.container.x, view.container.y - 30);
-        this.spawnBurst(view.container.x, view.container.y - 50, 'heart', 2);
-        this.showSpeech(
-          view.container.x,
-          view.container.y - 108,
-          view.definition.voice,
-          0x86efac,
-        );
-        break;
-
-      case 'oink':
-        this.tweens.add({
-          targets: view.container,
-          angle: 360,
-          duration: 700,
-          ease: 'Cubic.easeInOut',
-          onComplete: () => view.container.setAngle(0),
-        });
-        this.spawnPuffs(view.container.x, view.container.y + 24, 0x92400e, 10);
-        this.spawnBurst(view.container.x, view.container.y - 40, 'food-apple', 2);
-        this.showSpeech(
-          view.container.x,
-          view.container.y - 108,
-          view.definition.voice,
-          0xfca5a5,
-        );
-        break;
-
-      case 'wool':
-        this.tweens.add({
-          targets: view.container,
-          y: view.container.y - 36,
-          duration: 150,
-          yoyo: true,
-          repeat: 1,
-          ease: 'Quad.easeOut',
-        });
-        this.spawnPuffs(view.container.x, view.container.y - 10, 0xffffff, 10);
-        this.spawnBurst(view.container.x, view.container.y - 50, 'star', 2);
-        this.showSpeech(
-          view.container.x,
-          view.container.y - 108,
-          view.definition.voice,
-          0xbfdbfe,
-        );
-        break;
-
-      case 'cluck':
-        this.tweens.add({
-          targets: view.container,
-          y: view.container.y - 30,
-          duration: 120,
-          yoyo: true,
-          repeat: 2,
-          ease: 'Quad.easeOut',
-        });
-        this.tweens.add({
-          targets: view.sprite,
-          angle: 7,
-          duration: 80,
-          yoyo: true,
-          repeat: 4,
-          ease: 'Sine.easeInOut',
-          onComplete: () => view.sprite.setAngle(0),
-        });
-        this.spawnPuffs(view.container.x, view.container.y + 10, 0xfef3c7, 7);
-        this.spawnBurst(view.container.x, view.container.y - 46, 'heart', 2);
-        this.showSpeech(
-          view.container.x,
-          view.container.y - 108,
-          view.definition.voice,
-          0xfde68a,
-        );
-        break;
-
-      case 'hop':
-        this.tweens.add({
-          targets: view.container,
-          y: view.container.y - 50,
-          duration: 120,
-          yoyo: true,
-          repeat: 2,
-          ease: 'Quad.easeOut',
-        });
-        this.spawnHearts(view.container.x, view.container.y - 40);
-        this.spawnBurst(view.container.x, view.container.y - 50, 'food-carrot', 2);
-        this.showSpeech(
-          view.container.x,
-          view.container.y - 108,
-          view.definition.voice,
-          0xf9a8d4,
-        );
-        break;
-
-      case 'quack':
-        this.tweens.add({
-          targets: view.container,
-          y: view.container.y - 24,
-          duration: 110,
-          yoyo: true,
-          repeat: 2,
-          ease: 'Quad.easeOut',
-        });
-        this.tweens.add({
-          targets: view.sprite,
-          angle: 10,
-          duration: 80,
-          yoyo: true,
-          repeat: 4,
-          ease: 'Sine.easeInOut',
-          onComplete: () => view.sprite.setAngle(0),
-        });
-        this.spawnPuffs(view.container.x, view.container.y + 10, 0x38bdf8, 9);
-        this.spawnBurst(view.container.x, view.container.y - 46, 'star', 2);
-        this.showSpeech(
-          view.container.x,
-          view.container.y - 108,
-          view.definition.voice,
-          0x7dd3fc,
-        );
-        break;
-
-      case 'bleat':
-        this.tweens.add({
-          targets: view.container,
-          x: view.container.x + 22,
-          duration: 100,
-          yoyo: true,
-          repeat: 2,
-          ease: 'Quad.easeOut',
-        });
-        this.spawnPuffs(view.container.x, view.container.y + 26, 0xd6d3d1, 6);
-        this.spawnBurst(view.container.x, view.container.y - 46, 'food-grass', 2);
-        this.showSpeech(
-          view.container.x,
-          view.container.y - 108,
-          view.definition.voice,
-          0xd6d3d1,
-        );
-        break;
-
-      case 'neigh':
-        this.tweens.add({
-          targets: view.container,
-          y: view.container.y - 40,
-          duration: 130,
-          yoyo: true,
-          repeat: 2,
-          ease: 'Quad.easeOut',
-        });
-        this.spawnPuffs(view.container.x, view.container.y + 30, 0xd97706, 8);
-        this.spawnBurst(view.container.x, view.container.y - 50, 'food-hay', 3);
-        this.showSpeech(
-          view.container.x,
-          view.container.y - 108,
-          view.definition.voice,
-          0xfcd34d,
-        );
-        break;
+      for (let i = -3; i <= 3; i++) {
+        const dot = this.add.ellipse(x, y + 37, 13, 17, water ? 0x64eaff : 0x975739).setDepth(520);
+        this.tweens.add({ targets: dot, x: x + i * 34, y: y - 52 + Math.abs(i) * 9, alpha: 0,
+          duration: 640, ease: 'Quad.easeOut', onComplete: () => dot.destroy() });
+      }
+    }
+    const gifts = { moo: 'mart-milk', cluck: 'mart-egg', wool: 'smoke', hop: 'food-carrot',
+      oink: 'heart', bleat: 'music-bells', quack: 'animal-duck', neigh: 'star' };
+    const count = kind === 'wool' ? 9 : kind === 'neigh' ? 5 : kind === 'quack' ? 2 : 1;
+    for (let i = 0; i < count; i++) {
+      const side = i % 2 ? -1 : 1;
+      const size = count > 2 ? 33 : 58;
+      const gift = this.add.image(x, y + 22, gifts[kind]).setDisplaySize(size, size).setDepth(521);
+      this.tweens.add({ targets: gift, x: x + side * (80 + i * 4), y: y + (kind === 'quack' ? 26 : 4 + Math.sin(i * 1.4) * 30),
+        angle: side * 12, duration: 410, delay: i * 51, ease: 'Back.easeOut' });
+      this.tweens.add({ targets: gift, alpha: 0, delay: 890 + i * 51, duration: 290,
+        onComplete: () => gift.destroy() });
     }
   }
 
-  private playDislikeReaction(view: AnimalView): void {
-    AudioManager.sfx('reject');
-    Voice.speak('어라? 다른 먹이를 줘 보자.');
-
-    this.tweens.add({
-      targets: view.container,
-      x: view.container.x + 14,
-      duration: 55,
-      yoyo: true,
-      repeat: 3,
-      ease: 'Sine.easeInOut',
-    });
-
-    this.spawnPuffs(view.container.x, view.container.y + 30, 0x94a3b8, 3);
-    this.showSpeech(
-      view.container.x,
-      view.container.y - 108,
-      view.definition.voice,
-      0xfca5a5,
-    );
-  }
-
-  private playNeutralReaction(view: AnimalView): void {
-    AudioManager.sfx('neutral');
-
-    this.tweens.add({
-      targets: view.sprite,
-      angle: 7,
-      duration: 90,
-      yoyo: true,
-      repeat: 1,
-      ease: 'Sine.easeInOut',
-      onComplete: () => view.sprite.setAngle(0),
-    });
-
-    this.showSpeech(
-      view.container.x,
-      view.container.y - 108,
-      '어라?',
-      0xfde68a,
-    );
-  }
-
-  private showSpeech(x: number, y: number, text: string, accent: number): void {
-    const label = gameText(this, 0, 0, text, {
-        fontFamily: FONT,
-        fontSize: '22px',
-        color: '#365314',
-      })
-      .setOrigin(0.5);
-
-    const width = label.width + 36;
-    const height = label.height + 18;
-    const background = this.add.graphics();
-    background.fillStyle(0xffffff, 0.96);
-    background.fillRoundedRect(-width / 2, -height / 2, width, height, 14);
-    background.lineStyle(3, accent, 0.9);
-    background.strokeRoundedRect(-width / 2, -height / 2, width, height, 14);
-    background.fillStyle(0xffffff, 0.96);
-    background.fillTriangle(-8, height / 2 - 2, 8, height / 2 - 2, 0, height / 2 + 12);
-
-    const bubble = this.add.container(x, y);
-    bubble.add([background, label]);
-    bubble.setDepth(2000).setAlpha(0).setScale(0.8);
-
-    this.tweens.add({
-      targets: bubble,
-      scaleX: 1,
-      scaleY: 1,
-      alpha: 1,
-      duration: 160,
-      ease: 'Back.easeOut',
-    });
-
-    this.tweens.add({
-      targets: bubble,
-      y: y - 36,
-      alpha: 0,
-      delay: 650,
-      duration: 550,
-      ease: 'Quad.easeOut',
-      onComplete: () => bubble.destroy(),
-    });
-  }
-
-  private spawnPuffs(x: number, y: number, color: number, count: number): void {
-    for (let index = 0; index < count; index += 1) {
-      const puff = this.add
-        .image(x + Phaser.Math.Between(-42, 42), y + Phaser.Math.Between(-8, 26), 'smoke')
-        .setTint(color)
-        .setDepth(1800)
-        .setScale(Phaser.Math.FloatBetween(0.25, 0.5))
-        .setAlpha(0.8);
-
-      this.tweens.add({
-        targets: puff,
-        x: puff.x + Phaser.Math.Between(-60, 60),
-        y: puff.y - Phaser.Math.Between(30, 80),
-        scaleX: 1.1,
-        scaleY: 1.1,
-        alpha: 0,
-        duration: Phaser.Math.Between(480, 780),
-        ease: 'Quad.easeOut',
-        onComplete: () => puff.destroy(),
-      });
-    }
-  }
-
-  private spawnBurst(
-    x: number,
-    y: number,
-    texture: string,
-    count: number,
-  ): void {
-    for (let index = 0; index < count; index += 1) {
-      const item = this.add
-        .image(
-          x + Phaser.Math.Between(-30, 30),
-          y + Phaser.Math.Between(-10, 20),
-          texture,
-        ).setDisplaySize(38, 38)
-        .setOrigin(0.5)
-        .setDepth(1900);
-
-      this.tweens.add({
-        targets: item,
-        x: item.x + Phaser.Math.Between(-45, 45),
-        y: item.y - Phaser.Math.Between(50, 95),
-        alpha: 0,
-        angle: Phaser.Math.Between(-30, 30),
-        duration: Phaser.Math.Between(700, 1000),
-        ease: 'Quad.easeOut',
-        onComplete: () => item.destroy(),
-      });
-    }
-  }
-
-  private spawnHearts(x: number, y: number): void {
-    for (let index = 0; index < 6; index += 1) {
-      const heart = this.add
-        .image(x + Phaser.Math.Between(-60, 60), y + Phaser.Math.Between(-20, 30), 'heart')
-        .setScale(Phaser.Math.FloatBetween(0.5, 0.9))
-        .setDepth(1900);
-
-      this.tweens.add({
-        targets: heart,
-        x: heart.x + Phaser.Math.Between(-40, 40),
-        y: heart.y - Phaser.Math.Between(70, 130),
-        alpha: 0,
-        angle: Phaser.Math.Between(-25, 25),
-        duration: Phaser.Math.Between(650, 950),
-        ease: 'Quad.easeOut',
-        onComplete: () => heart.destroy(),
-      });
-    }
-  }
-
-  private returnFood(food: Phaser.GameObjects.Container): void {
-    food.setData('busy', true);
-    this.input.setDraggable(food, false);
-
-    this.tweens.add({
-      targets: food,
-      x: food.getData('originX') as number,
-      y: food.getData('originY') as number,
-      scaleX: 1,
-      scaleY: 1,
-      duration: 260,
-      ease: 'Back.easeOut',
-      onComplete: () => {
-        food.setDepth(10);
-        food.setData('busy', false);
-        this.input.setDraggable(food, true);
-      },
-    });
-  }
-
-  private resetFood(food: Phaser.GameObjects.Container): void {
-    food
-      .setPosition(food.getData('originX') as number, food.getData('originY') as number)
-      .setScale(1)
-      .setAlpha(1)
-      .setDepth(10);
-    food.setData('busy', false);
-    this.input.setDraggable(food, true);
-  }
-
-  private checkAllAnimalsMet(): void {
-    if (this.completed || this.fedAnimals.size < ANIMALS.length) {
-      return;
-    }
-
+  private finish() {
     this.completed = true;
-    const reward = completeGame('animal-farm');
-    AudioManager.sfx('success');
-    if (!reward.sticker) return;
-
-    const sticker = reward.sticker;
-    this.time.delayedCall(450, () => {
-      showStickerCelebrationOverlay(this, {
-        sticker,
-        isNew: reward.isNew,
-        title: '모든 동물을 만났어요!',
-        message: reward.isNew
-          ? '동물 친구들과 즐거운 하루를 보냈어요!'
-          : '동물 친구들을 또 만났어요!',
-        continueLabel: '다시 놀기',
-        onContinue: () => this.scene.restart(),
-        onHome: () => this.goHome(),
-        depth: 2500,
+    const { sticker, isNew } = completeGame('animal-farm');
+    this.hint.setText('잘 먹었어요!');
+    this.time.delayedCall(1900, () => {
+      AudioManager.sfx('success');
+      if (sticker) showStickerCelebrationOverlay(this, {
+        sticker, isNew, title: '모든 동물을 만났어요!',
+        message: isNew ? '동물 친구들과 즐거운 하루를 보냈어요!' : '동물 친구들을 또 만났어요!',
+        continueLabel: '다시 놀기', onContinue: () => this.scene.restart(),
+        onHome: () => this.goHome(), depth: 2500,
       });
     });
   }

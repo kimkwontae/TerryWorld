@@ -7,7 +7,7 @@ FUR={
  'giraffe':'ffd060','penguin':'374464','teddy':'d48b53'
 }
 
-def animal(a,k,step=0,wave=0):
+def animal(a,k,step=0,wave=0,nod=0,tilt=0,blink=False):
     c=FUR[k]
     dark=BLACK if k in ('cow','panda','penguin') else COCOA
     bird=k in ('penguin','chicken','duck')
@@ -30,7 +30,7 @@ def animal(a,k,step=0,wave=0):
     else:
         for i in (-1,1):b(i*18,157,55,36,29,16,RED,t=.25,rz=i*90)
         b(0,158,64,19,19,12,ROSE)
-    with a.at(0,92,6,rx=5):
+    with a.at(0,92+abs(nod)*.28,6,rx=5-nod,rz=tilt):
         if k=='lion':
             for i in range(12):
                 with a.at(rz=30*i):b(0,-65,-18,68,65,58,'dc6a32')
@@ -71,8 +71,11 @@ def animal(a,k,step=0,wave=0):
                 for j in range(2):b(i*64,1+19*j,34,24,9 if k=='tiger' else 18,13,COCOA,ry=i*48)
         for i in (-1,1):
             z=65 if k in ('monkey','penguin','panda') or k=='cow' and i<0 else 59
-            b(i*31,-2,z,15,20,10,'251a29')
-            b(i*31-2,-6,z+4,5,5,3,WHITE)
+            if blink:
+                a.path([(i*31+j*10,-5+5*j*j,z+5) for j in [-1,-.5,0,.5,1]],5,INK)
+            else:
+                b(i*31,-2,z,15,20,10,'251a29')
+                b(i*31-2,-6,z+4,5,5,3,WHITE)
             b(i*48,14,52,18,10,6,BLUSH,ry=i*27)
         if bird:
             if k=='chicken':b(0,32,58,22,29,15,RED)
@@ -243,7 +246,24 @@ def person(a,k,step=0,wave=0,riding=False,cap=PURPLE,cuffed=False,driving=False)
             b(20,-39,69,37,37,15,TEAL)
             b(20,-39,76,21,21,9,WHITE)
 
+def farm_poses():
+    # See AnimalFarmScene for the eight pose indices. Each frame articulates
+    # paws, feet and head on the original model before the lighting pass.
+    frame=160
+    sheet=Image.new('RGBA',(frame*8,frame*8))
+    poses=[{},dict(step=1),dict(step=-1),dict(nod=18,blink=True),
+           dict(nod=-10,wave=.96,blink=True),dict(tilt=14,wave=.48),
+           dict(tilt=-14,wave=.48),dict(nod=-8,wave=1)]
+    for row,k in enumerate(('cow','pig','sheep','chicken','rabbit','duck','goat','horse')):
+        for i,pose in enumerate(poses):
+            a=Scene(frame,frame)
+            with a.at(80,24 if k=='rabbit' else 12,0,rx=-8,ry=-10,s=.55 if k=='rabbit' else .595):
+                animal(a,k,**pose)
+            sheet.paste(a.image(2,14),(i*frame,row*frame))
+    sheet.save(OUT/'scene-farm-poses.webp',quality=94,method=4)
+
 def render():
+    farm_poses()
     for k in FUR:
         a=Scene()
         with a.at(128,30 if k=="rabbit" else 15,0,rx=-8,ry=-13,s=.86 if k=="rabbit" else .91):

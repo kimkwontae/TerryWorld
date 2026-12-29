@@ -89,9 +89,59 @@
       "en": "Drag people onto the train. Tap a window to let them off.",
       "file": "start-train-travel.mp3"
     },
+    "job-police": {
+      "ko": "경찰관이야!",
+      "en": "Police officer!",
+      "file": "job-police.mp3"
+    },
+    "job-firefighter": {
+      "ko": "소방관이야!",
+      "en": "Firefighter!",
+      "file": "job-firefighter.mp3"
+    },
+    "job-doctor": {
+      "ko": "의사야!",
+      "en": "Doctor!",
+      "file": "job-doctor.mp3"
+    },
+    "job-nurse": {
+      "ko": "간호사야!",
+      "en": "Nurse!",
+      "file": "job-nurse.mp3"
+    },
+    "job-teacher": {
+      "ko": "선생님이야!",
+      "en": "Teacher!",
+      "file": "job-teacher.mp3"
+    },
+    "job-chef": {
+      "ko": "요리사야!",
+      "en": "Chef!",
+      "file": "job-chef.mp3"
+    },
+    "job-farmer": {
+      "ko": "농부야!",
+      "en": "Farmer!",
+      "file": "job-farmer.mp3"
+    },
+    "job-astronaut": {
+      "ko": "우주 비행사야!",
+      "en": "Astronaut!",
+      "file": "job-astronaut.mp3"
+    },
+    "job-painter": {
+      "ko": "화가야!",
+      "en": "Painter!",
+      "file": "job-painter.mp3"
+    },
+    "job-pilot": {
+      "ko": "조종사야!",
+      "en": "Pilot!",
+      "file": "job-pilot.mp3"
+    },
     "start-claw-machine": {
-      "ko": "그림을 보고, 어울리는 낱말을 골라 봐.",
-      "en": "Look at the picture and tap the matching word.",
+      "ko": "인형을 골라 봐. 이제 빨간 버튼을 꾹 눌러 봐!",
+      "en": "Pick a toy, then press the red button!",
       "file": "start-claw-machine.mp3"
     },
     "start-cooking": {

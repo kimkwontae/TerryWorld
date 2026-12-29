@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import { loadSet } from '../game/toySets';
 import { SCENE_KEYS } from '../game/events';
-import { ANIMAL_SPRITE_KEYS, FISH_SPRITE_KEYS, SHARED_TOY_IMAGES, loadToyImages } from '../game/assets';
-import { createAnimalSpriteSheet, createFishSpriteSheet } from '../game/spriteSheets';
+import { FISH_SPRITE_KEYS, SHARED_TOY_IMAGES, loadToyImages } from '../game/assets';
+import { createFishSpriteSheet } from '../game/spriteSheets';
 
 export class PreloadScene extends Phaser.Scene {
   constructor() {
@@ -19,7 +19,6 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   create(): void {
-    ANIMAL_SPRITE_KEYS.forEach(key => createAnimalSpriteSheet(this, key));
     FISH_SPRITE_KEYS.forEach(key => createFishSpriteSheet(this, key));
     this.scene.start(SCENE_KEYS.OPENING);
   }

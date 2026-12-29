@@ -65,7 +65,7 @@ export const PARK_GAMES: MiniGameDefinition[] = [
     stickerLabel: '뽑기 달인',
     title: '인형뽑기',
     sceneKey: 'ClawMachineScene',
-    description: '그림에 맞는 낱말을 골라요',
+    description: '인형을 고르고 빨간 버튼을 눌러요',
     icon: '🧸',
     iconTexture: 'teddy-bear',
     marcher: 'bear',

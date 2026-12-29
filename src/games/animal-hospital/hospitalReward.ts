@@ -133,17 +133,17 @@ export function createHospitalRewardOverlay(
           360 + Phaser.Math.Between(-210, 210),
           keys[index % keys.length],
         )
-        .setDisplaySize(Phaser.Math.Between(18, 34), Phaser.Math.Between(18, 34))
         .setTint(PARTICLE_COLORS[index % PARTICLE_COLORS.length] ?? 0xffd93d)
-        .setAlpha(0.95)
-        .setScale(0.2);
+        .setAlpha(0.95);
+      const scale = Phaser.Math.Between(18, 34) / piece.width;
+      piece.setScale(scale * .2);
       fx.add(piece);
       scene.tweens.add({
         targets: piece,
         x: piece.x + Phaser.Math.Between(-80, 80),
         y: piece.y + Phaser.Math.Between(-80, 80),
-        scaleX: 1,
-        scaleY: 1,
+        scaleX: scale,
+        scaleY: scale,
         angle: Phaser.Math.Between(-220, 220),
         alpha: 0,
         duration: Phaser.Math.Between(700, 1300),

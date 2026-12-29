@@ -7,13 +7,6 @@ export interface SpriteFrameTransform {
   offsetY: number;
 }
 
-const ANIMAL_TRANSFORMS: SpriteFrameTransform[] = [
-  { scaleX: 1, scaleY: 1, angle: 0, offsetY: 0 },
-  { scaleX: 1.03, scaleY: 0.98, angle: -2, offsetY: -4 },
-  { scaleX: 0.98, scaleY: 1.02, angle: 2, offsetY: 0 },
-  { scaleX: 1.02, scaleY: 0.99, angle: -1, offsetY: -3 },
-];
-
 const FISH_TRANSFORMS: SpriteFrameTransform[] = [
   { scaleX: 1, scaleY: 1, angle: 0, offsetY: 0 },
   { scaleX: 1.02, scaleY: 0.98, angle: 5, offsetY: -2 },
@@ -102,15 +95,6 @@ function createAnimation(
     frameRate,
     repeat: -1,
   });
-}
-
-export function createAnimalSpriteSheet(
-  scene: Phaser.Scene,
-  sourceKey: string,
-): void {
-  const sheetKey = `${sourceKey}-sheet`;
-  createSheet(scene, sourceKey, sheetKey, ANIMAL_TRANSFORMS);
-  createAnimation(scene, sheetKey, `${sourceKey}-walk`, 8);
 }
 
 export function createFishSpriteSheet(

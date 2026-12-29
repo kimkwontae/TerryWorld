@@ -1,4 +1,5 @@
 type SfxName =
+  | 'moo' | 'oink' | 'wool' | 'cluck' | 'bleat' | 'quack' | 'clunk'
   | 'click'
   | 'pop'
   | 'happy'
@@ -21,6 +22,8 @@ const MUSIC_FILES: Record<string, string> = {
 };
 
 const SFX_FILES: Record<SfxName, string> = {
+  moo: 'moo', oink: 'oink', wool: 'wool', cluck: 'cluck',
+  bleat: 'bleat', quack: 'quack', clunk: 'clunk',
   click: 'click',
   pop: 'pop',
   happy: 'happy',

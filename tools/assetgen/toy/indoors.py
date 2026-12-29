@@ -156,23 +156,6 @@ def surface(a,k):
         if k=='music':
             a.box(0,573,0,875,40,126,OAK,17)
             a.box(0,556,54,894,25,91,TAN,12)
-        if k=='claw':
-            for side in [-1,1]:
-                for j,c in enumerate([TEAL,GOLD,ROSE]):
-                    x=side*(535+j*51)
-                    y=315-61*(j%2)
-                    a.rod((585*side,501,-220),(x,y,-220),4,WHITE)
-                    a.ball(x,y,-220,85,109,82,c)
-            a.box(0,394,0,995,364,185,RED,52,rx=-8)
-            a.box(0,381,85,992,345,114,ROSE,45)
-            a.box(0,384,131,923,269,51,WHITE,24)
-            a.box(0,384,149,903,251,38,'ade6ff',19)
-            a.box(0,493,169,883,29,24,'77cbdc',12)
-            a.box(0,529,153,230,28,35,NAVY,14)
-            for j in range(15):
-                a.ball((j-7)*62,232,139,17,17,17,SUN if j%2 else WHITE)
-            for side in [-1,1]:
-                for i in range(3):star(a,side*478,323+i*60,140,13)
         if k=='aquarium':
             a.box(0,412,0,1195,537,155,'228bb6',56,rx=-9)
             a.box(0,405,72,1186,532,129,'91ebec',57)
@@ -187,7 +170,10 @@ def surface(a,k):
                     a.box(x+i*15-20,230,182,8,56-i*8,8,'d7ffff',4,rz=23)
 
 def render():
+    from fairground import cabinet
+    cabinet()
     for k in PALETTES:
+        if k=='claw':continue
         a=canvas()
         room(a,k)
         surface(a,k)
