@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync } from 'node:fs';
 import { CATEGORIES } from '../src/games/claw-machine/clawData.ts';
-import { Crane, slots, chute } from '../src/games/claw-machine/crane.ts';
+import { Crane, slots, chute, shelfSwipe } from '../src/games/claw-machine/crane.ts';
 import { ANIMALS, FOODS, getReaction, nearestAnimal } from '../src/games/animal-farm/data/animals.ts';
 import { happyPose, row } from '../src/games/animal-farm/reactions.ts';
 import manifest from '../src/game/gameAssets.json' with { type: 'json' };
@@ -58,6 +58,45 @@ function grab(c, step) {
   assert.equal(c.phase, 'aim');
   return phases;
 }
+
+test('shelf swipes require horizontal travel and wrap in both directions', () => {
+  assert.equal(shelfSwipe(-160, 20), 1);
+  assert.equal(shelfSwipe(120, -44), -1);
+  for (const [dx, dy] of [[0, 0], [45, 2], [100, 90], [-120, -130], [10, 160]]) {
+    assert.equal(shelfSwipe(dx, dy), 0);
+  }
+  const c = new Crane();
+  const first = c.target;
+  for (const direction of [1, -1]) {
+    const visited = new Set();
+    for (let turn = 1; turn <= CATEGORIES.length; turn++) {
+      c.select(c.adjacentShelf(direction));
+      visited.add(c.category);
+      assert.equal(c.category, (CATEGORIES.length + turn * direction) % CATEGORIES.length);
+      assert.ok(c.items.includes(c.target));
+    }
+    assert.equal(visited.size, CATEGORIES.length);
+    assert.equal(c.target, first);
+  }
+});
+
+test('paging skips completed shelves and stops on the last playable shelf', () => {
+  const c = new Crane();
+  const first = c.target;
+  for (const [category, next, previous] of [[1, 2, 3], [3, 2, 2], [2, 0, 0]]) {
+    c.select(category);
+    while (c.target) {
+      const slot = slots[c.items.indexOf(c.target)];
+      c.aim(slot.x, slot.y);
+      grab(c, .08);
+    }
+    c.select(0);
+    assert.equal(c.target, first);
+    assert.equal(c.adjacentShelf(1), next);
+    assert.equal(c.adjacentShelf(-1), previous);
+  }
+  assert.equal(c.won.size, 30);
+});
 
 test('wrong toys stay on the shelf and the card survives misses and shelf changes', () => {
   const c = new Crane(() => .4);

@@ -671,11 +671,12 @@ export class CookingScene extends BaseGameScene {
   private spawnStars(x: number, y: number, count: number): void {
     const colors = [0xfacc15, 0xfb7185, 0x38bdf8, 0x86efac, 0xa855f7];
     for (let index = 0; index < count; index += 1) {
+      const size = Phaser.Math.Between(18, 40);
       const star = this.add
         .image(x, y, 'star')
         .setTint(colors[index % colors.length])
         .setDepth(3200)
-        .setScale(Phaser.Math.FloatBetween(0.5, 1.1));
+        .setDisplaySize(size, size);
       this.tweens.add({
         targets: star,
         x: x + Phaser.Math.Between(-220, 220),

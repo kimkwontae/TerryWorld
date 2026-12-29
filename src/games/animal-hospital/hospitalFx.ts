@@ -320,9 +320,10 @@ export class HospitalFx {
     for (let index = 0; index < count; index += 1) {
       const angle = (index / Math.max(1, count)) * Math.PI * 2 + Math.random() * 0.5;
       const distance = radius * Phaser.Math.FloatBetween(0.55, 1.1);
+      const size = Phaser.Math.Between(14, 24);
       const star = this.scene.add
         .image(x, y, 'star')
-        .setDisplaySize(Phaser.Math.Between(14, 24), Phaser.Math.Between(14, 24))
+        .setDisplaySize(size, size)
         .setTint(colors[index % colors.length] ?? 0xffd93d);
       const baseX = star.scaleX;
       const baseY = star.scaleY;
@@ -359,9 +360,10 @@ export class HospitalFx {
           1,
         );
       } else {
+        const size = Phaser.Math.Between(14, 24);
         piece = this.scene.add
           .image(x, y, 'star')
-          .setDisplaySize(Phaser.Math.Between(14, 24), Phaser.Math.Between(14, 24))
+          .setDisplaySize(size, size)
           .setTint(color);
       }
       piece.setAngle(Phaser.Math.Between(0, 180));

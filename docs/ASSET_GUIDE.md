@@ -15,7 +15,8 @@ npm run build
 - `friends.py`, `produce.py`, `rides.py`, `props.py`에서 캐릭터와 소품을 만듭니다.
 - 과일 모형은 `fruit.py`에서 만들고 기울기와 위치는 `produce.py`에서 조정합니다.
   레몬은 양 끝과 잎이 구분되는지, 파인애플은 껍질의 홈과 펼쳐진 잎이 보이는지
-  [인형뽑기 화면](screenshots/claw-en.png)의 123픽셀 진열 그림에서 확인합니다.
+  [인형뽑기 과일 진열대](screenshots/claw-fruit.png)의 123픽셀 그림과 132픽셀 하단 카드에서 확인합니다.
+- `python3 tools/assetgen/toy/indicators.py`로 공용 별과 힌트 장갑을 만듭니다. 별은 144×144 원본을 사용하므로 효과 크기는 화면에 표시할 픽셀 단위로 지정합니다. [인형뽑기](screenshots/claw.png)에서는 [집게](screenshots/claw-carry.png)와 기계 장식에도 같은 별 모형을 쓰며, 검지 끝을 기준으로 손 모양을 배치합니다.
 - `prizes.py`에서 직업 인형 10종과 한 면으로 이어지는 하트를 만듭니다. 인형마다 한영 음성은 `job-*`, 그림은 `prize-*` 키를 씁니다.
 - `fairground.py`에서 인형뽑기 기계와 농장을 렌더링합니다. `friends.py`의 `farm_poses()`가 만드는 농장 동작 시트는 160×160 프레임 8열이며, 동물별 행 순서는 `src/games/animal-farm/reactions.ts`와 맞춥니다.
 - `scenery.py`, `outdoors.py`, `indoors.py`에서 풍경과 놀이 공간을 만듭니다.

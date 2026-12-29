@@ -1,5 +1,6 @@
 """Toy ponies, ice cream parlour and duck pond."""
 from studio import *
+from indicators import pointing_glove
 from friends import person
 from outdoors import canvas, sky
 from park import shop
@@ -227,13 +228,7 @@ def toys():
                 a.ball(0,-81,95,17,26,16,SKY)
         a.ball(0,-191,0,45,46,46,SKY)
     a.save('little-fountain')
-    a=Scene(192,224)
-    a.rod((88,196,0),(88,98,0),80,'ffcf98')
-    for x,h in [(48,94),(84,26),(122,92),(157,113)]:
-        a.rod((x,149,0),(x,h,0),35,'ffcf98')
-    a.rod((19,108,0),(72,169,0),35,'ffcf98')
-    a.box(95,191,0,108,48,55,MINT,18)
-    a.save('help-hand')
+    pointing_glove()
 
 def canopy(a,c):
     for i in range(-7,8):

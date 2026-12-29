@@ -3,6 +3,14 @@ import { CATEGORIES, type ClawItem } from './clawData.ts';
 export const slots = Array.from({ length: 10 }, (_, i) => ({
   x: 353 + (i % 5) * 176, y: i < 5 ? 317 : 444,
 }));
+export type ShelfDirection = -1 | 1;
+
+// Finger moving left reveals the next shelf on the right.
+export function shelfSwipe(dx: number, dy: number): ShelfDirection | 0 {
+  if (Math.abs(dx) < 82 || Math.abs(dx) < 1.5 * Math.abs(dy)) return 0;
+  return dx < 0 ? 1 : -1;
+}
+
 export const chute = { x: 186, y: 424 };
 const duration = { align: .32, lower: .52, grip: .28, lift: .54, carry: .88, release: .28, drop: .38, reset: .58 };
 type Phase = 'aim' | keyof typeof duration;
@@ -51,6 +59,15 @@ export class Crane {
       if (d < best && !this.won.has(this.items[i])) { best = d; index = i; }
     });
     return index;
+  }
+
+  adjacentShelf(direction: ShelfDirection) {
+    const n = this.decks.length;
+    for (let offset = 1; offset < n; offset++) {
+      const index = (this.category + n + offset * direction) % n;
+      if (this.decks[index].length) return index;
+    }
+    return this.category;
   }
 
   select(category: number) {

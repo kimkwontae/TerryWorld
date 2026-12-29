@@ -1,5 +1,6 @@
 """Fairground cabinet and working farm sets. XY positions match Phaser's safe area."""
 from studio import *
+from indicators import gold_star
 from scenery import tree, pine, flower
 from outdoors import canvas, sky
 from indoors import room
@@ -18,7 +19,7 @@ def cabinet():
         for i in range(13):
             x=164+i*79
             a.box(x,258,185,72,220,2,'acedef' if i%2 else 'b3f2fa',1)
-            if i%2:star(a,x,216+29*(i%4),188,18,'f7ffff')
+            if i%2:gold_star(a,x,216+29*(i%4),188,18,'f7ffff')
         for i in range(14):
             a.ball(152+74*i,317+14*(i%3),190,123,101,16,'e3fbff')
         a.box(706,421,202,907,169,22,'7fc1da',12)
@@ -33,7 +34,7 @@ def cabinet():
                 a.ball(640+side*563,162+51*j,137,22,22,13,WHITE if j%2 else SUN)
             for i in range(7):
                 a.ball(640+side*(165+45*i),107,145,16,16,8,SUN if i%2 else WHITE)
-            star(a,640+side*510,112,155,24)
+            gold_star(a,640+side*510,112,155,24)
         a.box(186,413,204,145,192,34,'52528a',25)
         a.box(186,419,222,129,180,12,'343363',17)
         a.box(186,329,239,144,32,29,GOLD,13)
@@ -67,7 +68,7 @@ def cabinet():
     a.drum(60,40,0,101,52,92,'1ac4bc',19)
     a.drum(60,34,0,106,16,97,'ffcf46',7)
     a.ball(60,42,44,50,47,17,WHITE)
-    star(a,60,42,54,18,GOLD)
+    gold_star(a,60,42,54,18)
     a.save('crane-head')
 
 def barn(a):

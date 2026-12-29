@@ -419,16 +419,14 @@ export class BumperCars3DScene extends BaseGameScene {
     });
 
     for (let index = 0; index < 12; index += 1) {
+      const size = Phaser.Math.Between(24, 44);
       const star = this.add
         .image(
           640 + Phaser.Math.Between(-220, 220),
           340 + Phaser.Math.Between(-90, 90),
           'star',
         )
-        .setDisplaySize(
-          Phaser.Math.Between(24, 44),
-          Phaser.Math.Between(24, 44),
-        )
+        .setDisplaySize(size, size)
         .setDepth(2400);
       this.tweens.add({
         targets: star,

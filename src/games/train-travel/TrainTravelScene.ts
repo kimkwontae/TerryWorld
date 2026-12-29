@@ -794,7 +794,7 @@ export class TrainTravelScene extends BaseGameScene {
         index % 2 === 0 ? 'heart' : 'star',
       );
 
-      particle.setDepth(46).setScale(Phaser.Math.FloatBetween(0.4, 0.8));
+      particle.setDepth(46).setScale(Phaser.Math.Between(16, 30) / particle.width);
 
       this.tweens.add({
         targets: particle,

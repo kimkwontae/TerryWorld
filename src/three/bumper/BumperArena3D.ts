@@ -481,7 +481,7 @@ export class BumperArena3D extends ThreeSceneBase {
       bevelEnabled: true,
       bevelSegments: 2,
       steps: 1,
-      bevelSize: 0.04,
+      bevelSize: 0.025,
       bevelThickness: 0.03,
       curveSegments: 4,
     });

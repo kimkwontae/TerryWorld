@@ -1,4 +1,5 @@
 from studio import *
+from indicators import reward_star
 
 BARS=[RED,ORANGE,GOLD,GREEN,TEAL,BLUE,PURPLE,ROSE]
 TOOLS=['bandage','icepack','water','comb','toothbrush','tissue']
@@ -126,9 +127,7 @@ def render():
         a=Scene(w,h)
         a.box(w/2,h/2,0,w/(1+t),h,39,c,100 if k=='circle' else 5 if t else 13,t=t)
         a.save('stack-block-'+k,3,10)
-    a=Scene(36,36)
-    star(a,18,19,0,15,GOLD)
-    a.save('star',4,5)
+    reward_star()
     a=Scene(64,42)
     a.box(32,18,0,62,29,32,TEAL,12)
     a.ball(32,31,4,20,20,19,NAVY)

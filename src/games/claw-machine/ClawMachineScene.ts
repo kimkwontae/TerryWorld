@@ -12,7 +12,7 @@ import { SaveManager } from '../../systems/SaveManager';
 import { firstStickerCount } from '../../game/firstSticker';
 import { ScenePointerGesture } from '../../systems/ScenePointerGesture';
 import { CATEGORIES } from './clawData';
-import { Crane, slots, chute } from './crane';
+import { Crane, slots, chute, shelfSwipe, type ShelfDirection } from './crane';
 
 const total = CATEGORIES.reduce((n, category) => n + category.items.length, 0);
 const lever = { x: 216, y: 613 };
@@ -22,7 +22,9 @@ export class ClawMachineScene extends BaseGameScene {
   protected readonly toySet = 'scene-claw';
   private crane!: Crane;
   private prizes: Phaser.GameObjects.Image[] = [];
-  private tabs: Phaser.GameObjects.Graphics[] = [];
+  private shelfName!: Phaser.GameObjects.Text;
+  private pages!: Phaser.GameObjects.Graphics;
+  private arrows: Phaser.GameObjects.Graphics[] = [];
   private head!: Phaser.GameObjects.Image;
   private arm!: Phaser.GameObjects.Graphics;
   private guide!: Phaser.GameObjects.Graphics;
@@ -63,36 +65,24 @@ export class ClawMachineScene extends BaseGameScene {
     this.head = this.add.image(0, 0, 'crane-head').setDisplaySize(94, 66).setDepth(9);
     this.stick = this.add.image(0, 0, 'crane-stick').setDisplaySize(78, 78).setDepth(9);
     this.button = this.add.image(red.x, red.y, 'crane-button').setDepth(8);
-    this.hand = this.add.image(0, 0, 'help-hand').setDisplaySize(68, 80).setDepth(15);
+    this.hand = this.add.image(0, 0, 'help-hand').setDisplaySize(78, 91).setOrigin(.32, .04).setAngle(-14).setDepth(15);
     this.createCard();
-    this.add.graphics().fillStyle(0xfffef2, .94).fillRoundedRect(855, 26, 152, 58, 29);
+    this.add.graphics().fillStyle(0xfffef2, .96)
+      .fillRoundedRect(156, 26, 256, 58, 29).fillRoundedRect(855, 26, 152, 58, 29);
+    this.shelfName = this.caption(230, 56, '', 125);
+    this.pages = this.add.graphics();
     this.count = this.caption(931, 56, '', 130);
-    this.hint = this.caption(640, 550, '', 602);
-    this.tabs = CATEGORIES.map((category, index) => {
-      const x = 418 + 148 * index;
-      const tab = this.add.graphics().setPosition(x, 617);
-      this.add.image(x - 38, 616, category.items[0].texture).setDisplaySize(55, 55);
-      gameText(this, x + 24, 617, category.title, { color: INK, fontSize: UI.tool })
-        .setOrigin(.5).fitTo(80);
-      this.add.zone(x, 617, 142, 86).setInteractive().on('pointerdown', () => {
-        if (this.crane.phase !== 'aim' || this.gesture.active ||
-            category.items.every(item => this.crane.won.has(item))) return;
-        AudioManager.sfx('click');
-        this.showShelf(index);
-        this.readTarget();
-      });
-      return tab;
-    });
     this.misses = 0;
     this.showShelf(0);
-    this.add.zone(710, 331, 905, 372).setInteractive().on('pointerdown', this.touchGlass, this);
+    this.add.zone(710, 331, 905, 372).setInteractive().on('pointerdown',
+      (p: Phaser.Input.Pointer) => this.touchShelf(p));
     this.add.zone(lever.x, 603, 210, 168).setInteractive().on('pointerdown', this.moveLever, this);
     this.add.zone(red.x, red.y, 211, 149).setInteractive().on('pointerdown', () => {
       if (this.crane.phase !== 'aim') return;
       this.gesture.cancel();
       this.crane.grab();
       this.idle = 0;
-      this.hint.setText('');
+      this.hint.setText('집게가 내려가요!');
       AudioManager.sfx('click');
     });
     Voice.speakId('start-claw-machine');
@@ -102,25 +92,50 @@ export class ClawMachineScene extends BaseGameScene {
 
   private createCard() {
     const panel = this.add.graphics()
-      .fillStyle(0xc7554c).fillRoundedRect(-169, -39, 338, 88, 30)
-      .fillStyle(0xffc44e).fillRoundedRect(-169, -44, 338, 88, 30)
-      .fillStyle(0xfffef4).fillRoundedRect(-164, -39, 328, 78, 26)
-      .fillStyle(0xffebbc).fillCircle(-122, 0, 36);
-    this.picture = this.add.image(-122, 0, this.crane.items[0].texture);
-    this.word = gameText(this, 35, 0, '', { fontSize: 43, color: INK }).setOrigin(.5).fitTo(222, 58);
-    this.card = this.add.container(314, 54, [panel, this.picture, this.word])
-      .setSize(338, 88).setDepth(12).setInteractive();
-    this.card.on('pointerdown', () => {
-      if (this.crane.phase !== 'aim') return;
-      this.readTarget();
-      this.pulseCard();
+      .fillStyle(0xc85938).fillRoundedRect(-213, -65, 426, 140, 32)
+      .fillStyle(0xffb72b).fillRoundedRect(-213, -71, 426, 140, 32)
+      .fillStyle(0xfffefa).fillRoundedRect(-207, -65, 414, 128, 27)
+      .fillStyle(0xffefc3).fillCircle(-139, -1, 60)
+      .fillStyle(0xd9f7f0).fillRoundedRect(-61, -52, 248, 41, 20);
+    this.picture = this.add.image(-139, -1, this.crane.items[0].texture);
+    this.hint = gameText(this, 63, -31, '', { fontSize: 24, color: '#096764' }).setOrigin(.5).fitTo(228, 36);
+    this.word = gameText(this, 63, 23, '', { fontSize: 51, color: INK }).setOrigin(.5).fitTo(262, 64);
+    this.card = this.add.container(640, 599, [panel, this.picture, this.hint, this.word])
+      .setSize(426, 146).setDepth(12).setInteractive();
+    this.card.on('pointerdown', (p: Phaser.Input.Pointer) => this.touchShelf(p, true));
+
+    this.arrows = ([-1, 1] as const).map(direction => {
+      const x = 640 + direction * 268;
+      const button = this.add.graphics().setPosition(x, 599).setDepth(10)
+        .fillStyle(0x177788).fillCircle(0, 6, 42)
+        .fillStyle(0x20bdae).fillCircle(0, 0, 42)
+        .lineStyle(4, 0x9ff8e4).strokeCircle(0, -1, 38)
+        .lineStyle(11, 0xffffff).beginPath()
+        .moveTo(-7 * direction, -18).lineTo(10 * direction, -1).lineTo(-7 * direction, 16).strokePath();
+      this.add.zone(x, 600, 104, 130).setInteractive().on('pointerdown', () => this.turnShelf(direction));
+      return button;
+    });
+  }
+
+  private turnShelf(direction: ShelfDirection) {
+    const c = this.crane;
+    if (c.phase !== 'aim' || this.gesture.active) return;
+    const index = c.adjacentShelf(direction);
+    if (index === c.category) return;
+    AudioManager.sfx('click');
+    this.showShelf(index);
+    this.readTarget();
+    this.prizes.forEach((image, i) => {
+      if (!image.visible) return;
+      image.setX(slots[i].x + direction * 48).setAlpha(.3);
+      this.tweens.add({ targets: image, x: slots[i].x, alpha: 1, duration: 185, ease: 'Quad.easeOut' });
     });
   }
 
   private pulseCard() {
     this.tweens.killTweensOf(this.card);
     this.card.setScale(1);
-    this.tweens.add({ targets: this.card, scale: 1.06, yoyo: true, duration: 190, ease: 'Sine.easeOut' });
+    this.tweens.add({ targets: this.card, scale: 1.035, yoyo: true, duration: 190, ease: 'Sine.easeOut' });
   }
 
   private readTarget(afterGuide = false) {
@@ -142,38 +157,56 @@ export class ClawMachineScene extends BaseGameScene {
     if (this.picture.texture.key !== c.target.texture || !this.word.text) {
       this.misses = 0;
       this.word.setText(c.target.label);
-      this.picture.setTexture(c.target.texture).setDisplaySize(78, 78);
+      this.picture.setTexture(c.target.texture).setDisplaySize(132, 132);
       this.pulseCard();
     }
     this.idle = 0;
     this.focus = -2;
-    this.tabs.forEach((tab, i) => {
-      const done = CATEGORIES[i].items.every(item => c.won.has(item));
-      tab.clear().fillStyle(0xd18e53).fillRoundedRect(-69, -32, 138, 72, 23)
-        .fillStyle(done ? 0xc7efc8 : i === index ? 0x9df2e7 : 0xfffefa)
-        .fillRoundedRect(-69, -36, 138, 70, 23)
-        .lineStyle(4, i === index ? 0x109d99 : 0xffd77c).strokeRoundedRect(-69, -36, 138, 70, 23);
+    this.shelfName.setText(CATEGORIES[c.category].title);
+    this.pages.clear();
+    CATEGORIES.forEach((category, i) => {
+      const done = category.items.every(item => c.won.has(item));
+      this.pages.fillStyle(done ? 0xffb72b : i === c.category ? 0x10ad9f : 0xc4d5dd)
+        .fillCircle(316 + i * 23, 55, i === c.category ? 9 : 6);
     });
+    const canTurn = c.adjacentShelf(1) !== c.category;
+    this.arrows.forEach(button => button.setAlpha(canTurn ? 1 : .28));
     this.prizes.forEach((image, i) => {
-      image.setTexture(c.items[i].texture).setDisplaySize(123, 123).setDepth(2)
+      this.tweens.killTweensOf(image);
+      image.setAlpha(1).setTexture(c.items[i].texture).setDisplaySize(123, 123).setDepth(2)
         .setPosition(slots[i].x, slots[i].y).setAngle(0).setVisible(!c.won.has(c.items[i]));
     });
     this.count.setText(c.won.size + ' / ' + this.goal);
   }
 
-  private touchGlass(pointer: Phaser.Input.Pointer) {
-    if (this.crane.phase !== 'aim') return;
-    const aim = ({ x, y }: Phaser.Math.Vector2) => {
-      this.idle = 0;
-      this.crane.aim(x, y);
+  private touchShelf(pointer: Phaser.Input.Pointer, card = false) {
+    const c = this.crane;
+    if (c.phase !== 'aim') return;
+    const start = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    const oldX = c.x, oldY = c.y;
+    const aim = (p: Phaser.Math.Vector2) => {
+      if (!card) c.aim(p.x, p.y);
     };
-    const settle = (p: Phaser.Math.Vector2) => {
-      aim(p);
-      const s = slots[this.crane.nearest];
-      if (s) this.crane.aim(s.x, s.y);
+    const restore = () => c.aim(oldX, oldY);
+    const release = (p: Phaser.Math.Vector2) => {
+      const dx = p.x - start.x, dy = p.y - start.y;
+      // Slow drags on the glass still steer the crane. The card always pages.
+      const direction = shelfSwipe(dx, dy);
+      if (direction && (card || pointer.getDuration() < 650) && c.adjacentShelf(direction) !== c.category) {
+        restore();
+        this.turnShelf(direction);
+      } else if (card) {
+        if (Math.hypot(dx, dy) < 40) {
+          this.readTarget();
+          this.pulseCard();
+        }
+      } else {
+        aim(p);
+        const slot = slots[c.nearest];
+        if (slot) c.aim(slot.x, slot.y);
+      }
     };
-    if (this.gesture.begin(pointer, { move: aim, release: settle, cancel: () => {} }))
-      aim(this.cameras.main.getWorldPoint(pointer.x, pointer.y));
+    if (this.gesture.begin(pointer, { move: aim, release, cancel: restore })) aim(start);
   }
 
   private moveLever(pointer: Phaser.Input.Pointer) {
@@ -236,9 +269,12 @@ export class ClawMachineScene extends BaseGameScene {
           this.hint.setText('뽑기 성공!');
           AudioManager.sfx('happy');
           for (let j = 0; j < 7; j++) {
-            const star = this.add.image(chute.x, chute.y, 'star').setDepth(10);
-            this.tweens.add({ targets: star, x: chute.x + 90 * Math.cos(j * .9),
-              y: chute.y - 42 + 86 * Math.sin(j * .9), angle: 90, alpha: 0,
+            const angle = (j / 7 - .25) * Math.PI * 2;
+            const x = Math.cos(angle), y = Math.sin(angle);
+            const star = this.add.image(chute.x + 64 * x, chute.y + 64 * y, 'star')
+              .setDisplaySize(32, 32).setDepth(10);
+            this.tweens.add({ targets: star, x: chute.x + 100 * x,
+              y: chute.y - 42 + 92 * y, angle: 90, alpha: 0,
               duration: 650, ease: 'Quad.easeOut', onComplete: () => star.destroy() });
           }
           if (c.won.size === this.goal) stageGameReward('claw-machine');
@@ -253,9 +289,7 @@ export class ClawMachineScene extends BaseGameScene {
           });
           return;
         }
-        const next = c.items.every(item => c.won.has(item))
-          ? CATEGORIES.findIndex(cat => cat.items.some(i => !c.won.has(i))) : c.category;
-        this.showShelf(next);
+        this.showShelf(c.target ? c.category : c.adjacentShelf(1));
         if (!this.misses) this.readTarget();
         break;
       }
@@ -271,22 +305,26 @@ export class ClawMachineScene extends BaseGameScene {
     if (i !== this.focus) {
       this.focus = i;
       this.hint.setText(match
-        ? '빨간 버튼을 눌러 봐!' : '그림과 같은 인형을 찾아 봐!');
+        ? '빨간 버튼을 눌러 봐!' : '이 인형을 찾아 봐!');
     }
     const g = this.guide, x = slot?.x ?? c.x, y = slot?.y ?? c.y;
-    const outline = match ? 0x00a97d : slot ? 0xffad13 : 0x4489b1;
+    const outline = match ? 0x00a97d : 0x4489b1;
     g.lineStyle(7, 0xffffff, .92).strokeEllipse(x, y + 43, 144, 37);
     g.lineStyle(5, outline).strokeEllipse(x, y + 43, 144, 37);
-    if (slot) {
-      g.fillStyle(match ? 0x68ffb9 : 0xffda56, .4).fillRoundedRect(x - 68, y - 62, 136, 115, 40);
-      g.lineStyle(match ? 6 : 4, outline).strokeRoundedRect(x - 68, y - 62, 136, 115, 40);
+    if (match) {
+      g.fillStyle(0x68ffb9, .4).fillRoundedRect(x - 68, y - 62, 136, 115, 40);
+      g.lineStyle(6, outline).strokeRoundedRect(x - 68, y - 62, 136, 115, 40);
     }
     for (let j = c.headY + 26; j < y - 38; j += 15)
       g.fillStyle(0x137897, .74).fillCircle(c.x, j, 3);
     const target = match ? red : slots[answer];
     const delay = match ? .65 : this.misses >= 2 ? 1.3 : 5;
     this.hand.setVisible(!!target && this.idle > delay);
-    if (target) this.hand.setPosition(target.x + 28, target.y + 35 + 10 * Math.sin(this.elapsed * 5));
+    if (target) {
+      const bob = 6 * Math.sin(this.elapsed * 5);
+      this.hand.setAngle(match ? -14 : -42)
+        .setPosition(target.x + (match ? 0 : 30), target.y + (match ? -8 : -4) + bob);
+    }
   }
 
   private drawRig() {

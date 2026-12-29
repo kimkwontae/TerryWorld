@@ -780,8 +780,7 @@ export class MusicScene extends BaseGameScene {
       targets: star,
       y: y - 46,
       x: x + Phaser.Math.Between(-18, 18),
-      scaleX: 0.4,
-      scaleY: 0.4,
+      scale: 14 / star.width,
       alpha: 0,
       angle: 180,
       duration: 520,
@@ -873,16 +872,14 @@ export class MusicScene extends BaseGameScene {
 
   private spawnCelebrationStars(): void {
     for (let index = 0; index < 12; index += 1) {
+      const size = Phaser.Math.Between(24, 40);
       const star = this.add
         .image(
           640 + Phaser.Math.Between(-240, 240),
           320 + Phaser.Math.Between(-80, 60),
           'star',
         )
-        .setDisplaySize(
-          Phaser.Math.Between(24, 40),
-          Phaser.Math.Between(24, 40),
-        )
+        .setDisplaySize(size, size)
         .setTint([0xffd166, 0xf472b6, 0x60a5fa, 0x4ade80][index % 4])
         .setDepth(1800);
       this.tweens.add({
@@ -891,8 +888,7 @@ export class MusicScene extends BaseGameScene {
         x: star.x + Phaser.Math.Between(-60, 60),
         angle: Phaser.Math.Between(-180, 180),
         alpha: 0,
-        scaleX: 0.5,
-        scaleY: 0.5,
+        scale: 18 / star.width,
         duration: Phaser.Math.Between(700, 1100),
         ease: 'Quad.easeOut',
         onComplete: () => star.destroy(),

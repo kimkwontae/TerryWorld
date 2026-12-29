@@ -471,11 +471,12 @@ export class BlockStackScene extends BaseGameScene {
   private spawnConfetti(x: number, y: number, count: number): void {
     const colors = [0xf87171, 0xfbbf24, 0x34d399, 0x60a5fa, 0xa78bfa];
     for (let index = 0; index < count; index += 1) {
+      const size = Phaser.Math.Between(18, 36);
       const star = this.add
         .image(x, y, 'star')
         .setTint(colors[index % colors.length])
         .setDepth(3300)
-        .setScale(Phaser.Math.FloatBetween(0.5, 1));
+        .setDisplaySize(size, size);
       this.tweens.add({
         targets: star,
         x: x + Phaser.Math.Between(-260, 260),
