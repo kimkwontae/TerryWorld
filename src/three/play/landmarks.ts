@@ -2,13 +2,51 @@ import * as T from 'three';
 import { cabins } from '../../data/rides';
 import models from './parkModels.json';
 import parts from './rideModels.json';
+import starMesh from './starMesh.json';
 
 // Build a single indexed mesh per attraction from the toy studio's oriented,
 // tapered and rounded primitives. Preserve separate normals at flat edges.
 export function landmarkMesh(parts: number[][]) {
   const pos: number[] = [], normals: number[] = [], colors: number[] = [], index: number[] = [];
   const c = new T.Color(), n = new T.Vector3();
+  const p = new T.Vector3(), axes = new T.Matrix3();
+
+  function addStar(part: number[]) {
+    const [x, y, z, radius, er, eg, eb, red, green, blue,
+      ax, ay, az, bx, by, bz, cx, cy, cz] = part;
+    axes.set(ax, bx, cx, -ay, -by, -cy, az, bz, cz);
+    // The rim and the inset face use the same profile on either side.
+    for (const [layer, rings] of starMesh.entries()) {
+      const width = rings[0].length;
+      if (layer === 0) c.setRGB(er / 255, eg / 255, eb / 255, T.SRGBColorSpace);
+      else c.setRGB(red / 255, green / 255, blue / 255, T.SRGBColorSpace);
+      for (const side of [1, -1]) {
+        for (let j = 0; j < rings.length; j++) {
+          const first = pos.length / 3;
+          for (let i = 0; i < width; i++) {
+            const [u, v, w, nx, ny, nz] = rings[j][i];
+            p.set(u, v, w * side).applyMatrix3(axes).multiplyScalar(radius);
+            pos.push((x - 256 + p.x) / 2, (435 - y + p.y) / 2, (z + p.z) / 2);
+            n.set(nx, ny, nz * side).applyMatrix3(axes).normalize();
+            normals.push(n.x, n.y, n.z);
+            colors.push(c.r, c.g, c.b);
+            if (j) {
+              const a = first + i, b = first + (i + 1) % width;
+              // The Y flip reverses the winding on the front face.
+              if (side === 1) index.push(a - width, a, b - width, a, b, b - width);
+              else index.push(a - width, b - width, a, a, b - width, b);
+            }
+          }
+        }
+      }
+    }
+  }
+
   for (const part of parts) {
+    if (part.length === 19) {
+      addStar(part);
+      continue;
+    }
     const [x, y, z, w, h, d, rx, ry, rz, red, green, blue,
       ax, ay, az, bx, by, bz, cx, cy, cz, taper] = part;
     c.setRGB(red / 255, green / 255, blue / 255, T.SRGBColorSpace);

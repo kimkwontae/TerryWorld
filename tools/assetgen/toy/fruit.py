@@ -8,16 +8,6 @@ def leaf(a,x,y,z,tilt,length=66,c=GREEN):
         a.ball(0,-31,0,37,66,15,c,t=-.18)
         a.rod((0,0,6),(0,-41,7),2.8,'9edf58')
 
-def surface(a,points,c):
-    # Central differences preserve smooth highlights across the closing seam.
-    u,v=np.gradient(points,axis=(0,1))
-    v[:,0]=v[:,-1]=(points[:,1]-points[:,-2])*.5
-    n=np.cross(v,u)
-    n/=np.maximum(np.linalg.norm(n,axis=-1,keepdims=True),1e-12)
-    coords=a.origin+points@a.rot.T*a.scale
-    grid=np.concatenate((coords,n@a.rot.T),axis=-1)
-    a.surfaces.append((grid,c))
-
 def banana(a):
     # Sweep a tapered oval along a single arc, including rounded tips.
     t,q=np.mgrid[-1:1:85j,0:2*pi:65j]

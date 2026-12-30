@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { Orbit, duration, scale, wheelSite } from '../src/games/wheel/orbit.ts';
 import { samples } from '../src/games/coaster/track.ts';
 import { coachColors, cabins } from '../src/data/rides.ts';
+import buildings from '../src/three/play/parkModels.json' with { type: 'json' };
+import starMesh from '../src/three/play/starMesh.json' with { type: 'json' };
 import parts from '../src/three/play/rideModels.json' with { type: 'json' };
 import { existsSync } from 'node:fs';
 
@@ -55,6 +57,39 @@ test('all vehicles have the matching 3D parts and home or boarding assets', () =
   for (const color of coachColors) {
     assert.ok(art('coach-' + color));
     assert.ok(parts['coach-' + color]?.length);
+  }
+});
+
+test('castle, rides and vehicles use the shared five-point star in 3D', () => {
+  const stars = model => model.filter(part => part.length === 19);
+  assert.equal(stars(buildings.gate).length, 3);
+  assert.ok(stars(buildings.coaster).length);
+  assert.ok(stars(parts.stand).length);
+  for (const color of cabins) {
+    assert.equal(stars(parts['cabin-' + color]).length, 2);
+    assert.equal(stars(parts['auto-' + color]).length, 4);
+  }
+  for (const color of coachColors) assert.ok(stars(parts['coach-' + color]).length >= 2);
+
+  for (const model of [...Object.values(buildings), ...Object.values(parts)]) {
+    for (const part of model) {
+      assert.ok(part.length === 19 || part.length === 22);
+      assert.ok(part.every(Number.isFinite) && part[3] > 0);
+    }
+  }
+  for (const layer of starMesh) {
+    const rim = layer[0];
+    const outside = rim.map(([x, y]) => Math.hypot(x, y) > .85);
+    assert.equal(outside.filter((tip, i) => tip && !outside.at(i - 1)).length, 5);
+    assert.ok(Math.min(...rim.map(p => p[1])) < -.95);
+    for (const ring of layer) {
+      assert.equal(ring.length, rim.length);
+      for (const vertex of ring) {
+        assert.equal(vertex.length, 6);
+        assert.ok(vertex.every(Number.isFinite));
+        assert.ok(Math.abs(Math.hypot(...vertex.slice(3)) - 1) < .001);
+      }
+    }
   }
 });
 

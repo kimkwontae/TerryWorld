@@ -1,6 +1,5 @@
 """Original pocket-sized career figures and one continuous puffed heart."""
 from studio import *
-from fruit import surface
 
 JOBS = 'police firefighter doctor nurse teacher chef farmer astronaut painter pilot'.split()
 

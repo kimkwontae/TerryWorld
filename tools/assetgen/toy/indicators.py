@@ -1,30 +1,5 @@
 """Shared, high-contrast toy icons, also used on the claw cabinet."""
 from studio import *
-from fruit import surface
-
-
-def gold_star(a, x, y, z, radius, color='ffca20'):
-    # Round each point and valley before lofting a single continuous face.
-    angles = np.arange(10) * pi / 5 - pi / 2
-    corners = np.column_stack((np.cos(angles), np.sin(angles))) * np.tile([1.16, .575], 5)[:, None]
-    u = np.linspace(0, 1, 11)[:, None]
-    arcs = []
-    for i, p in enumerate(corners):
-        trim = .24 if i % 2 == 0 else .14
-        left = p + trim * (corners[i - 1] - p)
-        right = p + trim * (corners[(i + 1) % 10] - p)
-        arcs.append((1 - u)**2 * left + 2 * u * (1 - u) * p + u**2 * right)
-    line = np.vstack([*arcs, arcs[0][0]])
-    length = np.linalg.norm(line, axis=1)
-    with a.at(x, y + .09 * radius, z, s=radius):
-        # The inner rings become circular for a soft highlight at the centre.
-        def layer(size, depth, lift, shade):
-            t = np.linspace(0, pi / 2 - .0001, 28)[:, None]
-            r = size * np.cos(t) * (1 + np.sin(t)**2 * (.63 / length - 1))
-            surface(a, np.stack((r * line[:, 0], r * line[:, 1],
-                    np.broadcast_to(lift + depth * np.sin(t), r.shape)), axis=-1), shade)
-        layer(1, .22, 0, 'f18a0b' if color == 'ffca20' else 'a6d9ed')
-        layer(.918, .29, .082, color)
 
 
 def pointing_glove():
@@ -50,7 +25,7 @@ def pointing_glove():
 
 def reward_star():
     a = Scene(144, 144)
-    gold_star(a, 72, 72, 0, 65)
+    star(a, 72, 72, 0, 65)
     a.save('star', 3, 12)
 
 

@@ -6,10 +6,12 @@ export type District = keyof typeof districts;
 export const PLACES = (Object.keys(districts) as District[]).flatMap(zone =>
   districts[zone].map(([id, x, y, size]) => ({
     id: String(id), zone, x: Number(x), y: Number(y), size: Number(size),
-    labelY: Number(y) + Number(size) * (id === 'gate' ? 10 : zone === 'town' ? 48 : id === 'carousel' || id === 'aquarium' ? 43 : 54),
-    hitY: Number(y) - (id === 'gate' ? (zone === 'park' ? 81 : 54) : 0),
+    // The moving gate sign must stay below the star on both castle sizes.
+    labelY: Number(y) + (id === 'gate' ? 26 :
+      Number(size) * (zone === 'town' ? 48 : id === 'carousel' || id === 'aquarium' ? 43 : 54)),
+    hitY: Number(y) - (id === 'gate' ? (zone === 'park' ? 73 : 46) : 0),
     width: id === 'gate' ? (zone === 'park' ? 244 : 224) : id === 'wheel' ? 170 : zone === 'town' ? 224 : 192,
-    height: id === 'gate' ? (zone === 'park' ? 282 : 208) : id === 'wheel' ? 136 : zone === 'town' ? 168 : 144,
+    height: id === 'gate' ? (zone === 'park' ? 298 : 224) : id === 'wheel' ? 136 : zone === 'town' ? 168 : 144,
   })),
 );
 export type Place = typeof PLACES[number];

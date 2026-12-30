@@ -72,7 +72,8 @@ def auto(a,color):
             a.ball(s*46,-74,j*69,21,20,9,SUN if j>0 else ROSE)
             a.ball(s*46,-73,j*73,13,12,6,WHITE if j>0 else RED)
         a.box(s*68,-99,-2,14,20,91,color,7)
-        star(a,s*71,-77,0,13,WHITE)
+        with a.at(s*71,-77,0,ry=s*90):
+            star(a,0,0,0,13,WHITE)
     a.rod((-53,-89,-45),(-53,-201,-60),4,MILK)
     a.ball(-53,-203,-60,17,17,17,GOLD)
     a.box(-70,-187,-56,32,19,5,color,3)
@@ -86,11 +87,17 @@ def driver(a,name):
 
 
 def parts():
+    # Sample the same surfaces at lower resolution for small moving ornaments.
+    scene=Scene()
+    for grid in star_layers(4, 5):
+        surface(scene,grid,WHITE)
+    mesh=[grid[:,:-1].round(5).tolist() for grid,_ in scene.surfaces]
+    (ROOT/'src/three/play/starMesh.json').write_text(json.dumps(mesh,separators=(',',':'))+'\n')
     result={}
     def export(key,draw,*args):
         a=Scene()
         with a.at(256,435,0,s=2):draw(a,*args)
-        result[key]=[[round(float(v),4) for v in part] for part in a.parts]
+        result[key]=a.model_parts()
     export('stand',stand)
     export('rim',rim)
     for i,(name,col) in enumerate(COLORS.items()):

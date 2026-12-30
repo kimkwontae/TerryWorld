@@ -60,7 +60,7 @@ def models():
             else:attractions.landmark(a,key)
         # Preserve the primitive axes for the runtime mesh. Coordinates are relative
         # to each building's footprint, with +Y down in the offline renderer.
-        result[key]=[[round(float(v),4) for v in part] for part in a.parts]
+        result[key]=a.model_parts()
         for part in result[key]:part[1]-=top
         a.save('scene-place-'+key,radius=21)
     (ROOT/'src/three/play/parkModels.json').write_text(json.dumps(result,separators=(',',':'))+'\n')
@@ -242,8 +242,9 @@ def grounds(zone,path):
     for j in range(12):
         t=pi*j/6
         a.ball(640+87*sin(t),cy+47*cos(t),-905,9,6,5,WHITE)
-    with a.at(640,cy,-882,rx=-54):star(a,0,0,0,35,'ffb54a')
+    # The park fountain already has a star directly over the centre tile.
     if town:
+        with a.at(640,cy,-882,rx=-54):star(a,0,0,0,35)
         for x in [406,874]:fountain(a,x,349,.85)
     else:
         fountain(a,640,565,.79)

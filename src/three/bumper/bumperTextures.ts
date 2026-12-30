@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import starMesh from '../play/starMesh.json';
 import { isLowPerformance } from '../../systems/PerformanceProfile';
 
 export function makeMatteMaterial(
@@ -75,23 +76,8 @@ export function makeSkyTexture(sky: { sky: number; horizon: number }): THREE.Can
 }
 
 export function makeStarShape(): THREE.Shape {
-  const shape = new THREE.Shape();
-  // Match the rounded reward icon. Three uses positive Y for the top tip.
-  const corners = Array.from({ length: 10 }, (_, i) => {
-    const angle = Math.PI / 2 - i * Math.PI / 5;
-    const radius = i % 2 ? .23 : .46;
-    return new THREE.Vector2(Math.cos(angle) * radius, Math.sin(angle) * radius);
-  });
-  corners.forEach((p, i) => {
-    const trim = i % 2 ? .14 : .24;
-    const start = p.clone().lerp(corners[(i + 9) % 10], trim);
-    const end = p.clone().lerp(corners[(i + 1) % 10], trim);
-    if (i === 0) shape.moveTo(start.x, start.y);
-    else shape.lineTo(start.x, start.y);
-    shape.quadraticCurveTo(p.x, p.y, end.x, end.y);
-  });
-  shape.closePath();
-  return shape;
+  // Extrude the same rim as the castle badge, with +Y up in Three.
+  return new THREE.Shape(starMesh[0][0].map(([x, y]) => new THREE.Vector2(.4 * x, -.4 * y))).closePath();
 }
 
 /**

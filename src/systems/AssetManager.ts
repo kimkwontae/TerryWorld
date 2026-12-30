@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import starMesh from '../three/play/starMesh.json';
 
 interface CarPalette {
   body: number;
@@ -85,20 +86,11 @@ function createStarTexture(scene: Phaser.Scene): void {
   }
 
   const graphics = scene.make.graphics({ x: 0, y: 0 }, false);
-  const points: Phaser.Geom.Point[] = [];
-
-  for (let index = 0; index < 10; index += 1) {
-    const angle = -Math.PI / 2 + (index * Math.PI) / 5;
-    const radius = index % 2 === 0 ? 16 : 7;
-    points.push(
-      new Phaser.Geom.Point(18 + Math.cos(angle) * radius, 18 + Math.sin(angle) * radius),
-    );
+  for (const [i, layer] of starMesh.entries()) {
+    const points = layer[0].map(([x, y]) => new Phaser.Geom.Point(18 + 16 * x, 19.44 + 16 * y));
+    graphics.fillStyle(i === 0 ? 0xf18a0b : 0xffca20, 1);
+    graphics.fillPoints(points, true);
   }
-
-  graphics.fillStyle(0xffd93d, 1);
-  graphics.fillPoints(points, true);
-  graphics.lineStyle(2, 0xf59e0b, 0.9);
-  graphics.strokePoints(points, true);
 
   graphics.generateTexture(key, 36, 36);
   graphics.destroy();
