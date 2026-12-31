@@ -7,6 +7,7 @@ import { AudioManager } from './systems/AudioManager';
 import { SaveManager } from './systems/SaveManager';
 import { applyViewport, refreshViewport } from './game/viewport';
 import { installInputRecovery, resetGameInput } from './systems/InputRecovery';
+import { Voice } from './systems/Voice';
 import { WebAudioBus } from './systems/WebAudioBus';
 import { installExitGuard } from './systems/ExitGuard';
 import { installDiagnostics } from './systems/Diagnostics';
@@ -57,7 +58,11 @@ async function start(): Promise<void> {
   installDiagnostics(game);
   installInputRecovery(game);
   installExitGuard({
-    onPause: () => game.loop.sleep(),
+    onPause: () => {
+      resetGameInput(game);
+      Voice.stop();
+      game.loop.sleep();
+    },
     onResume: () => game.loop.wake(),
   });
 
@@ -88,6 +93,7 @@ async function start(): Promise<void> {
   window.addEventListener('pointerdown', unlockAudio, { passive: true });
   window.addEventListener('keydown', unlockAudio);
 
+  game.events.on(GAME_EVENTS.APP_HIDDEN, Voice.stop);
   document.addEventListener('visibilitychange', () => {
     game.events.emit(
       document.hidden ? GAME_EVENTS.APP_HIDDEN : GAME_EVENTS.APP_VISIBLE,

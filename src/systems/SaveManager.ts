@@ -129,9 +129,8 @@ class SaveManagerImpl {
     }
     this.dbWriteInFlight = true;
     this.dbDirty = false;
-    const snapshot = normalizeSave(JSON.parse(JSON.stringify(this.data)));
     try {
-      await this.writeToDatabase(this.db, snapshot);
+      await this.writeToDatabase(this.db, this.data);
       this.retryDelay = 1000;
       if (this.retryTimer !== null) {
         window.clearTimeout(this.retryTimer);
@@ -198,6 +197,7 @@ class SaveManagerImpl {
       request.onsuccess = () => {
         resolve(request.result ? normalizeSave(request.result) : null);
       };
+      transaction.onabort = () => reject(transaction.error ?? new Error('IndexedDB read aborted.'));
       request.onerror = () => reject(request.error ?? new Error('IndexedDB read failed.'));
     });
   }
@@ -206,9 +206,10 @@ class SaveManagerImpl {
     return new Promise((resolve, reject) => {
       const transaction = database.transaction(STORE_NAME, 'readwrite');
       const store = transaction.objectStore(STORE_NAME);
+      // put() snapshots synchronously via the structured clone algorithm.
       store.put(value, SAVE_KEY);
       transaction.oncomplete = () => resolve();
-      transaction.onerror = () =>
+      transaction.onabort = transaction.onerror = () =>
         reject(transaction.error ?? new Error('IndexedDB write failed.'));
     });
   }

@@ -41,3 +41,9 @@ test('storeDrawing persists to a storage-like object and survives quota failure'
   assert.deepEqual(loadDrawings(broken), []);
   assert.equal(storeDrawing('data:image/jpeg;base64,AAAA', 700, broken), undefined);
 });
+
+test('only locally encoded raster images can be saved or restored', () => {
+  for (const dataUrl of ['data:image/svg+xml;base64,AAAA', 'data:image/jpeg;url=https://example.org', 'data:image/png;base64,']) {
+    assert.deepEqual(parseDrawings([{ id: 'picture', createdAt: 1, dataUrl }]), []);
+  }
+});

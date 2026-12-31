@@ -21,10 +21,9 @@ function speakWithWeb(text: string): void {
     const voices = window.speechSynthesis.getVoices()
       .filter(voice => voice.lang.toLowerCase().startsWith(language()));
     const matchingVoice = voices.find(v => v.localService && v.lang === utterance.lang) ??
-      voices.find(v => v.localService) ?? voices[0];
-    if (matchingVoice) {
-      utterance.voice = matchingVoice;
-    }
+      voices.find(v => v.localService);
+    if (!matchingVoice) return;
+    utterance.voice = matchingVoice;
     window.speechSynthesis.speak(utterance);
   } catch {
     // The game can still show the visual cue on devices without speech services.
@@ -104,7 +103,7 @@ export const Voice = {
   speak(source: string): void {
     lastPrompt = source;
     stop();
-    if (!SaveManager.getSettings().voice) return;
+    if (!SaveManager.getSettings().voice || document.hidden) return;
     const token = generation;
     const text = translate(source);
     const locale = speechLocale();

@@ -62,7 +62,7 @@ export abstract class BaseGameScene extends Phaser.Scene {
       return;
     }
 
-    AudioManager.sfx('click');
+    if (!autoPaused) AudioManager.sfx('click');
     this.scene.launch(SCENE_KEYS.PAUSE, {
       gameScene: this.scene.key,
       autoPaused,

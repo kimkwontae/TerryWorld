@@ -181,6 +181,7 @@ export class MusicScene extends BaseGameScene {
     this.band.cancelSwipe();
     this.songPaused = true;
     this.completedSongs[this.songIndex] = true;
+    if (this.completedSongs.every(Boolean)) stageGameReward('music');
     this.preview?.remove();
     this.band.highlight();
     this.drawScore();
@@ -426,7 +427,6 @@ export class MusicScene extends BaseGameScene {
       return;
     }
     this.completed = true;
-    stageGameReward('music');
     this.stopPlayback();
     this.closeCompletionPanel();
     this.closeSongbookPanel();

@@ -1,3 +1,4 @@
+import { BumperArena2D } from './BumperArena2D';
 import { SaveManager } from '../../systems/SaveManager';
 import { skies } from '../wheel/orbit';
 import { Voice } from '../../systems/Voice';
@@ -25,7 +26,7 @@ interface PointerTrack {
 }
 
 export class BumperCars3DScene extends BaseGameScene {
-  private world: BumperArena3D | null = null;
+  private world: BumperArena3D | BumperArena2D | null = null;
   private ready = false;
   private rideNumber?: number;
   private fallbackStarted = false;
@@ -70,6 +71,12 @@ export class BumperCars3DScene extends BaseGameScene {
     AudioManager.playMusic('bumper');
     applyViewportCamera(this);
 
+    this.setupCommonUi('범퍼카');
+    this.createHud();
+    this.bindInput();
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.handleShutdown, this);
+    this.rideNumber ??= SaveManager.get().playedGames['bumper-cars'] ?? 0;
+
     if (!isThreeEnabled('bumper3d') || !getPerformanceProfile().webgl) {
       this.startFallback();
       return;
@@ -79,12 +86,7 @@ export class BumperCars3DScene extends BaseGameScene {
     this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
     this.scene.setVisible(false, 'BackdropScene');
 
-    this.setupCommonUi('범퍼카');
-    this.createHud();
-    this.bindInput();
     this.createLoadingText();
-
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.handleShutdown, this);
     void this.loadWorld(generation);
   }
 
@@ -96,11 +98,10 @@ export class BumperCars3DScene extends BaseGameScene {
       if (generation !== this.loadGeneration) {
         return;
       }
-      this.rideNumber ??= SaveManager.get().playedGames['bumper-cars'] ?? 0;
       const world = new BumperArena3D(this, {
         onStarCollected: (collected, total) => this.handleStarCollected(collected, total),
         onComplete: () => this.handleComplete(),
-      }, this.rideNumber % skies.length);
+      }, (this.rideNumber ?? 0) % skies.length);
       if (!world.start()) {
         world.dispose();
         this.startFallback();
@@ -115,12 +116,7 @@ export class BumperCars3DScene extends BaseGameScene {
       if (generation !== this.loadGeneration || this.world !== world) {
         return;
       }
-      this.rideNumber++;
-      this.ready = true;
-      if (!this.scene.isPaused()) Voice.speakId('start-bumper-cars');
-      this.starsTotal = world.starsTotal;
-      this.updateStarText(0);
-      this.destroyLoadingText();
+      this.beginRide(world);
     } catch {
       if (generation !== this.loadGeneration) {
         return;
@@ -270,9 +266,11 @@ export class BumperCars3DScene extends BaseGameScene {
       return false;
     }
     const homeX = 78 + VIEW.padX;
+    const voiceX = 1096 + VIEW.padX;
     const pauseX = 1200 + VIEW.padX;
     return (
       Math.abs(pointer.x - homeX) <= 48 + margin ||
+      Math.abs(pointer.x - voiceX) <= 44 + margin ||
       Math.abs(pointer.x - pauseX) <= 48 + margin
     );
   }
@@ -471,26 +469,18 @@ export class BumperCars3DScene extends BaseGameScene {
       return;
     }
     this.fallbackStarted = true;
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, Voice.stop);
-    if (!this.scene.isPaused()) Voice.speak('이 기기에서는 3D 놀이를 열 수 없어요');
-    this.ready = false;
-    this.pointers.clear();
-    this.destroyLoadingText();
-    const world = this.world;
-    this.world = null;
-    world?.dispose();
     this.scene.setVisible(true, 'BackdropScene');
-    gameText(this, 640, 360, '이 기기에서는 범퍼카를 열 수 없어요', {
-        fontFamily: FONT,
-        fontSize: '30px',
-        color: '#14507a',
-        stroke: '#ffffff',
-        strokeThickness: 7,
-      })
-      .setOrigin(0.5)
-      .setDepth(3000);
-    this.time.delayedCall(3500, () => {
-      this.scene.start(SCENE_KEYS.PARK);
-    });
+    this.beginRide(new BumperArena2D(this, (this.rideNumber ?? 0) % skies.length,
+      (count, total) => this.handleStarCollected(count, total), () => this.handleComplete()));
+  }
+
+  private beginRide(world: BumperArena3D | BumperArena2D): void {
+    this.rideNumber = (this.rideNumber ?? 0) + 1;
+    this.world = world;
+    this.ready = true;
+    if (!this.scene.isPaused()) Voice.speakId('start-bumper-cars');
+    this.starsTotal = world.starsTotal;
+    this.updateStarText(0);
+    this.destroyLoadingText();
   }
 }

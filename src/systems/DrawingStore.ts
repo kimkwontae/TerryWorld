@@ -21,6 +21,8 @@ function defaultStorage(): StorageLike | undefined {
   return undefined;
 }
 
+const isDrawing = (value: string) => /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/]+=*$/i.test(value);
+
 export function parseDrawings(raw: unknown): SavedDrawing[] {
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw)) return [];
   return raw
@@ -30,7 +32,7 @@ export function parseDrawings(raw: unknown): SavedDrawing[] {
       if (
         typeof id !== 'string' ||
         typeof dataUrl !== 'string' ||
-        !dataUrl.startsWith('data:image/') ||
+        !isDrawing(dataUrl) ||
         typeof createdAt !== 'number' ||
         !Number.isFinite(createdAt)
       ) {
@@ -65,7 +67,7 @@ export function storeDrawing(
   now = Date.now(),
   storage: StorageLike | undefined = defaultStorage(),
 ): SavedDrawing | undefined {
-  if (!storage || !dataUrl.startsWith('data:image/')) return undefined;
+  if (!storage || !isDrawing(dataUrl)) return undefined;
   const drawing: SavedDrawing = {
     id: `drawing-${now}`,
     dataUrl,

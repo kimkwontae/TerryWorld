@@ -10,7 +10,7 @@ import { drawToyPanel } from '../../ui/toyPanel';
 import { gameText } from '../../ui/gameText';
 import { UI, INK } from '../../ui/theme';
 import { THREE_PERFORMANCE } from '../../three/config';
-import type { GardenWorld } from '../../three/play/GardenWorld';
+import { FlatGarden, type GardenView } from './FlatGarden';
 import { grow, growthWords, harvest, plant, plants, restoreGarden, ripe, stage, starter, starterLine,
   type GardenSave, type Species } from './plants';
 
@@ -19,7 +19,7 @@ const waterHint = '오른쪽 아래 분무기로 물을 줘 볼까?';
 const nozzle = { x: 1107, y: 532 };
 const friends = ['나비', '꿀벌', '개구리', '달팽이', '무당벌레', '바람개비'];
 
-export class GardenScene extends PlayScene<GardenWorld> {
+export class GardenScene extends PlayScene<GardenView> {
   private garden!: GardenSave;
   private tray!: Phaser.GameObjects.Container;
   private selection!: Phaser.GameObjects.Graphics;
@@ -47,10 +47,10 @@ export class GardenScene extends PlayScene<GardenWorld> {
     void this.enter('garden', '식물원 가꾸기', async () => {
       const { GardenWorld } = await import('../../three/play/GardenWorld');
       return () => new GardenWorld(this, this.garden);
-    });
+    }, () => new FlatGarden(this, this.garden));
   }
 
-  protected ready(world: GardenWorld): void {
+  protected ready(world: GardenView): void {
     AudioManager.playMusic('farm');
     const field = this.add.zone(640, 336, 1280, 480).setInteractive();
     field.on('pointerdown', (p: Phaser.Input.Pointer) => this.touch(p, world));
@@ -63,7 +63,7 @@ export class GardenScene extends PlayScene<GardenWorld> {
       }).setOrigin(.5).fitTo(165);
     });
     new Button(this, 279, 57, 212, UI.toolHeight, '식물 도감', () => this.album(), { fill: 0xffe68f, fontSize: UI.tool });
-    const cloud = this.add.image(1005, 56, 'garden-rain').setDisplaySize(129, 119).setInteractive();
+    const cloud = this.add.image(962, 61, 'garden-rain').setDisplaySize(129, 119).setInteractive();
     cloud.on('pointerdown', () => {
       if (this.book) return;
       world.rain = 4;
@@ -77,7 +77,7 @@ export class GardenScene extends PlayScene<GardenWorld> {
     this.hint();
   }
 
-  private createSprayer(world: GardenWorld) {
+  private createSprayer(world: GardenView) {
     const panel = this.add.graphics();
     drawToyPanel(panel, 1069, 502, 193, 200, 42, 0xffe472);
     panel.fillStyle(0xfff9dd).fillRoundedRect(1077, 510, 177, 149, 34);
@@ -188,7 +188,7 @@ export class GardenScene extends PlayScene<GardenWorld> {
     this.say(waterHint);
   }
 
-  private touch(p: Phaser.Input.Pointer, world: GardenWorld) {
+  private touch(p: Phaser.Input.Pointer, world: GardenView) {
     if (this.book || this.gesture.active) return;
     const { worldX: x, worldY: y } = p;
     const i = world.find(x, y);

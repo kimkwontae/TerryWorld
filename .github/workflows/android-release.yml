@@ -3,6 +3,10 @@ name: Android Release AAB
 on:
   workflow_dispatch:
     inputs:
+      check_only:
+        description: 'Preflight only. Do not upload artifacts. Test unsigned outputs if no signing secrets are set.'
+        type: boolean
+        default: false
       version_name:
         description: 'Release versionName (defaults to package.json version)'
         required: false
@@ -69,6 +73,7 @@ jobs:
           echo "Release version: $NAME ($CODE)"
 
       - name: Prepare release signing
+        id: signing
         shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
@@ -76,16 +81,21 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
         run: |
+          if [[ "${{ inputs.check_only }}" == "true" && -z "$KEYSTORE_BASE64$STORE_PASSWORD$KEY_ALIAS$KEY_PASSWORD" ]]; then
+            echo "::warning::No signing secrets configured. Validating unsigned builds only."
+            exit 0
+          fi
           if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
             echo "::error::Set ANDROID_RELEASE_KEYSTORE_BASE64, ANDROID_RELEASE_STORE_PASSWORD, ANDROID_RELEASE_KEY_ALIAS and ANDROID_RELEASE_KEY_PASSWORD secrets."
             exit 1
           fi
           umask 077
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "file=$RUNNER_TEMP/release.keystore" >> "$GITHUB_OUTPUT"
 
       - name: Build release AAB and APK
         env:
-          ANDROID_RELEASE_STORE_FILE: ${{ runner.temp }}/release.keystore
+          ANDROID_RELEASE_STORE_FILE: ${{ steps.signing.outputs.file }}
           ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
           ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
           ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
@@ -96,7 +106,14 @@ jobs:
           cd android
           ./gradlew bundleRelease assembleRelease --no-daemon
 
+      - name: Check packaged release and manifest
+        env:
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+        run: bash tools/check-android-release.sh
+
       - name: Verify signed outputs
+        if: steps.signing.outputs.file != ''
         shell: bash
         env:
           STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
@@ -112,6 +129,7 @@ jobs:
           jarsigner -verify -strict -keystore "$RUNNER_TEMP/release.keystore" -storepass:env STORE_PASSWORD "$AAB" "$KEY_ALIAS"
 
       - name: Upload release artifacts
+        if: ${{ !inputs.check_only && steps.signing.outputs.file != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: terri-amusement-release

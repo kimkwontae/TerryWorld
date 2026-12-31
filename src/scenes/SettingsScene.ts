@@ -40,7 +40,7 @@ export class SettingsScene extends Phaser.Scene {
       this.game.events.off(GAME_EVENTS.VIEWPORT_RESIZED, handleResize);
     });
 
-    new SettingsPanel(this, () => this.close(), () => this.openCredits());
+    new SettingsPanel(this, () => this.close(), privacy => this.openCredits(privacy));
   }
 
   private close(): void {
@@ -53,13 +53,13 @@ export class SettingsScene extends Phaser.Scene {
     this.scene.stop();
   }
 
-  private openCredits(): void {
+  private openCredits(privacy: boolean): void {
     if (this.closing || !canNavigate()) {
       return;
     }
     lockNavigation(350);
     AudioManager.sfx('click');
-    this.scene.launch('CreditsScene', { returnScene: this.scene.key });
+    this.scene.launch('CreditsScene', { returnScene: this.scene.key, privacy });
     this.scene.bringToTop('CreditsScene');
     this.scene.pause();
   }

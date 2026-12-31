@@ -234,7 +234,8 @@ cd android
 ```
 
 디버그 APK는 테스트 설치용입니다. Play Store 제출용 AAB는 별도 서명
-키와 릴리스 빌드 설정이 필요합니다.
+키와 릴리스 빌드 설정이 필요합니다. [출시 전 점검 결과](docs/PLAY_PREFLIGHT.md)와
+[개인정보 처리방침](docs/PRIVACY.md)을 확인하세요.
 
 ## 검증
 

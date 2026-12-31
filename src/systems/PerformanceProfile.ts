@@ -40,9 +40,8 @@ function readRendererInfo(): RendererInfo {
   }
   try {
     const canvas = document.createElement('canvas');
-    const gl =
-      (canvas.getContext('webgl2') as WebGL2RenderingContext | null) ??
-      (canvas.getContext('webgl') as WebGLRenderingContext | null);
+    // Three requires WebGL 2. Phaser can still use its own WebGL 1 or canvas renderer.
+    const gl = canvas.getContext('webgl2');
     if (!gl) {
       return { renderer: '', webgl: false };
     }

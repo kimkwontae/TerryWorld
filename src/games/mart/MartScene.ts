@@ -417,11 +417,15 @@ export class MartScene extends MartStage {
       });
       return piece;
     });
+    const nextAmount = () => {
+      const choices = denominations.filter(n => n <= total - this.trip.paid);
+      return choices[choices.length - 1] ?? denominations[0];
+    };
     const suggest = () => {
       if (this.trip.paid >= total) return;
-      const amount = denominations.filter(n => n <= total - this.trip.paid).at(-1)!;
+      const amount = nextAmount();
       const target = pieces[denominations.indexOf(amount)];
-      if (this.gesture.active) return;
+      if (!target || this.gesture.active) return;
       guide.clear().fillStyle(0xffcf30).fillRoundedRect(target.x - target.width / 2 - 9,
         target.y - target.height / 2 - 9, target.width + 18, target.height + 24, amount < 1000 ? target.width / 2 + 9 : 23);
       this.pulse(target);
@@ -430,7 +434,7 @@ export class MartScene extends MartStage {
     this.hint(suggest, mission?.level === 1 ? 1900 : 4200);
     this.idleHelp(suggest, () => {
       if (this.trip.paid >= total || this.gesture.active) return;
-      const amount = denominations.filter(n => n <= total - this.trip.paid).at(-1);
+      const amount = nextAmount();
       if (amount === undefined) return;
       const target = pieces[denominations.indexOf(amount)];
       if (target) this.demoFinger({ x: target.x, y: target.y - 20 }, { x: 640, y: 425 });

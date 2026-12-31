@@ -9,6 +9,9 @@ android/app/build/
 android/.gradle/
 android/local.properties
 *.keystore
+*.p12
+*.pfx
+*.aab
 *.jks
 
 # OpenCode local skill/cache data

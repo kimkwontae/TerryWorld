@@ -16,6 +16,12 @@ export default defineConfig({
   plugins: [{
     name: 'offline-game-assets',
     apply: 'build',
+    transformIndexHtml(html) {
+      // Restrict production requests to the local Capacitor origin. The bridge
+      // injects an inline bootstrap before loading our module.
+      const policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'";
+      return html.replace('<head>', `<head>\n    <meta http-equiv="Content-Security-Policy" content="${policy}">`);
+    },
     writeBundle({ dir }) {
       // Keep source art, generation drafts and old packs out of the offline APK.
       for (const path of ['assets/toy', 'assets/audio', 'assets/park/NanumSquareRoundB.woff2', 'licenses']) {

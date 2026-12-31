@@ -18,7 +18,7 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
   constructor(
     scene: Phaser.Scene,
     onClose: () => void,
-    onLicenses: () => void,
+    onLicenses: (privacy: boolean) => void,
   ) {
     super(scene, 640, 360);
 
@@ -89,6 +89,7 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
     const languageButton = new Button(scene, 210, 62, 200, UI.toolHeight,
       language() === 'ko' ? 'English' : '한국어', () => {
         AudioManager.sfx('click');
+        Voice.stop();
         SaveManager.setSettings({ language: language() === 'ko' ? 'en' : 'ko' });
         updateDocumentLanguage();
         languageButton.setLabel(language() === 'ko' ? 'English' : '한국어');
@@ -99,11 +100,9 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
       });
 
     const pinSupported = KioskMode.isSupported();
-    const licenseX = pinSupported ? -230 : -154;
-    const closeX = pinSupported ? 230 : 154;
-    const bottomWidth = pinSupported ? 206 : UI.actionWidth;
-
-    const licenseButton = new Button(scene, licenseX, 225, bottomWidth, UI.actionHeight, '라이선스', onLicenses, {
+    const bottomWidth = 202;
+    const closeX = 225;
+    const licenseButton = new Button(scene, -225, 225, bottomWidth, UI.actionHeight, '라이선스', () => onLicenses(false), {
       fill: 0xffe5a6,
       hoverFill: 0xfff2ce,
       textColor: '#78350f',
@@ -122,7 +121,7 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
     });
 
     if (pinSupported) {
-      this.pinButton = new Button(scene, 0, 225, bottomWidth, UI.actionHeight, '화면 고정', () => {
+      this.pinButton = new Button(scene, 210, 142, 200, UI.toolHeight, '화면 고정', () => {
         void this.togglePin();
       }, {
         fill: 0xd9f0ff,
@@ -134,7 +133,9 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
       });
     }
 
-    const note = gameText(scene, 0,
+    const privacy = new Button(scene, 0, 225, bottomWidth, UI.actionHeight, '개인정보 처리방침',
+      () => onLicenses(true), { fill: 0xc1efde, strokeColor: 0x64bda4, strokeWidth: 3 });
+    const note = gameText(scene, pinSupported ? -304 : 0,
         143,
         pinSupported
           ? '화면 고정은 부모님이 설정해 주세요'
@@ -145,7 +146,7 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
           color: '#64748b',
         },
       )
-      .setOrigin(0.5).fitTo(654);
+      .setOrigin(pinSupported ? 0 : .5, .5).fitTo(pinSupported ? 400 : 654);
 
     const children: Phaser.GameObjects.GameObject[] = [
       panel,
@@ -159,7 +160,7 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
       this.sfxButton,
       this.voiceButton,
     ];
-    children.push(note, licenseButton, closeButton);
+    children.push(note, licenseButton, privacy, closeButton);
     this.add(children);
 
     if (this.pinButton) {
@@ -174,19 +175,29 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
     scene.add.existing(this);
   }
 
+  private pinBusy = false;
+
   private async togglePin(): Promise<void> {
+    if (this.pinBusy) return;
+    this.pinBusy = true;
+    try {
+      await this.changePin();
+    } finally {
+      this.pinBusy = false;
+    }
+  }
+
+  private async changePin(): Promise<void> {
     if (!this.pinButton) {
       return;
     }
 
     AudioManager.sfx('click');
     const pinned = await KioskMode.isPinned();
+    if (!this.pinButton.active) return;
     if (pinned) {
       await KioskMode.stop();
-      if (this.pinButton.active) {
-        this.pinButton.setLabel('화면 고정');
-        this.pinButton.setFill(0xd9f0ff);
-      }
+      await this.refreshPinLabel();
       return;
     }
 
@@ -201,7 +212,7 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
       if (!this.pinButton.active) {
         return;
       }
-      if (await KioskMode.isPinned()) {
+      if (await KioskMode.isPinned() && this.pinButton.active) {
         this.pinButton.setLabel('고정 해제');
         this.pinButton.setFill(0xffd6a5);
         return;

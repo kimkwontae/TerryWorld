@@ -97,3 +97,28 @@ html[lang=ko] #welcome [lang=en], html[lang=en] #welcome [lang=ko] { display: no
   #welcome img { animation: none }
   .welcome-clouds i { animation-play-state: paused }
 }
+
+#startup-recovery {
+  position: fixed;
+  z-index: 12;
+  bottom: 3vh;
+  left: 10vw;
+  right: 10vw;
+  padding: 14px;
+  font: 16px/1.4 NanumSquareRound, system-ui, sans-serif;
+  color: #143457;
+  text-align: center;
+  background: #fffdf5;
+  border-radius: 20px;
+  box-shadow: 0 5px 20px #16396033;
+}
+#startup-recovery[hidden] { display: none; }
+#startup-recovery button {
+  margin-top: 10px;
+  background: #14507a;
+  color: white;
+  font: inherit;
+  border: none;
+  border-radius: 24px;
+  padding: 12px 26px;
+}

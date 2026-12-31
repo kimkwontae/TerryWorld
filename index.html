@@ -11,6 +11,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>태리월드</title>
+    <link rel="icon" type="image/webp" href="/assets/toy/star.webp" />
     <link rel="stylesheet" href="/src/welcome.css" />
   </head>
   <body>
@@ -25,6 +26,23 @@
       <span lang="ko">놀이기구를 준비하고 있어요</span>
       <span lang="en">Getting the rides ready…</span>
     </div>
+    <div id="startup-recovery" role="alert" hidden>
+      <div lang="ko">게임 준비가 늦어지고 있어요. 계속 열리지 않으면 Android System WebView와 Chrome을 업데이트해 주세요.</div>
+      <div lang="en">Taking longer than usual. If this keeps happening, update Android System WebView and Chrome.</div>
+      <button type="button">다시 시도 · Retry</button>
+    </div>
+    <script>
+      // Keep this small fallback independent of the module loader on old WebViews.
+      (function () {
+        var notice = document.getElementById('startup-recovery');
+        notice.querySelector('button').onclick = function () { location.reload(); };
+        var timer = setTimeout(function () { notice.hidden = false; }, 25000);
+        window.addEventListener('terri-ready', function () {
+          clearTimeout(timer);
+          notice.remove();
+        });
+      })();
+    </script>
     <div id="game-container"></div>
     <div id="rotate-hint" aria-hidden="true">
       <div class="rotate-card">

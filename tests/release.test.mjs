@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { StarDrive } from '../src/games/bumper-cars-3d/StarDrive.ts';
+
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+test('low-end bumper cars are playable even for a child holding in one place', () => {
+  const drive = new StarDrive();
+  for (let i = 0; i < 600; i++) drive.step(50, true, 0);
+  assert.ok(drive.done);
+  assert.equal(drive.collected, 8);
+  const finish = drive.distance;
+  drive.step(50, true, 1);
+  assert.equal(drive.distance, finish);
+});
+
+test('flat driving respects bounds, stops after release and caps resume deltas', () => {
+  const drive = new StarDrive();
+  drive.step(30000, true, 1);
+  assert.ok(drive.distance < 2);
+  for (let i = 0; i < 60; i++) drive.step(30, true, -1);
+  assert.equal(drive.x, 310);
+  for (let i = 0; i < 60; i++) drive.step(30, false, 0);
+  assert.equal(drive.playerSpeed, 0);
+});
+
+test('offline child app keeps the permission list small and excludes app data from backup', () => {
+  const manifest = read('android/app/src/main/AndroidManifest.xml');
+  assert.deepEqual(Array.from(manifest.matchAll(/<uses-permission\s+android:name="([^"]+)"/g), m => m[1]),
+    ['android.permission.INTERNET']);
+  assert.match(manifest, /android:allowBackup="false"/);
+  assert.match(manifest, /android:usesCleartextTraffic="false"/);
+  assert.match(manifest, /android:dataExtractionRules="@xml\/local_data_rules"/);
+  const exclusions = read('android/app/src/main/res/xml/local_data_rules.xml');
+  for (const group of ['cloud-backup', 'device-transfer']) {
+    const section = exclusions.split('<' + group + '>')[1].split('</' + group + '>')[0];
+    for (const domain of ['root', 'file', 'database', 'sharedpref', 'external']) {
+      assert.ok(section.includes('exclude domain="' + domain + '" path="."'));
+    }
+  }
+});
+
+test('both in-app policy sections have text and the correct application id', () => {
+  const sections = read('docs/PRIVACY.md').split(/^# .+$/m).slice(1);
+  assert.equal(sections.length, 2);
+  for (const policy of sections) {
+    assert.ok(policy.includes('com.terri.amusement') && policy.includes('Google Play'));
+  }
+  assert.ok(sections[0].includes('삭제'));
+  assert.ok(sections[1].includes('uninstalling'));
+});

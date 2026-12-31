@@ -14,7 +14,7 @@ export class Recording {
   private lastTime = 0;
 
   record(step: SongStep, now: number) {
-    const previous = this.strikes.at(-1);
+    const previous = this.strikes[this.strikes.length - 1];
     const gap = Math.max(0, Math.min(1000, now - this.lastTime));
     this.strikes.push({ step, at: previous ? previous.at + gap : 0 });
     this.lastTime = now;

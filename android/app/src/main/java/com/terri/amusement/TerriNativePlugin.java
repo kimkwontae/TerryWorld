@@ -28,7 +28,8 @@ public class TerriNativePlugin extends Plugin {
     private TextToSpeech tts;
     private volatile boolean ttsReady;
     private volatile boolean ttsFailed;
-    private boolean ttsCreating;
+    private volatile boolean destroyed;
+    private volatile boolean ttsCreating;
     private Locale selectedLocale;
     private String pendingSpeech;
     private PluginCall pendingCall;
@@ -51,7 +52,7 @@ public class TerriNativePlugin extends Plugin {
     }
 
     private void createTts() {
-        if (tts != null || ttsFailed) {
+        if (destroyed || tts != null || ttsFailed) {
             return;
         }
         Context context = getContext();
@@ -62,7 +63,7 @@ public class TerriNativePlugin extends Plugin {
         }
         try {
             tts = new TextToSpeech(context, status -> {
-                if (status != TextToSpeech.SUCCESS || tts == null) {
+                if (destroyed || status != TextToSpeech.SUCCESS || tts == null) {
                     ttsFailed = true;
                     rejectPendingSpeech();
                     return;
@@ -147,26 +148,24 @@ public class TerriNativePlugin extends Plugin {
     private boolean selectVoice(Locale locale) {
         if (locale.equals(selectedLocale)) return true;
         selectedLocale = null;
-        if (tts.setLanguage(locale) < 0) return false;
-        // Prefer the engine's default among equally rated installed voices.
+        // Never fall back to a network voice or prompt to install a language pack.
         try {
-            Voice best = tts.getVoice();
+            Voice best = null;
             Set<Voice> voices = tts.getVoices();
-            if (voices != null) {
-                for (Voice candidate : voices) {
-                    if (!locale.equals(candidate.getLocale()) || candidate.isNetworkConnectionRequired()
-                        || candidate.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
-                    if (best == null || best.isNetworkConnectionRequired() || candidate.getQuality() > best.getQuality()) {
-                        best = candidate;
-                    }
-                }
-                if (best != null && !best.equals(tts.getVoice())) tts.setVoice(best);
+            if (voices == null) return false;
+            for (Voice candidate : voices) {
+                if (!locale.equals(candidate.getLocale()) || candidate.isNetworkConnectionRequired()
+                    || candidate.getFeatures() == null
+                    || candidate.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                if (best == null || candidate.getQuality() > best.getQuality()) best = candidate;
             }
+            if (best == null || tts.setVoice(best) != TextToSpeech.SUCCESS) return false;
+            if (!best.equals(tts.getVoice())) return false;
+            selectedLocale = locale;
+            return true;
         } catch (RuntimeException ignored) {
-            // Some vendor engines support setLanguage but omit voice metadata.
+            return false;
         }
-        selectedLocale = locale;
-        return true;
     }
 
     private void speakNow(String text, PluginCall call) {
@@ -181,6 +180,8 @@ public class TerriNativePlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() {
+        destroyed = true;
+        ttsReady = false;
         rejectPendingSpeech();
         if (tts != null) {
             tts.stop();

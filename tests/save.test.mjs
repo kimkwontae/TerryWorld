@@ -89,3 +89,33 @@ test('voice can be turned off independently from sound effects', () => {
   const repaired = normalizeSave({ settings: { sfx: false, voice: 'no' } });
   assert.equal(repaired.settings.voice, false);
 });
+
+test('a newer partial save keeps older earned rewards without rolling back sound settings', () => {
+  const old = base({ updatedAt: 50, stickers: ['sticker-coaster'], playedGames: { coaster: 8 }, nextMartMission: 2 });
+  const recent = base({ updatedAt: 100, stickers: ['sticker-music'], playedGames: { coaster: 2, music: 1 },
+    settings: { sfx: false, language: 'en' } });
+  for (const pair of [[old, recent], [recent, old]]) {
+    const { save, source } = reconcileSaves(...pair);
+    assert.equal(source, 'merged');
+    assert.equal(save.settings.sfx, false);
+    assert.equal(save.settings.language, 'en');
+    assert.deepEqual(save.playedGames, { coaster: 8, music: 1 });
+    assert.deepEqual(save.stickers, ['sticker-music', 'sticker-coaster']);
+    assert.equal(save.nextMartMission, 2);
+    assert.equal(save.updatedAt, 100);
+  }
+});
+
+test('corrupt counters cannot permanently outrank newer saves', () => {
+  const repaired = base({ updatedAt: 1e99, playedGames: { mart: 1e90, fire: .01 } });
+  assert.equal(repaired.updatedAt, 0);
+  assert.deepEqual(repaired.playedGames, {});
+});
+
+test('a partial garden backup keeps collected species but never revives harvested plots', () => {
+  const before = base({ updatedAt: 5, garden: { plots: [{ id: 'carrot', water: 16 }], book: ['tulip'] } });
+  const after = base({ updatedAt: 6, garden: { plots: [], book: ['carrot'] } });
+  const garden = reconcileSaves(before, after).save.garden;
+  assert.deepEqual(garden.book, ['carrot', 'tulip']);
+  assert.equal(garden.plots[0], null);
+});

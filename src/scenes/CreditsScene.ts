@@ -1,3 +1,5 @@
+import policy from '../../docs/PRIVACY.md?raw';
+import { language } from '../i18n/language';
 import { gameText } from '../ui/gameText';
 import { UI, FONT } from '../ui/theme';
 import Phaser from 'phaser';
@@ -9,10 +11,12 @@ import { applyViewportCamera, VIEW } from '../game/viewport';
 
 interface CreditsSceneData {
   returnScene?: string;
+  privacy?: boolean;
 }
 
 export class CreditsScene extends Phaser.Scene {
   private returnScene: string = SCENE_KEYS.SETTINGS;
+  private privacy = false;
   private closing = false;
 
   constructor() {
@@ -20,6 +24,7 @@ export class CreditsScene extends Phaser.Scene {
   }
 
   init(data: CreditsSceneData): void {
+    this.privacy = !!data.privacy;
     this.returnScene = data.returnScene ?? SCENE_KEYS.SETTINGS;
   }
 
@@ -45,16 +50,19 @@ export class CreditsScene extends Phaser.Scene {
     const panel = this.add.graphics();
     drawToyPanel(panel, 150, 42, 980, 636, 36);
 
-    gameText(this, 640, 98, '라이선스', {
+    gameText(this, 640, 98, this.privacy ? '개인정보 처리방침' : '라이선스', {
         fontFamily: FONT,
         fontSize: UI.title,
         color: '#14507a',
       })
       .setOrigin(0.5);
 
+    // Display the very same text as the public policy, without opening a browser.
+    const sections = policy.split(/^# .+$/m);
+    const content = sections[language() === 'en' ? 2 : 1].trim().replace(/\n\n/g, '\n');
     gameText(this, 640,
-        145,
-        '그래픽\n' +
+        141,
+        this.privacy ? content : '그래픽\n' +
           '• 태리월드 장난감 모형과 배경 · 자체 제작\n' +
           '• 네이버 나눔스퀘어라운드 Bold (SIL OFL 1.1)\n\n' +
           '음악/효과음\n' +
@@ -70,14 +78,14 @@ export class CreditsScene extends Phaser.Scene {
           '전체 라이선스 원문은 앱 패키지의 public/licenses 폴더에 포함되어 있습니다.',
         {
           fontFamily: FONT,
-          fontSize: UI.note,
+          fontSize: this.privacy ? 23 : UI.note,
           color: '#334155',
           align: 'left',
-          lineSpacing: 1,
-          wordWrap: { width: 820 },
+          lineSpacing: this.privacy ? 6 : 1,
+          wordWrap: { width: 858 },
         },
       )
-      .setOrigin(0.5, 0).fitTo(888, 390);
+      .setOrigin(0.5, 0).fitTo(874, 401);
 
     new Button(this, 640, 599, UI.actionWidth, UI.actionHeight, '닫기', () => this.close(), {
       fill: 0xb9daf8,

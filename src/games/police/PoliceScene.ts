@@ -461,7 +461,7 @@ export class PoliceScene extends AttractionScene {
     const ox = x + dock.driverX * 2.75 * z, oy = y + dock.driverZ * 1.16 * z;
     this.officer.setVisible(dock.exit > 0).setPosition(ox, oy).setScale(.76 * z * dock.exit)
       .setFrame(dock.walking ? stride : 0).setFlipX(dock.driverYaw < -1 && dock.driverZ > 0);
-    const next = passengers.at(-1);
+    const next = passengers[passengers.length - 1];
     for (const [id, v] of this.views.entries()) {
       const visible = next?.id === id && dock.stepOut > 0 && dock.inside < 1;
       v.body.setVisible(visible);

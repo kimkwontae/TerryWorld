@@ -39,6 +39,7 @@ export class OpeningScene extends Phaser.Scene {
     this.createTitle();
     this.createSkipButton();
     this.loading(1);
+    window.dispatchEvent(new Event('terri-ready'));
     const welcome = document.getElementById('welcome');
     if (welcome) {
       welcome.classList.add('ready');

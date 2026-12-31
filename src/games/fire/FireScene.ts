@@ -8,11 +8,11 @@ import { VIEW } from '../../game/viewport';
 import { Button } from '../../ui/Button';
 import { gameText } from '../../ui/gameText';
 import { missions } from './route';
-import type { FireWorld } from '../../three/play/FireWorld';
+import { FlatRescue, type FireView } from './FlatRescue';
 
 const steerHint = '화면을 꾹 누르고 옆으로 움직여 봐.';
 
-export class FireScene extends PlayScene<FireWorld> {
+export class FireScene extends PlayScene<FireView> {
   private controls!: Phaser.GameObjects.Container;
   private destination!: Phaser.GameObjects.Text;
   private holding = false;
@@ -21,17 +21,18 @@ export class FireScene extends PlayScene<FireWorld> {
 
   create(): void {
     this.holding = false;
+    const signals = {
+      phase: (mode: FireView['mode']) => this.change(mode),
+      bump: () => AudioManager.sfx('bump'),
+      out: () => WebAudioBus.sparkle(.54),
+    };
     void this.enter('fire', '소방차 출동', async () => {
       const { FireWorld } = await import('../../three/play/FireWorld');
-      return () => new FireWorld(this, {
-        phase: mode => this.change(mode),
-        bump: () => AudioManager.sfx('bump'),
-        out: () => WebAudioBus.sparkle(.54),
-      });
-    });
+      return () => new FireWorld(this, signals);
+    }, () => new FlatRescue(this, signals));
   }
 
-  protected ready(world: FireWorld) {
+  protected ready(world: FireView) {
     AudioManager.playMusic('train');
     this.add.zone(640, 360, 4096, 4096).setInteractive()
       .on('pointerdown', (p: Phaser.Input.Pointer) => {
@@ -79,7 +80,7 @@ export class FireScene extends PlayScene<FireWorld> {
     this.change('alarm');
   }
 
-  private change(mode: FireWorld['mode']) {
+  private change(mode: FireView['mode']) {
     const world = this.world!;
     const { title, call } = missions[world.mission];
     this.controls.setVisible(mode === 'alarm' || mode === 'drive');

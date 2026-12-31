@@ -82,6 +82,7 @@ class AudioManagerImpl {
 
   setSfxMuted(muted: boolean): void {
     this.sfxMuted = muted;
+    if (muted) this.stopEffects();
   }
 
   playMusic(track: string): void {
@@ -126,7 +127,7 @@ class AudioManagerImpl {
   }
 
   sfx(name: SfxName): void {
-    if (this.sfxMuted) {
+    if (this.sfxMuted || document.hidden) {
       return;
     }
 
@@ -162,7 +163,7 @@ class AudioManagerImpl {
   }
 
   private playCurrentMusic(): void {
-    if (!this.unlocked || this.musicMuted || !this.currentMusic) {
+    if (document.hidden || !this.unlocked || this.musicMuted || !this.currentMusic) {
       return;
     }
     void this.currentMusic.play().catch(() => {
@@ -209,6 +210,12 @@ class AudioManagerImpl {
     this.getSfxPool(SFX_FILES.click);
   }
 
+  private stopEffects(): void {
+    for (const pool of this.sfxCache.values()) {
+      for (const sound of pool) sound.pause();
+    }
+  }
+
   private bindVisibility(): void {
     if (this.visibilityBound || typeof document === 'undefined') {
       return;
@@ -216,6 +223,7 @@ class AudioManagerImpl {
     this.visibilityBound = true;
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
+        this.stopEffects();
         this.currentMusic?.pause();
       } else {
         this.playCurrentMusic();

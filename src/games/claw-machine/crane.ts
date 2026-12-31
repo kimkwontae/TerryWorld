@@ -49,7 +49,10 @@ export class Crane {
   private height = this.headY;
   private get rail() { return 165 + (this.y - 317) * .16; }
   get items() { return CATEGORIES[this.category].items; }
-  get target() { return this.decks[this.category].at(-1); }
+  get target() {
+    const deck = this.decks[this.category];
+    return deck[deck.length - 1] as ClawItem | undefined;
+  }
   get prize() { return this.items[this.chosen] === this.target ? this.target : undefined; }
   get progress() { return this.phase === 'aim' ? 0 : Math.min(1, this.age / duration[this.phase]); }
   get nearest() {

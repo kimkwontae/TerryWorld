@@ -8,17 +8,19 @@ import { AudioManager } from '../systems/AudioManager';
 import { Voice } from '../systems/Voice';
 import { completeGame } from '../systems/RewardManager';
 import { ScenePointerGesture } from '../systems/ScenePointerGesture';
+import { getPerformanceProfile } from '../systems/PerformanceProfile';
 import { isThreeEnabled } from '../three/config';
 import type { ThreeSceneBase } from '../three/ThreeSceneBase';
 
 // Keep the Three module lazy and let Phaser own input, pause, and all labels.
-export abstract class PlayScene<T extends ThreeSceneBase> extends BaseGameScene {
+export abstract class PlayScene<T> extends BaseGameScene {
   protected world?: T;
   protected gesture!: ScenePointerGesture;
   private line!: Phaser.GameObjects.Text;
   private generation = 0;
 
-  protected async enter(id: 'garden' | 'fire', title: string, load: () => Promise<() => T>): Promise<void> {
+  protected async enter(id: 'garden' | 'fire', title: string, load: () => Promise<() => T & ThreeSceneBase>,
+    fallback: () => T): Promise<void> {
     const generation = ++this.generation;
     applyViewportCamera(this);
     this.setupCommonUi(title);
@@ -26,37 +28,43 @@ export abstract class PlayScene<T extends ThreeSceneBase> extends BaseGameScene 
     this.line = gameText(this, 640, 124, '준비하고 있어요!', {
       fontSize: UI.body, color: '#234465', stroke: '#fffdf4', strokeThickness: 7,
     }).setOrigin(.5).fitTo(637).setDepth(900);
+    let renderer: ThreeSceneBase | undefined;
     this.events.once('shutdown', () => {
       this.generation++;
-      this.world?.dispose();
+      renderer?.dispose();
       this.world = undefined;
       this.scene.setVisible(true, 'BackdropScene');
     });
-    try {
-      const make = await load();
-      if (generation !== this.generation) return;
-      const world = this.world = make();
-      if (!isThreeEnabled(id) || !world.start()) throw new Error('WebGL 2 unavailable');
-      this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
-      this.scene.setVisible(false, 'BackdropScene');
-      this.ready(world);
-      const reset = () => { this.gesture.cancel(); this.resetInput(); };
-      this.events.on('pause', reset);
-      this.events.on(GAME_EVENTS.INPUT_RESET, reset);
-      this.events.once('shutdown', () => {
-        this.events.off('pause', reset);
-        this.events.off(GAME_EVENTS.INPUT_RESET, reset);
-      });
-    } catch (error) {
-      if (generation !== this.generation) return;
-      console.warn(error);
-      this.world?.dispose();
-      this.world = undefined;
-      this.scene.setVisible(true, 'BackdropScene');
-      this.line.setY(360);
-      this.say('이 기기에서는 3D 놀이를 열 수 없어요');
-      this.time.delayedCall(3500, () => this.goHome());
+    if (isThreeEnabled(id) && getPerformanceProfile().webgl) {
+      try {
+        const make = await load();
+        if (generation !== this.generation) return;
+        const world = make();
+        renderer = world;
+        if (world.start()) {
+          this.world = world;
+          this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
+          this.scene.setVisible(false, 'BackdropScene');
+        }
+      } catch (error) {
+        if (generation !== this.generation) return;
+        console.warn('Using 2D play area', error);
+      }
     }
+    if (!this.world) {
+      renderer?.dispose();
+      renderer = undefined;
+      this.scene.setVisible(true, 'BackdropScene');
+      this.world = fallback();
+    }
+    this.ready(this.world);
+    const reset = () => { this.gesture.cancel(); this.resetInput(); };
+    this.events.on('pause', reset);
+    this.events.on(GAME_EVENTS.INPUT_RESET, reset);
+    this.events.once('shutdown', () => {
+      this.events.off('pause', reset);
+      this.events.off(GAME_EVENTS.INPUT_RESET, reset);
+    });
   }
 
   protected abstract ready(world: T): void;

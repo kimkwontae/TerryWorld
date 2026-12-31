@@ -25,7 +25,7 @@ export function normalizeSave(raw: unknown): SaveData {
   const playedGames: Record<string, number> = {};
   if (value.playedGames && typeof value.playedGames === 'object') {
     for (const [id, count] of Object.entries(value.playedGames)) {
-      if (typeof count === 'number' && Number.isFinite(count) && count > 0) {
+      if (typeof count === 'number' && Number.isFinite(count) && count >= 1 && count < Number.MAX_SAFE_INTEGER) {
         playedGames[id] = Math.floor(count);
       }
     }
@@ -49,7 +49,7 @@ export function normalizeSave(raw: unknown): SaveData {
     nextMartMission: typeof value.nextMartMission === 'number' && Number.isSafeInteger(value.nextMartMission)
       && value.nextMartMission >= 0 ? value.nextMartMission : undefined,
     updatedAt:
-      typeof value.updatedAt === 'number' && Number.isFinite(value.updatedAt)
+      typeof value.updatedAt === 'number' && Number.isSafeInteger(value.updatedAt) && value.updatedAt >= 0 && value.updatedAt < Number.MAX_SAFE_INTEGER
         ? value.updatedAt
         : 0,
   };
@@ -78,15 +78,19 @@ export function reconcileSaves(
   if (!local) {
     return { save: database, source: 'db' };
   }
-  if (database.updatedAt > local.updatedAt) {
-    return { save: database, source: 'db' };
+  // A missed write or an IndexedDB timeout can leave the newer store with
+  // only part of the album. Stickers and completion counts only ever grow.
+  const newer = database.updatedAt === local.updatedAt ? null :
+    (database.updatedAt > local.updatedAt ? database : local);
+  const older = newer === local ? database : local;
+  const missingSpecies = older.garden?.book.filter(id => !newer?.garden?.book.includes(id)) ?? [];
+  if (newer && !missingSpecies.length && older.stickers.every(id => newer.stickers.includes(id))
+    && Object.entries(older.playedGames).every(([id, n]) => (newer.playedGames[id] ?? 0) >= n)
+    && (!older.garden || newer.garden)
+    && (older.nextMartMission === undefined || newer.nextMartMission !== undefined)) {
+    return { save: newer, source: newer === database ? 'db' : 'local' };
   }
-  if (local.updatedAt > database.updatedAt) {
-    return { save: local, source: 'local' };
-  }
-  // Legacy saves and multiple writes within a millisecond can tie.
-  // Merge progress and prefer settings from the more active copy.
-  const stickers = Array.from(new Set([...database.stickers, ...local.stickers]));
+  const stickers = Array.from(new Set([...(newer ?? database).stickers, ...older.stickers]));
   const playedGames: Record<string, number> = { ...database.playedGames };
   for (const [id, count] of Object.entries(local.playedGames)) {
     playedGames[id] = Math.max(playedGames[id] ?? 0, count);
@@ -94,17 +98,21 @@ export function reconcileSaves(
   const score = (save: SaveData) =>
     save.stickers.length * 100 +
     Object.values(save.playedGames).reduce((sum, count) => sum + count, 0);
-  const preferred = score(local) >= score(database) ? local : database;
+  const preferred = newer ?? (score(local) >= score(database) ? local : database);
+  const garden = preferred.garden ?? database.garden ?? local.garden;
   return {
     save: {
       ...preferred,
       version: 2,
       stickers,
       playedGames,
-      garden: preferred.garden ?? database.garden ?? local.garden,
+      nextMartMission: preferred.nextMartMission ?? database.nextMartMission ?? local.nextMartMission,
+      garden: garden && {
+        ...garden,
+        book: Array.from(new Set([...garden.book, ...(database.garden?.book ?? []), ...(local.garden?.book ?? [])])),
+      },
       updatedAt: Math.max(database.updatedAt, local.updatedAt),
     },
     source: 'merged',
   };
 }
-

@@ -250,6 +250,12 @@
       "garden-tulip"
     ],
     "fire": [
+      "bg-tree",
+      "bg-house",
+      "bg-pine",
+      "food-hay",
+      "food-bread",
+      "mart-icon",
       "smoke",
       "vehicle-fire"
     ],
