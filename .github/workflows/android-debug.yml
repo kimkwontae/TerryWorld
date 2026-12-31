@@ -9,6 +9,11 @@ on:
 jobs:
   build-debug-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 1.0.${{ github.run_number }}
 
     steps:
       - name: Checkout
@@ -47,14 +52,11 @@ jobs:
       - name: Sync Capacitor Android
         run: npx cap sync android
 
-      - name: Build debug APK
-        env:
-          VERSION_CODE: ${{ github.run_number }}
-          VERSION_NAME: 1.0.${{ github.run_number }}
+      - name: Build debug APK and unsigned release packages
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon
 
       - name: Verify APK signature and version
         run: |
@@ -63,6 +65,10 @@ jobs:
           echo "Build tools: $BUILD_TOOLS"
           "$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | head -8
           "$BUILD_TOOLS/aapt" dump badging "$APK" | head -1
+
+      # No signing credentials are exposed here. Only the debug APK is uploaded.
+      - name: Check unsigned release packages and merged permissions
+        run: bash tools/check-android-release.sh
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
