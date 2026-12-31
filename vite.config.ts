@@ -12,6 +12,15 @@ export default defineConfig({
     target: 'es2020',
     chunkSizeWarningLimit: 2000,
     copyPublicDir: false,
+    rollupOptions: {
+      output: {
+        // Android APK ZIP entries can omit the UTF-8 filename flag. Keep
+        // Korean source names as lookup keys, with ASCII URLs in both packages.
+        assetFileNames: asset => asset.names.some(name => name.endsWith('.mp3'))
+          ? 'assets/voice-[hash:16][extname]'
+          : 'assets/[name]-[hash][extname]',
+      },
+    },
   },
   plugins: [{
     name: 'offline-game-assets',

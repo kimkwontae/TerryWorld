@@ -24,6 +24,10 @@ from pathlib import Path
 from sys import argv
 from zipfile import ZipFile
 
+voices = list(Path('dist/assets').glob('*.mp3'))
+assert voices and all(p.name.isascii() for p in voices), 'Speech URLs must be ASCII'
+print('Checking', len(voices), 'speech recordings')
+
 for archive, prefix in [(argv[1], 'base/'), (argv[2], '')]:
     with ZipFile(archive) as z:
         assert z.testzip() is None
