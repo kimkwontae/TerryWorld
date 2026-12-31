@@ -14,61 +14,31 @@ import { PASTEL } from '../../ui/isometric';
 import { drawToyPanel } from '../../ui/toyPanel';
 import { Button } from '../../ui/Button';
 import { MusicSynth } from './MusicSynth';
-
-interface Bar {
-  index: number;
-  x: number;
-  height: number;
-  color: number;
-  graphics: Phaser.GameObjects.Image;
-  glow: Phaser.GameObjects.Graphics;
-  hit: Phaser.GameObjects.Rectangle;
-}
-
-interface NoteChip {
-  root: Phaser.GameObjects.Container;
-  bg: Phaser.GameObjects.Graphics;
-  label: Phaser.GameObjects.Text | Phaser.GameObjects.Image;
-}
-
-import {
-  ANIMAL_DANCE_SCALE,
-  ANIMAL_SIZE,
-  BAR_COLORS,
-  BAR_HEIGHTS,
-  CHIP_GAP,
-  CHIP_HEIGHT,
-  CHIP_SIZE,
-  NOTE_LABELS,
-  SONGS,
-  type SongStep,
-} from './songs';
+import { BandStage } from './BandStage';
+import { Score } from './Score';
+import { Recording, type Strike } from './performance';
+import { SONGS, type SongStep } from './songs';
 
 export class MusicScene extends BaseGameScene {
   protected readonly toySet = 'scene-music';
-
   private readonly synth = new MusicSynth();
-  private bars: Bar[] = [];
-  private animals: Phaser.GameObjects.Image[] = [];
-  private danceTweens = new Map<Phaser.GameObjects.Image, Phaser.Tweens.Tween>();
-  private progress: Phaser.GameObjects.Image[] = [];
+  private readonly recording = new Recording();
+  private band!: BandStage;
+  private score!: Score;
   private prompt!: Phaser.GameObjects.Text;
-  private songTitle!: Phaser.GameObjects.Text;
   private freeButton!: Button;
-  private noteChipLayer!: Phaser.GameObjects.Container;
-  private noteChips: NoteChip[] = [];
-  private targetHalo!: Phaser.GameObjects.Graphics;
-  private targetArrow!: Phaser.GameObjects.Text;
-  private targetPulseTween: Phaser.Tweens.Tween | null = null;
-  private stepPreviewEvent: Phaser.Time.TimerEvent | null = null;
-  private guideToken = 0;
+  private clearButton!: Button;
+  private listenButton!: Button;
+  private soundButton!: Button;
+  private preview?: Phaser.Time.TimerEvent;
+  private replay: Phaser.Time.TimerEvent[] = [];
   private songbookPanel: Phaser.GameObjects.Container | null = null;
   private completionPanel: Phaser.GameObjects.Container | null = null;
   private songIndex = 0;
   private songStep = 0;
   private songMode = true;
   private songPaused = false;
-  private completedSongs = [false, false, false];
+  private completedSongs: boolean[] = [];
   private completed = false;
 
   constructor() {
@@ -77,515 +47,200 @@ export class MusicScene extends BaseGameScene {
 
   create(): void {
     AudioManager.stopMusic();
+    WebAudioBus.resume();
     applyViewportCamera(this);
     setBackdrop(this, 0xd9fbe7, 0xfff8ee);
-
-    this.bars = [];
-    this.animals = [];
-    this.danceTweens.clear();
-    this.progress = [];
-    this.noteChips = [];
+    this.setupCommonUi('연주회');
     this.songbookPanel = null;
     this.completionPanel = null;
-    this.targetPulseTween = null;
-    this.stepPreviewEvent = null;
-    this.guideToken = 0;
-    this.songIndex = 0;
-    this.songStep = 0;
-    this.songMode = true;
-    this.songPaused = false;
-    this.completedSongs = [false, false, false];
+    this.completedSongs = SONGS.map(() => false);
     this.completed = false;
+    this.band = new BandStage(this, step => this.strike(step));
+    this.score = new Score(this);
+    this.add.graphics().fillStyle(0xfffdf4, .96).fillRoundedRect(371, 281, 538, 48, 24).setDepth(40);
+    this.prompt = gameText(this, 640, 305, '', { fontSize: 26, color: '#14507a' })
+      .setOrigin(.5).setDepth(41).fitTo(510, 42);
 
-    this.setupCommonUi('연주회');
+    const tool = (x: number, y: number, label: string, action: () => void, fill = 0xffffff) =>
+      new Button(this, x, y, 216, UI.toolHeight, label, action, {
+        fill, strokeWidth: 3, strokeColor: 0xfff9eb, textColor: '#15466b',
+      }).setDepth(100);
+    tool(154, 156, '다른 노래', () => this.openSongbookPanel());
+    this.freeButton = tool(1126, 156, '자유 연주', () => {
+      if (this.blocked) return;
+      this.stopPlayback();
+      this.songMode = !this.songMode;
+      this.enterMode();
+    }, 0xa5f4e1);
+    this.clearButton = tool(154, 238, '새 연주', () => {
+      if (this.blocked) return;
+      this.stopPlayback();
+      this.recording.clear();
+      this.refresh();
+    });
+    this.listenButton = tool(1060, 650, '들어 보기', () => this.togglePlayback(), 0xffdb83);
+    this.soundButton = tool(1126, 238, '소리 켜기', () => {
+      if (this.blocked) return;
+      SaveManager.setSettings({ sfx: true });
+      AudioManager.setSfxMuted(false);
+      WebAudioBus.unlock();
+      this.synth.play(3);
+      this.refresh();
+    }, 0xffdb83);
 
-    this.songTitle = gameText(this, 640, 234, '', {
-        fontFamily: FONT,
-        fontSize: '27px',
-        color: '#14507a',
-        stroke: '#ffffff',
-        strokeThickness: 6,
-      })
-      .setOrigin(0.5)
-      .setDepth(1000);
-
-    this.prompt = gameText(this, 640, 266, '', {
-        fontFamily: FONT,
-        fontSize: UI.note,
-        color: '#14507a',
-        stroke: '#ffffff',
-        strokeThickness: 6,
-      })
-      .setOrigin(0.5)
-      .setDepth(1000);
-
-    this.createAnimals();
-    this.createBars();
-    this.createSideInstruments();
-    this.createProgress();
-    this.createTargetHelpers();
-    this.createSongChips();
-    this.createHudButtons();
-    WebAudioBus.resume();
-    this.showSoundHintIfMuted();
+    const { PAUSE, RESUME, SHUTDOWN } = Phaser.Scenes.Events;
+    this.events.on(PAUSE, this.stopPlayback, this);
+    this.events.on(RESUME, this.refresh, this);
+    this.events.once(SHUTDOWN, () => {
+      this.events.off(PAUSE, this.stopPlayback, this);
+      this.events.off(RESUME, this.refresh, this);
+      this.stopPlayback();
+      this.recording.clear();
+    });
     this.startSong(0);
-
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.cancelStepPreview();
-      this.targetPulseTween?.stop();
-      this.targetPulseTween = null;
-      this.synth.close();
-    });
   }
 
-  private createAnimals(): void {
-    const keys = ['animal-cow', 'animal-rabbit', 'animal-bear'];
-    const xs = [410, 640, 870];
-    keys.forEach((key, index) => {
-      const animal = this.add
-        .image(xs[index], 166, key)
-        .setDisplaySize(ANIMAL_SIZE, ANIMAL_SIZE)
-        .setDepth(15);
-      // Remember the resting scale. Dance pulses must always return here so
-      // rapid taps cannot ratchet the animals larger and larger.
-      animal.setData('restScaleX', animal.scaleX);
-      animal.setData('restScaleY', animal.scaleY);
-      this.animals.push(animal);
-      this.tweens.add({
-        targets: animal,
-        y: 160,
-        duration: 1500 + index * 180,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut',
-      });
-    });
+  private get blocked() {
+    return this.completed || this.songPaused || !!this.songbookPanel;
   }
 
-  private createBars(): void {
-    BAR_HEIGHTS.forEach((height, index) => {
-      const x = 278 + index * 97;
-      const color = BAR_COLORS[index];
-      const graphics = this.add.image(x, 558, `bar-${index}`).setOrigin(0.5, 1).setDepth(20);
-
-      const glow = this.add.graphics().setDepth(25);
-      glow.lineStyle(6, 0xffffff, 0.95);
-      glow.strokeRoundedRect(-42, -height - 6, 84, height + 12, 22);
-      glow.setPosition(x, 558);
-      glow.setAlpha(0);
-
-      const hit = this.add
-        .rectangle(x, 558 - height / 2, 84, height, 0xffffff, 0)
-        .setDepth(30)
-        .setInteractive();
-      hit.on('pointerdown', () => this.playBar(index));
-
-      gameText(this, x, 536, NOTE_LABELS[index], {
-          fontFamily: FONT,
-          fontSize: '20px',
-          color: '#ffffff',
-          stroke: '#14507a',
-          strokeThickness: 4,
-        })
-        .setOrigin(0.5)
-        .setDepth(40);
-
-      this.bars.push({ index, x, height, color, graphics, glow, hit });
-    });
-  }
-
-  private createSideInstruments(): void {
-    this.add.image(150, 508, 'music-drum').setDisplaySize(172, 172).setDepth(22);
-    gameText(this, 150, 600, '북', {
-        fontFamily: FONT,
-        fontSize: '20px',
-        color: '#7c2d12',
-        stroke: '#ffffff',
-        strokeThickness: 5,
-      })
-      .setOrigin(0.5)
-      .setDepth(24);
-
-    const drumHit = this.add
-      .rectangle(150, 521, 170, 180, 0xffffff, 0)
-      .setDepth(31)
-      .setInteractive();
-    drumHit.on('pointerdown', () => this.playDrum());
-
-    this.add.image(1090, 512, 'music-bells').setDisplaySize(190, 190).setDepth(22);
-    gameText(this, 1090, 618, '탬버린', {
-        fontFamily: FONT,
-        fontSize: UI.note,
-        color: '#7c2d12',
-        stroke: '#ffffff',
-        strokeThickness: 5,
-      })
-      .setOrigin(0.5)
-      .setDepth(24);
-
-    const tambourineHit = this.add
-      .rectangle(1090, 520, 180, 216, 0xffffff, 0)
-      .setDepth(31)
-      .setInteractive();
-    tambourineHit.on('pointerdown', () => this.playTambourine());
-  }
-
-  private createProgress(): void {
-    for (let index = 0; index < 3; index += 1) {
-      const star = this.add
-        .image(604 + index * 36, 650, 'star')
-        .setDisplaySize(28, 28)
-        .setTintFill(0xcbd5e1)
-        .setAlpha(0.4)
-        .setDepth(40);
-      this.progress.push(star);
-    }
-  }
-
-  private createTargetHelpers(): void {
-    this.targetHalo = this.add.graphics().setDepth(28);
-    this.targetArrow = gameText(this, 0, 0, '▼', {
-        fontFamily: FONT,
-        fontSize: '26px',
-        color: '#14507a',
-        stroke: '#ffffff',
-        strokeThickness: 6,
-      })
-      .setOrigin(0.5)
-      .setDepth(70)
-      .setVisible(false);
-    this.targetHalo.setAlpha(1);
-  }
-
-  private createSongChips(): void {
-    this.noteChipLayer = this.add.container(640, 302).setDepth(50);
-  }
-
-  private createHudButtons(): void {
-    new Button(this, 1100, 148, 210, UI.toolHeight, '다른 노래', () => {
-      this.openSongbookPanel();
-    }, {
-      fill: 0xffffff,
-      hoverFill: 0xe0f2fe,
-      textColor: '#14507a',
-      fontSize: UI.tool,
-      strokeColor: 0xbfe3f7,
-      strokeWidth: 3,
-      radius: 20,
-    }).setDepth(100);
-
-    this.freeButton = new Button(this, 1100, 228, 210, UI.toolHeight, '자유 연주', () => {
-      this.toggleFreeMode();
-    }, {
-      fill: 0xffffff,
-      hoverFill: 0xe0f2fe,
-      textColor: '#14507a',
-      fontSize: UI.tool,
-      strokeColor: 0xbfe3f7,
-      strokeWidth: 3,
-      radius: 20,
-    }).setDepth(100);
-    this.updateFreeButton();
-  }
-
-  private updateFreeButton(): void {
-    this.freeButton?.setLabel(this.songMode ? '자유 연주' : '노래 따라 하기');
-  }
-
-  private stepColor(step: SongStep): number {
-    if (typeof step === 'number') {
-      return BAR_COLORS[step] ?? 0xfacc15;
-    }
-    return step === 'drum' ? 0xf87171 : 0xf5c242;
-  }
-
-  private renderSongChips(): void {
-    const oldRoots = this.noteChips.map((chip) => chip.root);
-    if (oldRoots.length > 0) {
-      this.tweens.killTweensOf(oldRoots);
-    }
-    this.noteChipLayer.removeAll(true);
-    this.noteChips = [];
-    const song = SONGS[this.songIndex];
-    const total =
-      song.steps.length * CHIP_SIZE + (song.steps.length - 1) * CHIP_GAP;
-    const startX = -(total - CHIP_SIZE) / 2;
-    song.steps.forEach((step, index) => {
-      const x = startX + index * (CHIP_SIZE + CHIP_GAP);
-      const root = this.add.container(x, 0);
-      const bg = this.add.graphics();
-      const label = typeof step === 'number'
-        ? gameText(this, 0, 0, NOTE_LABELS[step], {
-          fontFamily: FONT, fontSize: '21px', color: '#475569',
-        }).setOrigin(0.5).fitTo(CHIP_SIZE - 6)
-        : this.add.image(0, 0, step === 'drum' ? 'music-drum' : 'music-bells')
-          .setDisplaySize(36, 36);
-      root.add([bg, label]);
-      this.noteChipLayer.add(root);
-      this.noteChips.push({ root, bg, label });
-    });
-    this.updateSongChips();
-  }
-
-  private updateSongChips(): void {
-    const song = SONGS[this.songIndex];
-    this.noteChips.forEach((chip, index) => {
-      const step = song.steps[index];
-      if (step === undefined) {
-        return;
-      }
-      const color = this.stepColor(step);
-      this.tweens.killTweensOf(chip.root);
-      chip.root.setScale(1);
-      chip.bg.clear();
-      const done = index < this.songStep;
-      const current =
-        index === this.songStep &&
-        this.songMode &&
-        !this.songPaused &&
-        !this.completed;
-      if (done) {
-        chip.bg.fillStyle(0xdcfce7, 0.95);
-        chip.bg.fillRoundedRect(
-          -CHIP_SIZE / 2,
-          -CHIP_HEIGHT / 2,
-          CHIP_SIZE,
-          CHIP_HEIGHT,
-          13,
-        );
-        chip.bg.lineStyle(3, 0x22c55e, 0.7);
-        chip.bg.strokeRoundedRect(
-          -CHIP_SIZE / 2,
-          -CHIP_HEIGHT / 2,
-          CHIP_SIZE,
-          CHIP_HEIGHT,
-          13,
-        );
-        if (chip.label instanceof Phaser.GameObjects.Text) chip.label.setColor('#15803d');
-        chip.label.setAlpha(0.8);
-      } else if (current) {
-        chip.bg.fillStyle(color, 1);
-        chip.bg.fillRoundedRect(
-          -CHIP_SIZE / 2,
-          -CHIP_HEIGHT / 2,
-          CHIP_SIZE,
-          CHIP_HEIGHT,
-          13,
-        );
-        chip.bg.lineStyle(3, 0xffffff, 0.95);
-        chip.bg.strokeRoundedRect(
-          -CHIP_SIZE / 2,
-          -CHIP_HEIGHT / 2,
-          CHIP_SIZE,
-          CHIP_HEIGHT,
-          13,
-        );
-        if (chip.label instanceof Phaser.GameObjects.Text) chip.label.setColor('#ffffff');
-        chip.label.setAlpha(1);
-        chip.root.setScale(1.08);
-        this.tweens.add({
-          targets: chip.root,
-          scaleX: 1.16,
-          scaleY: 1.16,
-          duration: 420,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut',
-        });
-      } else {
-        chip.bg.fillStyle(0xffffff, 0.9);
-        chip.bg.fillRoundedRect(
-          -CHIP_SIZE / 2,
-          -CHIP_HEIGHT / 2,
-          CHIP_SIZE,
-          CHIP_HEIGHT,
-          13,
-        );
-        chip.bg.lineStyle(2, color, 0.45);
-        chip.bg.strokeRoundedRect(
-          -CHIP_SIZE / 2,
-          -CHIP_HEIGHT / 2,
-          CHIP_SIZE,
-          CHIP_HEIGHT,
-          13,
-        );
-        if (chip.label instanceof Phaser.GameObjects.Text) chip.label.setColor('#475569');
-        chip.label.setAlpha(1);
-      }
-    });
-  }
-
-  private updateProgressStars(): void {
-    this.progress.forEach((star, index) => {
-      const done = this.completedSongs[index] ?? false;
-      const current =
-        index === this.songIndex &&
-        this.songMode &&
-        !done &&
-        !this.completed;
-      star.setTintFill(done ? 0xfacc15 : current ? 0xfff3bf : 0xcbd5e1);
-      star.setAlpha(done ? 1 : current ? 0.85 : 0.4);
-      const size = current ? 32 : 28;
-      star.setDisplaySize(size, size);
-    });
-  }
-
-  private clearTargetHighlight(): void {
-    this.targetPulseTween?.stop();
-    this.targetPulseTween = null;
-    this.targetHalo.clear();
-    this.targetHalo.setAlpha(1);
-    this.targetArrow.setVisible(false).setAlpha(1).setScale(1);
-  }
-
-  private highlightTarget(step: SongStep | undefined): void {
-    this.clearTargetHighlight();
-    if (
-      step === undefined ||
-      !this.songMode ||
-      this.songPaused ||
-      this.completed
-    ) {
-      return;
-    }
-    if (typeof step === 'number') {
-      const bar = this.bars[step];
-      this.targetHalo.lineStyle(6, 0xfff7c2, 0.95);
-      this.targetHalo.strokeRoundedRect(
-        bar.x - 42,
-        558 - bar.height - 6,
-        84,
-        bar.height + 12,
-        22,
-      );
-      this.targetArrow
-        .setPosition(bar.x, 558 - bar.height - 14)
-        .setText('▼')
-        .setVisible(true);
-    } else if (step === 'drum') {
-      this.targetHalo.lineStyle(6, 0xfff1c2, 0.95);
-      this.targetHalo.strokeRoundedRect(64, 432, 172, 176, 30);
-      this.targetArrow.setPosition(150, 420).setText('▼').setVisible(true);
-    } else {
-      this.targetHalo.lineStyle(6, 0xfff1c2, 0.95);
-      this.targetHalo.strokeRoundedRect(998, 390, 184, 236, 38);
-      this.targetArrow.setPosition(1090, 380).setText('▼').setVisible(true);
-    }
-    this.targetPulseTween = this.tweens.add({
-      targets: [this.targetHalo, this.targetArrow],
-      alpha: { from: 0.55, to: 1 },
-      duration: 450,
-      yoyo: true,
-      repeat: -1,
-    });
-  }
-
-  private cancelStepPreview(): void {
-    this.stepPreviewEvent?.remove(false);
-    this.stepPreviewEvent = null;
-    this.guideToken += 1;
-  }
-
-  private previewTarget(step: SongStep | undefined): void {
-    this.cancelStepPreview();
-    if (
-      step === undefined ||
-      !this.songMode ||
-      this.songPaused ||
-      this.completed
-    ) {
-      return;
-    }
-    const token = this.guideToken;
-    this.stepPreviewEvent = this.time.delayedCall(240, () => {
-      if (
-        token !== this.guideToken ||
-        !this.songMode ||
-        this.songPaused ||
-        this.completed
-      ) {
-        return;
-      }
-      if (typeof step === 'number') {
-        this.synth.note(step, 0.35);
-      } else if (step === 'drum') {
-        this.synth.drum(0.32);
-      } else {
-        this.synth.tambourine(0.32);
-      }
-    });
-  }
-
-  private getCurrentStep(): SongStep | undefined {
-    if (!this.songMode || this.songPaused || this.completed) {
-      return undefined;
-    }
-    return SONGS[this.songIndex].steps[this.songStep];
-  }
-
-  private startSong(index: number): void {
+  private startSong(index: number) {
+    this.stopPlayback();
     this.closeCompletionPanel();
     this.closeSongbookPanel();
-    this.cancelStepPreview();
     this.songMode = true;
     this.songPaused = false;
-    this.songIndex = Phaser.Math.Clamp(index, 0, SONGS.length - 1);
+    this.songIndex = index;
     this.songStep = 0;
-    const song = SONGS[this.songIndex];
-    this.songTitle.setText(song.title);
-    this.prompt.setText('빛나는 곳을 눌러요!');
-    Voice.speak('반짝이는 곳을 톡 눌러 봐.');
-    this.noteChipLayer.setVisible(true);
-    this.renderSongChips();
-    this.updateProgressStars();
-    this.updateFreeButton();
-    const expected = song.steps[0];
-    this.highlightTarget(expected);
-    this.previewTarget(expected);
+    this.enterMode();
   }
 
-  private toggleFreeMode(): void {
-    if (this.completed || this.songPaused) {
+  private enterMode() {
+    this.freeButton.setLabel(this.songMode ? '자유 연주' : '노래 따라 하기');
+    if (this.songMode) Voice.speak('반짝이는 곳을 톡 눌러 봐.');
+    else Voice.speakId('music-free-play');
+    this.refresh();
+  }
+
+  private drawScore(index?: number) {
+    const song = SONGS[this.songIndex];
+    const steps = this.songMode ? song.steps : this.recording.strikes.map(hit => hit.step);
+    const cursor = index ?? (this.songMode ? this.songStep : steps.length);
+    this.score.display(this.songMode ? song.title : '자유 연주', this.completedSongs, steps, cursor);
+    const rainbow = this.songMode && song.id === 'rainbow-song';
+    this.band.showRainbow(rainbow ? (index === undefined ? cursor : cursor + 1) / steps.length : 0);
+  }
+
+  private refresh() {
+    if (this.blocked) return;
+    const sound = SaveManager.getSettings().sfx;
+    const recorded = this.recording.strikes.length > 0;
+    this.soundButton.setVisible(!sound);
+    this.clearButton.setVisible(!this.songMode && recorded);
+    this.listenButton.setEnabled(sound && (this.songMode || recorded));
+    this.listenButton.setLabel(this.songMode ? '들어 보기' : '내 연주 듣기');
+    this.drawScore();
+    this.preview?.remove();
+    if (!this.songMode) {
+      this.band.highlight();
+      this.prompt.setText(recorded ? '건반을 옆으로 쓸어 봐!' : '동물 친구도 눌러 봐!');
       return;
     }
-    this.closeSongbookPanel();
-    AudioManager.sfx('click');
-    if (this.songMode) {
-      this.songMode = false;
-      this.cancelStepPreview();
-      this.clearTargetHighlight();
-      this.noteChipLayer.setVisible(false);
-      this.songTitle.setText('자유 연주');
-      this.prompt.setText('마음대로 악기를 눌러요!');
-      Voice.speakId('music-free-play');
-      this.updateProgressStars();
-    } else {
-      this.songMode = true;
-      const song = SONGS[this.songIndex];
-      this.songTitle.setText(song.title);
-      this.prompt.setText('빛나는 곳을 눌러요!');
-      Voice.speak('반짝이는 곳을 톡 눌러 봐.');
-      this.noteChipLayer.setVisible(true);
-      this.renderSongChips();
-      this.updateProgressStars();
-      const expected = song.steps[this.songStep];
-      this.highlightTarget(expected);
-      this.previewTarget(expected);
+    const target = SONGS[this.songIndex].steps[this.songStep];
+    this.band.highlight(target);
+    this.prompt.setText(this.songStep ? '잘했어요! 다음 음을 눌러요' : '빛나는 곳을 눌러요!');
+    this.preview = this.time.delayedCall(2600, () => {
+      this.band.hint();
+      this.synth.play(target, .45);
+    });
+  }
+
+  private strike(step: SongStep) {
+    if (this.blocked) return;
+    if (this.replay.length) this.stopPlayback();
+    this.synth.play(step);
+    this.band.play(step, this.songMode ? SONGS[this.songIndex].id : undefined);
+    if (!this.songMode) {
+      this.recording.record(step, this.time.now);
+      this.refresh();
+      return;
     }
-    this.updateFreeButton();
+
+    const song = SONGS[this.songIndex];
+    if (step !== song.steps[this.songStep]) {
+      this.refresh();
+      this.prompt.setText('빛나는 곳을 눌러요!');
+      this.band.hint();
+      return;
+    }
+    this.songStep++;
+    if (this.songStep < song.steps.length) {
+      this.refresh();
+      return;
+    }
+    this.band.cancelSwipe();
+    this.songPaused = true;
+    this.completedSongs[this.songIndex] = true;
+    this.preview?.remove();
+    this.band.highlight();
+    this.drawScore();
+    this.prompt.setText('곡을 완성했어요!');
+    this.spawnCelebrationStars();
+    this.time.delayedCall(480, () => {
+      AudioManager.sfx('happy');
+      this.showCompletionPanel();
+    });
+  }
+
+  private stopPlayback() {
+    this.band.cancelSwipe();
+    this.preview?.remove();
+    this.preview = undefined;
+    this.replay.forEach(event => event.remove());
+    this.replay = [];
+    this.synth.stop();
+  }
+
+  private togglePlayback() {
+    if (this.blocked) return;
+    if (this.replay.length) {
+      this.stopPlayback();
+      this.refresh();
+      return;
+    }
+    const hits: Strike[] = this.songMode
+      ? SONGS[this.songIndex].steps.map((step, i) => ({ step, at: i * 400 }))
+      : this.recording.strikes.slice();
+    if (!hits.length) return;
+    this.stopPlayback();
+    Voice.stop();
+    this.listenButton.setLabel('멈추기');
+    this.prompt.setText(this.songMode ? '동물 친구들의 연주를 들어 봐!' : '내 연주를 들어 봐!');
+    this.replay = hits.map(({ step, at }, i) => this.time.delayedCall(at, () => {
+      this.band.highlight(step);
+      this.drawScore(i);
+      this.band.play(step, this.songMode ? SONGS[this.songIndex].id : undefined);
+      this.synth.play(step);
+    }));
+    this.replay.push(this.time.delayedCall(hits[hits.length - 1].at + 650, () => {
+      this.replay = [];
+      this.refresh();
+    }));
   }
 
   private openSongbookPanel(): void {
     if (this.songbookPanel || this.songPaused || this.completed) {
       return;
     }
+    this.stopPlayback();
+    this.band.highlight();
     AudioManager.sfx('click');
     const panel = this.add.container(0, 0).setDepth(2000);
     Voice.speakId('start-music');
     const overlay = this.add
       .rectangle(640, 360, VIEW.width, VIEW.height, 0x0f172a, 0.35)
       .setInteractive();
-    overlay.on('pointerdown', () => this.closeSongbookPanel());
+    overlay.on('pointerdown', () => this.dismissSongbook());
     const card = this.add.container(640, 360);
     const bg = this.add.graphics();
     drawToyPanel(bg, -430, -274, 860, 548, 36, PASTEL.cream);
@@ -647,7 +302,7 @@ export class MusicScene extends BaseGameScene {
       UI.actionWidth,
       UI.actionHeight,
       '닫기',
-      () => this.closeSongbookPanel(),
+      () => this.dismissSongbook(),
       {
         fill: 0xb9daf8,
         hoverFill: 0xd9ecfc,
@@ -667,140 +322,9 @@ export class MusicScene extends BaseGameScene {
     this.songbookPanel = null;
   }
 
-  private handleWrongStep(): void {
-    this.prompt.setText('빛나는 곳을 눌러요!');
-    if (this.targetArrow.visible) {
-      this.tweens.add({
-        targets: this.targetArrow,
-        scaleX: 1.35,
-        scaleY: 1.35,
-        duration: 120,
-        yoyo: true,
-        ease: 'Quad.easeOut',
-      });
-    }
-    this.previewTarget(this.getCurrentStep());
-  }
-
-  private checkGuidedInput(actual: SongStep): void {
-    if (!this.songMode || this.songPaused || this.completed) {
-      return;
-    }
-    const expected = this.getCurrentStep();
-    if (expected === undefined) {
-      return;
-    }
-    if (expected === actual) {
-      this.spawnStepSparkle(actual);
-      this.advanceSongStep();
-    } else {
-      this.handleWrongStep();
-    }
-  }
-
-  private advanceSongStep(): void {
-    this.cancelStepPreview();
-    const song = SONGS[this.songIndex];
-    this.songStep += 1;
-    this.updateSongChips();
-    if (this.songStep >= song.steps.length) {
-      this.completeSong();
-      return;
-    }
-    this.prompt.setText('잘했어요! 다음 음을 눌러요');
-    const expected = song.steps[this.songStep];
-    this.highlightTarget(expected);
-    this.previewTarget(expected);
-  }
-
-  private playBar(index: number): void {
-    if (this.completed) {
-      return;
-    }
-    const bar = this.bars[index];
-    this.synth.note(index);
-    this.tweens.add({
-      targets: bar.graphics,
-      scaleY: 0.94,
-      duration: 70,
-      yoyo: true,
-      ease: 'Quad.easeOut',
-    });
-    this.tweens.add({
-      targets: bar.glow,
-      alpha: 0.95,
-      duration: 90,
-      yoyo: true,
-      hold: 90,
-      onComplete: () => bar.glow.setAlpha(0),
-    });
-    this.popNote(bar.x, 558 - bar.height - 10, bar.color, '♪');
-    this.danceAnimals();
-    this.checkGuidedInput(index);
-  }
-
-  private playDrum(): void {
-    if (this.completed) {
-      return;
-    }
-    this.synth.drum();
-    this.danceAnimals();
-    this.popNote(150, 440, 0xef4444, '북');
-    this.checkGuidedInput('drum');
-  }
-
-  private playTambourine(): void {
-    if (this.completed) {
-      return;
-    }
-    this.synth.tambourine();
-    this.danceAnimals();
-    this.popNote(1090, 420, 0xf5c242, '탬버린');
-    this.checkGuidedInput('tambourine');
-  }
-
-  private spawnStepSparkle(step: SongStep): void {
-    if (typeof step === 'number') {
-      const bar = this.bars[step];
-      this.popStar(bar.x, 558 - bar.height - 26, bar.color);
-    } else if (step === 'drum') {
-      this.popStar(150, 438, 0xef6a5b);
-    } else {
-      this.popStar(1090, 408, 0xf5c242);
-    }
-  }
-
-  private popStar(x: number, y: number, color: number): void {
-    const star = this.add
-      .image(x, y, 'star')
-      .setDisplaySize(26, 26)
-      .setTint(color)
-      .setDepth(85);
-    this.tweens.add({
-      targets: star,
-      y: y - 46,
-      x: x + Phaser.Math.Between(-18, 18),
-      scale: 14 / star.width,
-      alpha: 0,
-      angle: 180,
-      duration: 520,
-      ease: 'Quad.easeOut',
-      onComplete: () => star.destroy(),
-    });
-  }
-
-  private completeSong(): void {
-    this.songPaused = true;
-    this.cancelStepPreview();
-    this.clearTargetHighlight();
-    this.completedSongs[this.songIndex] = true;
-    this.updateProgressStars();
-    this.updateSongChips();
-    this.prompt.setText('곡을 완성했어요!');
-    AudioManager.sfx('happy');
-    this.danceAnimals();
-    this.spawnCelebrationStars();
-    this.showCompletionPanel();
+  private dismissSongbook() {
+    this.closeSongbookPanel();
+    this.refresh();
   }
 
   private showCompletionPanel(): void {
@@ -842,7 +366,8 @@ export class MusicScene extends BaseGameScene {
         radius: 20,
       },
     );
-    panel.add([bg, title, subtitle, nextButton]);
+    const overlay = this.add.rectangle(0, -10, VIEW.width, VIEW.height, 0x18224a, .3).setInteractive();
+    panel.add([overlay, bg, title, subtitle, nextButton]);
     this.completionPanel = panel;
   }
 
@@ -902,8 +427,7 @@ export class MusicScene extends BaseGameScene {
     }
     this.completed = true;
     stageGameReward('music');
-    this.cancelStepPreview();
-    this.clearTargetHighlight();
+    this.stopPlayback();
     this.closeCompletionPanel();
     this.closeSongbookPanel();
     AudioManager.sfx('success');
@@ -916,76 +440,6 @@ export class MusicScene extends BaseGameScene {
         emoji: '🎵',
         accent: 0x10b981,
       });
-    });
-  }
-
-  private showSoundHintIfMuted(): void {
-    if (SaveManager.getSettings().sfx) {
-      return;
-    }
-    const hint = new Button(this, 1100, 308, 210, UI.toolHeight, '소리 켜기', () => {
-      SaveManager.setSettings({ sfx: true });
-      AudioManager.setSfxMuted(false);
-      WebAudioBus.unlock();
-      WebAudioBus.note(3);
-      hint.destroy();
-    }, {
-      fill: 0xfff0c8,
-      hoverFill: 0xfff8de,
-      textColor: '#7c4a03',
-      fontSize: UI.tool,
-      strokeColor: 0xf0c56a,
-      strokeWidth: 2,
-      radius: 18,
-    }).setDepth(120);
-  }
-
-  private danceAnimals(): void {
-    this.animals.forEach((animal, index) => {
-      const restScaleX = animal.getData('restScaleX') as number;
-      const restScaleY = animal.getData('restScaleY') as number;
-      const previous = this.danceTweens.get(animal);
-      if (previous) {
-        previous.stop();
-        this.danceTweens.delete(animal);
-      }
-      animal.setScale(restScaleX, restScaleY);
-      const tween = this.tweens.add({
-        targets: animal,
-        scaleX: restScaleX * ANIMAL_DANCE_SCALE,
-        scaleY: restScaleY * ANIMAL_DANCE_SCALE,
-        duration: 120,
-        yoyo: true,
-        delay: index * 30,
-        ease: 'Quad.easeOut',
-        onComplete: () => {
-          if (this.danceTweens.get(animal) === tween) {
-            animal.setScale(restScaleX, restScaleY);
-            this.danceTweens.delete(animal);
-          }
-        },
-      });
-      this.danceTweens.set(animal, tween);
-    });
-  }
-
-  private popNote(x: number, y: number, color: number, glyph: string): void {
-    const note = gameText(this, x, y, glyph, {
-        fontFamily: FONT,
-        fontSize: '32px',
-        color: `#${color.toString(16).padStart(6, '0')}`,
-        stroke: '#ffffff',
-        strokeThickness: 4,
-      })
-      .setOrigin(0.5)
-      .setDepth(80);
-    this.tweens.add({
-      targets: note,
-      y: y - 60,
-      alpha: 0,
-      duration: 500,
-      ease: 'Quad.easeOut',
-      onComplete: () => note.destroy(),
     });
   }
 }

@@ -36,10 +36,4 @@ export const BAR_COLORS = [
   0xef4444, 0xfb923c, 0xfacc15, 0x4ade80,
   0x38bdf8, 0x60a5fa, 0xa78bfa, 0xf472b6,
 ];
-export const BAR_HEIGHTS = [206, 192, 178, 164, 150, 136, 122, 108];
 export const NOTE_LABELS = ['도', '레', '미', '파', '솔', '라', '시', '도'];
-export const ANIMAL_SIZE = 92;
-export const ANIMAL_DANCE_SCALE = 1.07;
-export const CHIP_SIZE = 44;
-export const CHIP_HEIGHT = 38;
-export const CHIP_GAP = 8;

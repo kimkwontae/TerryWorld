@@ -188,95 +188,11 @@ class WebAudioBusImpl {
     shimmer.stop(now + 0.5);
   }
 
-  drum(volume = 1): void {
-    if (!SaveManager.getSettings().sfx) {
-      return;
-    }
+  /** Share Android's unlocked context and noise sample, but keep the concert mix local. */
+  concertSource() {
+    if (!SaveManager.getSettings().sfx) return;
     const context = this.ensureContext();
-    if (!context || !this.master || !this.noise) {
-      return;
-    }
-    const now = context.currentTime;
-    const gainScale = Math.max(0.001, Math.min(1, volume));
-
-    // Low body: the part you feel on a larger speaker.
-    const body = context.createOscillator();
-    const bodyGain = context.createGain();
-    body.type = 'sine';
-    body.frequency.setValueAtTime(175, now);
-    body.frequency.exponentialRampToValueAtTime(82, now + 0.12);
-    bodyGain.gain.setValueAtTime(0.0001, now);
-    bodyGain.gain.exponentialRampToValueAtTime(0.5 * gainScale, now + 0.005);
-    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
-    body.connect(bodyGain).connect(this.master);
-    body.start(now);
-    body.stop(now + 0.28);
-
-    // Mid snap: makes the drum audible even on a tiny phone speaker.
-    const snap = context.createOscillator();
-    const snapGain = context.createGain();
-    snap.type = 'triangle';
-    snap.frequency.setValueAtTime(320, now);
-    snap.frequency.exponentialRampToValueAtTime(180, now + 0.055);
-    snapGain.gain.setValueAtTime(0.0001, now);
-    snapGain.gain.exponentialRampToValueAtTime(0.17 * gainScale, now + 0.003);
-    snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
-    snap.connect(snapGain).connect(this.master);
-    snap.start(now);
-    snap.stop(now + 0.11);
-
-    // Skin/click transient: gives the attack a crisp edge.
-    const click = context.createBufferSource();
-    click.buffer = this.noise;
-    const clickFilter = context.createBiquadFilter();
-    clickFilter.type = 'bandpass';
-    clickFilter.frequency.value = 1400;
-    clickFilter.Q.value = 0.8;
-    const clickGain = context.createGain();
-    clickGain.gain.setValueAtTime(0.0001, now);
-    clickGain.gain.exponentialRampToValueAtTime(0.24 * gainScale, now + 0.002);
-    clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
-    click.connect(clickFilter).connect(clickGain).connect(this.master);
-    click.start(now);
-    click.stop(now + 0.07);
-  }
-
-  tambourine(volume = 1): void {
-    if (!SaveManager.getSettings().sfx || !this.noise) {
-      return;
-    }
-    const context = this.ensureContext();
-    if (!context || !this.master) {
-      return;
-    }
-    const now = context.currentTime;
-    const gainScale = Math.max(0.001, Math.min(1, volume));
-    const source = context.createBufferSource();
-    source.buffer = this.noise;
-
-    // Body of the jingles plus a high shimmer layer for clarity.
-    const bodyFilter = context.createBiquadFilter();
-    bodyFilter.type = 'highpass';
-    bodyFilter.frequency.value = 3200;
-    bodyFilter.Q.value = 0.7;
-    const bodyGain = context.createGain();
-    bodyGain.gain.setValueAtTime(0.0001, now);
-    bodyGain.gain.exponentialRampToValueAtTime(0.26 * gainScale, now + 0.004);
-    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
-
-    const shimmerFilter = context.createBiquadFilter();
-    shimmerFilter.type = 'bandpass';
-    shimmerFilter.frequency.value = 6800;
-    shimmerFilter.Q.value = 1.1;
-    const shimmerGain = context.createGain();
-    shimmerGain.gain.setValueAtTime(0.0001, now);
-    shimmerGain.gain.exponentialRampToValueAtTime(0.14 * gainScale, now + 0.002);
-    shimmerGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
-
-    source.connect(bodyFilter).connect(bodyGain).connect(this.master);
-    source.connect(shimmerFilter).connect(shimmerGain).connect(this.master);
-    source.start(now);
-    source.stop(now + 0.23);
+    if (context && this.noise) return { context, noise: this.noise, frequencies: FREQUENCIES };
   }
 
   /** Springy toy-button bounce for the animal hospital. */
