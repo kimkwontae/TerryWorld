@@ -158,6 +158,7 @@
       "pot"
     ],
     "blocks": [
+      "mart-ball",
       "icon-blocks",
       "stack-block-circle",
       "stack-block-roof",

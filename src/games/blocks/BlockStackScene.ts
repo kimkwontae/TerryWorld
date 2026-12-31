@@ -1,471 +1,377 @@
-import { Voice } from '../../systems/Voice';
-import { stageGameReward } from '../../systems/RewardManager';
-import { gameText } from '../../ui/gameText';
-import { UI, FONT } from '../../ui/theme';
 import Phaser from 'phaser';
 import { BaseGameScene } from '../BaseGameScene';
 import { SCENE_KEYS } from '../../game/events';
 import { applyViewportCamera } from '../../game/viewport';
 import { setBackdrop } from '../../game/backdrop';
-import { AudioManager } from '../../systems/AudioManager';
-import { ScenePointerGesture } from '../../systems/ScenePointerGesture';
-import { PASTEL } from '../../ui/isometric';
-import { drawToyPanel } from '../../ui/toyPanel';
-import { Button } from '../../ui/Button';
-import { SaveManager } from '../../systems/SaveManager';
 import { firstStickerCount } from '../../game/firstSticker';
+import { AudioManager } from '../../systems/AudioManager';
+import { stageGameReward } from '../../systems/RewardManager';
+import { SaveManager } from '../../systems/SaveManager';
+import { ScenePointerGesture } from '../../systems/ScenePointerGesture';
+import { withinTouchSlop } from '../../systems/touch';
+import { Voice } from '../../systems/Voice';
+import { WebAudioBus } from '../../systems/WebAudioBus';
+import { createStickerBadge } from '../../ui/StickerCelebration';
+import { Button } from '../../ui/Button';
+import { gameText } from '../../ui/gameText';
+import { UI, INK } from '../../ui/theme';
+import { drawToyPanel } from '../../ui/toyPanel';
+import { blocks, builds, floor, matchSlot, nextBuild, shapes, texture, trayX, type Shape } from './builds';
+import { FreeTower } from './FreeTower';
+import { miniature, ToyStage } from './ToyStage';
 
-interface BlockType {
-  key: string;
-  label: string;
-  width: number;
-  height: number;
-  shape?: 'circle' | 'roof';
-  topWidth?: number;
-}
-
-const BLOCK_TYPES: BlockType[] = [
-  { key: 'wide', label: '긴 네모', width: 112, height: 50 },
-  { key: 'square', label: '네모', width: 74, height: 74 },
-  { key: 'triangle', label: '세모', width: 92, height: 74, shape: 'roof' },
-  { key: 'circle', label: '동그라미', width: 68, height: 68, shape: 'circle' },
-  { key: 'roof', label: '지붕', width: 100, height: 60, shape: 'roof', topWidth: 52 },
-  { key: 'tall', label: '키 큰 네모', width: 62, height: 98 },
-];
-
-const PLATFORM_TOP = 545;
-const TRAY_Y = 644;
-const STAR_RADIUS = 28;
-const BUILD_AREA = new Phaser.Geom.Rectangle(150, 132, 888, PLATFORM_TOP - 132);
-const STACK_GOALS = [
-  { x: 640, y: 380, reach: 48, rabbitOffset: 0 },
-  { x: 552, y: 322, reach: 42, rabbitOffset: 0 },
-  { x: 728, y: 268, reach: 36, rabbitOffset: 0 },
-  { x: 552, y: 216, reach: 30, rabbitOffset: 62 },
-  { x: 736, y: 172, reach: 26, rabbitOffset: 72 },
-];
-
-function roofVertices({ width, height, topWidth = 0 }: BlockType): Phaser.Types.Math.Vector2Like[] {
-  const inset = (width - topWidth) / 2;
-  return topWidth
-    ? [{ x: inset, y: 0 }, { x: width - inset, y: 0 }, { x: width, y: height }, { x: 0, y: height }]
-    : [{ x: width / 2, y: 0 }, { x: width, y: height }, { x: 0, y: height }];
-}
+const trayY = 641;
+const guideX = 1071;
 
 export class BlockStackScene extends BaseGameScene {
   protected readonly toySet = 'scene-blocks';
-
-  private blocks: Phaser.Physics.Matter.Image[] = [];
   private gesture!: ScenePointerGesture;
-  private rabbit!: Phaser.GameObjects.Image;
-  private targetStar!: Phaser.GameObjects.Image;
-  private targetGroup!: Phaser.GameObjects.Container;
-  private targetMarker!: Phaser.GameObjects.Ellipse;
+  private tower!: FreeTower;
+  private toy?: ToyStage;
+  private progress: Set<number>[] = [];
   private stage = 0;
-  private transitioning = false;
-  private stageText!: Phaser.GameObjects.Text;
-  private stageStars: Phaser.GameObjects.Image[] = [];
-  private settledMs = 0;
-  private completed = false;
-  private lastBumpAt = 0;
-  private goalCount = STACK_GOALS.length;
+  private free = false;
+  private stars = 0;
+  private rewarded = false;
+  private goalCount = 1;
+  private movingOn = false;
+  private choices: Phaser.GameObjects.Graphics[] = [];
+  private medals: Phaser.GameObjects.Image[] = [];
+  private tray: Phaser.GameObjects.Graphics[] = [];
+  private shadow!: Phaser.GameObjects.Ellipse;
+  private finishTower!: Button;
+  private friend!: Phaser.GameObjects.Image;
+  private bubble!: Phaser.GameObjects.Container;
+  private request!: Phaser.GameObjects.Image;
+  private requestName!: Phaser.GameObjects.Text;
+  private prompt!: Phaser.GameObjects.Text;
+  private mode!: Button;
+  private action!: Button;
+  private ballButton!: Button;
+  private hand!: Phaser.GameObjects.Image;
+  private idle = 0;
 
   constructor() {
-    super({
-      key: 'BlockStackScene',
-      physics: {
-        matter: {
-          gravity: { x: 0, y: 1 },
-          debug: false,
-          enableSleeping: true,
-        },
-      },
-    });
+    super({ key: 'BlockStackScene', physics: {
+      matter: { gravity: { x: 0, y: 1 }, debug: false, enableSleeping: true },
+    } });
   }
 
-  create(): void {
+  create() {
     AudioManager.playMusic('park');
     applyViewportCamera(this);
     setBackdrop(this, 0xcbe9ff, 0xfff2e6);
-
-    this.blocks = [];
-    this.gesture = new ScenePointerGesture(this);
-    this.settledMs = 0;
-    this.completed = false;
-    this.transitioning = false;
-    this.stage = 0;
-    this.stageStars = [];
-    this.lastBumpAt = 0;
-    this.goalCount = firstStickerCount(
-      'blocks',
-      STACK_GOALS.length,
-      SaveManager.hasSticker('sticker-blocks'),
-    );
-
     this.setupCommonUi('블록 쌓기');
-    Voice.speakId('start-blocks');
-
-    gameText(this, 640, 124, '아래 블록을 끌어 별까지 쌓아요!', {
-        fontFamily: FONT,
-        fontSize: UI.tool,
-        color: '#14507a',
-        stroke: '#ffffff',
-        strokeThickness: 6,
-      })
-      .setOrigin(0.5)
-      .setDepth(1000);
-
-    this.rabbit = this.add
-      .image(0, -72, 'animal-rabbit')
-      .setDisplaySize(108, 108);
-    this.tweens.add({
-      targets: this.rabbit,
-      y: -80,
-      duration: 1600,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
+    this.gesture = new ScenePointerGesture(this);
+    this.progress = builds.map(() => new Set<number>());
+    this.choices = [];
+    this.medals = [];
+    this.tray = [];
+    this.toy = undefined;
+    this.stars = 0;
+    this.movingOn = this.rewarded = false;
+    this.goalCount = firstStickerCount('blocks', builds.length, SaveManager.hasSticker('sticker-blocks'));
+    this.tower = new FreeTower(this, (x, y) => {
+      this.stars++;
+      this.success(x, y);
+      this.refresh();
     });
-
-    this.targetStar = this.add
-      .image(0, 0, 'star')
-      .setTint(0xffd166)
-      .setDisplaySize(STAR_RADIUS * 2, STAR_RADIUS * 2)
-      .setAlpha(0.9);
-    this.targetGroup = this.add.container(0, 0, [this.targetStar, this.rabbit]).setDepth(40);
-    this.targetMarker = this.add.ellipse(0, PLATFORM_TOP + 5, 92, 14, 0xffffff, 0.45)
-      .setDepth(4);
-    this.tweens.add({
-      targets: this.targetStar,
-      angle: 360,
-      duration: 5000,
-      repeat: -1,
-      ease: 'Linear',
-    });
-
-    this.createPlatform();
+    this.prompt = gameText(this, 640, 119, '', {
+      fontSize: 28, color: '#14507a', stroke: '#ffffff', strokeThickness: 7,
+    }).setOrigin(.5).fitTo(605, 44).setDepth(50);
+    this.createChoices();
+    this.createGuide();
     this.createTray();
-    this.createStageIndicator();
-    this.setStage(0);
+    this.select(0);
+    Voice.speakId('start-blocks');
+  }
 
-    const world = this.matter.world;
-    world.on('collisionstart', this.onCollision, this);
-
-    new Button(this, 1130, TRAY_Y, 140, UI.toolHeight, '다시', () => {
-      this.resetTower();
-    }, {
-      fill: 0xffffff,
-      hoverFill: 0xe0f2fe,
-      textColor: '#14507a',
-      fontSize: UI.tool,
-      strokeColor: 0xbfe3f7,
-      strokeWidth: 3,
-      radius: 22,
-    }).setDepth(120);
-
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      world.off('collisionstart', this.onCollision, this);
+  private createChoices() {
+    const g = this.add.graphics().setDepth(41);
+    drawToyPanel(g, 58, 141, 265, 416, 29, 0xfff7e3);
+    builds.forEach((build, i) => {
+      const y = 189 + i * 80;
+      const bg = this.add.graphics().setDepth(42);
+      this.choices.push(bg);
+      miniature(this, build, 108, y).setDepth(43);
+      gameText(this, 209, y, build.title, { fontSize: 22, color: INK })
+        .setOrigin(.5).fitTo(126, 44).setDepth(43);
+      const medal = this.add.image(288, y, 'star').setDisplaySize(34, 34).setDepth(43);
+      this.medals.push(medal);
+      this.add.zone(190, y, 252, 79).setDepth(44).setInteractive({ useHandCursor: true })
+        .on('pointerdown', () => {
+          if (this.movingOn) return;
+          AudioManager.sfx('click');
+          this.select(i);
+          if (this.toy?.suggestion === -1) this.toy.animate();
+        });
     });
   }
 
-  update(_time: number, delta: number): void {
-    if (this.completed || this.transitioning) {
-      return;
-    }
-
-    this.blocks = this.blocks.filter((block) => {
-      if (!block.active || block.y > 730) {
-        block.destroy();
-        return false;
-      }
-      return true;
-    });
-
-    if (this.blocks.length === 0) {
-      this.settledMs = 0;
-      return;
-    }
-
-    const goal = STACK_GOALS[this.stage];
-    const reachedStar = this.blocks.some((block) => {
-      const { min, max } = (block.body as MatterJS.BodyType).bounds;
-      return min.y <= goal.y + STAR_RADIUS && max.y >= goal.y - STAR_RADIUS &&
-        min.x <= goal.x + goal.reach && max.x >= goal.x - goal.reach;
-    });
-    const calm = this.blocks.every((block) => {
-      const { x, y } = block.getVelocity();
-      return Math.abs(x) < 1.2 && Math.abs(y) < 1.2 && Math.abs(block.getAngularVelocity()) < 0.04;
-    });
-
-    if (reachedStar && calm && !this.gesture.active) {
-      this.settledMs += Math.min(delta, 50);
-      if (this.settledMs > 700) {
-        this.advanceStage();
-      }
-    } else {
-      this.settledMs = 0;
-    }
+  private createGuide() {
+    const button = (y: number, label: string, action: () => void, fill: number, art: { image?: string; icon?: 'play' } = {}) =>
+      new Button(this, guideX, y, 239, UI.toolHeight, label, action, {
+        ...art, fill, textColor: INK, strokeColor: 0xfff9ed, strokeWidth: 3,
+      }).setDepth(55);
+    this.mode = button(161, '자유 쌓기', () => {
+      if (this.movingOn) return;
+      this.select(this.stage, !this.free);
+      AudioManager.sfx('click');
+    }, 0x9cf1dd, { image: 'icon-blocks' });
+    this.ballButton = button(513, '공 굴리기', () => this.rollBall(), 0xffd66e, { image: 'mart-ball' });
+    this.action = button(513, '', () => {
+      if (this.movingOn) return;
+      this.gesture.cancel();
+      const next = nextBuild(this.progress, this.stage);
+      if (next < 0) this.finish();
+      else this.select(next);
+    }, 0xffd66e, { icon: 'play' });
+    this.shadow = this.add.ellipse(guideX, 513, 167, 30, 0x286090, .16).setDepth(39);
+    this.friend = this.add.image(guideX, 424, 'animal-rabbit').setDisplaySize(182, 182).setDepth(41)
+      .setInteractive({ useHandCursor: true });
+    const say = this.add.graphics();
+    say.fillStyle(0xffffff).fillTriangle(-19, 52, 19, 52, 0, 77);
+    say.fillRoundedRect(-96, -61, 192, 122, 29);
+    this.request = this.add.image(0, -13, texture('wide'));
+    this.requestName = gameText(this, 0, 38, '', { fontSize: 23, color: INK }).setOrigin(.5).fitTo(178);
+    this.bubble = this.add.container(guideX, 276, [say, this.request, this.requestName]).setDepth(50);
+    this.bubble.setSize(192, 122).setInteractive({ useHandCursor: true });
+    const help = () => {
+      if (this.gesture.active || this.movingOn) return;
+      if (this.free) this.rollBall();
+      else if (this.toy?.suggestion === -1) this.toy.animate();
+      else this.showHint();
+    };
+    this.friend.on('pointerdown', help);
+    this.bubble.on('pointerdown', help);
+    this.finishTower = button(266, '다 만들었어요!', () => {
+      if (this.free && this.stars === this.tower.total && !this.movingOn) this.finish();
+    }, 0x9cf1dd).setVisible(false);
+    this.hand = this.add.image(0, 0, 'help-hand').setOrigin(.32, .04)
+      .setDisplaySize(73, 86).setAngle(-12).setVisible(false).setDepth(95);
   }
 
-  private createStageIndicator(): void {
-    this.stageText = gameText(this, 1118, 238, '', {
-      stroke: '#ffffff', strokeThickness: 4,
-      fontFamily: FONT,
-      fontSize: '22px',
-      color: '#14507a',
-    }).setOrigin(0.5).setDepth(50);
-    for (let index = 0; index < this.goalCount; index += 1) {
-      this.stageStars.push(
-        this.add.image(1050 + index * 34, 286, 'star')
-          .setDisplaySize(24, 24)
-          .setTintFill(0xcbd5e1)
-          .setAlpha(0.38)
-          .setDepth(50),
-      );
-    }
-  }
-
-  private setStage(index: number): void {
+  private rollBall() {
+    if (this.movingOn || !this.free) return;
     this.gesture.cancel();
-    this.stage = index;
-    this.settledMs = 0;
-    const goal = STACK_GOALS[index];
-    this.targetGroup.setPosition(goal.x, goal.y);
-    this.rabbit.setX(goal.rabbitOffset);
-    this.targetMarker.setX(goal.x)
-      .setDisplaySize(goal.reach * 2, 14)
-      .setFillStyle(0xfff2c9)
-      .setStrokeStyle(2, 0x50617d, 0.35);
-    this.stageText.setText(`${index + 1}단계 / ${this.goalCount}`);
-    this.stageStars.forEach((star, starIndex) => {
-      const done = starIndex < index;
-      const current = starIndex === index;
-      star.setTintFill(done ? 0xfacc15 : current ? 0xffffff : 0xcbd5e1);
-      star.setAlpha(done || current ? 1 : 0.38);
-      star.setDisplaySize(current ? 28 : 24, current ? 28 : 24);
-    });
+    this.tower.roll();
+    this.refresh();
+    this.bounce();
   }
 
-  private advanceStage(): void {
-    if (this.transitioning || this.completed) {
-      return;
-    }
-    this.transitioning = true;
-    if (this.stage >= this.goalCount - 1) stageGameReward('blocks');
-    AudioManager.sfx('success');
-    this.showStageBanner(this.stage + 1);
-    Voice.speakId('success-blocks');
-    this.time.delayedCall(1150, () => {
-      if (this.stage >= this.goalCount - 1) {
-        this.finish();
-        return;
+  private createTray() {
+    drawToyPanel(this.add.graphics().setDepth(52), 66, 581, 961, 119, 30, 0xfff7df);
+    shapes.forEach((shape, i) => {
+      const x = trayX(i);
+      const { width, height, label } = blocks[shape];
+      const bg = this.add.graphics().setDepth(53);
+      this.tray.push(bg);
+      const scale = Math.min(117 / width, 59 / height);
+      this.add.image(x, trayY - 15, texture(shape)).setDisplaySize(width * scale, height * scale).setDepth(54);
+      gameText(this, x, trayY + 31, label, { fontSize: 23, color: INK })
+        .setOrigin(.5).fitTo(133, 29).setDepth(54);
+      this.add.zone(x, trayY, 155, 118).setDepth(60).setInteractive({ useHandCursor: true })
+        .on('pointerdown', (p: Phaser.Input.Pointer) => this.pick(p, shape));
+    });
+    new Button(this, 1134, trayY, 163, UI.toolHeight, '다시', () => {
+      if (this.movingOn) return;
+      AudioManager.sfx('click');
+      this.gesture.cancel();
+      if (this.free) {
+        this.tower.reset();
+        this.stars = 0;
+        this.refresh();
+      } else {
+        this.progress[this.stage].clear();
+        this.select(this.stage);
       }
-      this.resetTower();
-      this.setStage(this.stage + 1);
-      this.transitioning = false;
-    });
+    }, { icon: 'replay', fill: 0xffffff, strokeWidth: 3, strokeColor: 0xbfe3f7 }).setDepth(61);
   }
 
-  private showStageBanner(stage: number): void {
-    const banner = this.add.container(640, 350).setDepth(3200);
-    const g = this.add.graphics();
-    drawToyPanel(g, -250, -52, 500, 104, 28, PASTEL.cream);
-    g.lineStyle(4, 0xfacc15, 0.65);
-    g.strokeRoundedRect(-240, -42, 480, 84, 22);
-    const label = gameText(this, 0, 0, `${stage}단계 성공!`, {
-      fontFamily: FONT,
-      fontSize: '30px',
-      color: '#14507a',
-    }).setOrigin(0.5);
-    banner.add([g, label]);
-    this.tweens.add({
-      targets: banner,
-      alpha: 0,
-      y: 330,
-      delay: 700,
-      duration: 300,
-      onComplete: () => banner.destroy(),
-    });
+  private select(index: number, free = false) {
+    this.gesture.cancel();
+    this.toy?.destroy();
+    this.free = free;
+    this.stage = index;
+    this.tower.show(free);
+    this.toy = free ? undefined : new ToyStage(this, builds[index], this.progress[index]);
+    this.mode.setLabel(free ? '따라 만들기' : '자유 쌓기');
+    this.friend.setTexture(builds[index].friend).setDisplaySize(182, 182);
+    this.refresh();
   }
 
-  private createPlatform(): void {
-    this.matter.add.rectangle(640, PLATFORM_TOP + 15, 376, 30, {
-      isStatic: true,
-      friction: 0.95,
+  private refresh() {
+    this.hideHint();
+    const build = builds[this.stage];
+    const done = this.toy?.suggestion === -1;
+    const next = this.toy && !done ? build.pieces[this.toy.suggestion].shape : undefined;
+    const allDone = nextBuild(this.progress, this.stage) < 0;
+    this.choices.forEach((g, i) => {
+      const selected = !this.free && i === this.stage;
+      const y = 153 + 80 * i;
+      g.clear().fillStyle(selected ? 0xb9f7e1 : 0xffffff).fillRoundedRect(69, y, 243, 72, 18);
+      if (selected) g.lineStyle(4, 0x1bb89d).strokeRoundedRect(69, y, 243, 72, 18);
+      const earned = this.progress[i].size === builds[i].pieces.length;
+      this.medals[i].setAlpha(earned ? 1 : .23);
     });
-  }
-
-  private createTray(): void {
-    const tray = this.add.graphics().setDepth(50);
-    drawToyPanel(tray, 184, TRAY_Y - 48, 768, 96, 26, PASTEL.cream);
-    BLOCK_TYPES.forEach((type, index) => {
-      const { key, width, height, label } = type;
-      const texture = `stack-block-${key}`;
-      const x = 248 + index * 128;
-      const container = this.add.container(x, TRAY_Y).setDepth(60);
-      const halo = this.add.graphics();
-      halo.fillStyle(0xffffff, 0.9);
-      halo.fillRoundedRect(-57, -38, 114, 76, 18);
-      const fit = Math.min(80 / width, 45 / height);
-      const block = this.add
-        .image(0, -10, texture)
-        .setDisplaySize(width * fit, height * fit);
-      const name = gameText(this, 0, 24, label, {
-        fontFamily: FONT,
-        fontSize: UI.note,
-        color: '#475569',
-      }).setOrigin(0.5);
-      name.fitTo(108, 22);
-      container.add([halo, block, name]);
-      container.setSize(114, 76).setInteractive(
-        new Phaser.Geom.Rectangle(0, 0, 114, 76),
-        Phaser.Geom.Rectangle.Contains,
-      );
-      container.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-        this.pickBlock(pointer, type, texture);
-      });
+    this.tray.forEach((g, i) => {
+      const x = trayX(i), active = shapes[i] === next;
+      g.clear().fillStyle(active ? 0xffef98 : 0xffffff).fillRoundedRect(x - 72, trayY - 50, 144, 100, 20);
+      if (active) g.lineStyle(5, 0xf8ad25).strokeRoundedRect(x - 72, trayY - 50, 144, 100, 20);
     });
-  }
-
-  private pickBlock(
-    pointer: Phaser.Input.Pointer,
-    type: BlockType,
-    texture: string,
-  ): void {
-    if (this.completed || this.gesture.active) {
-      return;
+    this.action.setVisible(done);
+    this.ballButton.setVisible(this.free);
+    const towerDone = this.free && this.stars === this.tower.total;
+    this.finishTower.setVisible(towerDone);
+    this.bubble.setVisible(!done && !towerDone).setScale(this.free ? .83 : 1).setY(this.free ? 262 : 276);
+    this.tweens.killTweensOf(this.friend);
+    const size = this.free ? 144 : 182;
+    this.friend.setDisplaySize(size, size).setAngle(0).setY(done ? 356 : this.free ? 396 : 430);
+    this.shadow.setY(this.friend.y + size * .45);
+    if (next) {
+      const { width, height, label } = blocks[next];
+      const scale = Math.min(101 / width, 66 / height);
+      this.request.setTexture(texture(next)).setDisplaySize(width * scale, height * scale);
+      this.requestName.setText(label);
+      this.prompt.setText('같은 모양을 찾아 쌓아 봐!');
+    } else if (this.free) {
+      this.request.setTexture('star').setDisplaySize(61, 61);
+      this.requestName.setText(this.stars + ' / ' + this.tower.total);
+      this.prompt.setText(this.stars === this.tower.total ? '별을 모두 모았어요!' : '아래 블록을 끌어 별까지 쌓아요!');
+    } else {
+      this.prompt.setText('완성! 장난감을 눌러 봐!');
+      this.action.setLabel(allDone ? '다 만들었어요!' : '다음 장난감');
     }
-    const point = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
-    const preview = this.add.image(point.x, point.y, texture).setDepth(110).setAlpha(0.6);
-    const began = this.gesture.begin(pointer, {
+  }
+
+  private showHint() {
+    const toy = this.toy;
+    if (!toy || toy.suggestion < 0) return;
+    this.hideHint();
+    const piece = builds[this.stage].pieces[toy.suggestion];
+    const x = trayX(shapes.indexOf(piece.shape));
+    this.hand.setVisible(true).setPosition(x, 611);
+    this.tweens.add({ targets: this.hand, x: 640 + piece.x, y: floor + piece.y,
+      duration: 930, ease: 'Sine.inOut', delay: 270, hold: 480,
+      onComplete: () => this.hand.setVisible(false) });
+  }
+
+  private hideHint() {
+    this.idle = 0;
+    this.tweens.killTweensOf(this.hand);
+    this.hand.setVisible(false);
+  }
+
+  private pick(pointer: Phaser.Input.Pointer, shape: Shape) {
+    if (this.gesture.active || this.movingOn) return;
+    if (this.toy?.suggestion === -1) { this.toy.animate(); return; }
+    this.hideHint();
+    const start = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    const preview = this.add.image(start.x, start.y - 42, texture(shape)).setAlpha(.92).setDepth(90);
+    const tap = (x: number, y: number) => withinTouchSlop(start.x, start.y, x, y);
+    this.gesture.begin(pointer, {
       move: ({ x, y }) => {
-        const inside = BUILD_AREA.contains(x, y);
-        preview.setPosition(x, inside ? this.placementY(type, x, y) : y);
-        preview.setAlpha(inside ? 0.9 : 0.6);
+        preview.setPosition(x, y - 41);
+        if (y >= 578) return;
+        if (this.free) {
+          const point = this.tower.position(shape, { x, y });
+          preview.setPosition(point.x, Math.max(135, point.y));
+        } else {
+          const index = this.match(shape, x, y);
+          if (index >= 0) {
+            const p = builds[this.stage].pieces[index];
+            preview.setPosition(640 + p.x, floor + p.y).setDisplaySize(p.w, p.h);
+          } else preview.setScale(1);
+        }
       },
       release: ({ x, y }) => {
         preview.destroy();
-        if (BUILD_AREA.contains(x, y)) {
-          this.placeBlock(type, texture, x, this.placementY(type, x, y));
+        const quick = tap(x, y);
+        if (!quick && (y > 578 || y < 96 || x < 315 || x > 956)) return;
+        if (this.free) {
+          if (!this.tower.drop(shape, quick ? undefined : { x, y })) this.prompt.setText('공으로 와르르 무너뜨려 봐!');
+          return;
         }
+        const index = this.match(shape, quick ? undefined : x, y);
+        if (index < 0) {
+          this.showHint();
+          return;
+        }
+        this.place(index);
       },
       cancel: () => preview.destroy(),
     });
-    if (!began) {
-      preview.destroy();
+  }
+
+  private match(shape: Shape, x: number | undefined, y: number) {
+    return matchSlot(builds[this.stage].pieces, this.progress[this.stage], shape,
+      x === undefined ? undefined : { x: x - 640, y: y - floor });
+  }
+
+  private place(index: number) {
+    const toy = this.toy!;
+    const filled = this.progress[this.stage];
+    filled.add(index);
+    toy.refresh();
+    this.refresh();
+    this.bounce();
+    const p = builds[this.stage].pieces[index];
+    const piece = toy.images[index];
+    this.tweens.add({ targets: piece, scaleX: piece.scaleX * 1.09, scaleY: piece.scaleY * 1.09,
+      duration: 120, yoyo: true, ease: 'Quad.easeOut' });
+    AudioManager.sfx('pop');
+    WebAudioBus.note(filled.size - 1, .84);
+    this.spawnConfetti(640 + p.x, floor + p.y, 4);
+    if (toy.suggestion === -1) {
+      this.success(toy.star.x, toy.star.y);
+      toy.animate();
     }
   }
 
-  private placementY({ width, height }: BlockType, x: number, y: number): number {
-    const halfHeight = height / 2;
-    const halfWidth = width / 2;
-    let centerY = Math.min(y, PLATFORM_TOP - halfHeight - 1);
-    // Lift an overlapping drop onto the stack instead of spawning a body
-    // inside another one, which can send both pieces flying apart.
-    const obstacles = this.blocks.map((block) => (block.body as MatterJS.BodyType).bounds)
-      .sort((a, b) => b.min.y - a.min.y);
-    for (const { min, max } of obstacles) {
-      if (x + halfWidth > min.x && x - halfWidth < max.x &&
-          centerY + halfHeight > min.y && centerY - halfHeight < max.y) {
-        centerY = min.y - halfHeight - 1;
+  private bounce() {
+    this.tweens.killTweensOf(this.friend);
+    const y = this.shadow.y - this.friend.displayHeight * .45;
+    this.friend.setY(y).setAngle(0);
+    this.tweens.add({ targets: this.friend, y: y - 19, angle: -8, duration: 162, yoyo: true });
+  }
+
+  private success(x: number, y: number) {
+    const score = this.free ? this.stars :
+      builds.filter((build, i) => this.progress[i].size === build.pieces.length).length;
+    if (!this.rewarded && score >= this.goalCount) {
+      this.rewarded = true;
+      const reward = stageGameReward('blocks');
+      if (reward.isNew && reward.sticker) {
+        const badge = createStickerBadge(this, reward.sticker, 409, 195, 104).setDepth(78);
+        this.tweens.add({ targets: badge, y: 135, alpha: 0, delay: 1200, duration: 530,
+          onComplete: () => badge.destroy() });
       }
     }
-    return centerY;
+    this.spawnConfetti(x, y + 85, 14);
+    WebAudioBus.sparkle(.7);
+    if (!this.free || this.stars === 1 || this.stars === this.tower.total) Voice.speakId('success-blocks');
   }
 
-  private placeBlock(type: BlockType, texture: string, x: number, y: number): void {
-    let shape: Phaser.Types.Physics.Matter.MatterSetBodyConfig | undefined;
-    if (type.shape === 'circle') {
-      shape = { type: 'circle', radius: type.width / 2 };
-    } else if (type.shape === 'roof') {
-      shape = { type: 'fromVertices', verts: [roofVertices(type)] };
-    }
-    const block = this.matter.add.image(x, y, texture, undefined, {
-      shape,
-      friction: 0.88,
-      frictionStatic: 1,
-      restitution: 0.02,
-    }).setDepth(30);
-    // The preview is centered on the texture; Matter positions the center of mass.
-    block.setPosition(x + (block.originX - 0.5) * type.width, y + (block.originY - 0.5) * type.height);
-    AudioManager.sfx('whoosh');
-    this.blocks.push(block);
-  }
-
-  private onCollision(): void {
-    const now = this.time.now;
-    if (now - this.lastBumpAt < 140) {
-      return;
-    }
-    this.lastBumpAt = now;
-    AudioManager.sfx('bump');
-  }
-
-  private resetTower(): void {
-    if (this.completed) {
-      return;
-    }
-    AudioManager.sfx('click');
+  private finish() {
     this.gesture.cancel();
-    this.blocks.forEach((block) => block.destroy());
-    this.blocks = [];
-    this.settledMs = 0;
+    this.movingOn = true;
+    Voice.keepForSceneChange();
+    this.scene.start(SCENE_KEYS.RESULT, {
+      gameId: 'blocks', title: '블록 쌓기',
+      message: this.free ? '별을 모두 모았어요!' : '장난감 다섯 개를 만들었어요!',
+      emoji: '🧱', accent: 0x8b5cf6,
+    });
   }
 
-  private finish(): void {
-    if (this.completed) {
-      return;
+  update(time: number, delta: number) {
+    if (this.free) this.tower.update(time, delta, this.gesture.active);
+    else if (this.toy) {
+      this.toy.update(time, delta);
+      if (!this.gesture.active && this.toy.suggestion >= 0) {
+        this.idle += delta;
+        if (this.idle > 4600) this.showHint();
+      }
     }
-    this.completed = true;
-    AudioManager.sfx('success');
-    const rabbitScale = this.rabbit.scaleX;
-    this.tweens.add({
-      targets: this.rabbit,
-      y: this.rabbit.y - 26,
-      scaleX: rabbitScale * 1.12,
-      scaleY: rabbitScale * 1.12,
-      duration: 260,
-      yoyo: true,
-      repeat: 2,
-      ease: 'Quad.easeOut',
-    });
-    const starScale = this.targetStar.scaleX;
-    this.targetStar.setTint(0xffffff);
-    this.tweens.add({
-      targets: this.targetStar,
-      scaleX: starScale * 1.8,
-      scaleY: starScale * 1.8,
-      alpha: 0,
-      duration: 700,
-      ease: 'Quad.easeOut',
-    });
-
-    const banner = this.add.container(640, 350).setDepth(3200);
-    const g = this.add.graphics();
-    drawToyPanel(g, -260, -62, 520, 124, 28, PASTEL.cream);
-    g.lineStyle(5, 0x8b5cf6, 0.5);
-    g.strokeRoundedRect(-250, -52, 500, 104, 22);
-    const text = gameText(this, 0, 0, '토끼를 만났어요!', {
-        fontFamily: FONT,
-        fontSize: '32px',
-        color: '#4c1d95',
-      })
-      .setOrigin(0.5);
-    banner.add([g, text]);
-    this.spawnConfetti(640, 330, 14);
-
-    this.time.delayedCall(1500, () => {
-      Voice.keepForSceneChange();
-      this.scene.start(SCENE_KEYS.RESULT, {
-        gameId: 'blocks',
-        title: '블록 쌓기',
-        message: this.goalCount === 1
-          ? '별까지 블록을 쌓았어요!'
-          : '다섯 단계를 모두 통과했어요!',
-        emoji: '🧱',
-        accent: 0x8b5cf6,
-      });
-    });
   }
 
   private spawnConfetti(x: number, y: number, count: number): void {
@@ -475,11 +381,11 @@ export class BlockStackScene extends BaseGameScene {
       const star = this.add
         .image(x, y, 'star')
         .setTint(colors[index % colors.length])
-        .setDepth(3300)
+        .setDepth(45)
         .setDisplaySize(size, size);
       this.tweens.add({
         targets: star,
-        x: x + Phaser.Math.Between(-260, 260),
+        x: x + Phaser.Math.Between(-165, 165),
         y: y + Phaser.Math.Between(-130, 150),
         angle: Phaser.Math.Between(-180, 180),
         alpha: 0,
