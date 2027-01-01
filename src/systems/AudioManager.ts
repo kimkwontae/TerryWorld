@@ -10,7 +10,7 @@ type SfxName =
   | 'success'
   | 'horn'
   | 'coaster-hill' | 'coaster-drop' | 'coaster-loop'
-  | 'whoosh';
+  | 'firework' | 'whoosh';
 
 const MUSIC_FILES: Record<string, string> = {
   park: 'park',
@@ -35,6 +35,7 @@ const SFX_FILES: Record<SfxName, string> = {
   success: 'success',
   horn: 'horn',
   whoosh: 'whoosh',
+  firework: 'firework',
   'coaster-hill': 'coaster-hill',
   'coaster-drop': 'coaster-drop',
   'coaster-loop': 'coaster-loop',
@@ -43,12 +44,13 @@ const SFX_FILES: Record<SfxName, string> = {
 const MUSIC_VOLUME = 0.35;
 const SFX_VOLUME = 0.6;
 const SFX_VOLUME_OVERRIDES: Partial<Record<SfxName, number>> = {
-  horn: 1, 'coaster-hill': .46, 'coaster-drop': .5, 'coaster-loop': .47,
+  horn: 1, firework: .34, 'coaster-hill': .76, 'coaster-drop': .79, 'coaster-loop': .76,
 };
 const SFX_POOL_SIZE = 3;
 
 class AudioManagerImpl {
   private narrating = false;
+  private riders?: HTMLAudioElement;
   private musicMuted = false;
   private musicVolume = MUSIC_VOLUME;
   private sfxMuted = false;
@@ -87,7 +89,11 @@ class AudioManagerImpl {
     for (const [name, pool] of this.sfxCache) {
       if (name.startsWith('coaster-')) pool[0].volume = this.sfxVolume(name);
     }
-    this.musicVolume = active ? MUSIC_VOLUME * 0.32 : MUSIC_VOLUME;
+    this.balanceMusic();
+  }
+
+  private balanceMusic() {
+    this.musicVolume = MUSIC_VOLUME * (this.narrating ? .32 : this.riders ? .53 : 1);
     if (this.currentMusic) this.currentMusic.volume = this.musicVolume;
   }
 
@@ -139,6 +145,8 @@ class AudioManagerImpl {
 
   private sfxVolume(name: SfxName) {
     const level = SFX_VOLUME_OVERRIDES[name] ?? SFX_VOLUME;
+    if (name === 'firework' && (this.narrating || this.riders)) return level * .4;
+    if (name === 'whoosh' && this.riders) return level * .36;
     return this.narrating && name.startsWith('coaster-') ? level * .3 : level;
   }
 
@@ -215,6 +223,18 @@ class AudioManagerImpl {
       const audio = new Audio(`assets/audio/sfx/${file}.ogg`);
       audio.preload = 'auto';
       audio.volume = this.sfxVolume(name);
+      if (name.startsWith('coaster-')) {
+        audio.onplaying = () => {
+          if (audio.paused) return;
+          this.riders = audio;
+          this.balanceMusic();
+        };
+        audio.onpause = audio.onended = audio.onerror = () => {
+          if (this.riders !== audio) return;
+          this.riders = undefined;
+          this.balanceMusic();
+        };
+      }
       pool.push(audio);
     }
     this.sfxCache.set(name, pool);

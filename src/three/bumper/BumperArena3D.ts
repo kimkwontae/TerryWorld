@@ -1,3 +1,4 @@
+import { NightFireworks } from '../play/NightFireworks';
 import { parkLight, railLights } from '../play/parkLight';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import * as THREE from 'three';
@@ -119,6 +120,7 @@ export class BumperArena3D extends ThreeSceneBase {
   private starsCollected = 0;
   private completed = false;
   private cameraInitialized = false;
+  private fireworks?: NightFireworks;
   private shakeTime = 0;
   private clock = 0;
   private lastBumpAt = -10;
@@ -144,6 +146,7 @@ export class BumperArena3D extends ThreeSceneBase {
 
     this.buildScenery();
     this.buildArena();
+    if (light === 2) this.fireworks = new NightFireworks(this.phaser, this.scene, camera, 'arena');
   }
 
   get isReady(): boolean {
@@ -216,6 +219,7 @@ export class BumperArena3D extends ThreeSceneBase {
     this.updateStars(dt);
     this.updateCarVisuals(dt);
     this.updateCamera(dt);
+    this.fireworks?.update(dt);
     this.updateEffects(dt);
     this.wheel.turn(this.clock * .29);
     if (this.ride.finished) this.ride.distance = 0;
@@ -225,6 +229,7 @@ export class BumperArena3D extends ThreeSceneBase {
   }
 
   protected onDispose(): void {
+    this.fireworks?.dispose();
     this.parade?.dispose();
     if (this.scene.background instanceof THREE.Texture) {
       this.scene.background.dispose();

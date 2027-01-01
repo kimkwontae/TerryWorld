@@ -1,3 +1,4 @@
+import { FlatFireworks } from '../attractions/FlatFireworks';
 import { skies } from '../wheel/orbit';
 import * as T from 'three';
 import type Phaser from 'phaser';
@@ -22,10 +23,12 @@ export class ScenicRide {
   private readonly paving: Phaser.GameObjects.Graphics;
   private readonly walkers: Phaser.GameObjects.Image[];
   private elapsed = 0;
+  private readonly fireworks?: FlatFireworks;
   private readonly train: Phaser.GameObjects.Image[] = [];
 
   constructor(scene: Phaser.Scene, ride: Ride, orbit?: Orbit, private readonly light = orbit?.light ?? 0) {
     this.ride = ride;
+    if (light === 2) this.fireworks = new FlatFireworks(scene);
     this.orbit = orbit;
     this.paving = scene.add.graphics().setDepth(-3.5);
     this.walkers = paradeSheets(scene).map(key => scene.add.image(0, 0, key, 0).setOrigin(.5, .91));
@@ -67,6 +70,7 @@ export class ScenicRide {
     const m = camera.matrixWorld.elements;
     const roll = Math.atan2(m[1], m[5]);
     const offset = T.MathUtils.clamp(-m[9] * focal / Math.max(.001, Math.hypot(m[1], m[5])), -2400, 2400);
+    this.fireworks?.update(delta / 1000, offset, roll);
     this.hills.clear().setPosition(640 - offset * Math.sin(roll), 360 + offset * Math.cos(roll)).setRotation(roll)
       .fillStyle(skies[this.light].hill).fillRect(-3000, 0, 6000, 3000);
     for (let i = -11; i <= 11; i++) this.hills.fillStyle(this.light === 2 ? 0x375482 : i % 2 ? 0x78d59f : 0x5ac697)

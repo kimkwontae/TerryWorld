@@ -1,3 +1,4 @@
+import { FlatFireworks } from '../attractions/FlatFireworks';
 import type Phaser from 'phaser';
 import { setBackdrop } from '../../game/backdrop';
 import { AudioManager } from '../../systems/AudioManager';
@@ -5,6 +6,7 @@ import { skies } from '../wheel/orbit';
 import { StarDrive } from './StarDrive';
 
 export class BumperArena2D extends StarDrive {
+  private readonly fireworks?: FlatFireworks;
   private readonly car;
   private readonly pickups;
   private readonly lamps;
@@ -17,6 +19,7 @@ export class BumperArena2D extends StarDrive {
     super();
     const sky = skies[light];
     setBackdrop(scene, sky.sky, sky.horizon);
+    if (light === 2) this.fireworks = new FlatFireworks(scene, true);
     const floor = scene.add.graphics();
     floor.fillStyle(0x55477c).fillRoundedRect(180, 116, 920, 489, 85);
     floor.fillStyle(0xff8877).fillRoundedRect(180, 110, 920, 480, 80);
@@ -41,6 +44,7 @@ export class BumperArena2D extends StarDrive {
 
   update(delta: number) {
     if (this.done) return;
+    this.fireworks?.update(delta / 1000);
     const count = this.collected;
     this.step(delta, this.accelerate, this.steer);
     this.lamps.forEach((light, i) => light.setAlpha(.7 + .3 * Math.sin(this.distance / 36 - i)));

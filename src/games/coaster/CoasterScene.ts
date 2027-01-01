@@ -222,7 +222,8 @@ export class CoasterScene extends AttractionScene {
     const r = this.ride, before = r.distance;
     r.step(delta / 1000);
     if (this.wheels) {
-      this.wheels.volume = .44 * r.speed / 296;
+      const wheelLevel = this.riders && !this.riders.paused ? .23 : .44;
+      this.wheels.volume = wheelLevel * r.speed / 296;
       const rate = .65 + r.speed / 330;
       if (Math.abs(this.wheels.playbackRate - rate) > .04) this.wheels.playbackRate = rate;
     }

@@ -8,7 +8,7 @@
 - 프로젝트: 태리월드 (`terri-amusement`)
 - Copyright © 2026 kimkwontae. All rights reserved.
 - 현재 게임 코드와 Phaser Graphics로 그린 도형은 프로젝트 원본이다.
-- 롤러코스터 탑승객 환호성 3종(`assets/audio/sfx/coaster-{hill,drop,loop}.ogg`)은 OpenAI Sound로 생성해 편집했다. 배경음과 기존 효과음의 CC0 출처는 아래에 기록한다.
+- 롤러코스터 탑승객 환호성 3종(`assets/audio/sfx/coaster-{hill,drop,loop}.ogg`)과 야간 폭죽 소리(`assets/audio/sfx/firework.ogg`)는 OpenAI Sound로 생성해 편집했다. 배경음과 기존 효과음의 CC0 출처는 아래에 기록한다.
 - 시스템 이모지(🐄, 🚂, 🐠 등)는 운영체제가 렌더링하는 글리프이며,
   앱에 이미지 파일로 재배포되지 않는다. 최종 배포 전에는 자체 제작
   또는 CC0 에셋으로 교체하는 것을 권장한다.

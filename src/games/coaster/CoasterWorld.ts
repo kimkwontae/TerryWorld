@@ -1,3 +1,4 @@
+import { NightFireworks } from '../../three/play/NightFireworks';
 import { parkLight, railLights } from '../../three/play/parkLight';
 import * as T from 'three';
 import type Phaser from 'phaser';
@@ -8,7 +9,7 @@ import { skies, scale, wheelSite, type Orbit } from '../wheel/orbit';
 import { nearPromenade, lamps } from '../../data/promenade';
 import { Toys, gold, cream, mint } from '../../three/play/Toys';
 import { aim } from './view';
-import { clearOfTrack, type Ride } from './track';
+import { clearOfTrack, Ride } from './track';
 import { railway, railRed as red, supportBlue as blue } from './railway';
 
 export class CoasterWorld extends ThreeSceneBase {
@@ -20,6 +21,7 @@ export class CoasterWorld extends ThreeSceneBase {
   private parade?: ReturnType<typeof parkParade>;
   private readonly orbit?: Orbit;
   private elapsed = 0;
+  private fireworks?: NightFireworks;
   private rail?: T.Material;
   private ride: Ride;
 
@@ -39,6 +41,21 @@ export class CoasterWorld extends ThreeSceneBase {
     this.rails();
     if (this.light) this.illuminate();
     this.toys.end();
+    if (this.light === 2) {
+      // Predict the camera once per launch. A shell takes about a second
+      // to climb and open, by which time the train can be around a bend.
+      const preview = new T.PerspectiveCamera();
+      const ahead = new Ride();
+      const lookAhead = () => {
+        ahead.distance = this.ride.distance;
+        ahead.speed = this.ride.speed;
+        for (let i = 0; i < 16; i++) ahead.step(1 / 16);
+        aim(preview, ahead);
+        return preview;
+      };
+      this.fireworks = new NightFireworks(this.phaser, this.scene, this.cameraManager.perspective,
+        this.orbit ? 'wheel' : lookAhead);
+    }
     this.onUpdate();
   }
 
@@ -164,7 +181,14 @@ export class CoasterWorld extends ThreeSceneBase {
     aim(this.cameraManager.perspective, this.ride, this.orbit);
   }
 
+  override update(deltaMs: number) {
+    super.update(deltaMs);
+    // Use the same 80 ms cap as Ride.step and Orbit.step on slower devices.
+    if (this.isStarted) this.fireworks?.update(deltaMs / 1000);
+  }
+
   protected onDispose() {
+    this.fireworks?.dispose();
     disposeShapes(this.landmarks);
     this.toys.dispose();
     this.parade?.dispose();
