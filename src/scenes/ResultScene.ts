@@ -1,3 +1,4 @@
+import { hasStore, requestBanner, resultBannerDue } from '../systems/FamilyStore';
 import { Voice } from '../systems/Voice';
 import { gameText } from '../ui/gameText';
 import { bakeSceneGraphics } from '../ui/bakeGraphics';
@@ -55,12 +56,14 @@ export class ResultScene extends Phaser.Scene {
     const accent = this.result.accent ?? game?.accent ?? 0x60a5fa;
 
     showSet(this, 'scene-park');
-    this.drawBackground(accent);
+    // Keep the buttons at the same coordinates even between ad-free results.
+    const compact = hasStore();
+    this.drawBackground(accent, compact);
     this.spawnConfetti();
 
-    this.add.image(640, 153, game?.iconTexture ?? 'star').setDisplaySize(134, 134);
+    this.add.image(640, compact ? 83 : 153, game?.iconTexture ?? 'star').setDisplaySize(compact ? 96 : 134, compact ? 96 : 134);
 
-    gameText(this, 640, 252, this.result.title, {
+    gameText(this, 640, compact ? 164 : 252, this.result.title, {
         fontFamily: FONT,
         fontSize: UI.title,
         color: '#14507a',
@@ -70,7 +73,7 @@ export class ResultScene extends Phaser.Scene {
       .setOrigin(0.5)
       .fitTo(604, 60).setShadow(0, 4, 'rgba(15, 23, 42, 0.18)', 6, true, true);
 
-    gameText(this, 640, 316, this.result.message, {
+    gameText(this, 640, compact ? 223 : 316, this.result.message, {
         fontFamily: FONT,
         fontSize: UI.body,
         color: '#2f6f95',
@@ -84,7 +87,7 @@ export class ResultScene extends Phaser.Scene {
       if (reward.sticker) {
         createStickerCard(this, reward.sticker, reward.isNew, {
           x: 640,
-          y: 438,
+          y: compact ? 334 : 438,
           depth: 5,
         });
       }
@@ -93,7 +96,7 @@ export class ResultScene extends Phaser.Scene {
     const replayButton = new Button(
       this,
       486,
-      588,
+      compact ? 464 : 588,
       UI.actionWidth,
       UI.actionHeight,
       '한 번 더',
@@ -111,7 +114,7 @@ export class ResultScene extends Phaser.Scene {
     const homeButton = new Button(
       this,
       794,
-      588,
+      compact ? 464 : 588,
       UI.actionWidth,
       UI.actionHeight,
       '지도',
@@ -128,15 +131,18 @@ export class ResultScene extends Phaser.Scene {
 
     replayButton.setDepth(10);
     homeButton.setDepth(10);
+    if (resultBannerDue()) requestBanner(this, 'result');
   }
 
-  private drawBackground(accent: number): void {
+  private drawBackground(accent: number, compact: boolean): void {
     const graphics = this.add.graphics();
     this.add.rectangle(640, 360, 4096, 4096, 0x244869, .17).setDepth(-1);
-    drawToyPanel(graphics, 280, 48, 720, 624, 36, 0xffffff);
+    const top = compact ? 12 : 48;
+    const height = compact ? 518 : 624;
+    drawToyPanel(graphics, 280, top, 720, height, 36, 0xffffff);
     graphics.lineStyle(5, accent, 0.22);
-    graphics.strokeRoundedRect(292, 60, 696, 600, 28);
-    bakeSceneGraphics(this, graphics, 'background');
+    graphics.strokeRoundedRect(292, top + 12, 696, height - 24, 28);
+    bakeSceneGraphics(this, graphics, compact ? 'banner-background' : 'background');
   }
 
   private confettiX() {

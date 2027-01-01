@@ -1,6 +1,8 @@
 # 태리월드
 
-만 3세 어린이를 위한 오프라인 놀이동산 미니게임 모음입니다.
+만 3세 어린이를 위한 놀이동산 미니게임 모음입니다. 모든 놀이는 오프라인으로 이용할 수 있습니다. Android 광고와 Google Play 구매 서비스에는 인터넷 연결이 필요합니다.
+
+[Google Play 등록과 광고 설정](docs/play/README.md) · [스토어 문안과 이미지](docs/play/STORE_KO.md) · [개인정보 처리방침](docs/PRIVACY.md)
 Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
 패키징합니다. [시작 화면](docs/screenshots/welcome.png)에서는 성 뒤로 구름이 흘러갑니다. 기기에서 동작 줄이기를 켜면 구름과 성이 멈춥니다.
 
@@ -226,9 +228,7 @@ Vite 6.4.6, Phaser 3.90.0, Python 3.12.16.
 
 ## APK 설치 파일 만들기
 
-Termux에는 Android SDK/Java가 없어서 이 기기에서 APK를 직접 빌드할
-수 없습니다. 대신 `android/` Capacitor 프로젝트와 GitHub Actions
-워크플로를 준비해 두었습니다.
+Android SDK가 없는 환경에서도 GitHub Actions로 디버그 APK를 만들 수 있습니다. 디버그 APK에는 Google 테스트 배너만 표시되며 구매 기능은 비활성화됩니다.
 
 1. 저장소를 GitHub에 push합니다.
 2. GitHub의 **Actions → Android Debug APK → Run workflow**를 실행합니다.
@@ -247,6 +247,8 @@ cd android
 디버그 APK는 테스트 설치용입니다. Play Store 제출용 AAB는 별도 서명
 키와 릴리스 빌드 설정이 필요합니다. [출시 전 점검 결과](docs/PLAY_PREFLIGHT.md)와
 [개인정보 처리방침](docs/PRIVACY.md)을 확인하세요.
+
+출시용 워크플로는 GitHub Actions 비밀 값 `ANDROID_RELEASE_KEYSTORE_BASE64`(업로드용 PKCS12를 Base64로 인코딩), `ANDROID_RELEASE_STORE_PASSWORD`, `ANDROID_RELEASE_KEY_ALIAS`, `ANDROID_RELEASE_KEY_PASSWORD`를 사용합니다. 로컬 빌드는 Base64 대신 `ANDROID_RELEASE_STORE_FILE`에 키 파일 절대 경로를 지정합니다. 디버그용 `android/keystore.properties`는 출시 서명에 사용하지 않습니다.
 
 ## 검증
 

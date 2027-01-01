@@ -120,6 +120,7 @@ export function installExitGuard(options: ExitGuardOptions = {}): ExitGuardHandl
     description.textContent = translate('언제든 다시 놀 수 있어요!');
     continueButton.textContent = translate('계속 놀기');
     confirmButton.textContent = translate('종료하기');
+    window.dispatchEvent(new Event('terri-exit-open'));
     dialogOpen = true;
     overlay.hidden = false;
     pauseGameLoop();

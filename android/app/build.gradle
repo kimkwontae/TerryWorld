@@ -7,7 +7,23 @@ if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
 }
 
+def adsMode = System.getenv('TERRI_ADS_MODE') ?: 'test'
+if (!(adsMode in ['test', 'internal', 'live'])) throw new GradleException('Invalid TERRI_ADS_MODE')
+def testApp = 'ca-app-pub-3940256099942544~3347511713'
+def testBanner = 'ca-app-pub-3940256099942544/6300978111'
+def live = adsMode == 'live'
+def appId = live ? System.getenv('ADMOB_APP_ID') : testApp
+def resultId = live ? System.getenv('ADMOB_RESULT_ID') : testBanner
+def parentId = live ? System.getenv('ADMOB_PARENT_ID') : testBanner
+if (live) {
+    if (!(appId ==~ /ca-app-pub-[0-9]{16}~[0-9]{10}/) || appId.startsWith('ca-app-pub-3940256099942544') ||
+        resultId == parentId || ![resultId, parentId].every {
+            it ==~ /ca-app-pub-[0-9]{16}\/[0-9]{10}/ && it.startsWith(appId.split('~')[0] + '/')
+        }) throw new GradleException('Supply your AdMob app ID and two distinct banner unit IDs from the same publisher')
+}
+
 android {
+    buildFeatures { buildConfig = true }
     namespace = "com.terri.amusement"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
@@ -45,11 +61,21 @@ android {
     }
     buildTypes {
         debug {
+            manifestPlaceholders = [admobAppId: testApp]
+            buildConfigField 'String', 'RESULT_AD', '"' + testBanner + '"'
+            buildConfigField 'String', 'PARENT_AD', '"' + testBanner + '"'
+            buildConfigField 'boolean', 'LIVE_ADS', 'false'
+            buildConfigField 'boolean', 'PLAY_PURCHASES', 'false'
             if (keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.debugPersistent
             }
         }
         release {
+            manifestPlaceholders = [admobAppId: appId]
+            buildConfigField 'String', 'RESULT_AD', '"' + resultId + '"'
+            buildConfigField 'String', 'PARENT_AD', '"' + parentId + '"'
+            buildConfigField 'boolean', 'LIVE_ADS', live.toString()
+            buildConfigField 'boolean', 'PLAY_PURCHASES', (adsMode != 'test').toString()
             if (releaseStore) {
                 signingConfig signingConfigs.releasePersistent
             }
@@ -66,6 +92,8 @@ repositories {
 }
 
 dependencies {
+    implementation 'com.google.android.gms:play-services-ads:25.5.0'
+    implementation 'com.android.billingclient:billing:8.3.0'
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"

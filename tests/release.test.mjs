@@ -25,10 +25,14 @@ test('flat driving respects bounds, stops after release and caps resume deltas',
   assert.equal(drive.playerSpeed, 0);
 });
 
-test('offline child app keeps the permission list small and excludes app data from backup', () => {
+test('child app excludes ad identifiers and excludes app data from backup', () => {
   const manifest = read('android/app/src/main/AndroidManifest.xml');
-  assert.deepEqual(Array.from(manifest.matchAll(/<uses-permission\s+android:name="([^"]+)"/g), m => m[1]),
-    ['android.permission.INTERNET']);
+  assert.deepEqual(Array.from(manifest.replace(/<uses-permission [^>]*tools:node="remove"[^>]*>/g, '').matchAll(/<uses-permission\s+android:name="([^"]+)"/g), m => m[1]),
+    ['android.permission.ACCESS_NETWORK_STATE', 'android.permission.INTERNET']);
+  for (const permission of ['com.google.android.gms.permission.AD_ID', 'android.permission.ACCESS_ADSERVICES_AD_ID',
+    'android.permission.ACCESS_ADSERVICES_TOPICS', 'android.permission.ACCESS_ADSERVICES_ATTRIBUTION']) {
+    assert.ok(manifest.includes('android:name="' + permission + '" tools:node="remove"'));
+  }
   assert.match(manifest, /android:allowBackup="false"/);
   assert.match(manifest, /android:usesCleartextTraffic="false"/);
   assert.match(manifest, /android:dataExtractionRules="@xml\/local_data_rules"/);

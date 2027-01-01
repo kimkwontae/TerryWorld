@@ -6,6 +6,7 @@ import { OpeningScene } from '../scenes/OpeningScene';
 import { ParkScene } from '../scenes/ParkScene';
 import { PauseScene } from '../scenes/PauseScene';
 import { PreloadScene } from '../scenes/PreloadScene';
+import { ParentsScene } from '../scenes/ParentsScene';
 import { ResultScene } from '../scenes/ResultScene';
 import { SettingsScene } from '../scenes/SettingsScene';
 import { VIEW } from './viewport';
@@ -69,6 +70,7 @@ export function createGameConfig(parent: string): Phaser.Types.Core.GameConfig {
       ResultScene,
       PauseScene,
       SettingsScene,
+      ParentsScene,
       CreditsScene,
     ],
   };

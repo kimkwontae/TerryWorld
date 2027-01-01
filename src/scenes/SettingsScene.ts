@@ -40,7 +40,13 @@ export class SettingsScene extends Phaser.Scene {
       this.game.events.off(GAME_EVENTS.VIEWPORT_RESIZED, handleResize);
     });
 
-    new SettingsPanel(this, () => this.close(), privacy => this.openCredits(privacy));
+    new SettingsPanel(this, () => this.close(), privacy => this.openCredits(privacy), () => {
+      if (this.closing || !canNavigate()) return;
+      lockNavigation(350);
+      this.scene.launch('ParentsScene');
+      this.scene.bringToTop('ParentsScene');
+      this.scene.pause();
+    });
   }
 
   private close(): void {

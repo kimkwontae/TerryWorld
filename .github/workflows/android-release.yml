@@ -7,6 +7,11 @@ on:
         description: 'Preflight only. Do not upload artifacts. Test unsigned outputs if no signing secrets are set.'
         type: boolean
         default: false
+      ads_mode:
+        description: 'test = sample ads only, internal = sample ads + Play Billing, live = production IDs + Play Billing'
+        type: choice
+        options: [test, internal, live]
+        default: test
       version_name:
         description: 'Release versionName (defaults to package.json version)'
         required: false
@@ -95,6 +100,10 @@ jobs:
 
       - name: Build release AAB and APK
         env:
+          TERRI_ADS_MODE: ${{ inputs.ads_mode }}
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+          ADMOB_RESULT_ID: ${{ vars.ADMOB_RESULT_ID }}
+          ADMOB_PARENT_ID: ${{ vars.ADMOB_PARENT_ID }}
           ANDROID_RELEASE_STORE_FILE: ${{ steps.signing.outputs.file }}
           ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
           ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}

@@ -59,8 +59,9 @@ export class CreditsScene extends Phaser.Scene {
 
     // Display the very same text as the public policy, without opening a browser.
     const sections = policy.split(/^# .+$/m);
-    const content = sections[language() === 'en' ? 2 : 1].trim().replace(/\n\n/g, '\n');
-    gameText(this, 640,
+    const pages = sections[language() === 'en' ? 2 : 1].trim().split(/\n---\n/).map(p => p.trim().replace(/\n\n/g, '\n'));
+    const content = pages[0];
+    const body = gameText(this, 640,
         141,
         this.privacy ? content : '그래픽\n' +
           '• 태리월드 장난감 모형과 배경 · 자체 제작\n' +
@@ -86,6 +87,21 @@ export class CreditsScene extends Phaser.Scene {
         },
       )
       .setOrigin(0.5, 0).fitTo(874, 401);
+
+    if (this.privacy && pages.length > 1) {
+      let index = 0;
+      const counter = gameText(this, 1020, 98, '', { fontSize: UI.note, color: '#14507a' }).setOrigin(.5);
+      const move = (n: number) => {
+        index = (index + n + pages.length) % pages.length;
+        counter.setText((index + 1) + ' / ' + pages.length);
+        body.setText(pages[index]);
+      };
+      move(0);
+      for (const step of [-1, 1]) {
+        new Button(this, 640 + 285 * step, 599, 184, UI.actionHeight,
+          step > 0 ? '다음' : '이전', () => move(step), { fill: 0xc1efde });
+      }
+    }
 
     new Button(this, 640, 599, UI.actionWidth, UI.actionHeight, '닫기', () => this.close(), {
       fill: 0xb9daf8,

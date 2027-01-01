@@ -15,10 +15,12 @@ if grep -q "^application-debuggable" <<< "$badging"; then
 fi
 permissions=$("$BUILD_TOOLS/aapt" dump permissions "$APK")
 echo "$permissions"
-if grep -E 'android\.permission\.' <<< "$permissions" | grep -v "android.permission.INTERNET'"; then
+if grep -E 'AD_ID|ACCESS_ADSERVICES' <<< "$permissions" ||
+   grep -E 'android\.permission\.' <<< "$permissions" | grep -Ev "android\.permission\.(INTERNET|ACCESS_NETWORK_STATE|WAKE_LOCK)'"; then
   echo 'Unexpected platform permission. Review merged manifest before release.'
   exit 1
 fi
+grep -F "com.android.vending.BILLING" <<< "$permissions"
 python3 - "$AAB" "$APK" <<'PY'
 from pathlib import Path
 from sys import argv

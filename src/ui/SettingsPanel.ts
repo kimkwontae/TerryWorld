@@ -19,6 +19,7 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
     scene: Phaser.Scene,
     onClose: () => void,
     onLicenses: (privacy: boolean) => void,
+    onParents: () => void,
   ) {
     super(scene, 640, 360);
 
@@ -31,6 +32,10 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
         color: '#14507a',
       })
       .setOrigin(0.5);
+
+    const parents = new Button(scene, 229, -260, 180, 58, '보호자', onParents, {
+      fill: 0xd9f0ff, strokeColor: 0x7da8cf, strokeWidth: 3,
+    });
 
     const musicLabel = gameText(scene, -304, -178, '배경음악', {
         fontFamily: FONT,
@@ -151,6 +156,7 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
     const children: Phaser.GameObjects.GameObject[] = [
       panel,
       title,
+      parents,
       musicLabel,
       sfxLabel,
       voiceLabel,
