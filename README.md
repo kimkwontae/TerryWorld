@@ -185,7 +185,8 @@ Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
 
 ## 음악/효과음
 
-배경음과 효과음은 OpenGameArt와 Kenney의 CC0 음원을 OGG로 변환해
+롤러코스터의 첫 정상, 급강하, 360도 회전 구간에서는 OpenAI Sound로 제작한 탑승객 환호성이 재생됩니다. 설정의 효과음 스위치로 끌 수 있습니다.
+배경음과 기존 효과음은 OpenGameArt와 Kenney의 CC0 음원을 OGG로 변환해
 사용합니다. 장면마다 다른 배경음이 재생되고, 설정에서 음악/효과음을
 끌 수 있습니다. 모든 음원의 출처와 라이선스는 `licenses/`와
 `public/licenses/`에 기록되어 있습니다.

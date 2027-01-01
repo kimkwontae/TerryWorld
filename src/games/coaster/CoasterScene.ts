@@ -31,6 +31,7 @@ export class CoasterScene extends AttractionScene {
   private guest!: Phaser.GameObjects.Image;
   private gesture!: ScenePointerGesture;
   private dash!: Phaser.GameObjects.Graphics;
+  private riders?: HTMLAudioElement;
   private wheels?: HTMLAudioElement;
   private elapsed = 0;
   private visit = 0;
@@ -59,7 +60,11 @@ export class CoasterScene extends AttractionScene {
     const sky = skies[this.light];
     setBackdrop(this, sky.sky, sky.horizon);
     this.station();
-    const silence = () => this.wheels?.pause();
+    const silence = () => {
+      this.wheels?.pause();
+      this.riders?.pause();
+      this.riders = undefined;
+    };
     this.events.on(Phaser.Scenes.Events.PAUSE, silence);
     this.events.on(Phaser.Scenes.Events.RESUME, this.playWheels, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -224,13 +229,18 @@ export class CoasterScene extends AttractionScene {
     this.stars.update(r.distance / this.route!.length, this.elapsed);
     this.world?.update(delta);
     this.fallback?.update(delta);
+    const reaction = this.route!.reactionAt(before, r.distance);
+    if (reaction) {
+      this.riders?.pause();
+      this.riders = AudioManager.sfx(reaction);
+    }
+    const { lift, crest, entry, exit } = this.route!.loop;
     for (const { distance, cheer } of this.route!.drops) {
       if (before < distance && r.distance >= distance) {
         AudioManager.sfx('whoosh');
-        if (cheer) Voice.speak('우와, 신난다!');
+        if (!cheer && distance < lift) Voice.speak('우와, 신난다!');
       }
     }
-    const { lift, crest, entry, exit } = this.route!.loop;
     const onLift = (r.distance > 180 && r.distance < 635) || (r.distance > lift && r.distance < crest);
     if (onLift && Math.floor(before / 48) < Math.floor(r.distance / 48)) {
       AudioManager.sfx('click');
@@ -251,6 +261,7 @@ export class CoasterScene extends AttractionScene {
     if (r.finished) {
       this.phase = 'done';
       this.wheels?.pause();
+      this.riders?.pause();
       Voice.speak(arrived);
       this.label(640, 206, arrived, 750).setDepth(70);
       this.burst(640, 360);

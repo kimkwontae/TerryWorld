@@ -5,7 +5,7 @@ import { PLACES, ROUTES, paradePoint } from '../src/data/parkMap.ts';
 import { lamps, nearPromenade } from '../src/data/promenade.ts';
 import { aim } from '../src/games/coaster/view.ts';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { frame, length, loop, drops, Ride, samples, clearOfTrack, needsSupport } from '../src/games/coaster/track.ts';
+import { frame, length, loop, drops, reactionAt, Ride, samples, clearOfTrack, needsSupport } from '../src/games/coaster/track.ts';
 import { railway } from '../src/games/coaster/railway.ts';
 import { mapPoint, mapSection, mapCoach } from '../src/ui/mapTrack.ts';
 import { ARENA_RADIUS } from '../src/three/bumper/bumperPhysics.ts';
@@ -227,5 +227,29 @@ test('ride stars are reachable, cannot be collected twice, and leave the loop cl
     assert.equal(spectator.count, 0);
     assert.equal(spectator.collect(), false);
     assert.ok(durations.every(t => t > 1.5), durations.join(', '));
+  }
+});
+
+test('riders cheer once just before each high crest and when turning upside down', () => {
+  for (const fps of [15, 30, 60, 120]) {
+    const ride = new Ride();
+    const heard = [];
+    const peaks = [...drops.filter(d => d.cheer).map(d => d.distance), loop.top];
+    const times = [];
+    for (let tick = 0; !ride.finished && tick < 55 * fps; tick++) {
+      const before = ride.distance;
+      ride.step(1 / fps);
+      const cue = reactionAt(before, ride.distance);
+      if (cue) heard.push({ cue, time: tick / fps });
+      if (peaks.some(d => before < d && d <= ride.distance)) times.push(tick / fps);
+      assert.equal(reactionAt(ride.distance, ride.distance), undefined);
+    }
+    assert.deepEqual(heard.map(h => h.cue), ['coaster-hill', 'coaster-drop', 'coaster-loop']);
+    assert.equal(times.length, 3);
+    for (const [i, { time }] of heard.entries()) {
+      const lead = times[i] - time;
+      assert.ok(lead > .1 && lead < (i === 2 ? 1.5 : .65));
+      if (i) assert.ok(time - heard[i - 1].time > 2.8);
+    }
   }
 });

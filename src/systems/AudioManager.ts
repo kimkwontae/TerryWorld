@@ -9,6 +9,7 @@ type SfxName =
   | 'splash'
   | 'success'
   | 'horn'
+  | 'coaster-hill' | 'coaster-drop' | 'coaster-loop'
   | 'whoosh';
 
 const MUSIC_FILES: Record<string, string> = {
@@ -34,14 +35,20 @@ const SFX_FILES: Record<SfxName, string> = {
   success: 'success',
   horn: 'horn',
   whoosh: 'whoosh',
+  'coaster-hill': 'coaster-hill',
+  'coaster-drop': 'coaster-drop',
+  'coaster-loop': 'coaster-loop',
 };
 
 const MUSIC_VOLUME = 0.35;
 const SFX_VOLUME = 0.6;
-const SFX_VOLUME_OVERRIDES: Partial<Record<SfxName, number>> = { horn: 1 };
+const SFX_VOLUME_OVERRIDES: Partial<Record<SfxName, number>> = {
+  horn: 1, 'coaster-hill': .46, 'coaster-drop': .5, 'coaster-loop': .47,
+};
 const SFX_POOL_SIZE = 3;
 
 class AudioManagerImpl {
+  private narrating = false;
   private musicMuted = false;
   private musicVolume = MUSIC_VOLUME;
   private sfxMuted = false;
@@ -50,7 +57,7 @@ class AudioManagerImpl {
   private currentFile: string | null = null;
   private currentMusic: HTMLAudioElement | null = null;
   private readonly musicCache = new Map<string, HTMLAudioElement>();
-  private readonly sfxCache = new Map<string, HTMLAudioElement[]>();
+  private readonly sfxCache = new Map<SfxName, HTMLAudioElement[]>();
   private readonly sfxCursor = new Map<string, number>();
   private visibilityBound = false;
 
@@ -76,6 +83,10 @@ class AudioManagerImpl {
   }
 
   setNarrating(active: boolean): void {
+    this.narrating = active;
+    for (const [name, pool] of this.sfxCache) {
+      if (name.startsWith('coaster-')) pool[0].volume = this.sfxVolume(name);
+    }
     this.musicVolume = active ? MUSIC_VOLUME * 0.32 : MUSIC_VOLUME;
     if (this.currentMusic) this.currentMusic.volume = this.musicVolume;
   }
@@ -126,7 +137,12 @@ class AudioManagerImpl {
     this.currentMusic = null;
   }
 
-  sfx(name: SfxName): void {
+  private sfxVolume(name: SfxName) {
+    const level = SFX_VOLUME_OVERRIDES[name] ?? SFX_VOLUME;
+    return this.narrating && name.startsWith('coaster-') ? level * .3 : level;
+  }
+
+  sfx(name: SfxName): HTMLAudioElement | undefined {
     if (this.sfxMuted || document.hidden) {
       return;
     }
@@ -142,7 +158,7 @@ class AudioManagerImpl {
       return;
     }
 
-    const pool = this.getSfxPool(file);
+    const pool = this.getSfxPool(name);
     if (pool.length === 0) {
       return;
     }
@@ -153,10 +169,11 @@ class AudioManagerImpl {
 
     try {
       audio.currentTime = 0;
-      audio.volume = SFX_VOLUME_OVERRIDES[name] ?? SFX_VOLUME;
+      audio.volume = this.sfxVolume(name);
       void audio.play().catch(() => {
         // The WebView can reject the very first play before a gesture.
       });
+      return audio;
     } catch {
       // Ignore stale audio elements.
     }
@@ -185,21 +202,22 @@ class AudioManagerImpl {
     return audio;
   }
 
-  private getSfxPool(file: string): HTMLAudioElement[] {
-    const cached = this.sfxCache.get(file);
+  private getSfxPool(name: SfxName): HTMLAudioElement[] {
+    const cached = this.sfxCache.get(name);
     if (cached) {
       return cached;
     }
 
     const pool: HTMLAudioElement[] = [];
-    for (let index = 0; index < SFX_POOL_SIZE; index += 1) {
+    const file = SFX_FILES[name];
+    const size = name.startsWith('coaster-') ? 1 : SFX_POOL_SIZE;
+    for (let index = 0; index < size; index += 1) {
       const audio = new Audio(`assets/audio/sfx/${file}.ogg`);
       audio.preload = 'auto';
-      const name = (Object.keys(SFX_FILES) as SfxName[]).find((key) => SFX_FILES[key] === file);
-      audio.volume = (name && SFX_VOLUME_OVERRIDES[name]) ?? SFX_VOLUME;
+      audio.volume = this.sfxVolume(name);
       pool.push(audio);
     }
-    this.sfxCache.set(file, pool);
+    this.sfxCache.set(name, pool);
     return pool;
   }
 
@@ -207,7 +225,7 @@ class AudioManagerImpl {
     // Only warm the most frequent UI click sound. Music tracks and the other
     // SFX pools are created on first use so old tablets do not allocate dozens
     // of media elements during startup.
-    this.getSfxPool(SFX_FILES.click);
+    this.getSfxPool('click');
   }
 
   private stopEffects(): void {

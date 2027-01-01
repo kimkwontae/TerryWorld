@@ -111,6 +111,23 @@ export const drops = samples.flatMap(({ center }, i) => {
   return [{ distance: length * i / count, cheer: center.y > 220 && !samples[i].inversion }];
 });
 
+// Lead the crests slightly so the group swells as the train tips over.
+// The inversion has its own cue on the rising side of the loop.
+const riderCues = drops.filter(peak => peak.cheer).map(({ distance }) =>
+  distance < loop.lift
+    ? { distance: distance - 55, sound: 'coaster-hill' as const }
+    : { distance: distance - 40, sound: 'coaster-drop' as const }
+);
+
+const reactions = [
+  ...riderCues,
+  { distance: loop.top - (loop.top - loop.entry) * .36, sound: 'coaster-loop' as const },
+];
+
+export function reactionAt(before: number, after: number) {
+  return reactions.find(cue => before < cue.distance && after >= cue.distance)?.sound;
+}
+
 // Work backwards from bends to allow braking distance. Include the camera's
 // look-ahead so it cannot swing into a hairpin at full downhill speed.
 const limits = samples.map(({ forward }, i) => {
