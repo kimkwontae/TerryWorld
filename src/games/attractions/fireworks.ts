@@ -10,7 +10,7 @@ const rays = 46;
 const trail = 6;
 export const capacity = 2 * (rays * trail + 1);
 
-type Spark = (x: number, y: number, z: number, size: number, color: number, alpha: number) => void;
+type Spark = (x: number, y: number, z: number, size: number, color: number, alpha: number, tail?: number) => void;
 export type Shell = {
   x: number; y: number; z: number; radius: number;
   age: number; index: number;
@@ -22,7 +22,7 @@ const paths = Array.from({ length: rays }, (_, i) => {
   return { x: Math.cos(turn) * scale, y: Math.sin(turn) * scale, z };
 });
 
-function draw(shell: Shell, spark: Spark) {
+function draw(shell: Shell, spark: Spark, trailStep: number) {
   const { index, x, y, z, radius: r, age: t } = shell;
   const colors = palettes[index % palettes.length];
   if (t < 0) {
@@ -43,12 +43,12 @@ function draw(shell: Shell, spark: Spark) {
     const speed = inner ? .56 : .96 + .1 * Math.cos(i * 9);
     const color = colors[inner ? 1 : 0];
     for (let j = 0; j < trail; j++) {
-      const age = t - j * .034;
+      const age = t - j * trailStep;
       if (age < 0) break;
       const distance = r * speed * (1 - Math.exp(-age * 2.42));
       spark(x + distance * v.x, y + v.y * distance + r * age * (.14 - .28 * age),
         z + distance * v.z, j ? .095 - .009 * j : .162,
-        color, Math.min(1, t * 9) * intensity * (j ? .65 * (1 - j / trail) : 1));
+        color, Math.min(1, t * 9) * intensity * (j ? .65 * (1 - j / trail) : 1), j);
     }
   }
 }
@@ -57,6 +57,15 @@ export class FireworkShow {
   private readonly shells: Shell[] = [];
   private remaining = .18;
   private index = 0;
+  private readonly trailStep: number;
+
+  constructor(trailStep = .034) { this.trailStep = trailStep; }
+
+  reset() {
+    this.shells.length = 0;
+    this.remaining = .18;
+    this.index = 0;
+  }
 
   update(seconds: number, launch: (shell: Shell) => boolean, boom: (shell: Shell) => void, spark: Spark) {
     const dt = Math.min(.08, Math.max(0, seconds));
@@ -76,7 +85,7 @@ export class FireworkShow {
         continue;
       }
       if (before < 0 && shell.age >= 0) boom(shell);
-      draw(shell, spark);
+      draw(shell, spark, this.trailStep);
     }
   }
 }

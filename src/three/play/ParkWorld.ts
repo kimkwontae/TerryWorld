@@ -2,7 +2,8 @@ import * as T from 'three';
 import type Phaser from 'phaser';
 import { ThreeSceneBase } from '../ThreeSceneBase';
 import { VIEW } from '../../game/viewport';
-import type { Place } from '../../data/parkMap';
+import { nightMap } from '../../ui/parkNight';
+import type { District, Place } from '../../data/parkMap';
 import { attraction, disposeShapes, toyPaint, wheelModel } from './landmarks';
 
 export class ParkWorld extends ThreeSceneBase {
@@ -10,6 +11,10 @@ export class ParkWorld extends ThreeSceneBase {
   private wheel?: ReturnType<typeof wheelModel>;
   private readonly park = new T.Group();
   private readonly ground = new T.Mesh(new T.PlaneGeometry(1792, 960), new T.MeshBasicMaterial());
+  private readonly night = new T.Mesh(this.ground.geometry, new T.MeshBasicMaterial({ transparent: true, depthWrite: false }));
+  private readonly sun = new T.DirectionalLight(0xfff5e5, 2.3);
+  private readonly rim = new T.DirectionalLight(0xfff1de, 1.4);
+  private readonly ambient = new T.HemisphereLight(0xffffff, 0xffd8cc, 1.9);
   private elapsed = 0;
 
   constructor(scene: Phaser.Scene) { super(scene); }
@@ -31,11 +36,11 @@ export class ParkWorld extends ThreeSceneBase {
     texture.needsUpdate = true;
     this.ground.material.map = texture;
     this.ground.position.set(640, -360, -500);
-    const sun = new T.DirectionalLight(0xfff5e5, 2.3);
-    sun.position.set(-5, 8, 6);
-    const rim = new T.DirectionalLight(0xfff1de, 1.4);
-    rim.position.set(3, 4, -5);
-    this.scene.add(new T.HemisphereLight(0xffffff, 0xffd8cc, 1.9), sun, rim, this.park, this.ground);
+    this.night.position.set(640, -360, -499);
+    this.night.visible = false;
+    this.sun.position.set(-5, 8, 6);
+    this.rim.position.set(3, 4, -5);
+    this.scene.add(this.ambient, this.sun, this.rim, this.park, this.ground, this.night);
     for (const p of places) {
       if (p.id === 'wheel') this.wheel = wheelModel(this.paint);
       const mesh = p.id === 'wheel' ? this.wheel!.root : attraction(p.id, this.paint);
@@ -47,6 +52,24 @@ export class ParkWorld extends ThreeSceneBase {
     }
   }
 
+  setNight(alpha: number, district: District) {
+    const material = this.night.material;
+    if (alpha > 0 && !material.map) {
+      const source = this.ground.material.map!.image as HTMLImageElement | HTMLCanvasElement;
+      material.map = new T.CanvasTexture(nightMap(source, district));
+      material.map.colorSpace = T.SRGBColorSpace;
+      material.map.repeat.copy(this.ground.material.map!.repeat);
+      material.map.offset.copy(this.ground.material.map!.offset);
+    }
+    this.night.visible = alpha > 0;
+    material.opacity = alpha;
+    this.sun.intensity = 2.3 - alpha * 1.1;
+    this.sun.color.setRGB(1 - .48 * alpha, .913 - .33 * alpha, .784 + .216 * alpha);
+    this.rim.intensity = 1.4 + alpha * .45;
+    this.ambient.intensity = 1.9 - .72 * alpha;
+    this.ambient.color.setRGB(1 - .38 * alpha, 1 - .32 * alpha, 1);
+  }
+
   override resize() {
     super.resize();
     // Extend the illustrated border only. Keep the paths aligned with the
@@ -55,8 +78,11 @@ export class ParkWorld extends ThreeSceneBase {
     if (!map) return;
     const sx = Math.max(1, VIEW.width / 1792), sy = Math.max(1, VIEW.height / 960);
     this.ground.scale.set(sx, sy, 1);
-    map.repeat.set(sx, sy);
-    map.offset.set((1 - sx) / 2, (1 - sy) / 2);
+    this.night.scale.copy(this.ground.scale);
+    for (const texture of [map, this.night.material.map]) {
+      texture?.repeat.set(sx, sy);
+      texture?.offset.set((1 - sx) / 2, (1 - sy) / 2);
+    }
   }
 
   protected onUpdate(dt: number) {
@@ -73,6 +99,8 @@ export class ParkWorld extends ThreeSceneBase {
   protected onDispose() {
     disposeShapes(this.park);
     this.paint.dispose();
+    this.night.material.map?.dispose();
+    this.night.material.dispose();
     this.ground.geometry.dispose();
     this.ground.material.map?.dispose();
     this.ground.material.dispose();

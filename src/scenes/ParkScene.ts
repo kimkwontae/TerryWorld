@@ -1,3 +1,6 @@
+import { ParkClock } from '../systems/ParkClock';
+import { flatNight, timeButton } from '../ui/parkNight';
+import { FlatFireworks } from '../games/attractions/FlatFireworks';
 import { coachNames } from '../data/rides';
 import { gameText } from '../ui/gameText';
 import { loadSet, showSet } from '../game/toySets';
@@ -29,6 +32,10 @@ export class ParkScene extends Phaser.Scene {
   private district: District = 'park';
   private distance = 120;
   private world?: ParkWorld;
+  private readonly clock = new ParkClock();
+  private lighting?: (alpha: number) => void;
+  private fireworks?: FlatFireworks;
+  private celebrating = false;
   private moveTrain?: (dt: number) => void;
   private visit = 0;
   private moveParade?: (distance: number, dt: number) => void;
@@ -58,6 +65,9 @@ export class ParkScene extends Phaser.Scene {
       this.visit++;
       this.world?.dispose();
       this.world = undefined;
+      this.lighting = undefined;
+      this.fireworks = undefined;
+      this.celebrating = false;
       this.scene.setVisible(true, 'BackdropScene');
       this.album = undefined;
       this.moveParade = undefined;
@@ -72,6 +82,9 @@ export class ParkScene extends Phaser.Scene {
     const owned = new Set(earned.map(s => s.gameId));
     const places = PLACES.filter(p => p.zone === this.district);
     const models = places.map(p => landmark(this, p, owned.has(p.id)));
+    const icon = timeButton(this, this.clock);
+    icon(this.clock.light);
+    this.fireworks = new FlatFireworks(this, this.district);
     const visit = ++this.visit;
     const track = this.district === 'park'
       ? import('../ui/mapTrain').then(({ mapTrain }) => {
@@ -104,6 +117,20 @@ export class ParkScene extends Phaser.Scene {
         console.warn('Using pre-rendered park', error);
       } finally {
         train?.showTrack(!!this.world);
+        let flat: ReturnType<typeof flatNight> | undefined;
+        let previous = -1;
+        this.lighting = alpha => {
+          if (alpha === previous) return;
+          previous = alpha;
+          icon(alpha);
+          if (this.world) this.world.setNight(alpha, this.district);
+          else {
+            if (alpha > 0) flat ??= flatNight(this, key, this.district);
+            flat?.(alpha);
+          }
+          train?.lightTrack(alpha);
+        };
+        this.lighting(this.clock.light);
       }
     });
     const ids = new Set(earned.map(s => s.id));
@@ -130,6 +157,12 @@ export class ParkScene extends Phaser.Scene {
   update(_time: number, delta: number): void {
     this.world?.update(delta);
     const dt = Math.min(delta, 80) / 1000;
+    if (!this.album) this.clock.step(dt);
+    this.lighting?.(this.clock.light);
+    const celebrate = !!this.lighting && !this.album && this.clock.light >= .95;
+    if (celebrate) this.fireworks?.update(dt);
+    else if (this.celebrating) this.fireworks?.reset();
+    this.celebrating = celebrate;
     this.moveTrain?.(dt);
     this.distance = (this.distance + dt * MARCH_SPEED) % ROUTES[this.district].length;
     this.moveParade?.(this.distance, dt);

@@ -19,7 +19,7 @@ export class BumperArena2D extends StarDrive {
     super();
     const sky = skies[light];
     setBackdrop(scene, sky.sky, sky.horizon);
-    if (light === 2) this.fireworks = new FlatFireworks(scene, true);
+    if (light === 2) this.fireworks = new FlatFireworks(scene, 'arena');
     const floor = scene.add.graphics();
     floor.fillStyle(0x55477c).fillRoundedRect(180, 116, 920, 489, 85);
     floor.fillStyle(0xff8877).fillRoundedRect(180, 110, 920, 480, 80);

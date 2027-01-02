@@ -70,3 +70,24 @@ test('rider reactions lower music, yield to spoken hints and restore levels on m
     delete globalThis.Audio;
   }
 });
+
+test('map fireworks clear at dawn and restart from the launch trail the next night', () => {
+  const show = new FireworkShow(.068);
+  const sounds = [];
+  let sparks = 0, trails = 0;
+  function advance(t) {
+    show.update(t, () => true, shell => sounds.push(shell.index), (_x, _y, _z, _size, _color, _alpha, tail) => {
+      sparks++;
+      if (tail) trails++;
+    });
+  }
+  for (let i = 0; i < 24; i++) advance(.05);
+  assert.deepEqual(sounds, [0]);
+  assert.ok(trails > 0);
+  show.reset();
+  sparks = 0;
+  advance(.05);
+  assert.equal(sparks, 0);
+  for (let i = 0; i < 18; i++) advance(.05);
+  assert.deepEqual(sounds, [0, 0]);
+});

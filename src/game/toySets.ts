@@ -44,8 +44,9 @@ export function showSet(scene: Phaser.Scene, key: string) {
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
     scene.events.off(GAME_EVENTS.VIEWPORT_RESIZED, resize);
   });
-  return (visible: boolean) => {
-    set.setVisible(visible);
+  return (visible: boolean, alpha = 1) => {
+    set.setVisible(visible).setAlpha(alpha);
+    for (const { strip } of edges) strip.setAlpha(alpha);
     resize();
   };
 }
