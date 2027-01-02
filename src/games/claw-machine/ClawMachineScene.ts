@@ -122,7 +122,7 @@ export class ClawMachineScene extends BaseGameScene {
     if (c.phase !== 'aim' || this.gesture.active) return;
     const index = c.adjacentShelf(direction);
     if (index === c.category) return;
-    AudioManager.sfx('click');
+    AudioManager.sfx('gear');
     this.showShelf(index);
     this.readTarget();
     this.prizes.forEach((image, i) => {
@@ -239,7 +239,7 @@ export class ClawMachineScene extends BaseGameScene {
     const c = this.crane;
     switch (c.phase) {
       case 'grip':
-        AudioManager.sfx('clunk');
+        AudioManager.sfx('snap');
         if (c.prize) {
           this.misses = 0;
           this.readTarget();
@@ -257,11 +257,12 @@ export class ClawMachineScene extends BaseGameScene {
         }
         break;
       case 'carry':
-        AudioManager.sfx('whoosh');
+        AudioManager.sfx('servo');
         this.hint.setText('인형을 옮겨요!');
         break;
       case 'release':
         if (!c.prize) AudioManager.sfx('neutral');
+        else AudioManager.sfx('plop');
         break;
       case 'reset':
         if (c.prize) {

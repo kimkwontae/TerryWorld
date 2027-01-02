@@ -955,7 +955,7 @@ export class BumperArena3D extends ThreeSceneBase {
     this.spawnStarEffect(x, z, color, 0.45);
     if (this.clock - this.lastBumpAt > 0.28) {
       this.lastBumpAt = this.clock;
-      AudioManager.sfx('bump');
+      AudioManager.sfx('bumper');
     }
   }
 

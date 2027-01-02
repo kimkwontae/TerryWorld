@@ -56,6 +56,7 @@ export class AquariumScene extends BaseGameScene {
 
   create(): void {
     AudioManager.playMusic('aquarium');
+    AudioManager.layer('fizz', .19);
     applyViewportCamera(this);
     setBackdrop(this, 0xd6efff, 0xf2fdf9);
 
@@ -287,7 +288,7 @@ export class AquariumScene extends BaseGameScene {
       return;
     }
 
-    AudioManager.sfx('pop');
+    AudioManager.sfx('bubble');
     this.food.setDepth(3000);
     this.food.setScale(1.1);
     this.children.bringToTop(this.food);
@@ -383,7 +384,7 @@ export class AquariumScene extends BaseGameScene {
         fish.size += GROW_STEP;
         fish.sinceFedMs = 0;
         fish.eating = true;
-        AudioManager.sfx('happy');
+        AudioManager.sfx('ripple');
         this.spawnBubbles(fish.container.x, fish.container.y, 10);
         this.spawnFishGlow(fish);
         this.showEatBubble(fish.container.x, fish.container.y - 42);

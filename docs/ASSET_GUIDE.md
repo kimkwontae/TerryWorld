@@ -166,7 +166,7 @@ AI 생성물은 최종 배포 에셋의 기본값으로 사용하지 않는다.
 - 스티커 4종
 - 공통 효과음: 탭, 성공, 거절, 충돌, 기차, 물고기
 - 배경음 5종: `public/assets/audio/music/`
-- 효과음 10종: `public/assets/audio/sfx/`
+- 효과음 62종은 `public/assets/audio/sfx/`, 환경음 7종은 `public/assets/audio/ambience/`에서 관리한다. [음원 작업 기록](AUDIO.md)에 출처와 적용 범위를 정리했다.
 
 ### 동물농장
 
@@ -484,7 +484,7 @@ const cow = this.add.sprite(x, y, 'farm-animals', 'cow-idle-0');
   - `train.ogg` — Upbeat short Music Loop, BenjaTheMaker (CC0)
   - `aquarium.ogg` — Happy Loop, wipics (CC0)
 - 효과음:
-  - `click`, `pop`, `happy`, `reject`, `neutral`, `success`, `whoosh`
+  - `pop`, `happy`, `reject`, `neutral`, `success`, `whoosh`
     — Kenney Interface Sounds (CC0)
   - `splash` — 40 CC0 water/splash/slime SFX, rubberduck (CC0)
   - `bump` — Metal Impact Sounds, BMacZero (CC0)

@@ -62,6 +62,7 @@ export class ParkScene extends Phaser.Scene {
     setBackdrop(this, 0x73d2ff, 0x68d0a2);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input.off('pointerdown', this.beginGesture, this);
+      AudioManager.leaveScene();
       this.visit++;
       this.world?.dispose();
       this.world = undefined;
@@ -158,6 +159,9 @@ export class ParkScene extends Phaser.Scene {
     this.world?.update(delta);
     const dt = Math.min(delta, 80) / 1000;
     if (!this.album) this.clock.step(dt);
+    const night = this.clock.light;
+    AudioManager.layer(this.district === 'park' ? 'parkday' : 'town', .23 * (1 - night));
+    AudioManager.layer('night', .19 * night);
     this.lighting?.(this.clock.light);
     const celebrate = !!this.lighting && !this.album && this.clock.light >= .95;
     if (celebrate) this.fireworks?.update(dt);

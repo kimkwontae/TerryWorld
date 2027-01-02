@@ -81,7 +81,10 @@ export class MusicScene extends BaseGameScene {
     this.listenButton = tool(1060, 650, '들어 보기', () => this.togglePlayback(), 0xffdb83);
     this.soundButton = tool(1126, 238, '소리 켜기', () => {
       if (this.blocked) return;
-      SaveManager.setSettings({ sfx: true });
+      const levels = SaveManager.getSettings().levels;
+      const restored = { ...levels, sfx: levels.sfx || .6 };
+      SaveManager.setSettings({ sfx: true, levels: restored });
+      AudioManager.setLevels(restored);
       AudioManager.setSfxMuted(false);
       WebAudioBus.unlock();
       this.synth.play(3);

@@ -47,7 +47,8 @@ export class FireScene extends PlayScene<FireView> {
         };
         this.holding = true;
         move(p.worldX, p.worldY);
-        if (world.mode === 'hose') AudioManager.sfx('splash');
+        if (world.mode === 'hose') AudioManager.sfx('hose');
+        else if (world.mode === 'drive') AudioManager.sfx('motor');
         this.gesture.begin(p, {
           move: pos => move(pos.x, pos.y),
           release: () => this.resetInput(),

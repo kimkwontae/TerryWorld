@@ -1,4 +1,5 @@
 import { coachNames } from '../data/rides';
+import { AudioManager } from '../systems/AudioManager';
 import Phaser from 'phaser';
 import { MAP_DEPTH } from '../data/parkMap';
 import { loop, Ride } from '../games/coaster/track';
@@ -90,6 +91,8 @@ export function mapTrain(scene: Phaser.Scene, models: Phaser.GameObjects.Image[]
   const update = (dt: number) => {
     if (ride.finished) ride.distance = 0;
     ride.step(dt);
+    const near = Phaser.Math.Clamp(cars[0].y / 720, 0, 1);
+    AudioManager.layer('track', .025 + .135 * near * near, .85 + .25 * near);
     cars.forEach((car, i) => {
       const { x, y, flip, rotation, size } = mapCoach(ride.distance - i * coachSpacing);
       car.setPosition(x, y).setDisplaySize(size, size).setFlipX(flip).setRotation(rotation);

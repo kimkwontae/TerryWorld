@@ -18,7 +18,11 @@ export interface StickerDefinition {
   color: number;
 }
 
+export type SoundChannel = 'music' | 'sfx' | 'voice' | 'ambience';
+export type MixLevels = Record<SoundChannel, number>;
+
 export interface SaveSettings {
+  levels: MixLevels;
   language: 'ko' | 'en';
   music: boolean;
   sfx: boolean;

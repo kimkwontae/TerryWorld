@@ -80,6 +80,7 @@ export class TrainTravelScene extends BaseGameScene {
 
   create(): void {
     AudioManager.playMusic('train');
+    AudioManager.layer('track', .23);
     applyViewportCamera(this);
 
     this.stageSystem.reset();
@@ -605,7 +606,7 @@ export class TrainTravelScene extends BaseGameScene {
       });
     }
 
-    AudioManager.sfx('pop');
+    AudioManager.sfx('latch');
     this.spawnSparkles(slot.x, slot.y);
     this.announceCount(this.seated.size, -1);
 
@@ -857,7 +858,7 @@ export class TrainTravelScene extends BaseGameScene {
     this.paintBackground();
     this.stageText.setText(this.stageLabel());
     this.progressFill.setFillStyle(stage.accent, 1);
-    AudioManager.sfx('pop');
+    AudioManager.sfx('bell');
 
     const banner = gameText(this, 640, 300, `${stage.name}`, {
         fontFamily: FONT,

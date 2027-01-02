@@ -18,6 +18,7 @@ function speakWithWeb(text: string): void {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = speechLocale();
     utterance.rate = 0.94;
+    utterance.volume = AudioManager.voiceLevel;
     const voices = window.speechSynthesis.getVoices()
       .filter(voice => voice.lang.toLowerCase().startsWith(language()));
     const matchingVoice = voices.find(v => v.localService && v.lang === utterance.lang) ??
@@ -103,7 +104,7 @@ export const Voice = {
   speak(source: string): void {
     lastPrompt = source;
     stop();
-    if (!SaveManager.getSettings().voice || document.hidden) return;
+    if (!SaveManager.getSettings().voice || !AudioManager.voiceLevel || document.hidden) return;
     const token = generation;
     const text = translate(source);
     const locale = speechLocale();
@@ -121,6 +122,7 @@ export const Voice = {
     if (!clips.length) return fallback(text);
     const play = (i: number) => {
       const clip = playing = new Audio(clips[i].url);
+      clip.volume = AudioManager.voiceLevel;
       const finish = (failed: boolean) => {
         if (playing !== clip) return;
         const more = !failed && current() && i + 1 < clips.length;

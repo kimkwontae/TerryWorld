@@ -449,7 +449,7 @@ export class AnimalHospitalScene extends BaseGameScene {
     if (this.phase !== 'treating' || this.busy || this.gesture.active) {
       return;
     }
-    AudioManager.sfx('click');
+    AudioManager.sfx('snap');
     this.selectTool(toolId);
     const ghost = createToolIcon(this, toolId, 78).setAlpha(0.95);
     this.ghostLayer.add(ghost);
@@ -522,6 +522,7 @@ export class AnimalHospitalScene extends BaseGameScene {
     if (correct) {
       this.step += 1;
       WebAudioBus.sparkle(0.55);
+      AudioManager.sfx('ding');
       const offset = this.currentPatient.booBooOffset;
       this.fx.spawnBurst(
         this.patientRoot.x + offset.x,

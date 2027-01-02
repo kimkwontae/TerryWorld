@@ -53,7 +53,7 @@ export class BumperArena2D extends StarDrive {
       car.setY(y);
       if (Math.abs(this.x - car.x) < 106 && Math.abs(y - 467) < 89) {
         this.x += i ? -110 : 110;
-        AudioManager.sfx('bump');
+        AudioManager.sfx('bumper');
         this.scene.tweens.add({ targets: car, angle: i ? 18 : -18, duration: 130, yoyo: true });
       }
     });

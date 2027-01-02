@@ -113,7 +113,7 @@ export class CarouselScene extends AttractionScene {
     if (best >= 0 && c.jump(best)) {
       const seat = c.seats[best];
       this.burst(seat.x, seat.y, 'heart');
-      AudioManager.sfx('happy');
+      AudioManager.sfx('hoof');
     }
   }
 
@@ -123,6 +123,7 @@ export class CarouselScene extends AttractionScene {
     this.ring.setVisible(false);
     this.hint.setText('우와, 다 탔다! 출발!');
     Voice.speakId('success-carousel');
+    AudioManager.sfx('bell');
     this.flight = flightSky(this);
     this.time.delayedCall(1950, () => {
       this.rideHint(this.hint, 'carousel-fly');
@@ -158,7 +159,7 @@ export class CarouselScene extends AttractionScene {
       this.tweens.add({ targets: person, x: lineX(0), y: lineY, duration: 250, ease: 'Sine.out' });
     };
     move({ x: p.worldX, y: p.worldY });
-    AudioManager.sfx('click');
+    AudioManager.sfx('snap');
     this.gesture.begin(p, {
       move, cancel: reset,
       release: q => {

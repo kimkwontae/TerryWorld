@@ -7,7 +7,7 @@ export function cloneDefault(): SaveData {
 
 export const DEFAULT_SAVE: SaveData = {
   version: 2,
-  settings: { language: 'ko', music: true, sfx: true, voice: true },
+  settings: { levels: { music: 1, sfx: 1, voice: 1, ambience: 1 }, language: 'ko', music: true, sfx: true, voice: true },
   playedGames: {},
   stickers: [],
   updatedAt: 0,
@@ -22,6 +22,16 @@ export function normalizeSave(raw: unknown): SaveData {
   const value = raw as Partial<SaveData>;
   const settings = value.settings as Partial<SaveSettings> | undefined;
 
+  const levels = fallback.settings.levels;
+  for (const channel of Object.keys(levels) as (keyof typeof levels)[]) {
+    const level = settings?.levels?.[channel];
+    if (typeof level === 'number' && Number.isFinite(level)) {
+      levels[channel] = Math.min(1, Math.max(0, level));
+    } else if (channel === 'ambience' && settings?.sfx === false) {
+      levels.ambience = 0;
+    }
+  }
+
   const playedGames: Record<string, number> = {};
   if (value.playedGames && typeof value.playedGames === 'object') {
     for (const [id, count] of Object.entries(value.playedGames)) {
@@ -34,6 +44,7 @@ export function normalizeSave(raw: unknown): SaveData {
   return {
     version: 2,
     settings: {
+      levels,
       language: settings?.language === 'en' ? 'en' : 'ko',
       music: typeof settings?.music === 'boolean' ? settings.music : true,
       sfx,

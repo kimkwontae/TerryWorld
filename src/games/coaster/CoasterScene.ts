@@ -203,6 +203,7 @@ export class CoasterScene extends AttractionScene {
     this.wheels.preservesPitch = false;
     this.wheels.volume = 0;
     this.playWheels();
+    AudioManager.sfx('chain');
     this.platform.setVisible(false);
     this.cameras.main.fadeIn(330, 255, 248, 217);
     this.dash = this.add.graphics().setDepth(4);
@@ -223,7 +224,8 @@ export class CoasterScene extends AttractionScene {
     r.step(delta / 1000);
     if (this.wheels) {
       const wheelLevel = this.riders && !this.riders.paused ? .23 : .44;
-      this.wheels.volume = wheelLevel * r.speed / 296;
+      AudioManager.layer('air', Math.min(.23, r.speed / 1300), .85 + r.speed / 750);
+      this.wheels.volume = Math.min(1, wheelLevel * r.speed / 296 * AudioManager.effectLevel);
       const rate = .65 + r.speed / 330;
       if (Math.abs(this.wheels.playbackRate - rate) > .04) this.wheels.playbackRate = rate;
     }
@@ -262,6 +264,7 @@ export class CoasterScene extends AttractionScene {
     if (r.finished) {
       this.phase = 'done';
       this.wheels?.pause();
+      AudioManager.layer('air', 0);
       this.riders?.pause();
       Voice.speak(arrived);
       this.label(640, 206, arrived, 750).setDepth(70);

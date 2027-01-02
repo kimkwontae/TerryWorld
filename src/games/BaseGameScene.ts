@@ -46,6 +46,15 @@ export abstract class BaseGameScene extends Phaser.Scene {
       () => this.openPause(false),
     );
 
+    const pause = () => AudioManager.setPaused(true);
+    const resume = () => AudioManager.setPaused(false);
+    this.events.on(Phaser.Scenes.Events.PAUSE, pause);
+    this.events.on(Phaser.Scenes.Events.RESUME, resume);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.PAUSE, pause);
+      this.events.off(Phaser.Scenes.Events.RESUME, resume);
+      AudioManager.leaveScene();
+    });
     this.events.on(Phaser.Scenes.Events.PAUSE, Voice.stop);
     this.game.events.on(GAME_EVENTS.APP_HIDDEN, this.appHiddenHandler);
     this.game.events.on(GAME_EVENTS.APP_VISIBLE, this.appVisibleHandler);

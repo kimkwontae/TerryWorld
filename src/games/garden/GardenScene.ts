@@ -52,6 +52,7 @@ export class GardenScene extends PlayScene<GardenView> {
 
   protected ready(world: GardenView): void {
     AudioManager.playMusic('farm');
+    AudioManager.layer('parkday', .2);
     const field = this.add.zone(640, 336, 1280, 480).setInteractive();
     field.on('pointerdown', (p: Phaser.Input.Pointer) => this.touch(p, world));
     this.events.once('shutdown', () => this.save());
@@ -68,7 +69,7 @@ export class GardenScene extends PlayScene<GardenView> {
       if (this.book) return;
       world.rain = 4;
       this.say('어? 비가 오네!');
-      AudioManager.sfx('splash');
+      AudioManager.sfx('mist');
       this.tweens.add({ targets: cloud, angle: 12, duration: 180, yoyo: true, repeat: 2 });
     });
     this.tray = this.add.container();
@@ -184,7 +185,8 @@ export class GardenScene extends PlayScene<GardenView> {
     this.labels[i].setText(plant(id)[1]);
     this.dirty = true;
     this.save();
-    AudioManager.sfx('pop');
+    AudioManager.sfx('soil');
+    this.time.delayedCall(200, () => AudioManager.sfx('seed'));
     this.say(waterHint);
   }
 
@@ -211,6 +213,7 @@ export class GardenScene extends PlayScene<GardenView> {
         const id = harvest(this.garden, i);
         if (!id) return;
         world.pick(i, plot);
+        AudioManager.sfx('pick');
         this.stopWater();
         this.labels[i].setText('');
         this.dirty = true;
@@ -246,7 +249,7 @@ export class GardenScene extends PlayScene<GardenView> {
     const { x, y } = this.world!.bed(index);
     this.spray(x, y);
     this.wateringTime = 3;
-    AudioManager.sfx('splash');
+    AudioManager.sfx('water');
   }
 
   private spray(x: number, y: number) {

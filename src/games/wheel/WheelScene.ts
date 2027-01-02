@@ -96,7 +96,7 @@ export class WheelScene extends AttractionScene {
         this.tweens.killTweensOf(car);
         group.bringToTop(car);
         this.burst(car.x, car.y);
-        AudioManager.sfx('happy');
+        AudioManager.sfx('latch');
         this.tweens.add({ targets: car, x: 640, y: 365, scale: 2.3, duration: 625, ease: 'Cubic.inOut',
           onComplete: () => { this.readyToBoard = true; } });
       });
@@ -118,6 +118,7 @@ export class WheelScene extends AttractionScene {
     this.readyToBoard = false;
     this.rideNumber ??= SaveManager.get().playedGames.wheel ?? 0;
     const orbit = this.orbit = new Orbit(this.rideNumber++);
+    AudioManager.layer('gears', .16);
     setBackdrop(this, orbit.sky.sky, orbit.sky.horizon);
     const train = this.train = new module.Ride();
     // The train turns upside down as the cabin reaches its highest view.

@@ -132,7 +132,7 @@ export class IceCreamScene extends AttractionScene {
         held.setScale(1).setPosition(p.x, p.y - 55);
       }
     };
-    AudioManager.sfx('neutral');
+    AudioManager.sfx('scoop');
     this.gesture.begin(pointer, {
       move, cancel: () => { dig.stop(); held.destroy(); },
       release: p => {
@@ -166,7 +166,7 @@ export class IceCreamScene extends AttractionScene {
     this.misses = 0;
     this.cone.add(this.add.image(0, y - this.cone.y, scoop(i)).setDisplaySize(137, 119));
     this.refresh();
-    AudioManager.sfx('pop');
+    AudioManager.sfx(this.shop.done ? 'sprinkle' : 'stir');
     if (!this.shop.done) {
       Voice.speak(flavors[this.shop.next].hint);
       this.pulse(this.cards[this.shop.count]);

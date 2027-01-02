@@ -94,6 +94,9 @@ async function start(): Promise<void> {
   window.addEventListener('keydown', unlockAudio);
 
   game.events.on(GAME_EVENTS.APP_HIDDEN, Voice.stop);
+  AudioManager.connectSynth(level => WebAudioBus.setLevel(level));
+  game.events.on(GAME_EVENTS.APP_HIDDEN, () => AudioManager.setBackground(true));
+  game.events.on(GAME_EVENTS.APP_VISIBLE, () => AudioManager.setBackground(false));
   document.addEventListener('visibilitychange', () => {
     game.events.emit(
       document.hidden ? GAME_EVENTS.APP_HIDDEN : GAME_EVENTS.APP_VISIBLE,

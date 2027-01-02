@@ -52,7 +52,7 @@ export class DuckBoatScene extends AttractionScene {
       if (!baby && distance(point, frog) < 67) {
         if (!this.tweens.isTweening(frog)) {
           this.tweens.add({ targets: frog, y: 314, yoyo: true, duration: 277, ease: 'Quad.out' });
-          AudioManager.sfx('pop');
+          AudioManager.sfx('quack');
         }
         return;
       }
@@ -63,7 +63,7 @@ export class DuckBoatScene extends AttractionScene {
       }
       this.pond.steer(point);
       this.ripple(point);
-      AudioManager.sfx('splash');
+      AudioManager.sfx('paddle');
       gesture.begin(p, { move: q => this.pond.steer(q), release: () => {}, cancel: () => {} });
     });
   }

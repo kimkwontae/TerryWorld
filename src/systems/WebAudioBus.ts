@@ -13,6 +13,14 @@ class WebAudioBusImpl {
   private master: GainNode | null = null;
   private noise: AudioBuffer | null = null;
   private unlocked = false;
+  private level = 1;
+
+  setLevel(level: number) {
+    this.level = level;
+    if (this.master && this.context) {
+      this.master.gain.setTargetAtTime(level * .8, this.context.currentTime, level ? .035 : .004);
+    }
+  }
 
   /** Called from the first real pointer/key gesture in main.ts. */
   unlock(): void {
@@ -192,7 +200,9 @@ class WebAudioBusImpl {
   concertSource() {
     if (!SaveManager.getSettings().sfx) return;
     const context = this.ensureContext();
-    if (context && this.noise) return { context, noise: this.noise, frequencies: FREQUENCIES };
+    if (context && this.noise && this.master) {
+      return { context, output: this.master, noise: this.noise, frequencies: FREQUENCIES };
+    }
   }
 
   /** Springy toy-button bounce for the animal hospital. */
@@ -395,7 +405,7 @@ class WebAudioBusImpl {
       try {
         this.context = new Ctor();
         this.master = this.context.createGain();
-        this.master.gain.value = 0.8;
+        this.master.gain.value = .8 * this.level;
         // Keep a direct path first, then insert the compressor when available.
         // Old WebViews that lack DynamicsCompressor still get sound.
         this.master.connect(this.context.destination);

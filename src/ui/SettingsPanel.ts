@@ -10,9 +10,6 @@ import { Voice } from '../systems/Voice';
 import { drawToyPanel } from './toyPanel';
 
 export class SettingsPanel extends Phaser.GameObjects.Container {
-  private readonly musicButton: Button;
-  private readonly sfxButton: Button;
-  private readonly voiceButton: Button;
   private pinButton: Button | null = null;
 
   constructor(
@@ -37,61 +34,52 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
       fill: 0xd9f0ff, strokeColor: 0x7da8cf, strokeWidth: 3,
     });
 
-    const musicLabel = gameText(scene, -304, -178, '배경음악', {
-        fontFamily: FONT,
-        fontSize: UI.body,
-        color: '#334155',
-      })
-      .setOrigin(0, 0.5);
-
-    const sfxLabel = gameText(scene, -304, -98, '효과음', {
-        fontFamily: FONT,
-        fontSize: UI.body,
-        color: '#334155',
-      })
-      .setOrigin(0, 0.5);
-
-    const voiceLabel = gameText(scene, -304, -18, '안내 목소리', {
-        fontFamily: FONT,
-        fontSize: UI.body,
-        color: '#334155',
-      })
-      .setOrigin(0, 0.5);
-
-    this.musicButton = new Button(scene, 210, -178, 200, UI.toolHeight, '', () => {
-      this.toggleMusic();
-    }, {
-      fill: 0xa9e3bd,
-      hoverFill: 0xcdf2d8,
-      fontSize: UI.tool,
-      strokeColor: 0x6fae86,
-      strokeWidth: 3,
+    const rows: Phaser.GameObjects.GameObject[] = [];
+    const labels = { music: '배경음악', sfx: '효과음', voice: '안내 목소리', ambience: '환경음' };
+    (['music', 'sfx', 'voice', 'ambience'] as const).forEach((key, index) => {
+      const y = -183 + 65 * index;
+      const name = gameText(scene, -310, y, labels[key], {
+        fontSize: UI.body, color: '#334155',
+      }).setOrigin(0, .5).fitTo(185);
+      const readout = gameText(scene, 0, y, '', { fontSize: '27px', color: '#14507a' }).setOrigin(.5);
+      const enabled = () => key === 'ambience' ? SaveManager.getSettings().levels.ambience > 0
+        : SaveManager.getSettings()[key];
+      const update = () => {
+        const on = enabled();
+        readout.setText(Math.round(SaveManager.getSettings().levels[key] * 100) + '%');
+        toggle.setLabel(on ? '켜짐' : '꺼짐');
+        toggle.setFill(on ? 0x86efac : 0xe5e7eb);
+      };
+      const change = (level: number, on: boolean) => {
+        const levels = { ...SaveManager.getSettings().levels, [key]: level };
+        SaveManager.setSettings(key === 'ambience' ? { levels } : { levels, [key]: on });
+        if (key === 'music') AudioManager.setMusicMuted(!on);
+        if (key === 'sfx') AudioManager.setSfxMuted(!on);
+        if (key === 'voice') Voice.stop();
+        AudioManager.setLevels(levels);
+        AudioManager.sfx('click');
+        update();
+      };
+      const adjust = (by: number) => {
+        const value = Math.round(SaveManager.getSettings().levels[key] * 5);
+        const next = Phaser.Math.Clamp(value + by, 0, 5) / 5;
+        change(next, next > 0);
+      };
+      const toggle = new Button(scene, 228, y, 166, 56, '', () => {
+        const value = SaveManager.getSettings().levels[key];
+        change(key === 'ambience' && enabled() ? 0 : value || 1, !enabled());
+      }, { fontSize: UI.tool, strokeColor: 0x6fae86, strokeWidth: 3 });
+      const options = { fill: 0xd9f0ff, strokeColor: 0x7da8cf, strokeWidth: 3 };
+      rows.push(name, readout, toggle,
+        new Button(scene, -84, y, 60, 56, '−', () => adjust(-1), options),
+        new Button(scene, 84, y, 60, 56, '+', () => adjust(1), options));
+      update();
     });
 
-    this.sfxButton = new Button(scene, 210, -98, 200, UI.toolHeight, '', () => {
-      this.toggleSfx();
-    }, {
-      fill: 0xa9e3bd,
-      hoverFill: 0xcdf2d8,
-      fontSize: UI.tool,
-      strokeColor: 0x6fae86,
-      strokeWidth: 3,
-    });
-
-    this.voiceButton = new Button(scene, 210, -18, 200, UI.toolHeight, '', () => {
-      this.toggleVoice();
-    }, {
-      fill: 0xa9e3bd,
-      hoverFill: 0xcdf2d8,
-      fontSize: UI.tool,
-      strokeColor: 0x6fae86,
-      strokeWidth: 3,
-    });
-
-    const languageLabel = gameText(scene, -304, 62, '언어', {
+    const languageLabel = gameText(scene, -304, 78, '언어', {
       fontSize: UI.body, color: '#334155',
     }).setOrigin(0, 0.5);
-    const languageButton = new Button(scene, 210, 62, 200, UI.toolHeight,
+    const languageButton = new Button(scene, 210, 78, 200, 56,
       language() === 'ko' ? 'English' : '한국어', () => {
         AudioManager.sfx('click');
         Voice.stop();
@@ -126,7 +114,7 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
     });
 
     if (pinSupported) {
-      this.pinButton = new Button(scene, 210, 142, 200, UI.toolHeight, '화면 고정', () => {
+      this.pinButton = new Button(scene, 210, 142, 200, 56, '화면 고정', () => {
         void this.togglePin();
       }, {
         fill: 0xd9f0ff,
@@ -157,14 +145,9 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
       panel,
       title,
       parents,
-      musicLabel,
-      sfxLabel,
-      voiceLabel,
+      ...rows,
       languageLabel,
       languageButton,
-      this.musicButton,
-      this.sfxButton,
-      this.voiceButton,
     ];
     children.push(note, licenseButton, privacy, closeButton);
     this.add(children);
@@ -174,7 +157,6 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
     }
 
     this.setDepth(3000);
-    this.updateLabels();
     if (this.pinButton) {
       void this.refreshPinLabel();
     }
@@ -241,43 +223,5 @@ export class SettingsPanel extends Phaser.GameObjects.Container {
     }
     this.pinButton.setLabel(pinned ? '고정 해제' : '화면 고정');
     this.pinButton.setFill(pinned ? 0xffd6a5 : 0xd9f0ff);
-  }
-
-  private toggleMusic(): void {
-    const next = !SaveManager.getSettings().music;
-    SaveManager.setSettings({ music: next });
-    AudioManager.setMusicMuted(!next);
-    AudioManager.sfx('click');
-    this.updateLabels();
-  }
-
-  private toggleSfx(): void {
-    const next = !SaveManager.getSettings().sfx;
-    SaveManager.setSettings({ sfx: next });
-    AudioManager.setSfxMuted(!next);
-    AudioManager.sfx('click');
-    this.updateLabels();
-  }
-
-  private toggleVoice(): void {
-    const next = !SaveManager.getSettings().voice;
-    SaveManager.setSettings({ voice: next });
-    if (!next) Voice.stop();
-    AudioManager.sfx('click');
-    this.updateLabels();
-  }
-
-
-  private updateLabels(): void {
-    const settings = SaveManager.getSettings();
-
-    this.musicButton.setLabel(settings.music ? '켜짐' : '꺼짐');
-    this.musicButton.setFill(settings.music ? 0x86efac : 0xe5e7eb);
-
-    this.sfxButton.setLabel(settings.sfx ? '켜짐' : '꺼짐');
-    this.sfxButton.setFill(settings.sfx ? 0x86efac : 0xe5e7eb);
-
-    this.voiceButton.setLabel(settings.voice ? '켜짐' : '꺼짐');
-    this.voiceButton.setFill(settings.voice ? 0x86efac : 0xe5e7eb);
   }
 }

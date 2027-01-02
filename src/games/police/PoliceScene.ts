@@ -227,7 +227,7 @@ export class PoliceScene extends AttractionScene {
     this.chase.steer(this.world?.ground(p) ?? { x: (p.x - this.town.x) / this.zoom, y: (p.y - this.town.y) / this.zoom }, chosen);
     if (previous !== this.chase.following) {
       this.hint.setText(this.chase.following ? '잘하고 있어!' : '도둑을 톡 눌러 봐!');
-      if (this.chase.following) AudioManager.sfx('whoosh');
+      if (this.chase.following) AudioManager.sfx('siren');
     }
     this.idle = 0;
   }
@@ -241,7 +241,7 @@ export class PoliceScene extends AttractionScene {
     const before = c.phase, x = c.officer.x;
     c.step(dt);
     if (before !== c.phase) this.transition();
-    if (c.phase === 'cuff' && c.age >= .38 && c.age - dt < .38) AudioManager.sfx('click');
+    if (c.phase === 'cuff' && c.age >= .38 && c.age - dt < .38) AudioManager.sfx('snap');
     this.world?.update(delta);
     this.paint(c.officer.x - x);
   }
@@ -265,7 +265,7 @@ export class PoliceScene extends AttractionScene {
         this.hint.setText('경찰차에서 내릴게!');
         // Keep the first sticker even if Home interrupts the automatic escort.
         if (c.wave === 1) this.reward = completeGame('police');
-        AudioManager.sfx('click');
+        AudioManager.sfx('latch');
         break;
       case 'cuff': {
         const v = this.views[c.captive!.id];
@@ -281,15 +281,16 @@ export class PoliceScene extends AttractionScene {
       }
       case 'board':
         this.hint.setText('경찰차에 타자!');
-        AudioManager.sfx('click');
+        AudioManager.sfx('latch');
         break;
       case 'escort':
-        AudioManager.sfx('whoosh');
+        AudioManager.sfx('motor');
         this.hint.setText('경찰서로 가는 중이야!');
         Voice.speakId('police-escort');
         break;
       case 'arrival':
         this.hint.setText('경찰서에 도착했어!');
+        AudioManager.sfx('radio');
         break;
       case 'unload':
         this.hint.setText('한 명씩 내려요!');

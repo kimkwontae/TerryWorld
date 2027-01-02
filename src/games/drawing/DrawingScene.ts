@@ -213,7 +213,7 @@ export class DrawingScene extends BaseGameScene {
       this.ctx.clearRect(0, 0, PAPER.width, PAPER.height);
       this.needsRefresh = true;
       this.closeModal();
-      AudioManager.sfx('whoosh');
+      AudioManager.sfx('brush');
     }, { fill: 0xffe4e6, textColor: '#9f1239', fontSize: UI.action });
     card.add([keep, clear]);
   }
@@ -233,11 +233,12 @@ export class DrawingScene extends BaseGameScene {
       const source = this.textures.get(key).getSourceImage() as CanvasImageSource;
       this.ctx.drawImage(source, x - size / 2, y - size / 2, size, size);
       this.needsRefresh = true;
-      AudioManager.sfx('pop');
+      AudioManager.sfx('wood');
       return;
     }
 
     const erase = this.tool === 'erase';
+    AudioManager.sfx(erase ? 'rub' : 'scribble');
     const width = erase ? 36 : 14;
     const color = `#${this.color.toString(16).padStart(6, '0')}`;
     const start = new Phaser.Math.Vector2(x, y);

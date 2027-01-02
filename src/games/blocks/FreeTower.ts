@@ -31,9 +31,9 @@ export class FreeTower {
     const world = scene.matter.world;
     scene.matter.add.rectangle(640, floor + 15, 376, 30, { isStatic: true, friction: .95 });
     const bump = () => {
-      if (scene.time.now - this.bumpTime < 160) return;
+      if (scene.time.now - this.bumpTime < (this.ball ? 600 : 220)) return;
       this.bumpTime = scene.time.now;
-      AudioManager.sfx('bump');
+      AudioManager.sfx(this.ball ? 'tower' : this.pieces.length > 3 ? 'tumble' : 'wood');
     };
     world.on('collisionstart', bump);
     scene.events.once('shutdown', () => world.off('collisionstart', bump));

@@ -18,7 +18,7 @@ export class MusicSynth {
       this.input.gain.value = .25;
       this.limiter = context.createWaveShaper();
       this.limiter.curve = curve;
-      this.input.connect(this.limiter).connect(context.destination);
+      this.input.connect(this.limiter).connect(source.output);
     }
 
     const input = this.input;
@@ -72,6 +72,7 @@ export class MusicSynth {
       tone(hz, .39, .193, .81);
       tone(hz * 2, .18, .134, .53);
       tone(hz * 4.02, .11, .07, .32);
+      tone(hz * 3.01, .047, .09, .43);
       tap(1720, .12, 0, .038);
     }
   }

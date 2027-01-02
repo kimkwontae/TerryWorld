@@ -319,7 +319,7 @@ export class BlockStackScene extends BaseGameScene {
     const piece = toy.images[index];
     this.tweens.add({ targets: piece, scaleX: piece.scaleX * 1.09, scaleY: piece.scaleY * 1.09,
       duration: 120, yoyo: true, ease: 'Quad.easeOut' });
-    AudioManager.sfx('pop');
+    AudioManager.sfx('wood');
     WebAudioBus.note(filled.size - 1, .84);
     this.spawnConfetti(640 + p.x, floor + p.y, 4);
     if (toy.suggestion === -1) {

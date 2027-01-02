@@ -55,6 +55,7 @@ export class AnimalFarmScene extends BaseGameScene {
 
   create() {
     AudioManager.playMusic('farm');
+    AudioManager.layer('parkday', .16);
     applyViewportCamera(this);
     setBackdrop(this, 0xa7f3d0, 0xfef9c3);
     this.selected = undefined;
@@ -217,6 +218,7 @@ export class AnimalFarmScene extends BaseGameScene {
     this.tweens.add({ targets: bite, y: v.y, scale: .02, duration: 380,
       ease: 'Sine.easeIn', onComplete: () => bite.destroy() });
     this.fedAnimals.add(v.definition.id);
+    this.time.delayedCall(240, () => AudioManager.sfx('crunch'));
     this.count.setText(this.fedAnimals.size + ' / ' + ANIMALS.length);
     v.badge.setTexture('heart').setDisplaySize(44, 39);
     if (this.fedAnimals.size === ANIMALS.length) this.finish();
@@ -233,9 +235,10 @@ export class AnimalFarmScene extends BaseGameScene {
       return;
     }
     const sound = v.definition.reaction;
-    if (sound === 'hop' || sound === 'neigh') {
-      const taps = sound === 'hop' ? [0, 310, 620] : [0, 135, 390, 525];
-      for (const delay of taps) this.time.delayedCall(delay, () => AudioManager.sfx(sound === 'hop' ? 'pop' : 'clunk'));
+    if (sound === 'neigh') AudioManager.sfx('hoof');
+    else if (sound === 'hop') {
+      const taps = [0, 310, 620];
+      for (const delay of taps) this.time.delayedCall(delay, () => AudioManager.sfx('pop'));
     } else AudioManager.sfx(sound);
   }
 

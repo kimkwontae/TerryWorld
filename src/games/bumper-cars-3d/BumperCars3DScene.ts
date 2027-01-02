@@ -280,6 +280,7 @@ export class BumperCars3DScene extends BaseGameScene {
       return;
     }
     this.pointers.set(pointer.id, { startX: pointer.x, x: pointer.x });
+    if (this.pointers.size === 1) AudioManager.sfx('motor');
     if (!this.tutorialDismissed) {
       this.tutorialDismissed = true;
       this.tweens.add({

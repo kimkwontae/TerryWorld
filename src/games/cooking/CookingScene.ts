@@ -318,6 +318,7 @@ export class CookingScene extends BaseGameScene {
   }
 
   private addToPot(key: Ingredient, preview: Phaser.GameObjects.Image): void {
+    AudioManager.sfx('pot');
     this.pot.push(key);
     const [x, y] = POT_SLOTS[this.pot.length - 1];
     const icon = this.add.image(x, y, key).setDisplaySize(40, 40).setAlpha(0);
@@ -361,7 +362,7 @@ export class CookingScene extends BaseGameScene {
       tile.label.setAlpha(1);
     }
     this.updateRecipeChecks();
-    AudioManager.sfx('pop');
+    AudioManager.sfx('dish');
     Voice.feedback(FOOD_LABELS[key]);
     if (this.matchesRecipe()) Voice.follow('이제 불 켜기 버튼을 눌러 봐.');
     else Voice.followId('start-cooking');
@@ -438,8 +439,9 @@ export class CookingScene extends BaseGameScene {
     Voice.stop();
     this.stoveButton.setEnabled(false);
     this.stoveButton.setLabel('요리 중…');
-    AudioManager.sfx('whoosh');
+    AudioManager.sfx('sizzle');
     this.fire.setAlpha(1);
+    this.time.delayedCall(550, () => AudioManager.sfx('boil'));
     this.steam.setAlpha(0.9);
     this.tweens.add({
       targets: this.steam,

@@ -207,7 +207,7 @@ export class MartScene extends MartStage {
           suggest();
           return;
         }
-        AudioManager.sfx('pop');
+        AudioManager.sfx('wood');
         Voice.feedback(label);
         if (this.trip.ready && (mission || cart.length === capacity)) Voice.follow('다 담았다! 계산하러 가자.');
         this.shop();
@@ -270,7 +270,7 @@ export class MartScene extends MartStage {
       this.fridgeOpen = true;
       this.hint(suggest);
       open.destroy();
-      AudioManager.sfx('whoosh');
+      AudioManager.sfx('latch');
       this.tweens.add({ targets: door, scaleX: 0, duration: 340, onComplete: () => door.destroy() });
     };
     const cover = this.zone(445, 360, 740, 358);
@@ -394,6 +394,7 @@ export class MartScene extends MartStage {
         this.tweens.add({ targets: copy, x: 640, y: 419, scale: .66, alpha: 0, duration: 400,
           onComplete: () => copy.destroy() });
         paid.setText(won(this.trip.paid));
+        AudioManager.sfx('coin');
         rest.setText(won(Math.max(0, left)));
         guide.clear();
         if (left <= 0) {
@@ -482,7 +483,7 @@ export class MartScene extends MartStage {
     });
     const feed = this.tweens.add({ targets: paper, scaleY: { from: .06, to: 1 },
       y: { from: 265, to: 454 }, ease: 'Stepped', easeParams: [12], duration: 720 });
-    WebAudioBus.wipe();
+    AudioManager.sfx('printer');
     this.drag(paper, () => paper.y > 493, () => {
       feed.stop();
       paper.disableInteractive();
