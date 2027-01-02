@@ -14,6 +14,8 @@ jobs:
     env:
       VERSION_CODE: ${{ github.run_number }}
       VERSION_NAME: 1.0.${{ github.run_number }}
+      # Exercise Play Billing in the unsigned release. Debug stays sample-only.
+      TERRI_ADS_MODE: internal
 
     steps:
       - name: Checkout

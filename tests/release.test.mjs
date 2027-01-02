@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { StarDrive } from '../src/games/bumper-cars-3d/StarDrive.ts';
+import { privacyPages } from '../src/i18n/privacyPages.ts';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -45,12 +46,15 @@ test('child app excludes ad identifiers and excludes app data from backup', () =
   }
 });
 
-test('both in-app policy sections have text and the correct application id', () => {
-  const sections = read('docs/PRIVACY.md').split(/^# .+$/m).slice(1);
-  assert.equal(sections.length, 2);
-  for (const policy of sections) {
-    assert.ok(policy.includes('com.terri.amusement') && policy.includes('Google Play'));
-  }
-  assert.ok(sections[0].includes('삭제'));
-  assert.ok(sections[1].includes('uninstalling'));
-});
+for (const lang of ['ko', 'en']) {
+  test(`offline ${lang} policy keeps all pages on Windows and Linux`, () => {
+    const source = read('docs/PRIVACY.md').replace(/\r\n/g, '\n');
+    const pages = privacyPages(source, lang);
+    assert.deepEqual(privacyPages(source.replace(/\n/g, '\r\n'), lang), pages);
+    assert.equal(pages.length, 3);
+    assert.ok(pages[0].includes('com.terri.amusement'));
+    assert.ok(pages[0].includes(lang === 'ko' ? '삭제' : 'uninstalling'));
+    assert.ok(pages[1].includes('AdMob') && pages[1].includes('Google Play'));
+    assert.ok(pages[2].includes('policies.google.com/privacy'));
+  });
+}

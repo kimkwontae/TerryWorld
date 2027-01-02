@@ -21,12 +21,15 @@
 | Three.js | 0.187.0 | MIT | `licenses/three-MIT.txt` |
 | @capacitor/core | 8.6.3 | MIT | `licenses/capacitor-core-MIT.txt` |
 | @capacitor/android | 8.6.3 | MIT | `licenses/capacitor-android-MIT.txt` |
-| @capacitor/cli | 8.6.3 | MIT | `licenses/capacitor-cli-MIT.txt` |
+| @capacitor/cli | 8.7.2 | MIT | `licenses/capacitor-cli-MIT.txt` |
 | Vite | 6.4.6 | MIT | `licenses/vite-MIT.txt` |
 | TypeScript | 5.9.3 | Apache-2.0 | `licenses/typescript-Apache-2.0.txt` |
 | @types/node | 26.6.11 | MIT | `licenses/types-node-MIT.txt` |
 
 ### Android
+
+- Google Mobile Ads SDK (`play-services-ads` 25.5.0) — 결과 화면 및 보호자 메뉴 배너
+- Google Play Billing Library (`billing` 8.3.0) — 광고 제거 상품 구매 및 복원
 
 - AndroidX AppCompat, Core, CoordinatorLayout, SplashScreen: Apache-2.0
 - Gradle Wrapper: Apache-2.0

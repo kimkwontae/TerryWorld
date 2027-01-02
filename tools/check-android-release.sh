@@ -21,6 +21,37 @@ if grep -E 'AD_ID|ACCESS_ADSERVICES' <<< "$permissions" ||
   exit 1
 fi
 grep -F "com.android.vending.BILLING" <<< "$permissions"
+# Check the resolved manifest and generated release fields, including in the
+# unsigned internal build. The presence of BILLING alone says nothing about checkout.
+mode=${TERRI_ADS_MODE:-test}
+app_id='ca-app-pub-3940256099942544~3347511713'
+result_id='ca-app-pub-3940256099942544/6300978111'
+parent_id=$result_id
+live=false
+play=false
+case "$mode" in
+  test) ;;
+  internal) play=true ;;
+  live)
+    live=true
+    play=true
+    app_id=${ADMOB_APP_ID:?}
+    result_id=${ADMOB_RESULT_ID:?}
+    parent_id=${ADMOB_PARENT_ID:?}
+    ;;
+  *) echo "Invalid TERRI_ADS_MODE"; exit 1 ;;
+esac
+manifest=$("$BUILD_TOOLS/aapt" dump xmltree "$APK" AndroidManifest.xml)
+grep -F -A 1 'com.google.android.gms.ads.APPLICATION_ID' <<< "$manifest" | grep -F "\"$app_id\"" > /dev/null
+config=android/app/build/generated/source/buildConfig/release/com/terri/amusement/BuildConfig.java
+for field in "LIVE_ADS = $live" "PLAY_PURCHASES = $play" "RESULT_AD = \"$result_id\"" "PARENT_AD = \"$parent_id\""; do
+  if ! grep -Fq "$field;" "$config"; then
+    echo "Unexpected ${field%% *} for mode $mode"
+    exit 1
+  fi
+done
+echo "Verified $mode configuration (live ads: $live, Play checkout: $play)"
+
 python3 - "$AAB" "$APK" <<'PY'
 from pathlib import Path
 from sys import argv

@@ -6,7 +6,7 @@ on:
       check_only:
         description: 'Preflight only. Do not upload artifacts. Test unsigned outputs if no signing secrets are set.'
         type: boolean
-        default: false
+        default: true
       ads_mode:
         description: 'test = sample ads only, internal = sample ads + Play Billing, live = production IDs + Play Billing'
         type: choice
@@ -17,7 +17,7 @@ on:
         required: false
         default: ''
       version_code:
-        description: 'Release versionCode (defaults to workflow run number)'
+        description: 'versionCode (required for artifacts, higher than all previous Play uploads)'
         required: false
         default: ''
 
@@ -26,6 +26,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      TERRI_ADS_MODE: ${{ inputs.ads_mode }}
+      ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+      ADMOB_RESULT_ID: ${{ vars.ADMOB_RESULT_ID }}
+      ADMOB_PARENT_ID: ${{ vars.ADMOB_PARENT_ID }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -35,6 +40,25 @@ jobs:
         with:
           node-version: 22
           cache: npm
+
+      - name: Compute release version
+        id: version
+        shell: bash
+        env:
+          NAME: ${{ inputs.version_name }}
+          CODE: ${{ inputs.version_code }}
+          CHECK_ONLY: ${{ inputs.check_only }}
+        run: |
+          if [ -z "$NAME" ]; then NAME=$(node -p "require('./package.json').version"); fi
+          if [[ -z "$CODE" && "$CHECK_ONLY" != "true" ]]; then
+            echo "::error::Provide a new version_code after checking the highest code in Play Console."
+            exit 1
+          fi
+          if [ -z "$CODE" ]; then CODE="${{ github.run_number }}"; fi
+          [[ "$NAME" =~ ^[a-zA-Z0-9._+-]+$ && "$CODE" =~ ^[1-9][0-9]{0,9}$ && "$CODE" -le 2100000000 ]]
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "Release version: $NAME ($CODE), mode: $TERRI_ADS_MODE"
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -63,20 +87,6 @@ jobs:
       - name: Sync Capacitor Android
         run: npx cap sync android
 
-      - name: Compute release version
-        id: version
-        shell: bash
-        env:
-          NAME: ${{ inputs.version_name }}
-          CODE: ${{ inputs.version_code }}
-        run: |
-          if [ -z "$NAME" ]; then NAME=$(node -p "require('./package.json').version"); fi
-          if [ -z "$CODE" ]; then CODE="${{ github.run_number }}"; fi
-          [[ "$NAME" =~ ^[a-zA-Z0-9._+-]+$ && "$CODE" =~ ^[1-9][0-9]{0,9}$ && "$CODE" -le 2100000000 ]]
-          echo "name=$NAME" >> "$GITHUB_OUTPUT"
-          echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          echo "Release version: $NAME ($CODE)"
-
       - name: Prepare release signing
         id: signing
         shell: bash
@@ -100,10 +110,6 @@ jobs:
 
       - name: Build release AAB and APK
         env:
-          TERRI_ADS_MODE: ${{ inputs.ads_mode }}
-          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
-          ADMOB_RESULT_ID: ${{ vars.ADMOB_RESULT_ID }}
-          ADMOB_PARENT_ID: ${{ vars.ADMOB_PARENT_ID }}
           ANDROID_RELEASE_STORE_FILE: ${{ steps.signing.outputs.file }}
           ANDROID_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
           ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
@@ -136,6 +142,13 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --print-certs "$APK"
           "$BUILD_TOOLS/aapt" dump badging "$APK" | sed -n '1p'
           jarsigner -verify -strict -keystore "$RUNNER_TEMP/release.keystore" -storepass:env STORE_PASSWORD "$AAB" "$KEY_ALIAS"
+          sha256sum "$AAB" "$APK" | tee "$RUNNER_TEMP/release.sha256"
+          {
+            echo "### Signed Android build · $TERRI_ADS_MODE · ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }})"
+            echo "Commit: $GITHUB_SHA"
+            echo
+            sed 's/^/    /' "$RUNNER_TEMP/release.sha256"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload release artifacts
         if: ${{ !inputs.check_only && steps.signing.outputs.file != '' }}

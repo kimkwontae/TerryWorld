@@ -2,7 +2,7 @@
 
 2027년 1월 1일 · Android · 패키지 `com.terri.amusement` · 대상 API 36
 
-[스토어 문안과 이미지](STORE_KO.md) · [개인정보 처리방침](../PRIVACY.md) · [기기 점검표](../RELEASE_TEST_CHECKLIST.md)
+[내부 테스트 준비 현황과 서명 절차](READINESS.md) · [스토어 문안과 이미지](STORE_KO.md) · [개인정보 처리방침](../PRIVACY.md) · [기기 점검표](../RELEASE_TEST_CHECKLIST.md)
 
 ## 1. 소유자 계정과 앱 만들기
 
@@ -33,6 +33,8 @@
 - 음성·그래픽·음원 배포 권리, 지원 이메일, 광고 및 결제 표시, 출시 국가, 광고 SDK 동작을 실제 출시 빌드에 맞게 검토합니다. 결제는 기기의 Play 구매 내역을 조회해 확인하며 별도의 서버 검증은 구현하지 않았습니다. [구매 검증 권장사항](https://developer.android.com/google/play/billing/security?hl=ko)을 참고합니다.
 
 ## 5. 빌드와 공개
+
+`main`에 푸시하면 디버그 APK와 미서명 internal AAB·APK를 검사합니다. 다운로드용 디버그 APK에서는 결제가 꺼져 있습니다. 별도 릴리스 작업은 기본적으로 검증만 합니다. 서명 파일을 받으려면 `check_only`를 해제하고 Play Console의 기존 최대 코드보다 큰 `version_code`를 직접 입력하세요. 워크플로는 Play의 코드 사용 이력을 조회하지 않습니다.
 
 | 모드 | 배너 | Play 구매 |
 | --- | --- | --- |

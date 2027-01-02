@@ -1,5 +1,6 @@
 import policy from '../../docs/PRIVACY.md?raw';
 import { language } from '../i18n/language';
+import { privacyPages } from '../i18n/privacyPages';
 import { gameText } from '../ui/gameText';
 import { UI, FONT } from '../ui/theme';
 import Phaser from 'phaser';
@@ -58,8 +59,7 @@ export class CreditsScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     // Display the very same text as the public policy, without opening a browser.
-    const sections = policy.split(/^# .+$/m);
-    const pages = sections[language() === 'en' ? 2 : 1].trim().split(/\n---\n/).map(p => p.trim().replace(/\n\n/g, '\n'));
+    const pages = privacyPages(policy, language());
     const content = pages[0];
     const body = gameText(this, 640,
         141,
@@ -69,13 +69,15 @@ export class CreditsScene extends Phaser.Scene {
           '음악/효과음\n' +
           '• 배경음: OpenGameArt CC0 5종\n' +
           '• 효과음: Kenney Interface Sounds — CC0\n' +
-          '• 효과음: OpenGameArt CC0 3종\n\n' +
+          '• 효과음: OpenGameArt CC0 3종\n' +
+          '• 롤러코스터 환호와 폭죽: OpenAI Sound\n\n' +
           '소프트웨어\n' +
           '• Phaser — MIT\n' +
           '• Three.js — MIT\n' +
           '• Capacitor — MIT\n' +
           '• Vite — MIT\n' +
           '• TypeScript — Apache-2.0\n' +
+          '• Google Mobile Ads SDK · Google Play Billing Library\n' +
           '전체 라이선스 원문은 앱 패키지의 public/licenses 폴더에 포함되어 있습니다.',
         {
           fontFamily: FONT,

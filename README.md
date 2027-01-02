@@ -247,7 +247,7 @@ cd android
 ```
 
 디버그 APK는 테스트 설치용입니다. Play Store 제출용 AAB는 별도 서명
-키와 릴리스 빌드 설정이 필요합니다. [출시 전 점검 결과](docs/PLAY_PREFLIGHT.md)와
+키와 릴리스 빌드 설정이 필요합니다. [내부 테스트 준비 현황](docs/play/READINESS.md)과
 [개인정보 처리방침](docs/PRIVACY.md)을 확인하세요.
 
 출시용 워크플로는 GitHub Actions 비밀 값 `ANDROID_RELEASE_KEYSTORE_BASE64`(업로드용 PKCS12를 Base64로 인코딩), `ANDROID_RELEASE_STORE_PASSWORD`, `ANDROID_RELEASE_KEY_ALIAS`, `ANDROID_RELEASE_KEY_PASSWORD`를 사용합니다. 로컬 빌드는 Base64 대신 `ANDROID_RELEASE_STORE_FILE`에 키 파일 절대 경로를 지정합니다. 디버그용 `android/keystore.properties`는 출시 서명에 사용하지 않습니다.
