@@ -1,6 +1,6 @@
 # 태리월드
 
-만 3세 어린이를 위한 놀이동산 미니게임 모음입니다. 모든 놀이는 오프라인으로 이용할 수 있습니다. Android 광고와 Google Play 구매 서비스에는 인터넷 연결이 필요합니다.
+만 3세 어린이를 위한 놀이동산 미니게임 모음입니다. 19가지 놀이와 보상은 모두 무료이며 오프라인에서도 이용할 수 있습니다. Android에서는 공통 결과 화면이 세 번 열릴 때마다 하단 배너를 표시할 수 있습니다. 직전 표시 후 3분 이내에는 건너뜁니다. 보호자 메뉴와 게임 중에는 광고가 없습니다.
 
 [Google Play 등록과 광고 설정](docs/play/README.md) · [스토어 문안과 이미지](docs/play/STORE_KO.md) · [개인정보 처리방침](docs/PRIVACY.md)
 Phaser 3 + TypeScript + Vite로 개발하고, Capacitor로 Android에
@@ -230,7 +230,7 @@ Vite 6.4.6, Phaser 3.90.0, Python 3.12.16.
 
 ## APK 설치 파일 만들기
 
-Android SDK가 없는 환경에서도 GitHub Actions로 디버그 APK를 만들 수 있습니다. 디버그 APK에는 Google 테스트 배너만 표시되며 구매 기능은 비활성화됩니다.
+Android SDK가 없는 환경에서도 GitHub Actions로 디버그 APK를 만들 수 있습니다. 디버그 APK에는 Google 테스트 배너만 표시됩니다.
 
 1. 저장소를 GitHub에 push합니다.
 2. GitHub의 **Actions → Android Debug APK → Run workflow**를 실행합니다.

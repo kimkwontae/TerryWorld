@@ -20,37 +20,34 @@ if grep -E 'AD_ID|ACCESS_ADSERVICES' <<< "$permissions" ||
   echo 'Unexpected platform permission. Review merged manifest before release.'
   exit 1
 fi
-grep -F "com.android.vending.BILLING" <<< "$permissions"
-# Check the resolved manifest and generated release fields, including in the
-# unsigned internal build. The presence of BILLING alone says nothing about checkout.
+if grep -Fq "com.android.vending.BILLING" <<< "$permissions"; then
+  echo "Unexpected billing permission"
+  exit 1
+fi
+# Only the results banner is enabled. Both test modes must use sample IDs.
 mode=${TERRI_ADS_MODE:-test}
 app_id='ca-app-pub-3940256099942544~3347511713'
 result_id='ca-app-pub-3940256099942544/6300978111'
-parent_id=$result_id
 live=false
-play=false
 case "$mode" in
-  test) ;;
-  internal) play=true ;;
+  test|internal) ;;
   live)
     live=true
-    play=true
     app_id=${ADMOB_APP_ID:?}
     result_id=${ADMOB_RESULT_ID:?}
-    parent_id=${ADMOB_PARENT_ID:?}
     ;;
   *) echo "Invalid TERRI_ADS_MODE"; exit 1 ;;
 esac
 manifest=$("$BUILD_TOOLS/aapt" dump xmltree "$APK" AndroidManifest.xml)
 grep -F -A 1 'com.google.android.gms.ads.APPLICATION_ID' <<< "$manifest" | grep -F "\"$app_id\"" > /dev/null
 config=android/app/build/generated/source/buildConfig/release/com/terri/amusement/BuildConfig.java
-for field in "LIVE_ADS = $live" "PLAY_PURCHASES = $play" "RESULT_AD = \"$result_id\"" "PARENT_AD = \"$parent_id\""; do
+for field in "LIVE_ADS = $live" "RESULT_AD = \"$result_id\""; do
   if ! grep -Fq "$field;" "$config"; then
     echo "Unexpected ${field%% *} for mode $mode"
     exit 1
   fi
 done
-echo "Verified $mode configuration (live ads: $live, Play checkout: $play)"
+echo "Verified $mode configuration (live result banner: $live)"
 
 python3 - "$AAB" "$APK" <<'PY'
 from pathlib import Path
@@ -64,6 +61,14 @@ print('Checking', len(voices), 'speech recordings')
 for archive, prefix in [(argv[1], 'base/'), (argv[2], '')]:
     with ZipFile(archive) as z:
         assert z.testzip() is None
+        manifest = z.read('base/manifest/AndroidManifest.xml' if prefix else 'AndroidManifest.xml')
+        for encoding in ['utf-8', 'utf-16le']:
+            assert 'com.android.vending.BILLING'.encode(encoding) not in manifest, archive
+        for name in z.namelist():
+            if name.endswith('.dex'):
+                dex = z.read(name)
+                for removed in [b'Lcom/terri/amusement/RemoveAds;', b'Lcom/android/billingclient/api/BillingClient;']:
+                    assert removed not in dex, (archive, name, removed)
         assert not any(n.endswith('.so') for n in z.namelist()), 'Native dependencies require page-size review'
         for path in Path('dist').rglob('*'):
             if path.is_file() and not path.name.startswith('.'):

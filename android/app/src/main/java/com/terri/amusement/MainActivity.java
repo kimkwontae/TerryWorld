@@ -3,6 +3,7 @@ package com.terri.amusement;
 import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.MotionEvent;
 import android.view.WindowManager;
 
 import androidx.core.view.WindowCompat;
@@ -12,11 +13,29 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    private boolean touching;
+    private long touchSequence;
+
+    @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                touching = true;
+                touchSequence++;
+                break;
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                touching = false;
+                break;
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
+    long idleSequence() { return touching ? -1 : touchSequence; }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(TerriNativePlugin.class);
-        registerPlugin(FamilyStorePlugin.class);
+        registerPlugin(ResultBannerPlugin.class);
 
         // Lay the WebView out edge-to-edge before Capacitor creates it, so the
         // game measures the final screen size on its first frame.

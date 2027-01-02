@@ -2,7 +2,6 @@ import Phaser from 'phaser';
 import { SCENE_KEYS } from '../game/events';
 import { applyViewportCamera } from '../game/viewport';
 import { SaveManager } from '../systems/SaveManager';
-import { purchase, requestBanner, storeStatus } from '../systems/FamilyStore';
 import { Button } from '../ui/Button';
 import { gameText } from '../ui/gameText';
 import { UI, INK } from '../ui/theme';
@@ -10,13 +9,10 @@ import { drawToyPanel } from '../ui/toyPanel';
 import { translate } from '../i18n/language';
 
 export class ParentsScene extends Phaser.Scene {
-  private revision = 0;
-
   constructor() { super('ParentsScene'); }
 
   create() {
     applyViewportCamera(this);
-    this.events.once('shutdown', () => { this.revision++; });
     this.add.rectangle(640, 360, 4096, 4096, 0x132e4c, .86).setInteractive();
     const gate = this.add.container(640, 360);
     const bg = this.add.graphics();
@@ -50,50 +46,21 @@ export class ParentsScene extends Phaser.Scene {
   }
 
   private menu() {
-    drawToyPanel(this.add.graphics(), 196, 28, 888, 487, 34);
+    drawToyPanel(this.add.graphics(), 196, 108, 888, 504, 34);
     const label = (y: number, value: string, size = 28) =>
       gameText(this, 640, y, value, { fontSize: size, color: INK }).setOrigin(.5).fitTo(820, 58);
-    label(88, '보호자 메뉴', UI.title);
+    label(172, '보호자 메뉴', UI.title);
     const saved = SaveManager.get();
     const total = Object.values(saved.playedGames).reduce((sum, n) => sum + n, 0);
-    label(157, translate('완료한 놀이') + '  ' + total + '     ·     ' + translate('스티커') + '  ' + saved.stickers.length);
-    label(214, '광고를 보지 않아도 모든 놀이를 할 수 있어요.', 25);
-    const message = label(278, '확인 중', 26);
-    let price = '';
-    let busy = false;
-    let end: (() => void) | undefined;
-    const refresh = async (pay: boolean) => {
-      if (busy) return;
-      busy = true;
-      const token = ++this.revision;
-      message.setText('확인 중');
-      buy.setEnabled(false);
-      if (pay) end?.();
-      const result = await (pay ? purchase(price) : storeStatus());
-      if (this.revision !== token) return;
-      busy = false;
-      price = result.price ?? '';
-      const messages = {
-        demo: '테스트 광고 전용 · 결제는 꺼져 있습니다.',
-        owned: '광고 제거가 적용되었습니다.',
-        free: '한 번 구매하면 광고가 사라집니다.',
-        pending: '결제 확인 중입니다. 잠시 후 다시 확인해 주세요.',
-        unavailable: 'Google Play에 연결한 뒤 구매 복원을 눌러 주세요.',
-        cancelled: '결제가 완료되지 않았습니다. 구매 복원으로 다시 확인할 수 있어요.',
-      };
-      message.setText(messages[result.state]);
-      const canBuy = result.state === 'free' && !!price;
-      buy.setLabel(translate('광고 제거') + (canBuy ? '  ' + price : ''));
-      buy.setVisible(canBuy).setEnabled(canBuy);
-      restore.setVisible(result.state !== 'demo' && result.state !== 'owned').setX(canBuy ? 840 : 640);
-    };
-    const buy = new Button(this, 470, 354, 358, 72, '광고 제거', () => void refresh(true),
-      { fill: 0xffe29b }).setVisible(false);
-    const restore = new Button(this, 840, 354, 286, 72, '구매 복원', () => void refresh(false),
-      { fill: 0xc1efde }).setVisible(false);
-    new Button(this, 640, 451, 258, 70, '닫기', () => this.close(), { fill: 0xbde5ff });
-    end = requestBanner(this, 'parent');
-    void refresh(false);
+    label(242, translate('완료한 놀이') + '  ' + total + '     ·     ' + translate('스티커') + '  ' + saved.stickers.length);
+    label(308, '모든 놀이는 무료이며 인터넷 없이도 즐길 수 있어요.', 25);
+    label(354, '일부 놀이 결과 화면에 배너 광고가 표시될 수 있어요.', 25);
+    new Button(this, 640, 446, 370, 70, '개인정보 처리방침', () => {
+      this.scene.launch('CreditsScene', { returnScene: this.scene.key, privacy: true });
+      this.scene.bringToTop('CreditsScene');
+      this.scene.pause();
+    }, { fill: 0xc1efde });
+    new Button(this, 640, 540, 258, 70, '닫기', () => this.close(), { fill: 0xbde5ff });
   }
 
   private close() {

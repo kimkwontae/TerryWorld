@@ -28,8 +28,7 @@
 
 ### Android
 
-- Google Mobile Ads SDK (`play-services-ads` 25.5.0) — 결과 화면 및 보호자 메뉴 배너
-- Google Play Billing Library (`billing` 8.3.0) — 광고 제거 상품 구매 및 복원
+- Google Mobile Ads SDK (`play-services-ads` 25.5.0) — 놀이 결과 화면 배너
 
 - AndroidX AppCompat, Core, CoordinatorLayout, SplashScreen: Apache-2.0
 - Gradle Wrapper: Apache-2.0

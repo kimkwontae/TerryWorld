@@ -14,7 +14,7 @@ jobs:
     env:
       VERSION_CODE: ${{ github.run_number }}
       VERSION_NAME: 1.0.${{ github.run_number }}
-      # Exercise Play Billing in the unsigned release. Debug stays sample-only.
+      # Verify the internal test variant with sample ads and no release keys.
       TERRI_ADS_MODE: internal
 
     steps:
@@ -58,7 +58,7 @@ jobs:
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon
+          ./gradlew :app:testDebugUnitTest assembleDebug assembleRelease bundleRelease --no-daemon
 
       - name: Verify APK signature and version
         run: |

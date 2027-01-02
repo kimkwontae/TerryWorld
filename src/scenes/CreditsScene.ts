@@ -77,7 +77,7 @@ export class CreditsScene extends Phaser.Scene {
           '• Capacitor — MIT\n' +
           '• Vite — MIT\n' +
           '• TypeScript — Apache-2.0\n' +
-          '• Google Mobile Ads SDK · Google Play Billing Library\n' +
+          '• Google Mobile Ads SDK\n' +
           '전체 라이선스 원문은 앱 패키지의 public/licenses 폴더에 포함되어 있습니다.',
         {
           fontFamily: FONT,

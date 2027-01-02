@@ -54,7 +54,7 @@ for (const lang of ['ko', 'en']) {
     assert.equal(pages.length, 3);
     assert.ok(pages[0].includes('com.terri.amusement'));
     assert.ok(pages[0].includes(lang === 'ko' ? '삭제' : 'uninstalling'));
-    assert.ok(pages[1].includes('AdMob') && pages[1].includes('Google Play'));
+    assert.ok(pages[1].includes('AdMob') && pages[1].includes(lang === 'ko' ? '결과 화면' : 'results screens'));
     assert.ok(pages[2].includes('policies.google.com/privacy'));
   });
 }

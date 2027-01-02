@@ -14,12 +14,11 @@ def testBanner = 'ca-app-pub-3940256099942544/6300978111'
 def live = adsMode == 'live'
 def appId = live ? System.getenv('ADMOB_APP_ID') : testApp
 def resultId = live ? System.getenv('ADMOB_RESULT_ID') : testBanner
-def parentId = live ? System.getenv('ADMOB_PARENT_ID') : testBanner
 if (live) {
     if (!(appId ==~ /ca-app-pub-[0-9]{16}~[0-9]{10}/) || appId.startsWith('ca-app-pub-3940256099942544') ||
-        resultId == parentId || ![resultId, parentId].every {
-            it ==~ /ca-app-pub-[0-9]{16}\/[0-9]{10}/ && it.startsWith(appId.split('~')[0] + '/')
-        }) throw new GradleException('Supply your AdMob app ID and two distinct banner unit IDs from the same publisher')
+        !(resultId ==~ /ca-app-pub-[0-9]{16}\/[0-9]{10}/) ||
+        !resultId.startsWith(appId.split('~')[0] + '/'))
+        throw new GradleException('Supply your AdMob app ID and result banner ID from the same publisher')
 }
 
 android {
@@ -63,9 +62,7 @@ android {
         debug {
             manifestPlaceholders = [admobAppId: testApp]
             buildConfigField 'String', 'RESULT_AD', '"' + testBanner + '"'
-            buildConfigField 'String', 'PARENT_AD', '"' + testBanner + '"'
             buildConfigField 'boolean', 'LIVE_ADS', 'false'
-            buildConfigField 'boolean', 'PLAY_PURCHASES', 'false'
             if (keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.debugPersistent
             }
@@ -73,9 +70,7 @@ android {
         release {
             manifestPlaceholders = [admobAppId: appId]
             buildConfigField 'String', 'RESULT_AD', '"' + resultId + '"'
-            buildConfigField 'String', 'PARENT_AD', '"' + parentId + '"'
             buildConfigField 'boolean', 'LIVE_ADS', live.toString()
-            buildConfigField 'boolean', 'PLAY_PURCHASES', (adsMode != 'test').toString()
             if (releaseStore) {
                 signingConfig signingConfigs.releasePersistent
             }
@@ -91,9 +86,17 @@ repositories {
     }
 }
 
+// Fail if another library reintroduces Play Billing transitively.
+configurations.configureEach {
+    resolutionStrategy.eachDependency { details ->
+        if (details.requested.group == 'com.android.billingclient') {
+            throw new GradleException('Play Billing is not allowed in this ad-only app')
+        }
+    }
+}
+
 dependencies {
     implementation 'com.google.android.gms:play-services-ads:25.5.0'
-    implementation 'com.android.billingclient:billing:8.3.0'
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"

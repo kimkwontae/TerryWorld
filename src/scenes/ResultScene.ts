@@ -1,4 +1,4 @@
-import { hasStore, requestBanner, resultBannerDue } from '../systems/FamilyStore';
+import { hasResultBanner, requestResultBanner } from '../systems/ResultBanner';
 import { Voice } from '../systems/Voice';
 import { gameText } from '../ui/gameText';
 import { bakeSceneGraphics } from '../ui/bakeGraphics';
@@ -57,7 +57,7 @@ export class ResultScene extends Phaser.Scene {
 
     showSet(this, 'scene-park');
     // Keep the buttons at the same coordinates even between ad-free results.
-    const compact = hasStore();
+    const compact = hasResultBanner();
     this.drawBackground(accent, compact);
     this.spawnConfetti();
 
@@ -131,7 +131,7 @@ export class ResultScene extends Phaser.Scene {
 
     replayButton.setDepth(10);
     homeButton.setDepth(10);
-    if (resultBannerDue()) requestBanner(this, 'result');
+    if (this.result.awardSticker !== false && game) requestResultBanner(this, this.result);
   }
 
   private drawBackground(accent: number, compact: boolean): void {
