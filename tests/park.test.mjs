@@ -3,8 +3,13 @@ import { existsSync } from 'node:fs';
 import test from 'node:test';
 import { MINI_GAMES, PARK_GAMES, TERRIZANIA_GAMES } from '../src/data/games.ts';
 import {
-  band, marchers, MARCH_SPACING, insidePlace, inCollectionOrder, ROUTES, paradePoint, PLACES,
+  band, marchers, MAP_DEPTH, MARCH_SPACING, insidePlace, inCollectionOrder, ROUTES, paradePoint, PLACES,
 } from '../src/data/parkMap.ts';
+
+test('night fireworks draw after rail cutouts, trains and all other map layers', () => {
+  const { fireworks, ...layers } = MAP_DEPTH;
+  assert.ok(fireworks > Math.max(...Object.values(layers)));
+});
 
 test('every game has one map landmark, artwork and a distinct touch region', () => {
   for (const [zone, games] of [['park', PARK_GAMES], ['town', TERRIZANIA_GAMES]]) {

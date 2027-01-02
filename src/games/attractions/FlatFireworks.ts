@@ -1,10 +1,9 @@
 import type Phaser from 'phaser';
-import type { District } from '../../data/parkMap';
+import { MAP_DEPTH, type District } from '../../data/parkMap';
 import { AudioManager } from '../../systems/AudioManager';
 import { FireworkShow, type Shell } from './fireworks';
 import { VIEW } from '../../game/viewport';
 
-// Behind the projected scenery, never on top of the track or the controls.
 export class FlatFireworks {
   private readonly show: FireworkShow;
   private lastX = 0;
@@ -17,7 +16,9 @@ export class FlatFireworks {
 
   constructor(scene: Phaser.Scene, private readonly layout: 'ride' | 'arena' | District = 'ride') {
     this.show = new FireworkShow(this.map ? .068 : undefined);
-    this.ink = scene.add.graphics().setDepth(this.arena ? -1 : -3.8);
+    // Only the overhead maps show bursts in front of the rides.
+    const depth = this.map ? MAP_DEPTH.fireworks : this.arena ? -1 : -3.8;
+    this.ink = scene.add.graphics().setDepth(depth);
     const stop = () => this.lastBoom?.pause();
     scene.events.on('pause', stop);
     scene.events.once('shutdown', () => {
